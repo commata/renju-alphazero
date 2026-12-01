@@ -1,0 +1,25 @@
+[s400-suites] built ['confirm-b2', 'dev-e', 'dev-f'] -> docs/h7r/suites/O1-s400-suites-record.json
+[s400-suites] check PASS (3 suites verified)
+[budget2] suites PASS (built) -> /home/tack/renju-h6/docs/h7r/budget/TB-V3-BUDGET-2/suites.json
+{
+  "format": "h7r-budget2-suites-v1",
+  "log_name": "suites-GUgixfHE.log",
+  "contract_id": "TB-V3-BUDGET-2",
+  "experiment_sha256": "b25748c0bed41a4ebdf4d76801f767a2926680d24df88334894192e63773b59e",
+  "contract_file_sha256": "d43b0991ede15321aa444b0b7098642b51a7828e464b9d18373142ec2e4b8aad",
+  "git": {
+    "commit": "2131ca19d9a5cb0eb29c566ada599aa8b64345ad",
+    "dirty": false
+  },
+  "action": "built",
+  "suites_record_path": "docs/h7r/suites/O1-s400-suites-record.json",
+  "suites_record_sha256": "59bda6d374d0e51267af7db0aa36e00fc7205e43354feb1215f5e85a763f8975",
+  "confirm_suite": {
+    "path": "docs/h7r/suites/O1-confirm-b2.json",
+    "sha256": "bf700f32a641e6142d5df0b383a397cca790fe5f32591dd753abb326acfd7324",
+    "seed": 202612011,
+    "count": 300,
+    "distinct_classes": 300
+  }
+}
+__EXIT__ 0

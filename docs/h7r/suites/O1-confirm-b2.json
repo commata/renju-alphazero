@@ -1,0 +1,8449 @@
+{
+ "format": "h7r-opening-suite-v1",
+ "suite": "O1",
+ "rule": {
+  "moves": 5,
+  "stages": [
+   [
+    "white",
+    2
+   ],
+   [
+    "black",
+    2
+   ],
+   [
+    "white",
+    3
+   ],
+   [
+    "black",
+    3
+   ]
+  ],
+  "next": "white",
+  "kind": "random"
+ },
+ "next_to_move": "white",
+ "seed": 202612011,
+ "count": 300,
+ "openings": [
+  {
+   "index": 0,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     10,
+     8
+    ],
+    [
+     4,
+     8
+    ]
+   ],
+   "history_id": "9b2aa675db93ef37e4ebf787fe3b7e60f294c69585953862ac4e3facaf9be311",
+   "position_id": "1d6adf668e7875371c28eaff87a4c66d8d0dc4e4b31d7fe0d4a0d3920758d546",
+   "class_id": "baecc9c8813fd379899de24bcc60a63eb5a0c2787cdc1cb7f28b588764194364"
+  },
+  {
+   "index": 1,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     5,
+     4
+    ],
+    [
+     10,
+     9
+    ]
+   ],
+   "history_id": "4c1e96d44d36c65b85b4b8cf5bd5bb1d30a50914c65bd0a8898031dc680f25ef",
+   "position_id": "b6ed7e4ce5e0bd600b0b11ccb45eadf68b5e128a46c49dd91bc984c037557b47",
+   "class_id": "059a36c8a1c40f2c8a0fff837b94da7d9f917b19be286de9aa040774bff286b8"
+  },
+  {
+   "index": 2,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     9
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     9,
+     9
+    ],
+    [
+     5,
+     10
+    ]
+   ],
+   "history_id": "031e0b60df51bde3883ebfcfb984d37c0374de09567e6c8ebc7772fc7f9af778",
+   "position_id": "72b12743d1acdff785a516af6ca3abd05a52f6d63ce2e05499fd4d9c3dad365f",
+   "class_id": "14e5069af75a86c1b1addc6cae4c030b23d80eb8a67c4473c612eb07af495113"
+  },
+  {
+   "index": 3,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     8,
+     7
+    ],
+    [
+     6,
+     6
+    ]
+   ],
+   "history_id": "bdbc6b82c054631939eded1012f0536a8be0e1b5952b0bbca939ac06260b7e4c",
+   "position_id": "fa41db2ac10dc2a95ce0323da357f9545825c76001fe2c9d4bbd3ade85637d48",
+   "class_id": "a00556de48457e20ecd1cf23230516a62aba79635014d9d9a45d30f106eef935"
+  },
+  {
+   "index": 4,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     7
+    ],
+    [
+     8,
+     9
+    ],
+    [
+     9,
+     5
+    ],
+    [
+     5,
+     6
+    ]
+   ],
+   "history_id": "e2dca9030c96764f4c526b54c5238d2e5ae3c23c8101230128bff55c38d11d10",
+   "position_id": "f50159d7a01e7009e96b8d68a02f383074560f81f6cccbc13bad5b36dce54fa6",
+   "class_id": "bacb3b2f465e4470e109d173d72ae1137ab16f966a67805e1851a9a6ef830871"
+  },
+  {
+   "index": 5,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     4,
+     10
+    ],
+    [
+     9,
+     8
+    ]
+   ],
+   "history_id": "de1601d2a6ee653c0dfc3e603002669b88d8ae0bfc41476bd157d20cb735305f",
+   "position_id": "4d0c27f731ae58b09fa093bb819a8f22f06b2651e0185159effe3b91f9247e35",
+   "class_id": "7db09872284805a5caef2e1c92e8bad403e7400baf867a6a3da637df963e1374"
+  },
+  {
+   "index": 6,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     4,
+     7
+    ],
+    [
+     4,
+     4
+    ]
+   ],
+   "history_id": "65fde84868c93ecaa76fbeea1b08347283d0e7d5718f538cda8ecbe2982b4fc2",
+   "position_id": "f0ab91fffee267f377a5c3bcaa0f28b00d1ba62de6fc5d8f0452a43013fe7373",
+   "class_id": "f0ab91fffee267f377a5c3bcaa0f28b00d1ba62de6fc5d8f0452a43013fe7373"
+  },
+  {
+   "index": 7,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     10,
+     5
+    ],
+    [
+     8,
+     7
+    ]
+   ],
+   "history_id": "a92c4c501d5cfc4e96cf904ae2abdb1a09988ecd5fc1f3bdc34447ba2c60816f",
+   "position_id": "64d073e4e7b70e8f8bd52abe9fcf0ae33b167d972b18b1f6d7d14979edc31cae",
+   "class_id": "4c84b873503ba260c8aefd4d2bc9d6bc5f8ab3b3f87083b8835cd96089460cd8"
+  },
+  {
+   "index": 8,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     7
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     10,
+     5
+    ],
+    [
+     9,
+     8
+    ]
+   ],
+   "history_id": "1bec08eed524999ce1aec78493af80a96aa83df7db61ba59ff198a9321590452",
+   "position_id": "a671aba571eb78f990459f648a33c5a8b814801868c592bd02913595ab88f893",
+   "class_id": "524d3484c05262cfd59b6e7059bc8fdfb5c232934fb010dbc7b1a7d6eed866fc"
+  },
+  {
+   "index": 9,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     6
+    ],
+    [
+     6,
+     5
+    ],
+    [
+     4,
+     7
+    ],
+    [
+     9,
+     4
+    ]
+   ],
+   "history_id": "4a0351ab3f11d8d8580db6717f193106d9f30b3b8b82e06775ea8fe6aa6c63d3",
+   "position_id": "52d17379d07c5e4a7d9f9a1868e9fa1222624a4b23d65c2ec8e2435798fe3a6e",
+   "class_id": "d33a42884f15c2c65455610c112c642d5de47a4af81a55154bc7e6cf40ba1684"
+  },
+  {
+   "index": 10,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     8,
+     9
+    ],
+    [
+     10,
+     6
+    ],
+    [
+     5,
+     4
+    ]
+   ],
+   "history_id": "6ad64385a25ddff234deae019a23aa0f88d7cf862bb376be3f29ca244b85a051",
+   "position_id": "c4e1219c40c51b8be58c0b5f4443daf68126524ba5278b29090a2274ef69cfc9",
+   "class_id": "bb6937bec2159397d996875edb93591c6c4cb146d9e05260d3fd29b6af9848dc"
+  },
+  {
+   "index": 11,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     7,
+     9
+    ],
+    [
+     8,
+     4
+    ],
+    [
+     8,
+     6
+    ]
+   ],
+   "history_id": "9d38449403444df2448617002638777467869c6612ebe46cd3a5f4d82b104a37",
+   "position_id": "595d92a20bea3333395f6bad1ac4a36309fa5467b5a7fc3ad937de09a28c813a",
+   "class_id": "7b680267c3d2f78ff8afb88750dae892491a50af846b583006e3ab4f921f4427"
+  },
+  {
+   "index": 12,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     7
+    ],
+    [
+     9,
+     6
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     4,
+     7
+    ]
+   ],
+   "history_id": "b7200fe3efc4c86a0b8817915b17b7f847db8225928bd27c6b81c5b9d9492af7",
+   "position_id": "661524faafe2fc2731401b7b80ab35f8741541c5308c82bb1461732b45aa36d9",
+   "class_id": "661524faafe2fc2731401b7b80ab35f8741541c5308c82bb1461732b45aa36d9"
+  },
+  {
+   "index": 13,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     5
+    ],
+    [
+     9,
+     9
+    ],
+    [
+     10,
+     8
+    ],
+    [
+     5,
+     6
+    ]
+   ],
+   "history_id": "8ac4772737b21a217e53cb46ae2151dcff4db3ddd8b2da6c1f5774885a6f71ea",
+   "position_id": "398725e2971d6aeb05b1f7fc7e7ccc601dd927757aa838aee162ea96892edf3d",
+   "class_id": "94d3d2d88ccc488fc8ba53145f75a95fcb19f9218777d3e94bd33bfeb6c18dee"
+  },
+  {
+   "index": 14,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     7
+    ],
+    [
+     5,
+     6
+    ],
+    [
+     10,
+     5
+    ],
+    [
+     6,
+     4
+    ]
+   ],
+   "history_id": "c1ea60d4a72e892040afc8432e06a7a088371fdd1d631ffa68927ae1867b8f2a",
+   "position_id": "5262d2c6d05078eb87f52b2e2a8e1a01e8f657bcf503af66a407298da709aa56",
+   "class_id": "2be24d4ae6ad9d0700596eff2a20f0b30a9088d7a0c9f63dfba93bf2a735e06b"
+  },
+  {
+   "index": 15,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     8,
+     6
+    ],
+    [
+     4,
+     9
+    ],
+    [
+     8,
+     8
+    ]
+   ],
+   "history_id": "edb04ef15c4c8e3721ae31431bc5ef00d92bca7e90e8d8925b81f44ec07f802f",
+   "position_id": "dff53a4084e592a04ef21cb1645f9fc9b687189040aa24884666b820eb172299",
+   "class_id": "36ce4069539e71636381c8e1beb0f1e4912e639d5e8bc9e29b6619accd002a3d"
+  },
+  {
+   "index": 16,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     4,
+     7
+    ]
+   ],
+   "history_id": "34181646b3ce288bffe86d3ddf13e30505b8280e27df191e7a73fc8f7d51a907",
+   "position_id": "37cbc1a6ba4b5e6009bee5fea879b8ae38d4a775aafab5cf7aa5b49fff72bc0d",
+   "class_id": "37cbc1a6ba4b5e6009bee5fea879b8ae38d4a775aafab5cf7aa5b49fff72bc0d"
+  },
+  {
+   "index": 17,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     5
+    ],
+    [
+     9,
+     6
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     4,
+     9
+    ]
+   ],
+   "history_id": "ba1c5814b7a8a61551df0a61649abb2cf8ee730e04c9f303095ba3204db7ee42",
+   "position_id": "7b49bb5e440de3bb3452f37e4de19a4f04054e2d3159c3cb3ddb5b17a95c80d6",
+   "class_id": "c667332fb8773ef4625f6ddecd165f03bcaf4bf08a9d29fa99f2e46e46595f21"
+  },
+  {
+   "index": 18,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     8,
+     9
+    ],
+    [
+     5,
+     9
+    ],
+    [
+     6,
+     9
+    ]
+   ],
+   "history_id": "9ae00dfb6eb862a89a744c33352141b8e4bee1d9126ada64ce6a5b58f8d57e50",
+   "position_id": "e70ede1d2347fbf4e7b8a49cd968db1fe83dfa4dee11e4b2d95d2e4bd9692147",
+   "class_id": "98468a08a2b838521dc6a36bf378cc47d006475d87980dc0f03677bdf328d78d"
+  },
+  {
+   "index": 19,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     6,
+     5
+    ],
+    [
+     10,
+     10
+    ]
+   ],
+   "history_id": "ae30d8b8db453692d9a7aae1f96aa11555be05686a2f7cfe77d223211d4f5095",
+   "position_id": "34d40aab8ed48c65809fabead3ac882a52abce317cc607ab434d1f4ec4ba35bf",
+   "class_id": "f83c9f382982f46f6e49cc5ae9e3e404eff55cb694859845dcfe28e8f3734f2a"
+  },
+  {
+   "index": 20,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     6,
+     5
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     9,
+     4
+    ]
+   ],
+   "history_id": "8de7d7c2c25e47dab29072a52a645d6d6af64ba86912a09148db3908a9093ed4",
+   "position_id": "ebd203463d5cb6c3a0e6a13bad1041a915953bb4910c1c8f35bbdd09604c939d",
+   "class_id": "302fdc8034b6a2934a8098f13403c2de64165fb40c168a8b65427408a13b4bf0"
+  },
+  {
+   "index": 21,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     9,
+     4
+    ]
+   ],
+   "history_id": "269ad9aee8b53b9c97a4326052decf96d458c584b159d2fc977431afd5bb080a",
+   "position_id": "ab748225a6a2f563ef565e774b7fd5d4e3b9ebe3cd790b0414dc80990d6d7923",
+   "class_id": "ea748894b956770ba23bea3078aae47615ac1e3e24dc42251d165b050b1499fe"
+  },
+  {
+   "index": 22,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     5,
+     6
+    ],
+    [
+     9,
+     9
+    ],
+    [
+     8,
+     10
+    ],
+    [
+     10,
+     8
+    ]
+   ],
+   "history_id": "f26cd80e6c67f92d50fdbc0a8f4a9774fbfc54d5bd460d58ab55481bccd18fed",
+   "position_id": "b2764b868aa6411b6cfb8301072502194d67ce407590a5d247ed457aa51d4155",
+   "class_id": "1b644521acd416f8a54581e566c34f3730a3e2d4476f6104600b23a97eb0ded3"
+  },
+  {
+   "index": 23,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     9
+    ],
+    [
+     8,
+     5
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     5,
+     4
+    ]
+   ],
+   "history_id": "b84c95946da851f282491fc30be32e8a45985c8b6f7e1be1c6a3df1bc6f7917c",
+   "position_id": "861c95ca2e375a4730627539c594d394edd9b93dce0aefd62d7d2c8370a401dc",
+   "class_id": "23a4a4666b701c3a6489e5fb142f6ed9559c2e3cb9105b4b235cf4e8522940bc"
+  },
+  {
+   "index": 24,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     9
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     9,
+     9
+    ],
+    [
+     10,
+     8
+    ]
+   ],
+   "history_id": "3050f34aa6fdabc7bbdc9679f00cd1f5e1d2753037549a979962d87226516a91",
+   "position_id": "747e4a74ca8e22daaffe49929e1cb02e62023a7bbbb42922b9afab077c31b4bc",
+   "class_id": "73f16bdaa4023e4c24e89f26e88599b9f2a5ab2237a5b845d07c1f268450896e"
+  },
+  {
+   "index": 25,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     9
+    ],
+    [
+     9,
+     7
+    ],
+    [
+     10,
+     5
+    ],
+    [
+     10,
+     9
+    ]
+   ],
+   "history_id": "0a97e6df25462d9f25c698f26dfbec522a75b8c6312d03c28951b92bfd5ca8b5",
+   "position_id": "71dfd7151c8fe784e0a9f572e1bf2a56beb24fb406f5dc306ff03be0c712911a",
+   "class_id": "7e9f4568ca82ee6e3ed55a3c3e4a22c0cf87da6d0563c9ee05bb2cd1b7e01199"
+  },
+  {
+   "index": 26,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     4,
+     10
+    ],
+    [
+     6,
+     5
+    ]
+   ],
+   "history_id": "65ea09f97cab3b562e2376f57cc0e240a30eb49ac9831df05142edf6bc3ad060",
+   "position_id": "af5eefb09efcbd10df0729245420d22176abd8837efcf24fc566211f39a236b9",
+   "class_id": "431db69cf4b9c374d7414e894a6adafee2d9096b6d3f528f5171c36f6bd6c800"
+  },
+  {
+   "index": 27,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     6
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     6,
+     9
+    ],
+    [
+     5,
+     6
+    ]
+   ],
+   "history_id": "d4266ca10283d1516214d5b3075156056ed7112e6ad59edf2b397c950e88f1f5",
+   "position_id": "8e640353d502ed29d9af186c19b49514f441e782323a3a9b0d9fcc3e926c99e3",
+   "class_id": "8e640353d502ed29d9af186c19b49514f441e782323a3a9b0d9fcc3e926c99e3"
+  },
+  {
+   "index": 28,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     5,
+     6
+    ],
+    [
+     10,
+     6
+    ],
+    [
+     7,
+     8
+    ]
+   ],
+   "history_id": "b5e938a276a0d9792ff1ed6c541d9d63a8ff08cf43e203fe5a6f2431816eca4c",
+   "position_id": "c497dc05c2f4776720a129be2e9ff5e2279d1f1b36b688bfb30a9085c7853767",
+   "class_id": "c497dc05c2f4776720a129be2e9ff5e2279d1f1b36b688bfb30a9085c7853767"
+  },
+  {
+   "index": 29,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     6
+    ],
+    [
+     9,
+     7
+    ],
+    [
+     8,
+     10
+    ],
+    [
+     5,
+     9
+    ]
+   ],
+   "history_id": "a01402d5885191a4bff4073e6a2c99257e518a7eb6bde9e4270953d0929f86e5",
+   "position_id": "ca1c0f3743d4a9f9964c4b5192091a8c12d1a82075b2f8d83c56f0fbf6a95132",
+   "class_id": "3e1957f914d400be869f49418dfe5012d8b36c817fa4eb2dee3fa980286d88b6"
+  },
+  {
+   "index": 30,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     7,
+     10
+    ],
+    [
+     7,
+     9
+    ]
+   ],
+   "history_id": "33ff8a646a38720ca00af7cafc15225d072c007a9a9f74e68552332722bc7f36",
+   "position_id": "51f43bd9207fef04c73aaf88d66b3e6fe4423783fe7693dbc37992ad4fbf32eb",
+   "class_id": "215bf2af7cce5b5c9956fb87fd1cbc690adeb1cce14ef00b8a608a2c914cd673"
+  },
+  {
+   "index": 31,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     9,
+     6
+    ],
+    [
+     8,
+     7
+    ]
+   ],
+   "history_id": "564f42e9957a5c225188e59df3072227cc45d602171de12668b4375a8147ec81",
+   "position_id": "d23182ed51c97201260783c631b80e10328f28f628d8f5653196b7eef212a286",
+   "class_id": "d23182ed51c97201260783c631b80e10328f28f628d8f5653196b7eef212a286"
+  },
+  {
+   "index": 32,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     9
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     9,
+     10
+    ],
+    [
+     4,
+     8
+    ]
+   ],
+   "history_id": "b467c413f8226548520e60cac3bf0ec200e2ac5c44debc71f8a5c08b818d4bb0",
+   "position_id": "bd22c9c710b0532118b944ba328556f1c33d5ab9e3bc5043afa3b822c5c4ae3e",
+   "class_id": "eaa46af515ba161d9b4d56eb35d17827c0617bdbdfeec972c488fc26bae8a65e"
+  },
+  {
+   "index": 33,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     5
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     6,
+     5
+    ]
+   ],
+   "history_id": "c590f008a1b9b045bca0bb38af77d2a7464d63974cdea740bfdc5e81668c092c",
+   "position_id": "f570a5a68e844ea799eada506f6ee52142b3098d231a9d384a61f60fd064018d",
+   "class_id": "4b6f27fd4126a2b68a4b1de22c54ff9b433a75dbe9b6c61d3d71435273d70ab6"
+  },
+  {
+   "index": 34,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     5
+    ],
+    [
+     8,
+     6
+    ],
+    [
+     10,
+     10
+    ],
+    [
+     8,
+     10
+    ]
+   ],
+   "history_id": "fa4b74bf428d6bb433724a625ebb8cf098f16fcddb149ee172e689dc38888870",
+   "position_id": "8f2d316ed99ace1f8b23d4234581f7f5688810b4ffcf52e5177cc94ff3520e70",
+   "class_id": "c501babee60e09701f8223cb46ff93f784b6c162c157a8f72c5ae0012f54922c"
+  },
+  {
+   "index": 35,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     9,
+     7
+    ],
+    [
+     8,
+     4
+    ],
+    [
+     9,
+     9
+    ]
+   ],
+   "history_id": "4194152191492757b1555ad73e4c585912b11c118957c6885a1b06b8e158f777",
+   "position_id": "dceefdc8bfa3186aefeee664c9b638f8f8d7da9aef8191cb8db3c037932da4b9",
+   "class_id": "059027c942919daa5e90001a7c21bc54b29d51ca87b0ed9a99d2dd4f5cb34307"
+  },
+  {
+   "index": 36,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     5
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     4,
+     6
+    ],
+    [
+     8,
+     7
+    ]
+   ],
+   "history_id": "f61dfd6652c9c94707c52ffeb9ed6a652f504f20ea29d3edbb558470477ea49e",
+   "position_id": "4f4b26f5a5e7cc1e31444067aa1aa15cabdffae0012f6e1cd63016771fad0bb2",
+   "class_id": "4f4b26f5a5e7cc1e31444067aa1aa15cabdffae0012f6e1cd63016771fad0bb2"
+  },
+  {
+   "index": 37,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     9,
+     7
+    ]
+   ],
+   "history_id": "f23e2b13ff91873fa892998e39aa1bc6a7314ebd75890479c66176fbdcc3de25",
+   "position_id": "3e83f516151d442342bfd84d084d2a7aed8ff92241a6b226445bbc73b015e7c6",
+   "class_id": "4d1ce7cd8a6eb0b1cb6efad69fcb6d02e7df89ee36af39ff8ddf07b2516de011"
+  },
+  {
+   "index": 38,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     5,
+     6
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     9,
+     9
+    ],
+    [
+     7,
+     5
+    ]
+   ],
+   "history_id": "3b4b7b34618c5a59eedcc4b1a6b86966093737d4ed23bde01574a835e8275a82",
+   "position_id": "7cbd066311074d77e3f8b1f275145c7a0b69ca0ddd1958c01b556c7c03eabfae",
+   "class_id": "ebaa6085882d09c79f44461fc10478ba386c8dd8af739dd0611bf58b1f6ffde0"
+  },
+  {
+   "index": 39,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     8,
+     9
+    ],
+    [
+     4,
+     10
+    ],
+    [
+     5,
+     9
+    ]
+   ],
+   "history_id": "4ab5a5f8d7f63103f640b776c3f65fd82088e03494f8bcf9e36c4c26024892f0",
+   "position_id": "f188858ab9012a6815c2a9387aded4fabf284750047d3b1d89ee03b238c17247",
+   "class_id": "b206b6056f155e4a61136ffed0c3d85c502ee9934c0ae85e87f4c5709fbcb226"
+  },
+  {
+   "index": 40,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     8,
+     5
+    ],
+    [
+     8,
+     6
+    ],
+    [
+     5,
+     6
+    ]
+   ],
+   "history_id": "9fcb3544ca7f6bf60c7683d726f04627dfd30bba0456e37fbf0bf4ec1fb0ac35",
+   "position_id": "a1c28614c8520640fc68c05f6d0a674ee9ae1a85607b1131f5b9be453bc25644",
+   "class_id": "c6aa722b2ea187fddb8e80b77257e977a7258a3930991866e260d5888566a816"
+  },
+  {
+   "index": 41,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     6
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     9,
+     10
+    ],
+    [
+     9,
+     9
+    ]
+   ],
+   "history_id": "b8629b185d93a8560e413c39bcbc9aaf0dfd71935396dc4afae50504237b7f44",
+   "position_id": "1ebcf9b70fa8d0dbc84b5918f6f4a64d3a1d15b78afa26c02b5510d26d4a4bfb",
+   "class_id": "8de6d3c3d4df28708f3649abc23f4badef33799b5cd39be258e86c8fdb47ffb4"
+  },
+  {
+   "index": 42,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     6
+    ],
+    [
+     7,
+     9
+    ],
+    [
+     8,
+     7
+    ],
+    [
+     7,
+     4
+    ]
+   ],
+   "history_id": "afb3a1dfeb80ef9cea3e5c87cbc169bc5e0b05d3aa329d774b6d8e82daa448b9",
+   "position_id": "dc7c3355f7a936ff2d62682c069dfba0ca6c33e748c1a2a7ef9496c8baeb5ee8",
+   "class_id": "2692ceb1317a0af6f32e53723b304c73b0b9fbae73baaff3dd4aeb5310aef43d"
+  },
+  {
+   "index": 43,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     6
+    ],
+    [
+     9,
+     9
+    ],
+    [
+     10,
+     4
+    ],
+    [
+     9,
+     7
+    ]
+   ],
+   "history_id": "8be3acb82a666c2a785a1a36f7a5a9bdb5c0a2156ba001c6cc47ba0a3e1cc4ae",
+   "position_id": "8d6e9bb8d7cf1626c682e150db2a0c7c3b65156be5b8f71b056f53c870f7093d",
+   "class_id": "dcae3195095d80f2c5eacea16db79927e9aac2878493860e1019a7d23499e2d3"
+  },
+  {
+   "index": 44,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     9
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     5,
+     10
+    ],
+    [
+     5,
+     6
+    ]
+   ],
+   "history_id": "d148cf642a9b7dbf1a0a3fa9c3ac9cd4c581ced7be686ab69cd9705b38e3581a",
+   "position_id": "7071f72111cdeace08f3d59ae685ab3bd79372dde55a2c748ff4ae2aca274f0a",
+   "class_id": "7071f72111cdeace08f3d59ae685ab3bd79372dde55a2c748ff4ae2aca274f0a"
+  },
+  {
+   "index": 45,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     8,
+     9
+    ],
+    [
+     5,
+     6
+    ],
+    [
+     6,
+     9
+    ]
+   ],
+   "history_id": "6984bc802e3b9ecad8ee603a9154fb64899ba07238f96cd43ebbf6c358152857",
+   "position_id": "0a895944877a965c2f7fa3e0a54078ad4d2355c3c59fb1226622c7ab73e8c584",
+   "class_id": "78320da739b1ce4f80d6006cd2974e2d965c0ab8c8827c596d45b4f54b51c3c9"
+  },
+  {
+   "index": 46,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     9,
+     10
+    ]
+   ],
+   "history_id": "bc094dfaf31c1492e5d509d5bca66b0a9458b2259a0541adbf94536549fadb02",
+   "position_id": "4c50da1b58f85425fb2b88a30ecaab66df023b116f7db152b891329da67b8b72",
+   "class_id": "6addf91f6791cce904282524144838325d90fcee7074e87d9a699947eac4ec68"
+  },
+  {
+   "index": 47,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     7
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     4,
+     10
+    ],
+    [
+     5,
+     10
+    ]
+   ],
+   "history_id": "b7961a95e4c4c215724e878c10f98b7c564e9517ece2325bdf34e953f2d12b42",
+   "position_id": "a92f221f486b8b0a328e6d1102989d3d574c81951e86114a70398805ba840898",
+   "class_id": "48a31e1813702f7ebdfc8b08c762ae0ef4786d3a0e102eaffb652cbec8dd4250"
+  },
+  {
+   "index": 48,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     6
+    ],
+    [
+     8,
+     9
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     5,
+     5
+    ]
+   ],
+   "history_id": "ef541755d3154743eff53542dffeb5af2ebb2047affc9a2b0ee7339afb0c760e",
+   "position_id": "5ac12bf30e33129b39e81b2f3e74a6d6c5106c0e69fc46980fd2101d9042f3d3",
+   "class_id": "5ac12bf30e33129b39e81b2f3e74a6d6c5106c0e69fc46980fd2101d9042f3d3"
+  },
+  {
+   "index": 49,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     8
+    ],
+    [
+     6,
+     5
+    ],
+    [
+     8,
+     7
+    ],
+    [
+     10,
+     6
+    ]
+   ],
+   "history_id": "8fa8e23d5777da5de5ae5225c8a371d7719a20799cc3be140f8a77e59b17e070",
+   "position_id": "132649c7cd18b5e8433d0b58e76d1f8b042e04562ab97db86f9cb3e5ecebf9cb",
+   "class_id": "db7baced2111f4bbab3f2c4eeceab2c8a2a540dc61707f166b575b6ca9cffb01"
+  },
+  {
+   "index": 50,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     5
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     10,
+     4
+    ],
+    [
+     4,
+     5
+    ]
+   ],
+   "history_id": "347173f9c2a9f72a233b2bb884dc6239d3eaa2b7a917d053a19a3578a8839054",
+   "position_id": "4493b52a8ff64cd64ea9b019b1899c4ad6f3e6dd72f2343fce965fab1400b9d1",
+   "class_id": "4493b52a8ff64cd64ea9b019b1899c4ad6f3e6dd72f2343fce965fab1400b9d1"
+  },
+  {
+   "index": 51,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     9
+    ],
+    [
+     8,
+     9
+    ],
+    [
+     4,
+     7
+    ],
+    [
+     6,
+     7
+    ]
+   ],
+   "history_id": "8526a8ebcdbe09c9afb19815dc591a7f7b903892f9841a81047e6bf2d6dec083",
+   "position_id": "52dadbcecc6d5e0250023cd5f6663f2c5911ee7ef897cde758077509c183897c",
+   "class_id": "b7e35898fd77b156785cc0e8684f297b6c7c4e60fade886afe4279f88f54554a"
+  },
+  {
+   "index": 52,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     9
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     8,
+     6
+    ],
+    [
+     4,
+     4
+    ]
+   ],
+   "history_id": "2ac7c8aab74b588cc8b108d8acd200e8a8c001243120981cba460c5ae4ecdfff",
+   "position_id": "46982be83cd341f62031ce5ee680a3b78e4cbb8d043b4f74239ca725791d983b",
+   "class_id": "46982be83cd341f62031ce5ee680a3b78e4cbb8d043b4f74239ca725791d983b"
+  },
+  {
+   "index": 53,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     4,
+     7
+    ],
+    [
+     7,
+     4
+    ]
+   ],
+   "history_id": "2f0cf215fc9c31e49a8477d08aa4788d6e038b9794663ca4b783063f5dc7c4c8",
+   "position_id": "d65f48b23b31ab6fa0320c039f370e22f4aa35ef2849e0bf5aa0b75c9083b7bd",
+   "class_id": "e64515e3dbe4f6ea5d75bd02debd1f76e34003b4c102864a055b166135e3b269"
+  },
+  {
+   "index": 54,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     7,
+     9
+    ],
+    [
+     10,
+     4
+    ],
+    [
+     9,
+     4
+    ]
+   ],
+   "history_id": "0c99d40630d80b8d371b217cd78e8b2f0ed1be641fd21f816b44fe7414c7b6a2",
+   "position_id": "e6f3356023e87b1ebdc792a15b292ab5411c34f1199980dd11fe507390fdc109",
+   "class_id": "557fd4ebd2bce95c04f5ee014b5df3d82bfe71102bef260ae90af701698f7fdb"
+  },
+  {
+   "index": 55,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     9,
+     5
+    ],
+    [
+     8,
+     5
+    ],
+    [
+     9,
+     7
+    ]
+   ],
+   "history_id": "85055f4e0e7db3f46538eacfd5c78e34da1be5ad9adac309a27c93611fc99a48",
+   "position_id": "60939ebe377a57885bb7b00b7583bcec51c9b5101cefc53ad9758b25b82c2e17",
+   "class_id": "a94b9afe9cb9d1359010acafb10916b0fd60303ac8f06dbae16e8a1e28b58ad2"
+  },
+  {
+   "index": 56,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     10,
+     8
+    ],
+    [
+     10,
+     7
+    ]
+   ],
+   "history_id": "b7bfe2aee4b4c2af7b5053f053ae0b1b8f56ff08b17e88eca169851bd55c7c79",
+   "position_id": "1c91a7792e240091eb8c0ba01aff29084d742469b787284461f5db60672ca2b3",
+   "class_id": "fc01a602bb40500ce33e7f437ab3631510681a6ffbf5c696b2f40ed981bb58b8"
+  },
+  {
+   "index": 57,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     6
+    ],
+    [
+     9,
+     5
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     4,
+     9
+    ]
+   ],
+   "history_id": "33ffa4abf3c01b0d27af1d56a75e9faa190d22b1135c85a2f9abc4591ecb856f",
+   "position_id": "344904ddc5eb9a0418e7b99f5ae402fc397befc8914451b412c6e9111ba71a9e",
+   "class_id": "5cc972db44fd72fb8180e3f641c3622a7f3dc05aa502060b6ef22f1616d22a6e"
+  },
+  {
+   "index": 58,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     5,
+     6
+    ]
+   ],
+   "history_id": "1f743632163f95cf8aadbde00e4f9be0bbee37c6872b04f5b38289ddf1610131",
+   "position_id": "f037dc00ae8401f5f1bfd059cbeb831a5e4eb83c735b8a7cda47dfeea44a4644",
+   "class_id": "f037dc00ae8401f5f1bfd059cbeb831a5e4eb83c735b8a7cda47dfeea44a4644"
+  },
+  {
+   "index": 59,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     9
+    ],
+    [
+     9,
+     8
+    ],
+    [
+     8,
+     9
+    ],
+    [
+     9,
+     10
+    ]
+   ],
+   "history_id": "e990e9f8f8dffce35b447d396ebc20c73a8fe316a108e8983c6df00cafc7110b",
+   "position_id": "743fd0bf240ba6bd69ca4711f29487baa8531e1517a538bb2efe38429f2e4498",
+   "class_id": "86fc415fb36dcecee3ed5816afa4094514a190c6e9b521d0119c82ffc64deb83"
+  },
+  {
+   "index": 60,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     5,
+     9
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     6,
+     6
+    ]
+   ],
+   "history_id": "f4499022ceb6763533bd3199c5c80eae73b46ef07ad4316016752bf4212537ba",
+   "position_id": "4736536c17dd55aff343372ff3f0003a04c29f8c1cf659e65fde0b6faba886e8",
+   "class_id": "86a142f64a9a649617e1e6e5e83e4497bf9f7dd11f98925c7a6187bfdbfc0d12"
+  },
+  {
+   "index": 61,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     6
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     9,
+     9
+    ]
+   ],
+   "history_id": "8bfa9b3f37a14dc2965a36ca9be4c5e66f50dcd7bedfd4a7c3e3d6f97eafea57",
+   "position_id": "b5f9ffe6b791c4443b09af68f469517d735add4856162bb8ebbd69369f1be1d7",
+   "class_id": "8704d74514029689bcbc18b185f1698e89978746cfe61a8f449b437b1fd66090"
+  },
+  {
+   "index": 62,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     9,
+     9
+    ]
+   ],
+   "history_id": "5d2ac1c8f147542eed63318a336d3591c0530632a94cd0d6bd8cd3e764d210e9",
+   "position_id": "d26bc7de927cce9affe9bd23486ae779244b9e02b8152f643dd715666bc64b7a",
+   "class_id": "ae2d7678a8c35daf2894e1d10ebc4846c6471c740f4227c95dfc832130114dfd"
+  },
+  {
+   "index": 63,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     6
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     9,
+     6
+    ],
+    [
+     10,
+     6
+    ]
+   ],
+   "history_id": "1576b37f97f0c93df7d752131f9023d3d6d9f7b68561df74b784c2a1d3d4b27e",
+   "position_id": "394360e162decd98524eb7a2312d13fb554b6f4e66b8dd0c586a8665644782ac",
+   "class_id": "8bdeae837aa97c82e30557a0ecda941ede936a94d07903f50842843f3a71561b"
+  },
+  {
+   "index": 64,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     7,
+     10
+    ],
+    [
+     5,
+     9
+    ]
+   ],
+   "history_id": "508814b4a2e214f1e97ac506e1c29a92a3d8a2e265f412f8de0a8531e9ec30a4",
+   "position_id": "fc8d57d06299aabdde7009fe44260ce597e1067427d5501ac85125d5ecbc5aff",
+   "class_id": "2b7cd7271ebe28093199903ba26ef860ae42d3733344ca2cae4aada1d20bba8e"
+  },
+  {
+   "index": 65,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     9,
+     5
+    ],
+    [
+     9,
+     7
+    ],
+    [
+     4,
+     6
+    ]
+   ],
+   "history_id": "8a58ba418a28e0042b3c414d938dbea85cf5701d0390982d2a92dba21b60998e",
+   "position_id": "528c8df9e7031cee623a1d2fcb06d943addc788c0b65bd97ddb04cc859377eae",
+   "class_id": "528c8df9e7031cee623a1d2fcb06d943addc788c0b65bd97ddb04cc859377eae"
+  },
+  {
+   "index": 66,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     9,
+     8
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     10,
+     5
+    ]
+   ],
+   "history_id": "9f8c4e73596300d22844dbd97b11cf266485cf8a0982f91681843be4e5c18319",
+   "position_id": "b249449156dac3ae90f8313c52fc05975fb5565607925456780c3213dc675494",
+   "class_id": "71bfd28ea7703262c3f316ea4c4e7b0cd85edd510b24266c5d9bf1d354dc5c30"
+  },
+  {
+   "index": 67,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     5
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     10,
+     4
+    ],
+    [
+     9,
+     8
+    ]
+   ],
+   "history_id": "b8f1c0b64dbad4cecc9b095e04b3cb0813afcef9e64e3375a943f728597424d6",
+   "position_id": "ff34c1e1afc0f440fce82a9353cb9065b166c53e3dda4751c60db842f30f361c",
+   "class_id": "e4d63134ffdc131bc4987538f815029a01c9dc3e356770795767434976d0d233"
+  },
+  {
+   "index": 68,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     9
+    ],
+    [
+     8,
+     7
+    ],
+    [
+     5,
+     9
+    ],
+    [
+     5,
+     10
+    ]
+   ],
+   "history_id": "1479131ca72fcdfff2169c26e3725db3cdf5730ed2b294d9bdf024110befb0d1",
+   "position_id": "90da693d82ce67ee313f63f28c1903d9a26eec99c4c8c3891076ba127be84054",
+   "class_id": "553a4a0bd6116fc9d6b59a6028773c08d4d81285f8331603886cc6490195e311"
+  },
+  {
+   "index": 69,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     5,
+     9
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     9,
+     5
+    ],
+    [
+     10,
+     6
+    ]
+   ],
+   "history_id": "eaf84ecd367a343a1d291c914cb097e857114531603866ebe3d55d8642ee508b",
+   "position_id": "6a38da55a0546de8cbadd6af948a5c4e63ead1b544a2cb277029cf06f95eed5c",
+   "class_id": "616172404da3776eaab3380d1cdd08eeb15563b0c9bcf3bc09652a33a19c667f"
+  },
+  {
+   "index": 70,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     6
+    ],
+    [
+     9,
+     8
+    ],
+    [
+     9,
+     9
+    ],
+    [
+     10,
+     10
+    ]
+   ],
+   "history_id": "becb2af044777fa4b8389465ae6a6f18243f769579892da0c2910acabe2fb559",
+   "position_id": "b92468999cb9b704a00a7dee30b6ca56b3b33d71615395c9e0eabdee66ac3762",
+   "class_id": "2ca1412c6ba5eecae1dc6245428fbef98dd9449b732dc0bfbf1b9733c5b3d5df"
+  },
+  {
+   "index": 71,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     6
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     6,
+     4
+    ]
+   ],
+   "history_id": "161ee3a3bcaca3a1b3cd51ffc80c03301a3761d8d3b07e9f172171066ba60178",
+   "position_id": "f6d05bf06f668dedda12d7faedc8761c6c9884d738e0fe3e362e523b7d0e1bfe",
+   "class_id": "91d5a35d0617e59b902d7424ea5ba93cf67b800247b29426f63711ba0ee00108"
+  },
+  {
+   "index": 72,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     5,
+     9
+    ],
+    [
+     6,
+     9
+    ],
+    [
+     8,
+     6
+    ],
+    [
+     7,
+     9
+    ]
+   ],
+   "history_id": "9090741d5d47fdc79c698c968d22c0346c37d882e0d329195b39fc040ac1e975",
+   "position_id": "e03a993adbdab6c088347755b8db5946313f895641e775204698988fb4c74841",
+   "class_id": "03cb853d467fd9de6031d6e883e601468742d4da84ee49f84221bb5321a5d7d2"
+  },
+  {
+   "index": 73,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     5,
+     9
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     10,
+     7
+    ],
+    [
+     9,
+     7
+    ]
+   ],
+   "history_id": "6f8bac3b3c7004e25b60164f9d3e7183cf9f545a418bb0f4671a5766456ce28f",
+   "position_id": "e9cfbb0e5fdd08fd776d17d0c695f337333d761d6f6ce6fb07bf7520036e4540",
+   "class_id": "e5ff8c50219289aafd85f4705b6df8a74d9025f804caa36a9779b145395c750b"
+  },
+  {
+   "index": 74,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     10,
+     7
+    ],
+    [
+     7,
+     8
+    ]
+   ],
+   "history_id": "bfe0ddf59c4d4318d25d211310aaac091c2d43057a8df0586615deb5090cfae9",
+   "position_id": "67e9015eebb7ac99aa9ad03714af3febbf58dcae13f41e28b42b71e42ea917cf",
+   "class_id": "528f4f551a2b8cdae1b6b2df05120cbb89e230860ef73bc829db04377f7d6cff"
+  },
+  {
+   "index": 75,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     9,
+     7
+    ],
+    [
+     7,
+     4
+    ],
+    [
+     7,
+     10
+    ]
+   ],
+   "history_id": "5c7c42a9e427e8df4200b8673dd9df8eb561ed4833bf9efc8d4bd4f9e5cb4b46",
+   "position_id": "cb8e9e8a22789ff9968eac143787cc4d3adf48283f9ae7b334b5dd44c9ae9ba0",
+   "class_id": "5234ed6d0cf4655e49c59a7acfccf6dce5e628ec04d0c0edf74c1f7cca9fa708"
+  },
+  {
+   "index": 76,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     7,
+     9
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     6,
+     4
+    ],
+    [
+     6,
+     10
+    ]
+   ],
+   "history_id": "f4da3f7d796ee4811c6cea3f383f0e349ee1f945041b88436c6d9d321bb07bee",
+   "position_id": "e8e5c7e5b5317553d299a4c002b7c88be96cb2f55ded9a41251ae50a30a40121",
+   "class_id": "1c7a020173f6106de8e4366a9468fcb9db84bdb710195114c7d97d0dbcf9045a"
+  },
+  {
+   "index": 77,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     9,
+     8
+    ],
+    [
+     10,
+     6
+    ],
+    [
+     10,
+     8
+    ]
+   ],
+   "history_id": "aea8dd0659c394fea93195a968cd30f7ce4078fafe55a26a1e47c2edffcb354c",
+   "position_id": "9a0f8b12a00436f7ed0d9945f1baa8923015174a7e4a3536094b64f1e3d1cdce",
+   "class_id": "8c062aa9406c740c453bbb78d39e1021419fcf415ae48e1338c8b5941097c489"
+  },
+  {
+   "index": 78,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     5
+    ],
+    [
+     9,
+     5
+    ],
+    [
+     6,
+     5
+    ],
+    [
+     4,
+     6
+    ]
+   ],
+   "history_id": "517b8e86d9c0a752882cf62f496a2ea9def4ed5279da415de3f8c3488faf2505",
+   "position_id": "1f385fe59d99eda27b9a4a0ca9b4dada4a245f852508ea948548c898a84a2312",
+   "class_id": "1f385fe59d99eda27b9a4a0ca9b4dada4a245f852508ea948548c898a84a2312"
+  },
+  {
+   "index": 79,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     5
+    ],
+    [
+     7,
+     9
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     7,
+     4
+    ]
+   ],
+   "history_id": "e6144a8e65f87814e65d5ea564ce119f6387b9df9e0beab7bd2e0bdf17011dea",
+   "position_id": "d2434e8dc01004e0bd221ec5755d5962fee40aecaad15fd49cedfada7024c9b1",
+   "class_id": "fb6f8bd489f11406237bd81f1311ef085359a7a5cda9c4e2c32290985fa9bd0f"
+  },
+  {
+   "index": 80,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     5,
+     6
+    ],
+    [
+     9,
+     6
+    ],
+    [
+     10,
+     6
+    ],
+    [
+     9,
+     4
+    ]
+   ],
+   "history_id": "f14230ecf61cb6c121e6e423c2e9b19c0967f958bb2b36411cfd41790018646f",
+   "position_id": "bf824f7f966266726c6d58c5494b1f80c5155f06f3f26cd84dda5dfefcc5784e",
+   "class_id": "3c145dcfe3612c484538288bdc98c74ac55b6d2e3abc61a48881789a39b766a8"
+  },
+  {
+   "index": 81,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     8,
+     9
+    ],
+    [
+     8,
+     6
+    ],
+    [
+     8,
+     8
+    ]
+   ],
+   "history_id": "e4504e8cb4b93fce1ac5ffa798384b17ca2d8e4f31c860ad9249a8f8ff459623",
+   "position_id": "ec6ce53e81df8bdc667c0e465a418562e95c6c9d3806966f1220bfa24addedbc",
+   "class_id": "a9c5a34990b0e4c6cedcd1b80bc0a8331eb2e24f3b9521f6dada45c3222df766"
+  },
+  {
+   "index": 82,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     6
+    ],
+    [
+     8,
+     9
+    ],
+    [
+     4,
+     6
+    ],
+    [
+     10,
+     8
+    ]
+   ],
+   "history_id": "efa4a07db98a70114fcffd6a5fead36356d46812636063f34928dbb594f15989",
+   "position_id": "111d7efc4253c1b8529577d28955ecd9acc5524823d3d42992dbc5885f4b31d7",
+   "class_id": "d7bc98baaabbe792d76b42820b0074cd8ce7f548f670dde694d596329a00d6c8"
+  },
+  {
+   "index": 83,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     9,
+     8
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     9,
+     7
+    ]
+   ],
+   "history_id": "e65ffb260b9875399934d63b9d0103bb706cf7bb55ab786065af8f738e464836",
+   "position_id": "8a860d8c04af4bf1633aafd5443209a7678c324888e7e9e6a0ddc367b07ebeb3",
+   "class_id": "f7962554e327ad39beb005b7541ec5d9b350ee56b098466e2bf2679cd91e5cdd"
+  },
+  {
+   "index": 84,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     5,
+     9
+    ],
+    [
+     4,
+     8
+    ],
+    [
+     10,
+     8
+    ]
+   ],
+   "history_id": "d17e21a4a6e5228a944af83e51fcae64cf08e76f99d218a76135848bd6592916",
+   "position_id": "c352b7b2095f26afc10c42e309027c0896971620beead82b1a223393fea82bc6",
+   "class_id": "00be3b80994a02bb5106a3f701a8f1529992948786e4ec0205a8b764e1e0ad5b"
+  },
+  {
+   "index": 85,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     9
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     10,
+     6
+    ],
+    [
+     6,
+     4
+    ]
+   ],
+   "history_id": "f6663d1d4abe4e744f332ea0da1874777db1204f76d5b4572b05dc172bed3aab",
+   "position_id": "ad74c63f91b6035dd0d3e1613ab53225901d8d46cb3fd881b9cf0ea0b9fc8e7d",
+   "class_id": "0d53c3bb9762a21d1866844f3da680a47bb2b24978224bc11ff5cda1455a9282"
+  },
+  {
+   "index": 86,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     10,
+     7
+    ],
+    [
+     7,
+     6
+    ]
+   ],
+   "history_id": "898b3730fab3420170eaad8555a47fe17bf19992e6a144f460e2463bdb190783",
+   "position_id": "450c0d7ad01cc76193962479504d172949c4ebbd80ec16414c9d65db58c85a05",
+   "class_id": "450c0d7ad01cc76193962479504d172949c4ebbd80ec16414c9d65db58c85a05"
+  },
+  {
+   "index": 87,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     7,
+     9
+    ],
+    [
+     9,
+     7
+    ],
+    [
+     4,
+     5
+    ],
+    [
+     4,
+     6
+    ]
+   ],
+   "history_id": "32f200b6ad894714eac8c9a49a650a39aa0f5d3275b4561d5f185ad9610e9702",
+   "position_id": "bd93d30d4201676f91499ee322430c9eae9df5ab27aad582243d156f87ade5e6",
+   "class_id": "bd93d30d4201676f91499ee322430c9eae9df5ab27aad582243d156f87ade5e6"
+  },
+  {
+   "index": 88,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     7,
+     9
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     9,
+     4
+    ],
+    [
+     8,
+     8
+    ]
+   ],
+   "history_id": "4260f41b72e446adbc4e43498edd3ed2bc8ea7cc2d6aa11e5cc7329c0ed6800f",
+   "position_id": "f366b69ff77835652afe7213cbdc512cf6501587a7eb8e4cc1edaed20cb20c8d",
+   "class_id": "96ab168d908a0b2701ac03a2688e147f8759451bf7160bc3f075164895e12a85"
+  },
+  {
+   "index": 89,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     5
+    ],
+    [
+     8,
+     5
+    ],
+    [
+     6,
+     4
+    ],
+    [
+     7,
+     8
+    ]
+   ],
+   "history_id": "d671a5b38cff5fad497044599d3508575aba24bda292cd93a658a174030cf364",
+   "position_id": "c73d747023bb8ba6f17b7c1b2aec7043c9a2a59a50d47842f374c33e81eca964",
+   "class_id": "63d6862b950df656bb5d83588a892233728bb92e25c4a0ee8b86183ba9e798d8"
+  },
+  {
+   "index": 90,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     7
+    ],
+    [
+     6,
+     5
+    ],
+    [
+     5,
+     4
+    ],
+    [
+     4,
+     9
+    ]
+   ],
+   "history_id": "04aba8187bfc33a3eb356740594adc29c26d881ac8b748e598344b80b8e80e87",
+   "position_id": "a0d4e5b247a3da3df7b8cfd1fae39e991fde2f82d121a3c45257758caa2d6179",
+   "class_id": "f8b1a341e5efb232742e6e202a9c40c997a1678eb741b08d2362b1dbf9a744a5"
+  },
+  {
+   "index": 91,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     4,
+     9
+    ],
+    [
+     9,
+     8
+    ]
+   ],
+   "history_id": "a751cc04e0b6ea6b2047e49db752640dc045b643276a418ffdcbfe2bff221f19",
+   "position_id": "a983ba67ecd4f97c120a60025666a9b769eda4e6ac27a9cc63ded2c591f4bd4b",
+   "class_id": "771c9a29d6df1ed6b43094a867f77dc1d923ba34669864d172cb8a7c508d2aa9"
+  },
+  {
+   "index": 92,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     5
+    ],
+    [
+     6,
+     9
+    ],
+    [
+     8,
+     9
+    ],
+    [
+     10,
+     10
+    ]
+   ],
+   "history_id": "7a80116c4dbfbc8150e19b769cac9c51a9724bec675509d75d729d6e2c3bf389",
+   "position_id": "0e6d85e8c4bb5e75c79b6dbc3606bb78f61f220991ffa1efea9e5feda987e845",
+   "class_id": "af15596cc6f945555451bc3a14e45ea5102c886fe46e8c5d745aa79db5926c1b"
+  },
+  {
+   "index": 93,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     4,
+     5
+    ],
+    [
+     8,
+     7
+    ]
+   ],
+   "history_id": "4d8db8c196149cb3422e11e5107a0e3756d6ef139b38135321f21c6a5fded403",
+   "position_id": "2a9dc17bf3bd349ebe431203b9df6e4d03896c63692f4977096393153e5eb1b6",
+   "class_id": "2a9dc17bf3bd349ebe431203b9df6e4d03896c63692f4977096393153e5eb1b6"
+  },
+  {
+   "index": 94,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     9
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     9,
+     5
+    ],
+    [
+     4,
+     8
+    ]
+   ],
+   "history_id": "8c0801a3fc075773c2c56e7043ded173bdc675e6db3f533a191898d357092959",
+   "position_id": "47aa28657a30896536eaddd559ecd70700e46746ebbe6d6d45b3d1ba3efc1e2c",
+   "class_id": "f6b293f49c592bde3fe9e2ed770694d66918e9542f25d75ec042ae3e7a9f88d3"
+  },
+  {
+   "index": 95,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     9,
+     5
+    ],
+    [
+     10,
+     9
+    ]
+   ],
+   "history_id": "278c19fc0f717a424e4043fc4b37cd7193d437d5b8ce4c4e65f94f7834c2f4df",
+   "position_id": "2e81b72895ebe21e0ccf376113bfd5326768c8cc548ed65878366327765b2b95",
+   "class_id": "27ac00cf57914f38af8b1050cb794d50f5c646c5c8eeaddc33263e4e35ba2d32"
+  },
+  {
+   "index": 96,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     7
+    ],
+    [
+     9,
+     9
+    ],
+    [
+     9,
+     4
+    ],
+    [
+     4,
+     10
+    ]
+   ],
+   "history_id": "9c09237d6bc2987711377695c6b53193adf5635c0bf15afff4ee63fd0cf380f9",
+   "position_id": "d2ac97b5cede74e1b6d591bb7eb441cbf82ff0096728184aa795b72b2a93f387",
+   "class_id": "04ab920d65912d0973b8f30f5dfcd7f4b707aa4774e4c150723bea2b60cccc67"
+  },
+  {
+   "index": 97,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     5,
+     9
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     7,
+     4
+    ],
+    [
+     7,
+     5
+    ]
+   ],
+   "history_id": "f2885556ef53e177e87f6a342fbc6b9b3222c89a93a2fff529bafe112a41f941",
+   "position_id": "85331eb277ac79f23b3071597ef6b7f3e34d0ca1e83cdde61fc6c1e16858cbab",
+   "class_id": "e44abdc76b04b8003a92bfb726749ab2e8c07c2381a33eac6dce96805285f54f"
+  },
+  {
+   "index": 98,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     8,
+     6
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     6,
+     7
+    ]
+   ],
+   "history_id": "d3452a04744f851c4e95c48e1cfae21d11ecbd75a3bf0f012ab7ad45d39c8b11",
+   "position_id": "02e2c6a11265a0d60f8160fd07a40ed48eea0c86b6a06595d1a3e874dc4f21b4",
+   "class_id": "e2c8eb2029c49f72bed06648b3ffd23544f5f391472db92fa33d2497df257f93"
+  },
+  {
+   "index": 99,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     5
+    ],
+    [
+     8,
+     7
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     6,
+     5
+    ]
+   ],
+   "history_id": "4bdadaff112f6b1b3270cdcb47ee103e233f57a62171ad9eca261158d04b3d21",
+   "position_id": "d43b13cc8801bdc50105bc48214cdad520f9187fcf088011970036bc20f98b2d",
+   "class_id": "4c2911138a5946911975053df82eb6b839cf06191f46406650a0e4abd41b5b3b"
+  },
+  {
+   "index": 100,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     6
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     6,
+     9
+    ],
+    [
+     10,
+     7
+    ]
+   ],
+   "history_id": "9265b459ff78da418a1c20ac055d5d9f3dccc3eb904d7b79173910d487265945",
+   "position_id": "c90b3556b6b32aef6fc3f3d8a4e869b8a3a9d5f9f4523ed000e7fdf6b1a157de",
+   "class_id": "77edce86d50f869835a84159bf2b4775cd45eb6ef3ae4940a46f11544ff4dac7"
+  },
+  {
+   "index": 101,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     8,
+     5
+    ],
+    [
+     10,
+     10
+    ],
+    [
+     6,
+     7
+    ]
+   ],
+   "history_id": "309001f7208add106eba2781abb4b52cb88b496f0afa4b502ef5fc50e28542cc",
+   "position_id": "48ca3f2421139d938d551f1a46dec283cf75605f9066c2eaea9ed77e2473b652",
+   "class_id": "3451d1c0b683515ad87c4cd30aba330bb94671682d38f32c86d5abe041b92acf"
+  },
+  {
+   "index": 102,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     5
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     6,
+     9
+    ]
+   ],
+   "history_id": "0711c59c7b6415219eb1bcac23d794f2fed631a321501a738924863f18c3f0b7",
+   "position_id": "fef013bd4434261d074319594b841f06fb277997f78094446d547199805482db",
+   "class_id": "23715a9f6ef31636606f6b40f787c4a2d8ea86baedc5e827c16c946f58658f9a"
+  },
+  {
+   "index": 103,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     10,
+     9
+    ],
+    [
+     6,
+     5
+    ]
+   ],
+   "history_id": "599a5e41595806deed3622ff5c5339b073234301571e797d4c256d229a707299",
+   "position_id": "6790566769ce8b55966202917606f915b3db6f7aa9d5fde3d8bca75b1864f763",
+   "class_id": "cfd9f665e26b3abf33dd1d7795d69e15ccda964b820b2bd918e7a0550b178f69"
+  },
+  {
+   "index": 104,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     5,
+     9
+    ],
+    [
+     6,
+     9
+    ],
+    [
+     7,
+     4
+    ]
+   ],
+   "history_id": "b034223225afb76c3329330b4ff68743c70fb8dfed14a08e5ffabbaaae2826f9",
+   "position_id": "4b4e2590f33421d85f5c50bafd09402f70bd81a1617b74ecf41b6b8c1683e5c1",
+   "class_id": "d331628bb61a411ccc35eb9d9819ff953b6b86b043d32d787adb2ba9474cfcd8"
+  },
+  {
+   "index": 105,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     9,
+     6
+    ],
+    [
+     7,
+     4
+    ],
+    [
+     6,
+     7
+    ]
+   ],
+   "history_id": "c92626483e77a73c4d3fa1a3012a935b1f56775d68da9d7f4c7a2abd3a581c11",
+   "position_id": "4ad1611b7bfcdd7d9d77824f4225bf393fd85028398f9a3ab37df2d34cf1726c",
+   "class_id": "d7631c6b6cf4577d37c0dcd631d7b0bd0a70a787dbb524ed82361b445922ab33"
+  },
+  {
+   "index": 106,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     6,
+     9
+    ],
+    [
+     10,
+     6
+    ],
+    [
+     4,
+     10
+    ]
+   ],
+   "history_id": "ea9cde14c96fe7002e32764dd0d6719f2677d107d0a2c52760fc6370293bccdd",
+   "position_id": "17ba2c09b37ba2c77223f711aa41330f3d678f899be5fb32724b4aaec792cc0f",
+   "class_id": "5851bad44d1e30b8aee4b980cd965de87f80f43787e079552cdd86de33dd063f"
+  },
+  {
+   "index": 107,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     5,
+     6
+    ],
+    [
+     8,
+     6
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     7,
+     6
+    ]
+   ],
+   "history_id": "39759f7ba74085a29681995a884f3300379550d7ae58b103bb0461a217a8deb9",
+   "position_id": "39485221842877a40f35a463d4276995396d2cf5c98ef1d9568cb76653a02bee",
+   "class_id": "75ad6c51317905c47951d858a9dc11e5cd3d1e6b1f6db0b7de7ed09e27f813e4"
+  },
+  {
+   "index": 108,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     9
+    ],
+    [
+     9,
+     6
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     5,
+     6
+    ]
+   ],
+   "history_id": "bf14f88e5cba220664e9b949b2469494defa7110b192ea5336e6c4a1252df564",
+   "position_id": "f3627d3f6dcb178e434da4aa5be15daffa76a7956162c4bccc0b2809de4489df",
+   "class_id": "f3627d3f6dcb178e434da4aa5be15daffa76a7956162c4bccc0b2809de4489df"
+  },
+  {
+   "index": 109,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     5,
+     9
+    ],
+    [
+     9,
+     9
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     7,
+     4
+    ]
+   ],
+   "history_id": "d16180fbdb77ec010953924784cedd8ad88d8c023e965c21430ed5fa600d41be",
+   "position_id": "cec962a665f02b4ab656ae776d191ab5dbaed2af1ce5b52a547aec4e482d06da",
+   "class_id": "a21f84822ea2866209e5104cc555dfa97d16145bc13a5c8acb242b14cbebb95d"
+  },
+  {
+   "index": 110,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     5,
+     4
+    ],
+    [
+     4,
+     7
+    ]
+   ],
+   "history_id": "c564a0abcab083e80673f88c3f304501acf233a338de93263bd16f3eabfc924e",
+   "position_id": "ab6d54b5218032607a1d321a8bcc1e41816a5bd84b5fcfc3a74f5c59d8ae38b8",
+   "class_id": "3fefe3672b71299df8d6822214edc66bf53841aa9fd005150c4041b5aeb8e778"
+  },
+  {
+   "index": 111,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     8
+    ],
+    [
+     8,
+     9
+    ],
+    [
+     9,
+     5
+    ],
+    [
+     8,
+     8
+    ]
+   ],
+   "history_id": "834c3e09b7594d18fbaa59718af91403efa6aa178c3347a2fc38ab3dd94c9e0e",
+   "position_id": "bfa31237ff9ab79a5649f319efd3004f4bf4701ea8650d29494bbf94c2385eac",
+   "class_id": "6e31b66f308ffc200cce4bcb88f9a741aaae3e20ef6d6d9df7c28e2e3f75aeab"
+  },
+  {
+   "index": 112,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     9
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     8,
+     7
+    ],
+    [
+     10,
+     6
+    ]
+   ],
+   "history_id": "6e4e64b04242c9e6c998ebb8c8daf8b00837bb534fa757839925d8d89171500f",
+   "position_id": "f9c1086719ba53e8a842c23a6a8a2d4fabef7a444ba4c00bbb159469bfa78bd7",
+   "class_id": "a27da27849cf62c3ebab689f55e1eb671d03a8600015316e1174536f4f1e4660"
+  },
+  {
+   "index": 113,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     7
+    ],
+    [
+     7,
+     9
+    ],
+    [
+     6,
+     4
+    ],
+    [
+     5,
+     7
+    ]
+   ],
+   "history_id": "af1ed7fd2b666f303947c1ae4323d6dcd7edbe0735c5a6c0ab3f2ecd994f6c06",
+   "position_id": "654ecb1f87a59c63cffe8e8eb1868e6b3e27a9ef642c1566282a729ded308a66",
+   "class_id": "e3b691b4c12c158cadf4b40b8466e75f0a86757e4d027827db4b720756ede8db"
+  },
+  {
+   "index": 114,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     9
+    ],
+    [
+     9,
+     7
+    ],
+    [
+     10,
+     6
+    ],
+    [
+     4,
+     5
+    ]
+   ],
+   "history_id": "4b969ced97c6a8fecdde1ef079787276da8be02b713dd6a9b60925c52ac66676",
+   "position_id": "8430656fe67dab8b6aab48f87d9647ea7a74525ef2a72a31c5e0e4f1ab3b772e",
+   "class_id": "8430656fe67dab8b6aab48f87d9647ea7a74525ef2a72a31c5e0e4f1ab3b772e"
+  },
+  {
+   "index": 115,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     8
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     4,
+     7
+    ],
+    [
+     9,
+     7
+    ]
+   ],
+   "history_id": "0de88058c2706ee0b6d50c7cd55730f4272d9d2a128afef6314c4d1eec0e9380",
+   "position_id": "d20c6a047c4450805c46b7df4d31d411cf530cbd7678f1ddaed674ea23a711cb",
+   "class_id": "bdc722cda409a2b61e0ae4f4eb9b87b013137a432a4c40a3c12e0e76e4bc5427"
+  },
+  {
+   "index": 116,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     5
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     5,
+     4
+    ],
+    [
+     6,
+     7
+    ]
+   ],
+   "history_id": "dcf39953a2849a33dfec4b0bbad0772cbfea0b982e72928e6c4d3af13b3b2144",
+   "position_id": "fd711824d628eeb642564d7f1da7ac8f80da1c68a8e78ddb9a5f0cff96b1a4c1",
+   "class_id": "3d435b020a4ff1ed18c052a8eb51ee0609f05ca182a91c08cd4403c82894ccc4"
+  },
+  {
+   "index": 117,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     5
+    ],
+    [
+     9,
+     5
+    ],
+    [
+     4,
+     7
+    ],
+    [
+     4,
+     6
+    ]
+   ],
+   "history_id": "8e58e609b7a14f45e44864689acaaa98610dfeabe06f79e857ec498da7388b67",
+   "position_id": "9db4895dac0fde42f50b8d7f2232a542834ec4eb45aeabbdc463c15098a9c289",
+   "class_id": "9db4895dac0fde42f50b8d7f2232a542834ec4eb45aeabbdc463c15098a9c289"
+  },
+  {
+   "index": 118,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     5
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     10,
+     5
+    ],
+    [
+     4,
+     5
+    ]
+   ],
+   "history_id": "65dc91652f8f14b5fdb98fc13cbed21681dc3ad17f233769b52036681b8aa056",
+   "position_id": "289e87e4989c9fe9a8f7cdaa8ab3ae4928a91b9668edbc63dac94393baaf21f3",
+   "class_id": "289e87e4989c9fe9a8f7cdaa8ab3ae4928a91b9668edbc63dac94393baaf21f3"
+  },
+  {
+   "index": 119,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     5,
+     9
+    ],
+    [
+     9,
+     4
+    ],
+    [
+     5,
+     8
+    ]
+   ],
+   "history_id": "386b522a4f2510a22daa267fc39f2ec110629ebc0d37d8b1ce9de10df7bf86de",
+   "position_id": "a26e4d5e4040e682df8f59b8a61fbdbd591fdb4025187bda858fc5b3aecb19b2",
+   "class_id": "91edfefdcadd8bea5a97e7b271d9a1261d50040599babc2178d1e52f5e3d319b"
+  },
+  {
+   "index": 120,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     8
+    ],
+    [
+     9,
+     5
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     5,
+     6
+    ]
+   ],
+   "history_id": "cfc2bd35a2f6842829ca16bca3a5fa4af3cf40461878adaaebffe6fb8a259d11",
+   "position_id": "4e891dedd5160767db6057d3331f8c548bec95df25abfcd0d37f61cb87943d08",
+   "class_id": "51e8f67a061d3f9d35015dc2799166a28ae95fd3d2a09b8905422389dfbdfc63"
+  },
+  {
+   "index": 121,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     5,
+     6
+    ],
+    [
+     8,
+     6
+    ],
+    [
+     5,
+     9
+    ],
+    [
+     9,
+     8
+    ]
+   ],
+   "history_id": "bcbbda44c30941472480368ff96512f68ca11b4d5606ffbf70b1870014c70599",
+   "position_id": "0928b78594dd77e545c09a6071b50bdc5fc25f67ad6ccb3792565b4fe403498f",
+   "class_id": "231ee734eaa058586b0799daa0a107f0ff7521f2b5e1b2faf9e6f676ed00700a"
+  },
+  {
+   "index": 122,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     8,
+     5
+    ],
+    [
+     10,
+     7
+    ],
+    [
+     5,
+     10
+    ]
+   ],
+   "history_id": "d774b80864f4953e82b6321d002ee3d3d24d11d8499694b6bcd1d1257f89d3d4",
+   "position_id": "f18f1f4729ac7c68a61ea8cd5e70e11c2f6564f1df2064ea1e76487cfd68a5c4",
+   "class_id": "cc8eaad3825dc83315a323527142ccb1b068d2f557ff93264547efa648bb1241"
+  },
+  {
+   "index": 123,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     9,
+     7
+    ]
+   ],
+   "history_id": "caad8ef99f53d056d9bcf2449a271ff16b6eef0e3b0e094129a0b0b891ad0383",
+   "position_id": "f8ffe590edd69b2a19fbe57d970e5ae77ecd701012b3924ad0aab474e46dd99f",
+   "class_id": "18db217cfdd5f467ad104ae017e72f84dad5cdd920f47b74909cd049bb76791c"
+  },
+  {
+   "index": 124,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     5,
+     6
+    ],
+    [
+     8,
+     9
+    ],
+    [
+     4,
+     8
+    ],
+    [
+     9,
+     8
+    ]
+   ],
+   "history_id": "a4580fbb6998f834aabf8f069a99d0f098f43888cedf85e006f9e04865518fc3",
+   "position_id": "57d0871dd84b97e98e5b1831c8a6ca225032b16eca27f836ec70297dbd0b8452",
+   "class_id": "a1448df4d6f789bcb7b1a0479cf0f7c44cb373a025d70db2028e25bf29caf7a1"
+  },
+  {
+   "index": 125,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     8
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     9,
+     7
+    ],
+    [
+     7,
+     6
+    ]
+   ],
+   "history_id": "73423a2642a33bd8a5f8a195850069c80696f4ead2a16e63962c734acf8a9f3b",
+   "position_id": "b899af104505cfad4378313f2b8f6fccd63bfdd0bdbfe184d73cd3d5ede287bd",
+   "class_id": "b899af104505cfad4378313f2b8f6fccd63bfdd0bdbfe184d73cd3d5ede287bd"
+  },
+  {
+   "index": 126,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     9,
+     6
+    ],
+    [
+     8,
+     6
+    ],
+    [
+     6,
+     10
+    ]
+   ],
+   "history_id": "2152e9249123c8503d14f87a13a58af63744c9288650142a1091909164370f4f",
+   "position_id": "4ee8755193510f140253a81779153430de24c63e9005888ac79d5f0574174b6a",
+   "class_id": "48b6b3690bc7e00d452e699389805996ffb4b84e9b3d5c36a1cda3e5f336e122"
+  },
+  {
+   "index": 127,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     6
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     4,
+     8
+    ],
+    [
+     4,
+     7
+    ]
+   ],
+   "history_id": "37b3514076ee985472c1558a0889a69b0313f4c2fe10d8fc1ad21785e4eb57da",
+   "position_id": "d036b79ad05e7b6c6b6fdc7a7f0d55901ec36417a09dc9b0fc35318cfc29a9cd",
+   "class_id": "d036b79ad05e7b6c6b6fdc7a7f0d55901ec36417a09dc9b0fc35318cfc29a9cd"
+  },
+  {
+   "index": 128,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     6,
+     9
+    ],
+    [
+     8,
+     10
+    ]
+   ],
+   "history_id": "16b93369ca58262e521eb5057050c737f48d9bd6d6a064c94f830412d909e666",
+   "position_id": "af7f3e889fd9a255570019612a125d41842af9d4da278bfbb602a54a6463d062",
+   "class_id": "ac55730030a89203993d2b3f7087364e9a8b88da72a96d25d4521549f430fa2f"
+  },
+  {
+   "index": 129,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     7
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     4,
+     8
+    ],
+    [
+     10,
+     8
+    ]
+   ],
+   "history_id": "d508926494f4048ab361b0775bf2f21b85c5f387f757c656a45b9f10b0c3439e",
+   "position_id": "0ffa9a6aa607d610f6521852928e841fb713bceb336ffe35cce0af7bedaf6467",
+   "class_id": "d6a87333eef68946f142edbb068de968fcc5728e5acb5677f8b450b1be5ed7fb"
+  },
+  {
+   "index": 130,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     4,
+     4
+    ],
+    [
+     9,
+     6
+    ]
+   ],
+   "history_id": "041333982059ecb2130bb39609b354a5ee04bb01935ce9b33bd8cc374605a00e",
+   "position_id": "6a3b00211217da72123e4e584261023ccd7cc584ed934a9ea0f30318fceed0f8",
+   "class_id": "d62e3a33ccd26d6ad68a758b1abaf06bc4a9d497d21aed268f62247dc3efff70"
+  },
+  {
+   "index": 131,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     8
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     10,
+     8
+    ]
+   ],
+   "history_id": "4bff6066365f604ff45a6ae7064641ab4e3d81f0ea543a110487a7f01ec9dfc6",
+   "position_id": "ba48c5d6b9fd8dab281f619f5ad3f248873501c7531a3e8f69754b82a4314d6a",
+   "class_id": "83bc85029b0db3465c5870b1245212a8da96e63090a178783974220f344d667d"
+  },
+  {
+   "index": 132,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     7,
+     9
+    ],
+    [
+     7,
+     10
+    ],
+    [
+     6,
+     5
+    ]
+   ],
+   "history_id": "9d54579fb53dd586322c6d72988d035acf7066662d48b0078bb54e28ae9c7caf",
+   "position_id": "351023d68f3c0233eb6ce2a338a7b0c89098f7bd38b78346857629c464ae1f8c",
+   "class_id": "85730a1a0fdbc99b03fa9e708471e4a1eefc62758d326f49993eaf9c5913d1b8"
+  },
+  {
+   "index": 133,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     5
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     5,
+     4
+    ],
+    [
+     7,
+     6
+    ]
+   ],
+   "history_id": "1af2e860810b738ad419bf9928cda37839ef0f1a3632a3f255fd9098610b9062",
+   "position_id": "3380c6ce145c1f513d3c9dd8124cdbe09ab0fce8f0c00bbd8e02e802d409c3c4",
+   "class_id": "94521f4f3856d410acb0a68c9731b0955dfb76066b556ce6393de572b9e25fcd"
+  },
+  {
+   "index": 134,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     5,
+     6
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     5,
+     9
+    ],
+    [
+     6,
+     4
+    ]
+   ],
+   "history_id": "1dfa1a213f1f5fb3ed501667d8be090275b3b4e5b03219f0bc8f580b7035941b",
+   "position_id": "ba03c1cb42b80621c02e8b99ac2eb644b9c0dd3e3c31aea6b7032328e24c620f",
+   "class_id": "c1631532a9a3a4c4f4946e2079e208ab71b0bc786ca804202821dab13b1cc0f8"
+  },
+  {
+   "index": 135,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     5
+    ],
+    [
+     5,
+     6
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     4,
+     9
+    ]
+   ],
+   "history_id": "b58ee9edfc4a9d3d8506724db4c54043b7f98343f78f0f66f96f3bde2f672d70",
+   "position_id": "e65bdfcd53bb1d52789d78607e228e3560178b5ddfb00bf0d61e5a3e0c5696b3",
+   "class_id": "13b1bbf790c558a89ef80f7d539e739f97dc588f51743466506fe294ec6f938e"
+  },
+  {
+   "index": 136,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     7,
+     9
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     10,
+     7
+    ],
+    [
+     9,
+     6
+    ]
+   ],
+   "history_id": "1d5b1b3a39bf2aa911a0783862f1aec467e1ed0802a454a46379a4858aedf029",
+   "position_id": "742f9bb53feb318af5b0ab141e68b92ec40486ccc3963ac30622851f768f87e7",
+   "class_id": "53f0693963baeb026864723d764a2bcdebacfe267e65b36361f22bd3c58ef86a"
+  },
+  {
+   "index": 137,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     5,
+     9
+    ],
+    [
+     6,
+     9
+    ],
+    [
+     4,
+     8
+    ],
+    [
+     8,
+     7
+    ]
+   ],
+   "history_id": "1bfbf4b3ef1622b4d14d913e108e45539f7bcd616af18aaadcd07b6f1f446bff",
+   "position_id": "caae2c6adb8ff6cf571b9f36f9eb5e3c85746b4a3c6c8a6bff2a5eb2cfb63325",
+   "class_id": "1f072e6126a25323738eeb86f87d41b7af61a390dd1b0f052987a3d6b7f68042"
+  },
+  {
+   "index": 138,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     5
+    ],
+    [
+     5,
+     6
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     8,
+     5
+    ]
+   ],
+   "history_id": "e2f8556a36a54e3c574a0580755a62c5800afc3fd6228809752803d3c284da4a",
+   "position_id": "39376b5d0582abf658bdd0b99d4ff352c39f898816388d9c22400e0bc45a8631",
+   "class_id": "15f1d253917ac34e54058037d03efee4f6fe6e3f0ed6570a9434b0d0109aec44"
+  },
+  {
+   "index": 139,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     5,
+     6
+    ],
+    [
+     7,
+     9
+    ],
+    [
+     7,
+     4
+    ],
+    [
+     10,
+     5
+    ]
+   ],
+   "history_id": "df552ec28cc61a055b92073c8f3205bc787cfec689d781b48f67ee2620d0348a",
+   "position_id": "72ee8341f013526fd785d6564ef0903570b9ecf804f0b4f525462625c2aa6b72",
+   "class_id": "a5edf4887a168e02b07bbeea27cf8667e7fa6dd21e9048c84b19e8718e86ccea"
+  },
+  {
+   "index": 140,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     9
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     5,
+     9
+    ],
+    [
+     10,
+     9
+    ]
+   ],
+   "history_id": "fc66355c25f6af95e87db702b247b244b40ad9a7d299293487c0c476e3d4d173",
+   "position_id": "76604c093c0c385751386b26591b42b9c87303997181b0087777405909de2b61",
+   "class_id": "54f0004b85d9e57bf4ff3041679d1ce52fef499c63814b6b6e3807faa58e6275"
+  },
+  {
+   "index": 141,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     9,
+     7
+    ],
+    [
+     4,
+     9
+    ],
+    [
+     5,
+     5
+    ]
+   ],
+   "history_id": "59f6b8b76b61e6f5e79f886ea0078acbcf3d5db76b869ddf99b534f6e0aa6139",
+   "position_id": "6dfb9e55f5a31c0e2f37ad08ec2a15b95f1ab29b484f4fa664fdd6b32a0e0534",
+   "class_id": "d9143f4042e3ffffef1a9eade54e84afdd7e242b50b78f6340eaad3d2d586390"
+  },
+  {
+   "index": 142,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     9,
+     6
+    ],
+    [
+     8,
+     4
+    ],
+    [
+     4,
+     5
+    ]
+   ],
+   "history_id": "862323b1cea29e8a7ed8d891603a654d10232ac65d0ce3409ccd96dc076a8c29",
+   "position_id": "ab27007b5859216887b6c088a46ab2c4a31b7ae50aa8d40010f8f9135ce38a54",
+   "class_id": "ab27007b5859216887b6c088a46ab2c4a31b7ae50aa8d40010f8f9135ce38a54"
+  },
+  {
+   "index": 143,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     5,
+     6
+    ],
+    [
+     6,
+     9
+    ],
+    [
+     6,
+     4
+    ]
+   ],
+   "history_id": "1ab42084c471b93c20216105e796770498e732ea7eb76a53e65bfdf25beb1bfb",
+   "position_id": "11adcad3f0ea5634bf2523ac53f7a4e584f251eb972f7d38708641614f2fa4ee",
+   "class_id": "8ff2a434b0a59cba95424e7f009be7b6a39094e18235f82c4080f8de5ba14160"
+  },
+  {
+   "index": 144,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     5,
+     4
+    ],
+    [
+     6,
+     4
+    ]
+   ],
+   "history_id": "d0aff5062eb3b49385445d1da7796c628241014abae130ac1fc0eae29a288849",
+   "position_id": "909e783ef3112f62a708760d2f2d1541ea156ad99734c3f590e447ea138b70e9",
+   "class_id": "4b3e113a1dcfca9dcbcc8e080959dc4502ebfacc7f47f55e891202b92eb893b5"
+  },
+  {
+   "index": 145,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     7
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     8,
+     5
+    ],
+    [
+     4,
+     8
+    ]
+   ],
+   "history_id": "5d4f71428b2a2c335800480c0133eb74fb14315bc2c6dcc062e275ac89f455ac",
+   "position_id": "bf8dcfffe91ace3ad32e70f3e21962a8e47d9e4e76570231d41a72e3a7782ec3",
+   "class_id": "eeccae0ba4cfd70ed27b8c0be86cdcd39e04b5bb28c149730157fd9e15496342"
+  },
+  {
+   "index": 146,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     7
+    ],
+    [
+     9,
+     8
+    ],
+    [
+     6,
+     4
+    ],
+    [
+     7,
+     6
+    ]
+   ],
+   "history_id": "60f68fcab5809ddbe52dc37eb5958d87af456ca1310ba6db3e07f0ad99dc59ec",
+   "position_id": "24f1337c88cb7dfd4194c3221130513f8654a61c268daf62e5cea1951c763565",
+   "class_id": "fb64df4c3f004612abeeeba170f4d1edb776293eb5439055b321973986a2f11c"
+  },
+  {
+   "index": 147,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     6,
+     5
+    ],
+    [
+     8,
+     7
+    ],
+    [
+     4,
+     8
+    ]
+   ],
+   "history_id": "982f016bb8b45f99f16564c2ab8f42618a9355ec54321bf9eb34b8b7c7b508f2",
+   "position_id": "1ebe493fca4d90a0e11086348fa8e1dd36b46d09a7d3f03eace6f94d85a507bd",
+   "class_id": "b709f0b0cadf8012a2d6095a509f18f104eb0a52dd9a527f6fa4476e50ab56da"
+  },
+  {
+   "index": 148,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     5,
+     9
+    ],
+    [
+     6,
+     5
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     7,
+     4
+    ]
+   ],
+   "history_id": "bac06b8ce5095eb1f47bdc9f2ccf0f222d0ca91592f7ca57266173cac8c9bba2",
+   "position_id": "9d6f79768653e4a5e76b0371ff7e558871e952641655d28cb89c0144797be215",
+   "class_id": "4358d9437983483533d0455cbdef663652f15ecdf487439041510b7254a869e3"
+  },
+  {
+   "index": 149,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     10,
+     4
+    ],
+    [
+     6,
+     10
+    ]
+   ],
+   "history_id": "3bae01a78a9cdf47787fb4e67ed63eaf1ce00ae53445c8d1cc1cbee170d03c59",
+   "position_id": "9a2750ce1091888b3b763e62a9f0980d5c019d19c9388ad98d805c9b826e7b5e",
+   "class_id": "b2e14a5b0acbda55f7e9f6d1efbb126230f1b01da2a45908063c05b7eff9d958"
+  },
+  {
+   "index": 150,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     5,
+     9
+    ],
+    [
+     9,
+     9
+    ],
+    [
+     6,
+     4
+    ]
+   ],
+   "history_id": "88c0f230b7a6162b67fb858972e304af5b6cf095b135216256549d2014bfbd6d",
+   "position_id": "b05750ed63d25413b08c95a42d82e5778a1e838acc39b27391910ee9f169edd5",
+   "class_id": "105572356a86fcfbead1edffce7a5148ef14b261326f44cc1330dde15cc0877b"
+  },
+  {
+   "index": 151,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     9
+    ],
+    [
+     6,
+     5
+    ],
+    [
+     10,
+     10
+    ],
+    [
+     4,
+     4
+    ]
+   ],
+   "history_id": "2553dd00f2e5887f448f235a0849410e4819f58f988b19ebfa59cb45caf1c55e",
+   "position_id": "1d05b5f1b157bf73256927c666fd447c7fd592987947bcd12e46ba074b310be4",
+   "class_id": "b533c795de5b1a8065459bd4de6ae00d87a5a232c236530156b75e2661c4306e"
+  },
+  {
+   "index": 152,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     5
+    ],
+    [
+     9,
+     9
+    ],
+    [
+     9,
+     6
+    ],
+    [
+     4,
+     5
+    ]
+   ],
+   "history_id": "65b820b4430e41755cfbe06b3703c09f0146d939dce154259dc4c7d3bcd32f23",
+   "position_id": "67b4d7ff624e126cb56aaad040ed42aeb620df91a6d9d4798f653523eee9b637",
+   "class_id": "67b4d7ff624e126cb56aaad040ed42aeb620df91a6d9d4798f653523eee9b637"
+  },
+  {
+   "index": 153,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     9,
+     6
+    ],
+    [
+     8,
+     5
+    ],
+    [
+     4,
+     9
+    ]
+   ],
+   "history_id": "780524f11cd1fd1a3fd19c9b07e59baccde1f923677a307f3a594f90733ec9c2",
+   "position_id": "1bc27e1d00a180ecf32cbb8d5cfe1a5dbb0ec701fed09a07de8e111fc4f6450b",
+   "class_id": "b3f54fb6063cd15790e55738a7c98cdf9d4984018c4bc5b47ec7df3ad24d7bb7"
+  },
+  {
+   "index": 154,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     8,
+     5
+    ],
+    [
+     6,
+     5
+    ]
+   ],
+   "history_id": "41b1cec7b631088b0df3e7fdd99ba17b87d30d090571f244014aa6faadfea09b",
+   "position_id": "28e4da9163cda3c8fd2f8b73cc0412694abb798388d88770ed30e42c26670ba0",
+   "class_id": "df6cfc71a6a9a3863a12ee1dd5e0a00ab80b000cd15034157a5b101b2784be29"
+  },
+  {
+   "index": 155,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     6
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     4,
+     10
+    ],
+    [
+     4,
+     8
+    ]
+   ],
+   "history_id": "ba10e23e9d68c109509fa97aabeefa5830fbbbd52be89c17aef2ca80ea4229c4",
+   "position_id": "cc3912549bef2f64ac55fcba997341bca5780f86eabd212a32822bbacf89e1c1",
+   "class_id": "f4ae98db31baa1dfe4433a7f8ebed084555d1dfd0f363f2017d99c8a1257c0f6"
+  },
+  {
+   "index": 156,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     8,
+     5
+    ],
+    [
+     7,
+     9
+    ],
+    [
+     4,
+     6
+    ]
+   ],
+   "history_id": "47533947f8d8007669d24f8613f0661b6585e5e7d7cdb808d15d842a226f1998",
+   "position_id": "9e8b0b7011979740176e67be169fcfca4ec354c1b649a005a0b4fd069f25f163",
+   "class_id": "9e8b0b7011979740176e67be169fcfca4ec354c1b649a005a0b4fd069f25f163"
+  },
+  {
+   "index": 157,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     5
+    ],
+    [
+     8,
+     9
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     9,
+     6
+    ]
+   ],
+   "history_id": "771ce437d0f51f971440ab632eb1b8261784449c2a7047fddcd4fd555a1e1f70",
+   "position_id": "c72add6803463c3ef0b0b59fcb71ed27de8790d0185648c30a46393d9d3e8acc",
+   "class_id": "fb305ebbce19642d6cc7b6c6d6935448ab56ce5ca122c9d67b7c72b922ad3e2a"
+  },
+  {
+   "index": 158,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     9
+    ],
+    [
+     5,
+     6
+    ],
+    [
+     9,
+     7
+    ],
+    [
+     9,
+     8
+    ]
+   ],
+   "history_id": "5c6e5805565f5ddd5cb6ac8a5e6e4f865ee5bae12eb48e88919f65c0d48abf25",
+   "position_id": "4f0acfef7f26813fc2d1e93fa55f12a2e9205b9139220f893305ae47cbd43174",
+   "class_id": "4bac5204a78fb8b07b728de9e2a1390cdef1b79ec6e4a233f051c47867c7fe03"
+  },
+  {
+   "index": 159,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     7
+    ],
+    [
+     6,
+     5
+    ],
+    [
+     4,
+     7
+    ],
+    [
+     5,
+     6
+    ]
+   ],
+   "history_id": "ae27c2e64bca12b1876b4ccb300f4105da2cd9cf667b6731008c02a4adee6531",
+   "position_id": "8bbc043eb0ee7846053d138e3887310c1144e4f84d22f2b0ba449cdf9cfcaedb",
+   "class_id": "8bbc043eb0ee7846053d138e3887310c1144e4f84d22f2b0ba449cdf9cfcaedb"
+  },
+  {
+   "index": 160,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     9,
+     9
+    ]
+   ],
+   "history_id": "9b34a359f7b945d8fd23254758ad4571f3f8a8d23707cdeb6d4e4634a0d86f67",
+   "position_id": "c0cae6a119f16057f3d132191d6534306ccff42f465f1b577c7bf28b31471e91",
+   "class_id": "2f65d1c652f190dd05d75fa8a8c0b44ec33c63c46042331d628a5ba80a14c7a9"
+  },
+  {
+   "index": 161,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     5,
+     10
+    ],
+    [
+     5,
+     4
+    ]
+   ],
+   "history_id": "42c45ded179b3aae86ff2b1da4182b2f665dd2bb80850b124d9250fc4cbcd162",
+   "position_id": "52dc447e1b72a554e249e468c0d5a2bff1d7e573050960cb0802e8a44aae3267",
+   "class_id": "03c0c93293766fcc509b9ed1cd45310c5c670b8610891c46cadaedf765459405"
+  },
+  {
+   "index": 162,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     5
+    ],
+    [
+     9,
+     6
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     5,
+     8
+    ]
+   ],
+   "history_id": "6420f9d061702730dee334fc97735854fb03a160a77c81935f41a8a0ccd8e903",
+   "position_id": "05c8bfbb1f74e9a6749565685580d05536b5d13e7905444fa9939e243f5aa4ac",
+   "class_id": "0e5feb970a239d465e27482cadc4ca3f63f7ac80d6b36dd1f61bd31d640a63ec"
+  },
+  {
+   "index": 163,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     7,
+     9
+    ],
+    [
+     8,
+     4
+    ],
+    [
+     6,
+     5
+    ]
+   ],
+   "history_id": "5c82fd1fad011f487cfc4e3ecb0c48277b68920e78cfd702f7653999e31d08a7",
+   "position_id": "b8403f434a09e41df2835a6280455793fc2d16278abcea49bbb82f4ce20af13b",
+   "class_id": "9bb6a4cb8e64e5b8d3a695d69ae0508034c0f50761af4b5bbb8041992c6e39c9"
+  },
+  {
+   "index": 164,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     5
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     6
+    ]
+   ],
+   "history_id": "f9cf57a9a2e69f817a394bce8c259e92d81dbbb11ebaf846295907f8fcb30247",
+   "position_id": "97c20bdb08e480ccdc66b8968f4599aca3260fb0463f2068a1bdf91ff54dc505",
+   "class_id": "fffade46bdb9519f1a685007415052040b0a9dc3a31200a729cae074b7ab4a4f"
+  },
+  {
+   "index": 165,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     6,
+     9
+    ],
+    [
+     8,
+     6
+    ],
+    [
+     4,
+     7
+    ]
+   ],
+   "history_id": "1aabae27fc493086070313231028b0a58c43ced05b22dadb5be3e1958d758bf4",
+   "position_id": "c6deea23e24ac3bbb1b58fc8688cb9be1d4f1610b49eed20e92336f774d31767",
+   "class_id": "e6f3ce991d1470e9221bc2dec7195ca4d827bce35184e3e0a948297c962be3bf"
+  },
+  {
+   "index": 166,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     7,
+     9
+    ],
+    [
+     7,
+     6
+    ]
+   ],
+   "history_id": "834e56f7aaae1e718ba823c356199a7f39d3a331f20bb72a8a68cdb37ba594d2",
+   "position_id": "65b31e6ae970679cd401a1f692dead298351f8370f0e1023e17b2385dc814780",
+   "class_id": "7a91d285b2931c7fcbdf444a7b08b9e1bfc4b2c242fcb9833d55e5b85f04120f"
+  },
+  {
+   "index": 167,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     6
+    ],
+    [
+     5,
+     9
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     6,
+     4
+    ]
+   ],
+   "history_id": "e8da7821dfae9e7379d5627474c0c0488a18f16d0930f4dea68ea83137753086",
+   "position_id": "c4be2f803a67e4a3bd9c5c6a84449e321f1272d7c794160e5677355e7e89479d",
+   "class_id": "a72559be1af0d1bcee7fdb05ad26febf826d8b5ffd845706b24d860934d7b8de"
+  },
+  {
+   "index": 168,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     9,
+     4
+    ],
+    [
+     8,
+     9
+    ]
+   ],
+   "history_id": "1405b843af47317cf962cb359611d281a453da39492f1466b83db38ec4b0c57f",
+   "position_id": "4bdf7f4cce6b538cff0ce802bbf6954d652c21de057654ea0fd9981b6b30d83f",
+   "class_id": "afc29f4e370c4fd3680ff5c8ff40bf88036805f034fc377de089942b6e74fa5e"
+  },
+  {
+   "index": 169,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     6,
+     9
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     8,
+     9
+    ]
+   ],
+   "history_id": "a02a7b5dc66b0ce1731ebfd28aae03022fc2dd197d51c3001a448fe81f881955",
+   "position_id": "9a7c174da36aef8903cc42c46ed656f03522fc84affc7925b09b2f5e9d14fdad",
+   "class_id": "0e73b7d5149232f79abb3101bf9e09ed35b38fd0fbcac931c80a6fdf686f07f2"
+  },
+  {
+   "index": 170,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     5
+    ],
+    [
+     9,
+     5
+    ],
+    [
+     4,
+     4
+    ],
+    [
+     8,
+     8
+    ]
+   ],
+   "history_id": "7b176d4cf3f2425fb86a8c6fe77602b506c97f1638170eb4232f3ba658850bc3",
+   "position_id": "a02d66328a8ce4f9a75daafe42f2ad2c0b0be79003487cb6f41e4983ed607e88",
+   "class_id": "ca809221b9d7434bdf8a56ac670754a866b00f8715cac8dd85014f4feb139e07"
+  },
+  {
+   "index": 171,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     5,
+     6
+    ],
+    [
+     9,
+     9
+    ],
+    [
+     10,
+     7
+    ],
+    [
+     6,
+     8
+    ]
+   ],
+   "history_id": "4838ee370c458b7f7ce41f5e8f2c043baf0b5ae005fbb2d52937aec711ddc7cc",
+   "position_id": "334bdb14ff99fdd981eab8c465b604130ed130d9d3479582e12eb06b834a7fc6",
+   "class_id": "3e8da52f214b9a00f6d809ca2adc7ea206dc5960e263c877693b1587e2fe6d8f"
+  },
+  {
+   "index": 172,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     5,
+     9
+    ],
+    [
+     10,
+     4
+    ],
+    [
+     4,
+     4
+    ]
+   ],
+   "history_id": "b0276b7b20b52c3f53448f7630c8f046ca33360df8e5601d0a987abceeb4b66d",
+   "position_id": "27485fce19564f6d30bdda2ccb76ace491dfdf998f99aa5719469c615a342674",
+   "class_id": "27485fce19564f6d30bdda2ccb76ace491dfdf998f99aa5719469c615a342674"
+  },
+  {
+   "index": 173,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     8,
+     5
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     5,
+     8
+    ]
+   ],
+   "history_id": "7d437225817a75124d7b1cccb0d7e6e1002869365bef7f40f7458e894647c0ac",
+   "position_id": "4c5eb6f253847aa43f7ab2a25109b5307f9f663fc4c00916cf7f9f265405306e",
+   "class_id": "de736374ecac6fe54afc9e389715c3885836675837eb39462d30a5c7917f6235"
+  },
+  {
+   "index": 174,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     5
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     6,
+     4
+    ],
+    [
+     10,
+     8
+    ]
+   ],
+   "history_id": "320a6126f4189ff1d091f59cd9aec04455b041e759fb04f038e9ecbb7d908a25",
+   "position_id": "5a356a7e1975d83d41e1ceaab04f80b8755e3f13e1bb56037b0630058b63a9d7",
+   "class_id": "43f44697af1eb6a00fc2b6d276c4fb5ac98853865eefb264a4bf42f378a58936"
+  },
+  {
+   "index": 175,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     9
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     9,
+     5
+    ],
+    [
+     4,
+     5
+    ]
+   ],
+   "history_id": "a0ee99bdad71a0d2dc076831d1dadc021fee08729fd6c5398e81ddbe99b64dc0",
+   "position_id": "20e654bb4242b1ec73bc520d2965e3dc941e6093112bb2a5a9c66cfbda042589",
+   "class_id": "20e654bb4242b1ec73bc520d2965e3dc941e6093112bb2a5a9c66cfbda042589"
+  },
+  {
+   "index": 176,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     7
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     8,
+     9
+    ],
+    [
+     8,
+     10
+    ]
+   ],
+   "history_id": "600db43f9dab9fe645ecaa1415d8591fc7017c25a94daf41849c07911789b9e9",
+   "position_id": "fbfa20993686ad09f0f49d35ab501a6f3bfa756f113d4dc43f1df2a270b1d4ad",
+   "class_id": "cb758383cc959413b2aa20f4d21193c245be406216717965dbfa6c6d5594c092"
+  },
+  {
+   "index": 177,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     7
+    ],
+    [
+     8,
+     5
+    ],
+    [
+     10,
+     6
+    ],
+    [
+     7,
+     5
+    ]
+   ],
+   "history_id": "a1551507de3e73e39db026f92d20db249be595733c0c0a7810022443fb715c48",
+   "position_id": "526b16d39bfbfd095c365813402169a6c99cc97a1f444991b8879aa7d13272da",
+   "class_id": "2367602f4df313eabd690701e86c5e4d2512cd55cd21e0af8c4fc8ebb11fda90"
+  },
+  {
+   "index": 178,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     8,
+     5
+    ],
+    [
+     6,
+     5
+    ],
+    [
+     10,
+     9
+    ]
+   ],
+   "history_id": "0665d255876e51a3295642c0464091a7036be7738df5b3e2a39972006b2b11d6",
+   "position_id": "fc7d88a6d9aafaf7c8cc8a9c03aaa87e5c554df4f3b1ec7dd98e96c21cdf8f74",
+   "class_id": "174ba59011eba439b51a1d2c8f330d5acb4ebe319b3dc54d99eaafdd8d811e7b"
+  },
+  {
+   "index": 179,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     7
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     9,
+     9
+    ],
+    [
+     10,
+     10
+    ]
+   ],
+   "history_id": "77627e3d842ea98c3a03f69ad01404711510515f6446f67368c90dbfccb5af3c",
+   "position_id": "e649d4c05c2ae2277546834cdd1a1cbd81089f461c6c18a504f536c20c1e08ac",
+   "class_id": "cb7b1e0cf1ea43ace778d319e18ced7aee97d07e4f532bb4d1e9e0f566515328"
+  },
+  {
+   "index": 180,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     8,
+     6
+    ],
+    [
+     8,
+     5
+    ],
+    [
+     8,
+     7
+    ]
+   ],
+   "history_id": "fc898e97b7cab3b89c8d823796e4f713fac9860857d316e23a8efc650e1dabd2",
+   "position_id": "5833115fe13b15d8603d195e0c14e3e10dec0a2e2d52fe2bbc38b8ea3011f96e",
+   "class_id": "9f13957eeb4f96e5322f9d098c398951709acbf8ac314e37cdb67094271b59df"
+  },
+  {
+   "index": 181,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     6
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     4,
+     5
+    ],
+    [
+     8,
+     5
+    ]
+   ],
+   "history_id": "230076cf61d4d31bc782f3794435ea3bb57527389ed948280dbb6efed915d1f6",
+   "position_id": "5494f47ebcdeb49cf811dbdc4efe270a236f801ab8e35bf15d4ddf09a7fe5f67",
+   "class_id": "1d3e72422f8cfd957a49045cb081c196a3e98c17818f8114554e6c4b075d46bd"
+  },
+  {
+   "index": 182,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     10,
+     8
+    ],
+    [
+     5,
+     5
+    ]
+   ],
+   "history_id": "1cd2f3ce956e7257aa154f587e3f92ce054b4bfe87ca193a43737cefc4b5c9dd",
+   "position_id": "971d58def7c6e2d0d37c4d14643a8f3c6d251bc281c63e94df54f0f3db7b0ec3",
+   "class_id": "971d58def7c6e2d0d37c4d14643a8f3c6d251bc281c63e94df54f0f3db7b0ec3"
+  },
+  {
+   "index": 183,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     5,
+     6
+    ],
+    [
+     7,
+     8
+    ]
+   ],
+   "history_id": "693123442a71b66a43c9fd0916c58a454bda42d775fce30003f68f65fbd8bc3d",
+   "position_id": "093293156a0162e3813f518e6cdf12de23f1deacdf2faad7909f71fa6c5b49e3",
+   "class_id": "eb7947da216d05923660de66665544e0121ccb800f8aa58e6b57f500e8865138"
+  },
+  {
+   "index": 184,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     9
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     9,
+     5
+    ],
+    [
+     6,
+     10
+    ]
+   ],
+   "history_id": "9aba29ed16b349623cc1fe559ceb9c62f5a5051fd30d5e4ebcfd3b2d7e1a6b22",
+   "position_id": "6c57a2c3707dc6c71d594effc518574140133018b1fa5bbe0580f5aa4621bd06",
+   "class_id": "d3bfedd315f5760779da163d2573dae67991713499e0a100ac143becac285b99"
+  },
+  {
+   "index": 185,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     9,
+     5
+    ],
+    [
+     9,
+     7
+    ],
+    [
+     9,
+     10
+    ]
+   ],
+   "history_id": "f6c098d37b5444ce1ebeb2859f867310864bece902826d86b074c57ddc7941ea",
+   "position_id": "197b61c241ae687028412a50764ca2bb6c2890cd0d47f056a7a285e4c3b1ecd4",
+   "class_id": "9900f742085a7b9cc19f16aeb8b7d9fc82ee9a4e7a612acd5e3f17e224a4f475"
+  },
+  {
+   "index": 186,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     9,
+     5
+    ],
+    [
+     6,
+     4
+    ],
+    [
+     6,
+     5
+    ]
+   ],
+   "history_id": "3b4d8b342de640387d854dded3db66cb66c2d856f742d2f19c7d4bff91487252",
+   "position_id": "99c5c377c5c45495b95d6dad6a7699f7c59a5d2140fcd803376ca74ab37145e2",
+   "class_id": "a4d8e2e3f181db78b87fbd98ffdf30c2b43577bfeeffe9eb64a495e911695ac8"
+  },
+  {
+   "index": 187,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     5,
+     9
+    ],
+    [
+     9,
+     6
+    ],
+    [
+     5,
+     4
+    ],
+    [
+     6,
+     4
+    ]
+   ],
+   "history_id": "26f36d9e8510a2afb38c9e3cc4d556fcb0806d867b2b42d0a6b75f81cc914373",
+   "position_id": "deed099cd3cfbdd0554cec698313bfdbadc4727369def99bbd07fd98403bceb4",
+   "class_id": "27bd8d40e5bc89963f7f2a2b918dbd06e0f42287deb0b9b9fdac9b63785a05f7"
+  },
+  {
+   "index": 188,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     5
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     8,
+     7
+    ],
+    [
+     7,
+     5
+    ]
+   ],
+   "history_id": "e20fbded04677764db033e6ec97490209f71feb7d87fc725acc1fcc17d4b345b",
+   "position_id": "5e3ea5dffa5f97675af6b11eb9e2e0d41a3c75f83768b4761ee9433ae9a3bac6",
+   "class_id": "272683f6e3d97924f0b2a3afe6db344338d77fb91f61d03ea523c7eac99be01e"
+  },
+  {
+   "index": 189,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     7
+    ],
+    [
+     6,
+     5
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     7,
+     5
+    ]
+   ],
+   "history_id": "2ca4d68c4ac6edf5d4bbb786d65443b01305ef5912a7893fb96aad5f412b1e24",
+   "position_id": "ad6bcc6b6c23c0221b254ce55f89aa76b4b53d4bd0203bd4db5d99df2267f866",
+   "class_id": "6d1801349848d7018e3c6bcb08b7c6c04f8a9ad2fb617876d0637af1d2406ebb"
+  },
+  {
+   "index": 190,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     8,
+     6
+    ],
+    [
+     9,
+     10
+    ],
+    [
+     7,
+     10
+    ]
+   ],
+   "history_id": "4a3189caa8613fc8f592a80ac6254648b0810999ec4425704cc6ecf39b1a2872",
+   "position_id": "3727cbc8c57e5a8f7d034c9f0ad91435817f9b090d7ded77bac0ed1b72d90919",
+   "class_id": "6981079abe38b6b759d00d7c979c4fde6e817ceddb9bb1d6600aa7a17b4629be"
+  },
+  {
+   "index": 191,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     9
+    ],
+    [
+     8,
+     5
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     10,
+     8
+    ]
+   ],
+   "history_id": "4d574f191b707aa17f376f1efc5ca4a60981fd49855e6b0e5bf361823691c985",
+   "position_id": "e458f48a78f558f0f75e93393eb2a79f5eb3160bf70dd2468b5c1a0b45fd349c",
+   "class_id": "a27e6c2c0693382fc7843043afa6cc49bfb317a656685caf2b0b9cfdca9d9c1c"
+  },
+  {
+   "index": 192,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     5
+    ],
+    [
+     8,
+     7
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     4,
+     8
+    ]
+   ],
+   "history_id": "6efa0b467e600f71069b056641ec789d400894a1209c8381b19efa8d21a1d104",
+   "position_id": "9e5c66881764ea515d56a5a70a62d22251dbf354b41afe8c4331f9588be6c694",
+   "class_id": "6db45e77f1ee9d8f29b241449b037100bd6b9ce8964a1ef985f841b45e37bfb0"
+  },
+  {
+   "index": 193,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     9,
+     7
+    ],
+    [
+     10,
+     9
+    ],
+    [
+     5,
+     4
+    ]
+   ],
+   "history_id": "412c11999ef87caf4a21a41cb24b3c752188c6d7fb8d23ffe464aebda639110b",
+   "position_id": "7410f9d6e07f7771d105b499c76f2a5ac2d7fc157d1a4ff8bbd4534327aa340a",
+   "class_id": "cd6fc30b571f9bff8417c8666ef51fe04f220c29a5205303972071330d6e6ff6"
+  },
+  {
+   "index": 194,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     7
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     4,
+     9
+    ],
+    [
+     8,
+     8
+    ]
+   ],
+   "history_id": "bafb6a421285a23aceee119ad3a8f64cf2117c30fb8d7ce46f18d17bf600079b",
+   "position_id": "e6fd5bf7c1ea70155468506745ae3b1970c180f8e15f380947bb5c381d2d6385",
+   "class_id": "e6fd5bf7c1ea70155468506745ae3b1970c180f8e15f380947bb5c381d2d6385"
+  },
+  {
+   "index": 195,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     8,
+     6
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     5,
+     6
+    ]
+   ],
+   "history_id": "15ed9643f4f9f7feb1433f7c8f6658612c830bcf5e21624b727f4e0496403997",
+   "position_id": "8e1feea0e446d2234cc38ae9672db312362c3c99dfc3ad8da80b318d70a95d1c",
+   "class_id": "8e1feea0e446d2234cc38ae9672db312362c3c99dfc3ad8da80b318d70a95d1c"
+  },
+  {
+   "index": 196,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     9
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     5,
+     10
+    ],
+    [
+     9,
+     5
+    ]
+   ],
+   "history_id": "6ba96e1f58aa1f89f222de57c16dc52b1ffc493b87fc3cdaa47e05887665a2eb",
+   "position_id": "0754406a008edeec0c54a5eb7bce1708d250c89f406057daddcf23a7ffa0611d",
+   "class_id": "5c43e418ec4938f7dc4a018aa952f4a52ce189bef149fc048b422bc48f5ecec7"
+  },
+  {
+   "index": 197,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     9,
+     7
+    ],
+    [
+     4,
+     10
+    ],
+    [
+     6,
+     6
+    ]
+   ],
+   "history_id": "df68ee33f1f7ab1f02e124f3d343dcf0d85736925f53c368449f565b090e0aa5",
+   "position_id": "98b17bc677e33fcaa60004009c91f3a6373665a8364a3d7a2f734bb105c47497",
+   "class_id": "646abe3f5c3da51ec0ad61215291b2d93074fca52fef294edf8d9b425dbf460a"
+  },
+  {
+   "index": 198,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     10,
+     8
+    ],
+    [
+     7,
+     4
+    ]
+   ],
+   "history_id": "1244bf02a8711f9d18861946dc566382010cead4ad512e5c8467a8ed99494726",
+   "position_id": "d81dab3f655af9bc17055ef0c50da4b122d8b0c1b6157f780aca3ffffe4ac3c5",
+   "class_id": "41882c040d689e27622f11eb9096f515b641665d38448f533025766c6b9ae6ba"
+  },
+  {
+   "index": 199,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     5,
+     9
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     9,
+     7
+    ]
+   ],
+   "history_id": "d8874a093b105d842f7f0cf6fa8d85858242e8401312fe07a10fc58e96e2b9bc",
+   "position_id": "955bcce16119bf75dd9571675707d15e1fea34f910afc2cbe0dd873cfb7b9985",
+   "class_id": "de79dc2e74dfd207732ef4ee4aca058b6f1a4ca5d5494a315220575a217e4714"
+  },
+  {
+   "index": 200,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     6
+    ],
+    [
+     8,
+     7
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     9,
+     10
+    ]
+   ],
+   "history_id": "391494725f63de3d80cdfe7883b149c4ddf67bac30bea6136065dec431e70b0c",
+   "position_id": "7a40f8b410b5f22bed84396dca92911a320f41b311487692ffe0119eecc9e55f",
+   "class_id": "10f8f7e91e65dfe658c19fb323eb23cf5345778c90ebd657e130de2ad4f5527c"
+  },
+  {
+   "index": 201,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     7,
+     9
+    ],
+    [
+     8,
+     7
+    ]
+   ],
+   "history_id": "ee1d0aeee28bddaf0a308d0a5ddb0ad8ef951e43051e00a69549f86c17ec0a7b",
+   "position_id": "65fb0e2118211c87eaf9605d231ba7be38f676e2f4c7ae3b960e0208e148d5a9",
+   "class_id": "757cdb656f0e9e83b2fcc8fe06b66b8a8d4218fbf32ae6be8d5750bd5cec064d"
+  },
+  {
+   "index": 202,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     5,
+     6
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     7,
+     4
+    ],
+    [
+     7,
+     9
+    ]
+   ],
+   "history_id": "cd21a37cfd90e20280fa9117b06ac92ce8198dd945d16a253428b0fefa67118c",
+   "position_id": "e19158669b8c1f80427b2639c964db82a07ec402be963a88f490575ecf30f770",
+   "class_id": "90935e583262653a88354c1719969da5f2ee06e4e8675c99df571b549db4f8e2"
+  },
+  {
+   "index": 203,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     5,
+     6
+    ],
+    [
+     9,
+     4
+    ]
+   ],
+   "history_id": "f8c2b563f4839bacecdcd768702caa285a54627409b0bf43e9af6a91b5efd076",
+   "position_id": "a83e51ea55b7323a02911be340b251cbebc67f42c2ae01a55b4734ba69bde0ee",
+   "class_id": "eb70efbc68afd345a81828cc64efd03e55878327867ce8b04052b2736fe52f78"
+  },
+  {
+   "index": 204,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     6,
+     5
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     4,
+     4
+    ]
+   ],
+   "history_id": "7f9c83c78a0f4bd0e92a6e53b901f28ab035826d6e2105a075907e1c70ef2807",
+   "position_id": "b92ccd89f089ec4ddbed364fe03aa8fa13f5dafe9d0a7df1e1ba88b5aa09343c",
+   "class_id": "ff16a3c21b8a3c94317cf29af0837daf9d498a71e0236ae6d4f068e0a37f7491"
+  },
+  {
+   "index": 205,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     8,
+     7
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     6,
+     5
+    ]
+   ],
+   "history_id": "b7c781960de4c47fe3f9bc6b869fe7e081a1c89ef4ae260b2870dbfc331fc0fd",
+   "position_id": "617cb930fd0f5b4d08e471be00524d7e4aa7e71a15d2dcfac1e3e33910b13e9e",
+   "class_id": "bbffe3d208e0ab2d13d6f2a2c90cc62bd7b1a32b47283420da4f730901f47658"
+  },
+  {
+   "index": 206,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     5,
+     6
+    ],
+    [
+     9,
+     6
+    ],
+    [
+     9,
+     5
+    ],
+    [
+     9,
+     4
+    ]
+   ],
+   "history_id": "ea38bddce29407c4bf735a548e55e0bf4f690bd7fae78c2d786bf189f5c8ab60",
+   "position_id": "f85ec48a7ffbf72420337c579e11d161d6e7ca648c10e7d91251c5ab1d91d9d0",
+   "class_id": "39eab4e10670721c37b16c15c67c5ed161b2d2eb8abe4d032f85233fd3b66fcd"
+  },
+  {
+   "index": 207,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     9
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     4,
+     7
+    ],
+    [
+     7,
+     4
+    ]
+   ],
+   "history_id": "7ab3aa662882e6f57374cd1270c5f55d26cb8ce2af7f14ae6d48a86165787a6d",
+   "position_id": "464137a74310efbc9e12f53ea42bdf3afcfbdb900eb28eae786bae892930d409",
+   "class_id": "de78f8dd083fca2bfaf81e2b239dc7a2449f18c049f07255df95eab789547c95"
+  },
+  {
+   "index": 208,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     8
+    ],
+    [
+     5,
+     9
+    ],
+    [
+     7,
+     10
+    ],
+    [
+     7,
+     9
+    ]
+   ],
+   "history_id": "a1a2847d07b66c3ac35e7654587f436cf3c104bfd2a3ce9f58ae74041337fd43",
+   "position_id": "4b397d56a2f7806e17944a2a3983e9e1c425e9c4cdea8aaf3945c2807710bae5",
+   "class_id": "5de1f0f54f3cf53da52555f06f0e92f66cb76baef39c7e7520ba095848431077"
+  },
+  {
+   "index": 209,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     5,
+     6
+    ],
+    [
+     9,
+     5
+    ],
+    [
+     4,
+     5
+    ],
+    [
+     9,
+     8
+    ]
+   ],
+   "history_id": "84cf14745574d8525b7e489b3a6a598789ce0c60e6b61964910c4579a21646b8",
+   "position_id": "5153fad0e80d193f0cbf90af4c26cf09f777ecd1e8d85070f10c9bdf54565a82",
+   "class_id": "88353018cee4905926818104e1713a8e6a9836e7a12ea5b6c31a5c9c047746ec"
+  },
+  {
+   "index": 210,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     5,
+     9
+    ],
+    [
+     7,
+     9
+    ],
+    [
+     4,
+     7
+    ],
+    [
+     9,
+     8
+    ]
+   ],
+   "history_id": "fb4a1cd868d655d509fffd652cd9a3f0c7cafd29a2d9c7270a72acdaf86aaa56",
+   "position_id": "16ee5f0532f2456a27bfee3dd797bc30259c43ba0a178af2884f5daa4f9ed76f",
+   "class_id": "7702505ab5cbd4dd912c1f5cd8645ebbded664262c0ec3946f0726c3df5ce77e"
+  },
+  {
+   "index": 211,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     6
+    ],
+    [
+     7,
+     9
+    ],
+    [
+     9,
+     9
+    ],
+    [
+     10,
+     6
+    ]
+   ],
+   "history_id": "aa8486abfeadad04929929c7c9ad57bec485289bfe74131e81645acc80d1cda1",
+   "position_id": "07da5afda2fe519507418fd152857c14b3e14c8963c6d7b22f806c4aeb145a17",
+   "class_id": "948de08cd7a88481dea1c31eb6cf603dd49612496da247462a737bb0dec00a78"
+  },
+  {
+   "index": 212,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     9,
+     7
+    ],
+    [
+     10,
+     10
+    ],
+    [
+     5,
+     10
+    ]
+   ],
+   "history_id": "59a8f6af63f06ca0114411ecc7e17927fddd2010631ceddaa0e6b645ce24d38b",
+   "position_id": "7b1c11d7d61762eb5758a106a0de51652203aef15b12cba61a924f7eb9a70b5b",
+   "class_id": "a5c2511280883bc09df3c41b4922032b87cfbff35e90b89fb94217b2fdcae4fa"
+  },
+  {
+   "index": 213,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     8
+    ],
+    [
+     6,
+     5
+    ],
+    [
+     10,
+     6
+    ],
+    [
+     8,
+     7
+    ]
+   ],
+   "history_id": "c4155e49fc3a215855c2897a932f9fe4fe6a850c164eef00075d2d7dadd0cdca",
+   "position_id": "44f6bcc7eabb957ff1c0c1551a9df291b6d1eb6796521c2ce4024bd6921acc88",
+   "class_id": "c0ebbf4978a8b38f1b8f154799a5bd5cb5029beed9e763d7b1afa029daa788f6"
+  },
+  {
+   "index": 214,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     5
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     10,
+     8
+    ],
+    [
+     5,
+     9
+    ]
+   ],
+   "history_id": "2420e999c3013ed7ac3e6a444faa97fa2c0c124e1ba90f2a5a2c2e2a8f32bda5",
+   "position_id": "1d4d252d776925006f5ac9f14b7c7e0c1fd82a460aa8500c6886fd1e72769f35",
+   "class_id": "6e562a19d538fa043eeaafe1f39035af5d5c0b24cc069df7e063f00c7dd97d92"
+  },
+  {
+   "index": 215,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     5
+    ],
+    [
+     8,
+     6
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     9,
+     8
+    ]
+   ],
+   "history_id": "296e1a0515b0153e3bd8eaeea3f58c32c1b6ce30f5c01404b3a04c12d88aa004",
+   "position_id": "832912bf4abf620c5ddbc5ac164e291f0f9b76d40aaf4e32098ed7ef44563370",
+   "class_id": "b62a33387c3f9be7a3e51aef9fc06b80ae8e72db6999fd43359b77a59c3242ee"
+  },
+  {
+   "index": 216,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     5
+    ],
+    [
+     8,
+     9
+    ],
+    [
+     4,
+     10
+    ],
+    [
+     9,
+     8
+    ]
+   ],
+   "history_id": "eb373640e5b2d12faf30500ecd78958ae900635de1595efd820bf73cb108e26c",
+   "position_id": "47b77354a56e33da3759d93c7c944af75a4faf45ff28bd76c4b0c368d42cef06",
+   "class_id": "8251892c2a6c9902c800b3cfcb9e17f9c864cfbdf7101decded15c285aed1345"
+  },
+  {
+   "index": 217,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     7,
+     9
+    ],
+    [
+     8,
+     9
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     8,
+     10
+    ]
+   ],
+   "history_id": "623ce12b3a0dd3f7ff4326ed3178372e08770c65847facc8838d69fd603f9da8",
+   "position_id": "86f2a6995166d4b7932064fe47f769933aca8bc8be644a703f2269a2435250c6",
+   "class_id": "60dcc92141ba3f48406275e2c3d9ee8300dcfe6c17f0dbd06335d29eeb618a97"
+  },
+  {
+   "index": 218,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     5
+    ],
+    [
+     9,
+     9
+    ],
+    [
+     4,
+     8
+    ],
+    [
+     8,
+     6
+    ]
+   ],
+   "history_id": "0ddfa533d7a9cf41cf8ae16b3be668377e27718625e0db1494dec40c31f754f4",
+   "position_id": "4c42fcd050d70484af3fb84c916739272c2779e66ef7f0b6676ca7c4f6b9e693",
+   "class_id": "e48845536c0c899be70e14bd2a2deecf381835001e4a1b8362ddb60ce711b316"
+  },
+  {
+   "index": 219,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     8
+    ],
+    [
+     8,
+     7
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     9,
+     10
+    ]
+   ],
+   "history_id": "694dc1d3f42c7cf80668528fdc79104027e705f188193d09f77a3a0209c33084",
+   "position_id": "1e8f650d3aa1e8aa4a8a38cd50680268c3b5fb0cd6aec3a9226559cc3f426e51",
+   "class_id": "d42c6fb8b5e46e1c4e9a102ae2b931f82f4abc71b284ae71a9497327392c6831"
+  },
+  {
+   "index": 220,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     9,
+     7
+    ],
+    [
+     4,
+     7
+    ],
+    [
+     9,
+     9
+    ]
+   ],
+   "history_id": "9dc547583c6500c166230aadba2d7165ea02be240edb30b4e63b92b162ab222d",
+   "position_id": "d5acf07ac293e154f404227b232c56ff751b212ae6c4739ce0bc4278ed132162",
+   "class_id": "c49453f973b85f6fa7b87f8a50b3c543dbe436f64eabd60625802d0c6ef2989e"
+  },
+  {
+   "index": 221,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     9,
+     5
+    ],
+    [
+     10,
+     9
+    ],
+    [
+     8,
+     4
+    ]
+   ],
+   "history_id": "0e0269195da9d2b433b03a83bd26e1ef4d82251996752fcd77577dd23a056602",
+   "position_id": "997cc8b960613417e6a39f48505942b850fa3ed1de07d7bca5647ecf7b3c64e6",
+   "class_id": "aa7abe376f5950387116b008279c190ba4851ecf0727f547b1438a601d6140c3"
+  },
+  {
+   "index": 222,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     9
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     10,
+     4
+    ],
+    [
+     10,
+     8
+    ]
+   ],
+   "history_id": "89135a7c1f6a759889a6803c8c1540c4b301f6bd7f2d9c919231d101086cf42c",
+   "position_id": "02c2c3861715b0d681d71f147be6ce13a0b4bcfc5f504587676b7b61c4feae3b",
+   "class_id": "cab1e7b28652b51fde531dfcd8b32e79c81eff7fe715b20b924dcce5720b7b19"
+  },
+  {
+   "index": 223,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     7
+    ],
+    [
+     8,
+     5
+    ],
+    [
+     10,
+     8
+    ],
+    [
+     9,
+     8
+    ]
+   ],
+   "history_id": "16430ddc80a9629a3646cd7d44da16c63cf4b0e17258028baf372aecf1aae0a0",
+   "position_id": "ea4e38794833e090b82d86be27c7e8a1e6133b3963545499518a7d8316b09860",
+   "class_id": "8f8234d1ed03fa38b5e2bb19a5bddf0a7ba2dec7788a5015d1e5e3d98ebc7ccb"
+  },
+  {
+   "index": 224,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     8,
+     5
+    ],
+    [
+     4,
+     7
+    ],
+    [
+     9,
+     10
+    ]
+   ],
+   "history_id": "6bcd6d22f4de0c604fec85d899e463ea0e1f8af4536fab8c429f173b840d2f53",
+   "position_id": "d3229d5d4142d1bc0a4dd8cefe12e8ea90b69d568f2c64c357dfc91519c26350",
+   "class_id": "2fca24fc852428f493af0ce52dfa4f9a1c921e379235e13248bc9b495351414d"
+  },
+  {
+   "index": 225,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     9
+    ],
+    [
+     6,
+     5
+    ],
+    [
+     8,
+     4
+    ],
+    [
+     6,
+     7
+    ]
+   ],
+   "history_id": "0f9c0d8ffcd08750fc074f4a09500a43bf26eff9d139fa25b4c02f96f3876c05",
+   "position_id": "e985d9ff49a4f0cabdb787b2491f35a08c191323a9a682e51f60e6a577dc6f2a",
+   "class_id": "d0935cbd3219f996ba2f9eb834627d11fd1581fd43bcff1fbc86753ed98c7470"
+  },
+  {
+   "index": 226,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     7
+    ],
+    [
+     8,
+     5
+    ],
+    [
+     8,
+     4
+    ],
+    [
+     6,
+     6
+    ]
+   ],
+   "history_id": "71d5bf7106c29026162dba2bdc7b3e58cc6063492340387b25beb74bf9285510",
+   "position_id": "4775f973032fcc7fd8ce4ccdca95dafa01392d1711e5af5e1f811b2031563fcc",
+   "class_id": "bcfec474906fc80337d0c46a8239ecca6e53b35142c1432337acb7f1e7bd2a13"
+  },
+  {
+   "index": 227,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     10,
+     4
+    ],
+    [
+     4,
+     4
+    ]
+   ],
+   "history_id": "7a3795f26a5442f205f82afdbcdfd12c45b99eb4c510079f88117a01831b3412",
+   "position_id": "5d182d9d3d779f1eb067c0bc8b252d8e9beeaa6852eb4047c341fab8a6e9988b",
+   "class_id": "b6944b2cae80ddb9c672c78d2212056d5839074dda5470004e0a1401ee8ab353"
+  },
+  {
+   "index": 228,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     9
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     6,
+     4
+    ],
+    [
+     7,
+     4
+    ]
+   ],
+   "history_id": "23e7d565b21d625ae9257f2fdf37d0a4ef13896986a1d46d7daacd67ea20c0d9",
+   "position_id": "7c9f1aa7b9991839b97445ae7d86482f3718f0001abc783691ca5ebf64504b6a",
+   "class_id": "bd5399db513118ae096adcfaa71b65be7eda508efb267a49c658d5cea8ecd6d4"
+  },
+  {
+   "index": 229,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     7,
+     4
+    ],
+    [
+     5,
+     6
+    ]
+   ],
+   "history_id": "c775afe4ee6336a7553e9844c79860b350216e06cd19b5ab93e5659034c2f51d",
+   "position_id": "38faacca128495a88e0149dcbf8486a8e16db72b3d3c363144d450e1066e1022",
+   "class_id": "38faacca128495a88e0149dcbf8486a8e16db72b3d3c363144d450e1066e1022"
+  },
+  {
+   "index": 230,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     8,
+     5
+    ],
+    [
+     9,
+     4
+    ],
+    [
+     4,
+     5
+    ]
+   ],
+   "history_id": "0130a0739ea8c9b12e9f8e604b4428618ee7fa475e1c190e07ebd9603d98de04",
+   "position_id": "2575d17dfd8a93c41609d40c7f4cf02b36e144f36ab0a4f93ded0fed1cc1c3f5",
+   "class_id": "2575d17dfd8a93c41609d40c7f4cf02b36e144f36ab0a4f93ded0fed1cc1c3f5"
+  },
+  {
+   "index": 231,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     9
+    ],
+    [
+     8,
+     5
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     7,
+     10
+    ]
+   ],
+   "history_id": "932e99f7594c6287f481331e37eb12816d6792df0da1cc457efa60ab84a1140f",
+   "position_id": "15d1b170dc1d8b3fd30b789b3c1b2bba51200ddd940aef861777914eb13d4179",
+   "class_id": "565644ab76ddbdd6cf590709369414817a185482d1cb19c104d9daa1a70524fc"
+  },
+  {
+   "index": 232,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     7,
+     9
+    ],
+    [
+     7,
+     4
+    ],
+    [
+     10,
+     5
+    ]
+   ],
+   "history_id": "ae7a2698d15f9bfae1eea1540e363b8a070c1c00e06850e6a63e1a0f9bbb258e",
+   "position_id": "00d31121cf805c172d5ed8e3807a8bcef488495a6dbd9f92a80e05b868f8f91f",
+   "class_id": "4e929adb59d15556ede57f83ffee5f23957159cc5b28cf14b458140871b12ef6"
+  },
+  {
+   "index": 233,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     4,
+     9
+    ],
+    [
+     4,
+     5
+    ]
+   ],
+   "history_id": "684d33e9619ac767bee9eba59113a0289420262d0cb991c2299549ccdb6cb58f",
+   "position_id": "c09dbd9d40403b35af4f4aaeebcd4779babebfef38c4652e6e4a4ad0c0a3ad69",
+   "class_id": "c09dbd9d40403b35af4f4aaeebcd4779babebfef38c4652e6e4a4ad0c0a3ad69"
+  },
+  {
+   "index": 234,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     8,
+     9
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     4,
+     9
+    ]
+   ],
+   "history_id": "044910a738d9c8ab79525aa91efdfd70d125b056a90608c2a0979f69e7499c0d",
+   "position_id": "6893aea513e58981fed09f45b8ad7e2af707d62a9e734cfa4151bc2336e4b49a",
+   "class_id": "b8772662294f7f01ae8ba2f965a9b574341a49c3390be0799e0554b90a5a5dd5"
+  },
+  {
+   "index": 235,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     5
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     10,
+     8
+    ],
+    [
+     6,
+     9
+    ]
+   ],
+   "history_id": "2fd46f946dae2ca71d628f11658ccff7985a53dad015d1cc1b4ff3cc95519bca",
+   "position_id": "c09e6eff74f10089146015ffb5d27c9275fd3efd0e2e962a4ae22f134217f854",
+   "class_id": "0e403c8ee4fbe90961ac61ee876dceffe05acda39a874f543a1575366061be3a"
+  },
+  {
+   "index": 236,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     4,
+     10
+    ],
+    [
+     6,
+     9
+    ]
+   ],
+   "history_id": "414f474fb75fcc3c31db7d1df79e65a4c4fbe906cd99a8239e160c35141eaaaa",
+   "position_id": "a95a1690eb0439c9c05c6347625d05abfe1ca8df346495f8cf6f2af50a0c4a46",
+   "class_id": "a95a1690eb0439c9c05c6347625d05abfe1ca8df346495f8cf6f2af50a0c4a46"
+  },
+  {
+   "index": 237,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     5,
+     9
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     8,
+     9
+    ],
+    [
+     5,
+     8
+    ]
+   ],
+   "history_id": "d08615ad8f5949ffcd9c134760aacc26a4ef8faff52bcba5033e4a7665c8db5f",
+   "position_id": "c73803f59ab07e6a90d49d050b4c4bff8225f11640e0d09daa386350d171a80b",
+   "class_id": "50e6dd8290408ed8525283361bc211d620a63181c07b70e2b5052ef858a15b4c"
+  },
+  {
+   "index": 238,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     7,
+     9
+    ],
+    [
+     8,
+     9
+    ],
+    [
+     4,
+     9
+    ]
+   ],
+   "history_id": "63378c7c5a349885f4d2b9bd682870372727f28a94288e39bbee85085d5c38ff",
+   "position_id": "8992b5e72643561350136670239952e7bbf14bd2b2321b4cc4680cfc25b59d77",
+   "class_id": "cd4dc11afcd5e9171b0afb13e05512227f8f2f26c779f1552c60c344b82af5a5"
+  },
+  {
+   "index": 239,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     6
+    ],
+    [
+     9,
+     5
+    ],
+    [
+     9,
+     8
+    ],
+    [
+     6,
+     5
+    ]
+   ],
+   "history_id": "f389d616b102e288780737d2f53b43c9d11c196869ab7af683e64d21fdb45311",
+   "position_id": "8b487d4bf74953a5adc5e5cc9865dfaa7383791373cd82c2d7604214977eafc8",
+   "class_id": "1b75eade3dd35a120b1e44b34b27522378f8fb2c68097ad6dcfb3beed7078945"
+  },
+  {
+   "index": 240,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     6
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     10,
+     9
+    ],
+    [
+     8,
+     10
+    ]
+   ],
+   "history_id": "a2a7ad8ad3c0a98572ad035ebfdf18a23b3b8d45c1e41aed15a12a828f589bf9",
+   "position_id": "901f6bc69e2a718fcfffc52b0d4b2f7379799543bc26d622b73a846b5cde8518",
+   "class_id": "f8e5b34308f730638add98bb339734e6f759dcae0804fd561a08287bb5fc84d8"
+  },
+  {
+   "index": 241,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     10,
+     4
+    ],
+    [
+     7,
+     8
+    ]
+   ],
+   "history_id": "6ab2136b05fca74bd4a9101e838598748f74ede5caa5ac91268aaa706ae6da06",
+   "position_id": "e94c3e16d2b84e1b4f837dc8da89f04c317186310cff8a47dca09e0ea7a55e3c",
+   "class_id": "41a5b2792b4717d038c5f49862be2b8988eb50a69cca36ea73e13e47781153c3"
+  },
+  {
+   "index": 242,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     7
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     10,
+     5
+    ],
+    [
+     8,
+     4
+    ]
+   ],
+   "history_id": "7abc5fd876b3b492414e57bf5e436c89d7f6461790c5d447c3478abb8850b61c",
+   "position_id": "7b2e44d4a81e4cbeec6ccbbd0d1a57a81c5478cf5a3d04e0876686b2d3e4b67e",
+   "class_id": "9653cbb535b2698482659c6adf5ae6ac02b393106be13ec4d347ddf85280156e"
+  },
+  {
+   "index": 243,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     8,
+     9
+    ],
+    [
+     4,
+     5
+    ]
+   ],
+   "history_id": "e4499ce06ddda6509dc74a9eb3c7e5ddbdea7594d3f947b39c62aed61fb475d9",
+   "position_id": "91dae9b1ec7522ac12fe56973cd39cb8cf0d304c3de96f760ddbc479afd99b77",
+   "class_id": "91dae9b1ec7522ac12fe56973cd39cb8cf0d304c3de96f760ddbc479afd99b77"
+  },
+  {
+   "index": 244,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     8
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     8,
+     10
+    ],
+    [
+     6,
+     7
+    ]
+   ],
+   "history_id": "679c033cb65dcc8d366c5d167e6d97a9cef1a0ea2221a7b9f6dd157033f16cfb",
+   "position_id": "1101679431deec5fd2c15872124a6271d53e54c24f0d24179b42c1be658ceb8d",
+   "class_id": "9ad0a47ef20f33e58a97f104c8b89130eeaa6f6bfd8b2c8cbfdbc66022a5531d"
+  },
+  {
+   "index": 245,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     8
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     8,
+     4
+    ],
+    [
+     4,
+     8
+    ]
+   ],
+   "history_id": "942eb35fb599b466d87045b1151aa511afeee8e9740df49db1d7ab981ce6f163",
+   "position_id": "711a9ad0ef9066d11b929931f774f0d813fcef3802a174394316136b9c05e73d",
+   "class_id": "9fcaf509e577e799d9ae3400fa799044dc3f6e98fc555782cdfe30f0827ace0a"
+  },
+  {
+   "index": 246,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     8,
+     6
+    ],
+    [
+     8,
+     9
+    ],
+    [
+     7,
+     4
+    ]
+   ],
+   "history_id": "1f96f1d1f666860a300e39ef54b860c67b0cbb1e5e5ebe99a578491bf1df1a36",
+   "position_id": "43762179baf327be8b7c3f0cc8dde6ce47aaa3117eae5484f70c8cb15cbb43ec",
+   "class_id": "887884b5624d3fb5a6d75c6d0fd459e183e3c3a39c778db3ce80ba42938499b3"
+  },
+  {
+   "index": 247,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     8,
+     5
+    ],
+    [
+     9,
+     7
+    ]
+   ],
+   "history_id": "501463bd7c471afac8ec23cb71507920804eb7f8c49a3770133b0b15eb736d39",
+   "position_id": "b112a7d10acbd96fe8dae7236f2509a91bf1e4f95fcf68018d8d6667aab6cce7",
+   "class_id": "b85e66f88258e7e02977a509bde74dacaf5ab0518d2b690d6e295f08fa61b50e"
+  },
+  {
+   "index": 248,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     5,
+     9
+    ],
+    [
+     8,
+     6
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     6,
+     5
+    ]
+   ],
+   "history_id": "a6641d3ad981709ff84eb22e0d6cae46e4f6c2e9b15bd9b1475edb2a17c6bc90",
+   "position_id": "37b4c897770a8eef73ed435d8af6343c75e0101c39d91db34c49c7e998c1d93d",
+   "class_id": "102b9a2b9f8b329985f95c3e7e403ff03e12e902796c3ac1d28c45eec673dcaa"
+  },
+  {
+   "index": 249,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     5
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     5,
+     9
+    ]
+   ],
+   "history_id": "1a517abe3976653f63df0958c961f94328dc6a69b71481f2f736186a1c4c5f0e",
+   "position_id": "d690fd00bd7b51b6d28ccc39253e8adc15ae8299a0a3981ca12d24bdc54a66f0",
+   "class_id": "d690fd00bd7b51b6d28ccc39253e8adc15ae8299a0a3981ca12d24bdc54a66f0"
+  },
+  {
+   "index": 250,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     5,
+     9
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     4,
+     9
+    ]
+   ],
+   "history_id": "65bd10cf205065204362793d21f187f0edb2578455da481ac442fb773c6a2a81",
+   "position_id": "b08e80fff75550cdf8adbba603282bb647c0f4625f76503931e34a633b5585a0",
+   "class_id": "09500765ee63f34ff5551ea4468c8f2d8e433db0f270fb7b576ff188f4029b09"
+  },
+  {
+   "index": 251,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     4,
+     7
+    ],
+    [
+     4,
+     4
+    ]
+   ],
+   "history_id": "d3c41a0d53b7dd5ebed18f6074c0b4f4f999677b5191aa556a1276a4aa8037bf",
+   "position_id": "cd0074315169c48f0f15574465f403b25f51fe43c048fbd0a0f69171b1b468f9",
+   "class_id": "cd0074315169c48f0f15574465f403b25f51fe43c048fbd0a0f69171b1b468f9"
+  },
+  {
+   "index": 252,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     8,
+     7
+    ],
+    [
+     4,
+     7
+    ],
+    [
+     7,
+     8
+    ]
+   ],
+   "history_id": "471bc6f4c1abdac97c649de0c40fb261502192a0219c6a9b27ad36d3c6519d04",
+   "position_id": "769489a0742c5e18d877d9ffe38f8a8fab3da7fca7381d70ac9e3545c6e26d9a",
+   "class_id": "a90f55bc2d159595efc5b0ea201d280ef561c7ae08cef99ddb7c74fcc6a2f406"
+  },
+  {
+   "index": 253,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     9,
+     5
+    ],
+    [
+     7,
+     9
+    ],
+    [
+     10,
+     6
+    ]
+   ],
+   "history_id": "96861a7d972ccfd676f2e57f919bce8404ee9e504f349212db39ca69d20463de",
+   "position_id": "bd099578e062eb10c6097e6e67c5f9bd81de3efd79f8f3c29c56a5db96165990",
+   "class_id": "4ded9baf824d3c37f899ef071fd894c0c63792b0eebc1a6833fcd5ae27952d93"
+  },
+  {
+   "index": 254,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     6,
+     9
+    ],
+    [
+     10,
+     6
+    ]
+   ],
+   "history_id": "348daf03f404a98a17d7be14b4baabbc3ce6c2df6572a103772f0e1dab208f74",
+   "position_id": "de70be8ad07a2727c5f466ad796c13e234d2c8229eef3b9c839f3e55c8d6357e",
+   "class_id": "3ac4a5d0fc15e64374c3f725ce6b96ff5f278ba348bfa1f215df754ccfb043f8"
+  },
+  {
+   "index": 255,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     8,
+     9
+    ],
+    [
+     10,
+     6
+    ],
+    [
+     6,
+     5
+    ]
+   ],
+   "history_id": "6c89b19edc0b6f70dd73ab94f1fba1ceec17603f6c86228ea506abd5f646dab5",
+   "position_id": "632693e28bbd98da2c8803f52bb4014213fc53ac9f74437f347e6ccd311c1f49",
+   "class_id": "a5fdbbcf1acb581653f9060eb7f4948886b6fce0424775ebbebe73adc7f3c803"
+  },
+  {
+   "index": 256,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     6
+    ],
+    [
+     5,
+     9
+    ],
+    [
+     4,
+     10
+    ],
+    [
+     7,
+     9
+    ]
+   ],
+   "history_id": "21abf634b31ad046df1ff8de23d7ccfef0837b2ba6dfb19a28cd5a89fc70bb33",
+   "position_id": "efde21e2055893c5e9c5a108a236612b0069fb050993af3d6a15e7954d9748d2",
+   "class_id": "4135bb72af9ee1b4104b1047533253ac0033930d57ca016e834045e03a387011"
+  },
+  {
+   "index": 257,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     7
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     4,
+     4
+    ]
+   ],
+   "history_id": "05fd4cd245d5f52630a1193971024d4d0c21f9f3ade1abeb3bcfa82499fb3a7f",
+   "position_id": "9844e57b4c63d42a9c6a5683fa7134ef83bc5bfa2e1f8a1c9f19bceeb9c262e9",
+   "class_id": "9844e57b4c63d42a9c6a5683fa7134ef83bc5bfa2e1f8a1c9f19bceeb9c262e9"
+  },
+  {
+   "index": 258,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     10,
+     5
+    ],
+    [
+     8,
+     7
+    ]
+   ],
+   "history_id": "51c6c9d1d692b791a767b2cae0924e5b92903a91226ed3672878fe74fe409686",
+   "position_id": "3df83a9894d05e82df91c8be0f51d0c4f2949b32e84774c2ed887aa6546a56b3",
+   "class_id": "8d1d4e6fb36a6350b64f37e255b3f4e2c1d3fc365d3dc53f4ac0fc4805201454"
+  },
+  {
+   "index": 259,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     7
+    ],
+    [
+     9,
+     8
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     4,
+     10
+    ]
+   ],
+   "history_id": "11f4336c8b40930460aad72ad63890d0934b9bde33b532ae76a20462b11be78f",
+   "position_id": "7db138b33c64e04a5aa19f23edd5327ffcd390f2a644846fdca8cc86da22ff29",
+   "class_id": "8c63f9252aff4080d99b4f17e1e0ffb7a3957add0248529b17669b7e363b107d"
+  },
+  {
+   "index": 260,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     5,
+     5
+    ]
+   ],
+   "history_id": "db2be4691aef0831b6150c1c416f57e367d544fb6ea89ef4869c154736e8bdfe",
+   "position_id": "97fc0522d22c8d607277825ce598bb0682e00f1ce0b3e12de676d6368df5e6ba",
+   "class_id": "6f2077ab86fd39a6c9a26457eddba8faaf920613f381989d9e1d7175f825b835"
+  },
+  {
+   "index": 261,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     7,
+     9
+    ],
+    [
+     9,
+     9
+    ],
+    [
+     10,
+     7
+    ],
+    [
+     10,
+     8
+    ]
+   ],
+   "history_id": "f7cbd760c64b5cb01efbe21c8320e135410d495cc9e5f91bbde0c527c0bcf76a",
+   "position_id": "a2d7a0542d33dea57a8630b6e07c5635b6f38d9998c38cd64a0303529805c6c0",
+   "class_id": "98eda0b1a7ccf27adff1f70d3323a7a59834b9ab477041c5aa96bb37f2d1244c"
+  },
+  {
+   "index": 262,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     7
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     10,
+     8
+    ],
+    [
+     10,
+     5
+    ]
+   ],
+   "history_id": "67435447bb0932ae336d9a5ba98e58e3caeacf46517d0dd28d422fc2579d0a92",
+   "position_id": "cc655aaf09730704bc30db476f033f0f2ea3903d067cf4ccf04a25fc8d039d63",
+   "class_id": "7123f57a2c093f03bf203360c2bfdf54ce90e6473bee027ce93063d9e163e0e7"
+  },
+  {
+   "index": 263,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     9
+    ],
+    [
+     8,
+     7
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     9,
+     5
+    ]
+   ],
+   "history_id": "2f5076424a1114c25c5b5318b0e0f25d91fb550ad421efcd81542f0f21c0e0ac",
+   "position_id": "d1f7170a12821f164bfc1991fde8ce89d8f0d8d0605a164f5d790903e6e12760",
+   "class_id": "9f9a38e456c2e821fee52d9dc9b4c9f50a67aac9f7e5a05fcd29fe706c8e955e"
+  },
+  {
+   "index": 264,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     9,
+     9
+    ],
+    [
+     8,
+     5
+    ],
+    [
+     9,
+     10
+    ]
+   ],
+   "history_id": "7d09f83b1978883191459e3e68f3d6c2bd31d2a170629aeb45bad2cd31c2aef9",
+   "position_id": "98fdcaafed4825f3f32635be3c2f5c7ebd22186763454e4e72bc61e64088b245",
+   "class_id": "5f70deafb558bb8b453e6371124fe05d67f829c02fed3cd411b0c9e0db869b75"
+  },
+  {
+   "index": 265,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     6
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     10,
+     8
+    ],
+    [
+     10,
+     4
+    ]
+   ],
+   "history_id": "17501ae368418e5bb4bc647e8482ca0c8a17eae618776fc5419d020c5b8e2991",
+   "position_id": "41e62fa261602330220893fec0893f0e5b0231c305b2e26177fca290812bb4f4",
+   "class_id": "9f920ffdb329a040cf717e2b18fa4eecf8836bbd056d8c91566ba18e5653d586"
+  },
+  {
+   "index": 266,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     6,
+     9
+    ]
+   ],
+   "history_id": "31559fdd805e9869277c8af0ea18012a1858ef6086bac82a81e551d497feaa7b",
+   "position_id": "1b70d373a32c667d8a270df8db5335d2b75c3c32755f837e2ed8339e572254a3",
+   "class_id": "d10e8251dc0dd2c12fd99db1797f3aba1fef736910cb326835972a0941799f07"
+  },
+  {
+   "index": 267,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     9,
+     8
+    ],
+    [
+     7,
+     9
+    ],
+    [
+     4,
+     10
+    ]
+   ],
+   "history_id": "3230bdeb6ecfd53856e6b9b5db8537baeb54a64a8748384584cde67f238bff19",
+   "position_id": "05ebf3262d7035a78a98ce11e6b93fd2113637390d6b5ea5d7dde4c8f152eff9",
+   "class_id": "d626319791bb8ff45a1e8fe67f8ac26beb5877aeba6708d43fd945c6bb1e1cc5"
+  },
+  {
+   "index": 268,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     5,
+     6
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     9,
+     10
+    ],
+    [
+     10,
+     10
+    ]
+   ],
+   "history_id": "91b3664684a08a437c823372e7f6fe5f4e8dabca95ffad098cb274ab4fb612aa",
+   "position_id": "8043fff7641466a32bfa411c0899c70fba66af868a451023d4503031910a5caf",
+   "class_id": "0c1cc8c7e064e4cc03214e41cadb543fb04e42e6417ca037cb6ec5a541094518"
+  },
+  {
+   "index": 269,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     4,
+     9
+    ],
+    [
+     8,
+     4
+    ]
+   ],
+   "history_id": "67f416dc5248bdc42f84b1d5d9f20c2bd49cd00b124610b2722cf7381e4d1619",
+   "position_id": "3c0024afbd6d2f047ad024a6b322d4214e64290bb33aca657efcb1bd07cf6f75",
+   "class_id": "0cdfb8e5c53490462b70bbcde83f23d068a1320b522901f6b6811f896a0ecb14"
+  },
+  {
+   "index": 270,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     5,
+     9
+    ],
+    [
+     5,
+     4
+    ],
+    [
+     10,
+     10
+    ]
+   ],
+   "history_id": "867b325297089c66bc78a445fab37efe959d6fbb151d9c3cc8daf1480917d778",
+   "position_id": "5c55c05e6e92687b73150cb6cfab5fc5c0a8d786f6f36e7e5f7304ba182b0ad8",
+   "class_id": "412581c6aa1d961458740884b5300468c0a4d774e86706305d5856abeab0e208"
+  },
+  {
+   "index": 271,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     5,
+     6
+    ],
+    [
+     8,
+     4
+    ],
+    [
+     6,
+     6
+    ]
+   ],
+   "history_id": "23d192f93d0605398cff373ed75323c38a0096e1a3d86ab7dac2dfc08263e50e",
+   "position_id": "c6b989dd12140d2e21f102c780c55a9a9b28384fd37aa7e76c20d3a8aef874b1",
+   "class_id": "c6b989dd12140d2e21f102c780c55a9a9b28384fd37aa7e76c20d3a8aef874b1"
+  },
+  {
+   "index": 272,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     9,
+     9
+    ],
+    [
+     9,
+     4
+    ],
+    [
+     6,
+     10
+    ]
+   ],
+   "history_id": "5d851d93644c60aec9f137401d16fc759a823ddf08695b55935fd188e58c7582",
+   "position_id": "6aff3d42429130eb9af896f6e84fdeb5de9cbc93425a23f2a24be00a8f547653",
+   "class_id": "9e7c2039cb3948e7d0e4fa79d6e460e7bd475e1a9d070ae17ba90b39205f08ad"
+  },
+  {
+   "index": 273,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     6
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     5,
+     9
+    ]
+   ],
+   "history_id": "39e51f01b1d0da4dd057d7c8a9b516be76cf9c71b9223b39ed591768d8236cf1",
+   "position_id": "6382f52834a882af756b1867b0b2138ae7343017709b2f3d6b176716062fa174",
+   "class_id": "88a1980d9edd7c319ff34fe4962a056624c940912c214740d8c89d01b001ce9b"
+  },
+  {
+   "index": 274,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     10,
+     4
+    ],
+    [
+     5,
+     4
+    ]
+   ],
+   "history_id": "a18a8d177a4bd1b99af1a2c888b9fb7b8949852c1012319e8224661f2718c2c5",
+   "position_id": "f2ca24ec3c2fb077a96b8836b73f3793dc83a0601ff771efb933848574dae194",
+   "class_id": "78ada50b829060ef431f549e48c61e53933923eed930ddcbc2e19181092fec30"
+  },
+  {
+   "index": 275,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     4,
+     5
+    ],
+    [
+     7,
+     6
+    ]
+   ],
+   "history_id": "cb3452076be3701dee71865feba838926db64f3bf8c2fcb8c9a5bb47132e8f7b",
+   "position_id": "68c7a45205fb8081abb22d33436ac7ddc92d5410643bdc78e42053026a12cfb4",
+   "class_id": "78f6323df3531c5b138860d36ed0346d450ce0044db89128430789eddf7ecdaf"
+  },
+  {
+   "index": 276,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     8,
+     5
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     4,
+     4
+    ]
+   ],
+   "history_id": "f342b956dfc47444ef9bb99801c866cb6c51696fc478dbb9411b8dca00068343",
+   "position_id": "18188374d46b3d72e92fd5d9f4c28a159c941111746c1aa9cdc25e66e0ff63a5",
+   "class_id": "1d613f13000b091b5aa185d04d092feedf4ca896ff7dc26d800a7930c9dc821e"
+  },
+  {
+   "index": 277,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     7,
+     9
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     10,
+     4
+    ]
+   ],
+   "history_id": "075a503312f6441c04de5c24299e0048c15f27b68af6bd85b2ec0b54f7416d7e",
+   "position_id": "0e244a8f9246b78b73f0852764bd237f9bd7c3cb04b167e73b7a04d36489cfa9",
+   "class_id": "4eef463b84cb67114fe07cd089617a916dbf62e159bd601e7c7968e84c99ff9d"
+  },
+  {
+   "index": 278,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     8
+    ],
+    [
+     9,
+     7
+    ],
+    [
+     6,
+     5
+    ],
+    [
+     9,
+     9
+    ]
+   ],
+   "history_id": "29ccf33d2f0c26f7f5c1b1e72e80295eece04f361b92005c44f3d8c1ba332980",
+   "position_id": "88a953b2f77a4ffac2fcc0a7c22483d72a7164e7de0634369ad0e4ebd38c45e8",
+   "class_id": "1fc5582e8103021676936d8297b68f55e265d3f2bd3ede6ba1660d622291bf89"
+  },
+  {
+   "index": 279,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     6
+    ],
+    [
+     8,
+     7
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     10,
+     9
+    ]
+   ],
+   "history_id": "baaf5f9aa1c98daf4ebfb42528ec90aee2c0d3405ac844740c273def4e409684",
+   "position_id": "9acf596766e1de7a13587493fa41c76cc66a43d8100c9a4f7615d53eac83b61f",
+   "class_id": "36006cc5ba530016579b73dd515152ac0f2f05c8978dd531350e356cca6a0718"
+  },
+  {
+   "index": 280,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     5
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     5,
+     4
+    ]
+   ],
+   "history_id": "00226386d185fa39b0224e3e04daa9c14afd24fd8281c4b0013458c4a8cf6841",
+   "position_id": "57341dbeb4e16a5990d2798f04231cb522336c70c1bfab4a49e13885b2baa2f1",
+   "class_id": "fb397c12331b68c4c8056ba2f56b72002fe488e66a97f53b7cc94d82ae62e78d"
+  },
+  {
+   "index": 281,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     4,
+     9
+    ]
+   ],
+   "history_id": "ddf6fad3a61ff453bbef30513fedf240b797a2a63a8841460bab757338efc88c",
+   "position_id": "30a4e8e7c2f9a6ecb3ece7a34a12d66fb6ebf6d93f57defafb7fdb1263a5f0d1",
+   "class_id": "fc361c010a08b46d54a4568cb6629fd06dca4df823c9629b7a141980a8426af9"
+  },
+  {
+   "index": 282,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     9,
+     10
+    ],
+    [
+     9,
+     5
+    ]
+   ],
+   "history_id": "5c14d5ed5f8de245dbc99ce116c20c1cda87e7264054e531f5bc276163a80c07",
+   "position_id": "a5c31e50cafc4dc14282ea88146f36a7d02f8f1a4e55fbfd92e6808871046873",
+   "class_id": "aa2c2aabe0d3fcd44466cb7b49198a6126e88c12457e70559455fb9f2e8d2488"
+  },
+  {
+   "index": 283,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     8,
+     7
+    ],
+    [
+     8,
+     10
+    ]
+   ],
+   "history_id": "fae460a4906059bb93664cdb7e206693c5ec6df02ad6e18efb995414bbac096b",
+   "position_id": "73db9e4fd4c5f09900baafed738052fdf95153788276fd0d652494185a819445",
+   "class_id": "7524d112317d72244349f9b9ccd1caf025fb5d5363a36100e9f40639b7b3bb48"
+  },
+  {
+   "index": 284,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     7
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     4,
+     9
+    ]
+   ],
+   "history_id": "b4670a1df773e16e3f8d41e28090531f9a0cb25a5433300336df0dedb20c9870",
+   "position_id": "ac23da604deabfb512e58e4834ca182a1fcc75b5fc77cffac0103a7987ef7cf3",
+   "class_id": "6ba2c580f064719f4a91c225f9066bcae53bc225a97c21f131086c01db43daa2"
+  },
+  {
+   "index": 285,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     7,
+     10
+    ],
+    [
+     5,
+     6
+    ]
+   ],
+   "history_id": "87e1acac516559d7a4b7d9699d7787734ae8c45a119952b342c5ece912a958f6",
+   "position_id": "c2fb989f8dbbe980168a8415d55d9aaa88a9f9620d5088294f43253ec2e4c4bf",
+   "class_id": "d4b893471be5499aa44aacfcbf19b977031db8fdb1559aff26b613358da379af"
+  },
+  {
+   "index": 286,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     6,
+     9
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     4,
+     5
+    ]
+   ],
+   "history_id": "ac522e5eb7d442d6ef9c49cf5bb2481666d6b103d9efbfb3ad288bf080aae747",
+   "position_id": "cde90be728a306fe0d17ec31db6e4ce88cbfb9b7129f59a60532c65cc0538410",
+   "class_id": "cde90be728a306fe0d17ec31db6e4ce88cbfb9b7129f59a60532c65cc0538410"
+  },
+  {
+   "index": 287,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     5
+    ],
+    [
+     5,
+     9
+    ],
+    [
+     4,
+     9
+    ],
+    [
+     10,
+     8
+    ]
+   ],
+   "history_id": "a515843f4d59bd408475443230cba6e43921ed7f605874ed29c9580e590e68cb",
+   "position_id": "1ea41941d5c08269ed437aa62fc00a7ce25442d6b1e4f21be39b959c89be336a",
+   "class_id": "c34cf5fd5866ebaab5a45c2fdd1ee6f76422e6db7d7e350dad09f10093b08b1d"
+  },
+  {
+   "index": 288,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     5
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     9,
+     9
+    ],
+    [
+     5,
+     10
+    ]
+   ],
+   "history_id": "da4766447b952fe20aeb46bd9dd256cc7424ad211700ab998941cf6044863b06",
+   "position_id": "06e3bd452c75a8d6e87f768376f28974d5f14cabe6a4ce8e239c1aa52e37410f",
+   "class_id": "75f617e8cf5078d007316bcebc254df2e297e1b7883cf16c53a06954a94b27f1"
+  },
+  {
+   "index": 289,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     6
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     8,
+     4
+    ],
+    [
+     10,
+     7
+    ]
+   ],
+   "history_id": "ca887d1b3e50f41198f23403a67a08361c6ef565f4c71ce2499a40a6541c5659",
+   "position_id": "22cacc7f71e41bcf1451b4feab785e6338b92c2c1f3bc91050929e3defd8a791",
+   "class_id": "e1653a3695d959d2bcf5917904d2c650ea0a637e1e7d6cc9e77f2cf9b7f1cf7b"
+  },
+  {
+   "index": 290,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     8,
+     7
+    ],
+    [
+     8,
+     10
+    ],
+    [
+     10,
+     9
+    ]
+   ],
+   "history_id": "1eb021652ef3aa89e5aecade6ea3f0349716e8745811caf57762b6264429093f",
+   "position_id": "e93ee786a73969475b4ea8476a6c478b930e27e2e894c5fff90d0dbadcfaf859",
+   "class_id": "8bd26cd4a7666905a46260e661dc3587da5cd85b1de4f22c9eb6278834d08b56"
+  },
+  {
+   "index": 291,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     8,
+     7
+    ],
+    [
+     6,
+     7
+    ]
+   ],
+   "history_id": "acf3e1afd642d6642a9d3c4fbf67ad06b2e1fba76403d654db2e4ec0a6290c86",
+   "position_id": "9729e84d43fa8a14d9fdd6ecc8d303f9657f8b1deae3707afc3610f2847ed3a3",
+   "class_id": "9729e84d43fa8a14d9fdd6ecc8d303f9657f8b1deae3707afc3610f2847ed3a3"
+  },
+  {
+   "index": 292,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     7
+    ],
+    [
+     6,
+     5
+    ],
+    [
+     4,
+     10
+    ],
+    [
+     4,
+     7
+    ]
+   ],
+   "history_id": "926451fbc62abdf826a15c0b3aeb1ec448e4189eb29d5309ed4a31c1a59d7388",
+   "position_id": "07e1bac87b815adae809ecbe99f0b1a9f8c5a51bc65a7b4eca6c3c769a4b641d",
+   "class_id": "07e1bac87b815adae809ecbe99f0b1a9f8c5a51bc65a7b4eca6c3c769a4b641d"
+  },
+  {
+   "index": 293,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     8
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     9,
+     10
+    ],
+    [
+     9,
+     9
+    ]
+   ],
+   "history_id": "3c1f23daabffe08ab908a630bbcb081e69d1f1dab674d406ed37d3f696ec4a13",
+   "position_id": "513fb47073ea0e2c308e5ed62a292b49ef635b2d7f7d279447788f24f8d373b3",
+   "class_id": "141e46c8e7f6b851bb27a67a6db2c7ccdfd4f4561a74bfc51a8e28cdff607d7a"
+  },
+  {
+   "index": 294,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     5
+    ],
+    [
+     5,
+     9
+    ],
+    [
+     4,
+     9
+    ],
+    [
+     7,
+     4
+    ]
+   ],
+   "history_id": "7b01c19f87b61e94277be8d4ef168d1f66559af5f27ce6922d82a58bee12af7b",
+   "position_id": "6d273845369596c4fe1cdd87e1deaefdeaf17c805e39e32d3def41ccbd93defc",
+   "class_id": "6d1c1e9415a7f5f2c18da30470db7461c2fdf6c1d98ef5b32dd3ef384524ebfd"
+  },
+  {
+   "index": 295,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     7,
+     9
+    ],
+    [
+     9,
+     8
+    ],
+    [
+     9,
+     6
+    ],
+    [
+     8,
+     7
+    ]
+   ],
+   "history_id": "ec64bf863ed26d67f59ca0e970f2f517697738a6ea672900953cd0167a50b703",
+   "position_id": "a87d7af45544924c0034abf5cdbcac16c7f4276ebb8c4d5286e53016fc6b35e2",
+   "class_id": "6e285abea77dd52bc6e792833128784252e3e3681bd340baba906af4065a4ed9"
+  },
+  {
+   "index": 296,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     7,
+     9
+    ],
+    [
+     9,
+     8
+    ],
+    [
+     5,
+     10
+    ],
+    [
+     5,
+     9
+    ]
+   ],
+   "history_id": "defc4bcbaa2b9d4ea4823fe04eb83caa273f72c4ecaf2133c673f5b0e96ec0b7",
+   "position_id": "accbb16fafe1157334aff71d6e31979b1ba065e095f368b7b99a06caf8e676e1",
+   "class_id": "09cad986ed8e8ad4e39f8570703b27cd3f86fa8f88d556ae8f8105dede94ee5a"
+  },
+  {
+   "index": 297,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     5,
+     9
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     9,
+     5
+    ]
+   ],
+   "history_id": "d6067d4242f07f51b8a308b3bc5a5e355fdfed2f06919650d6578a9e06ffde93",
+   "position_id": "d1197228ae38092ccd51a6a7891eafd96045d770349d929a75634fcd4ebe584a",
+   "class_id": "c4dc5bfd94b0d59b2213332fc82e968f16fd8f278e553d3fed47d0990e080fcb"
+  },
+  {
+   "index": 298,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     5,
+     9
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     4,
+     9
+    ]
+   ],
+   "history_id": "c0d699dad173f08492b650085daf3fc9da602d244102d62eb6745dfab24b94a4",
+   "position_id": "4c05f9ee5f700ad0e05c6c8f5c08c5eb74809acd3f6f49acfa228713c71f3622",
+   "class_id": "06f8afd4f53e2ffcb1d2d8b44b46d2d1d9843288e5e4675238340479c56d4cf0"
+  },
+  {
+   "index": 299,
+   "moves": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     9
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     8,
+     10
+    ],
+    [
+     9,
+     8
+    ]
+   ],
+   "history_id": "96244059efba341470b9f55ab84067bc7d0ba1de1379275b79d8017ae236baaf",
+   "position_id": "db28286c5dc82a10f24799528937b983c0db34b39ba358bd748157f007bf7992",
+   "class_id": "5aa5fbbc989a248046bee096d576db838ba9ef7b7e76094d1eb2f5128b1dd52d"
+  }
+ ],
+ "distinct": {
+  "history_id": 300,
+  "position_id": 300,
+  "class_id": 300
+ },
+ "rejected": {
+  "class repeat": 2,
+  "excluded class": 21
+ },
+ "openings_sha256": "21e4ed3dc9e08b0a7e8401fbf67ca920c3f18e8d479f8239f7f79fb7b8438363",
+ "class_exclusion": {
+  "class_ids": 3149,
+  "class_ids_sha256": "47067e134dfb387115202d72e5554dfc09bb1b43addca0999f4d2b936c890971",
+  "excluded_draws": 21
+ },
+ "distinct_classes": true,
+ "seed_policy": "h7r-suite-seeds-s400"
+}
