@@ -54,7 +54,7 @@
 | `probe_game_min_ply` | `4` |
 | `fast` / `workers` | `"fast4"` / `12` |
 | `split` | 대국 단위 `split_for`, `salt = "h7c-v1"`, `val = 0.05` (뒤 split 중복 국면 mask) |
-| `probe_files` | `c5` 기록의 13개 고정 목록 동일 (`default_probe_files` + 웹 probe) |
+| `probe_files` | `c5` 기록(`docs/h7c/c5/labels_c5_report.json`)의 13개 고정 목록을 코드로 강제 검증(`verified_probe_files`가 `prepare`와 `labels` 양쪽에서 일치 assert) |
 
 ### 1.4 Value 학습 및 Checkpoint 선택 규칙 (`configs/h7c/c1_value.json`, `docs/h7c/c5/value_record.json`, `src/hybrid/h7c_train.py` 그대로)
 
@@ -148,7 +148,7 @@
 
 ## 6. 데스크톱 실행 블록 (승인 뒤에만 실행)
 
-- 브랜치: `claude/upbeat-bell-8qncr7`. 각 단계는 `docs/h7r/r3/R3-S400-ACTOR-1/actor-contract.json`에서 해당 `approved.<stage>`가 `true`로 커밋된 뒤에만 실행한다.
+- 실행 브랜치: `feat/h7-c1` (개발 커밋은 `claude/upbeat-bell-8qncr7`에 올리고, 사용자가 `feat/h7-c1`로 fast-forward한 뒤 데스크톱에서 실행). 각 단계는 `docs/h7r/r3/R3-S400-ACTOR-1/actor-contract.json`에서 해당 `approved.<stage>`가 `true`로 커밋된 뒤에만 실행한다.
 - 실행 순서는 `TB-V3-BUDGET-2`·`R3-S400-REARENA-1` 완료를 기다리지 않고 `R3-S400-ACTOR-1`을 먼저 시작해도 된다(`suites`는 고정 순서로 동일 결과를 생성한다).
 
 ### ac-P. prepare (`approved.prepare = true` 뒤)
@@ -160,11 +160,11 @@
   source .venv/bin/activate
   export PYTHONPATH="$PWD/src:$PWD/scripts"
   unset CUBLAS_WORKSPACE_CONFIG
-  [ "$(git branch --show-current)" = claude/upbeat-bell-8qncr7 ] || { echo "STOP: wrong branch"; exit 1; }
+  [ "$(git branch --show-current)" = feat/h7-c1 ] || { echo "STOP: wrong branch"; exit 1; }
   git diff --quiet || { echo "STOP: unstaged tracked changes"; exit 1; }
   N=prepare; D=docs/h7r/r3/R3-S400-ACTOR-1; R=runs/h7r/R3-S400-ACTOR-1; L="$R/logs"; T=scripts/h7r_s400_actor.py; O="$D/$N.json"
   tracked(){ git cat-file -e "HEAD:$1" 2>/dev/null; }
-  if git diff --cached --quiet; then git pull --ff-only origin claude/upbeat-bell-8qncr7; fi
+  if git diff --cached --quiet; then git pull --ff-only origin feat/h7-c1; fi
   if tracked "$O"; then echo "STOP: $N is already recorded"; exit 1; fi
   mkdir -p "$L"
   python scripts/check_track_b_frozen.py
@@ -190,7 +190,7 @@
   git add -- "${paths[@]}"
   python scripts/h7r_d4_records.py verify-staged "${expect[@]}"
   git commit -m "H7-R S400-ACTOR: $N exit $rc (records only)"
-  git push origin claude/upbeat-bell-8qncr7
+  git push origin feat/h7-c1
   echo "__RECORDED__ $rc"
 )
 ```
@@ -204,11 +204,11 @@
   source .venv/bin/activate
   export PYTHONPATH="$PWD/src:$PWD/scripts"
   unset CUBLAS_WORKSPACE_CONFIG
-  [ "$(git branch --show-current)" = claude/upbeat-bell-8qncr7 ] || { echo "STOP: wrong branch"; exit 1; }
+  [ "$(git branch --show-current)" = feat/h7-c1 ] || { echo "STOP: wrong branch"; exit 1; }
   git diff --quiet || { echo "STOP: unstaged tracked changes"; exit 1; }
   N=suites; D=docs/h7r/r3/R3-S400-ACTOR-1; R=runs/h7r/R3-S400-ACTOR-1; L="$R/logs"; T=scripts/h7r_s400_actor.py; O="$D/$N.json"
   tracked(){ git cat-file -e "HEAD:$1" 2>/dev/null; }
-  if git diff --cached --quiet; then git pull --ff-only origin claude/upbeat-bell-8qncr7; fi
+  if git diff --cached --quiet; then git pull --ff-only origin feat/h7-c1; fi
   if tracked "$O"; then echo "STOP: $N is already recorded"; exit 1; fi
   mkdir -p "$L"
   python scripts/check_track_b_frozen.py
@@ -237,7 +237,7 @@
   git add -- "${paths[@]}"
   python scripts/h7r_d4_records.py verify-staged "${expect[@]}"
   git commit -m "H7-R S400-ACTOR: $N exit $rc (records only)"
-  git push origin claude/upbeat-bell-8qncr7
+  git push origin feat/h7-c1
   echo "__RECORDED__ $rc"
 )
 ```
@@ -251,7 +251,7 @@
   source .venv/bin/activate
   export PYTHONPATH="$PWD/src:$PWD/scripts"
   unset CUBLAS_WORKSPACE_CONFIG
-  [ "$(git branch --show-current)" = claude/upbeat-bell-8qncr7 ] || { echo "STOP: wrong branch"; exit 1; }
+  [ "$(git branch --show-current)" = feat/h7-c1 ] || { echo "STOP: wrong branch"; exit 1; }
   git diff --quiet || { echo "STOP: unstaged tracked changes"; exit 1; }
   D=docs/h7r/r3/R3-S400-ACTOR-1; R=runs/h7r/R3-S400-ACTOR-1; L="$R/logs"; T=scripts/h7r_s400_actor.py; PIN="$R/attempt.HEAD"
   tracked(){ git cat-file -e "HEAD:$1" 2>/dev/null; }
@@ -261,7 +261,7 @@
     if [ -f "$PIN" ]; then
       [ "$(git rev-parse HEAD)" = "$(cat "$PIN")" ] || { echo "STOP: HEAD moved while step pinned at $(cat "$PIN")"; exit 1; }
     elif git diff --cached --quiet; then
-      git pull --ff-only origin claude/upbeat-bell-8qncr7
+      git pull --ff-only origin feat/h7-c1
     fi
     st="$(python "$T" next)"
     action="$(field "$st" action)"
@@ -300,7 +300,7 @@
     python scripts/h7r_d4_records.py verify-staged "${expect[@]}"
     git commit -m "H7-R S400-ACTOR: c$k $s exit $rc (records only)"
     rm -f "$PIN"
-    git push origin claude/upbeat-bell-8qncr7
+    git push origin feat/h7-c1
   done
 )
 ```

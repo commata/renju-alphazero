@@ -81,9 +81,25 @@ VALUE_CONFIG_SHA = 'd151bc73923549e1e68787a98b676483a21dbda6f89258f01c9768609311
 REPLAY_CACHE_DIR = 'data/tactical/h6/value_cache_v3'
 REPLAY_ANCHOR_SHA = 'b80f617f203b7bf1a579ff48a1056fe4d54fa2b1718818d5d83187a7ecda5084'
 TRAINING_SEED = 20261025
+C5_PROBE_FILES = (
+    'tests/fixtures/stage7_probes_defense_v1.json',
+    'tests/fixtures/stage7_probes_v1.json',
+    'tests/fixtures/v8_budget_probes_v1.json',
+    'tests/fixtures/v8c_divergence_probes_v1.json',
+    'tests/fixtures/v8c_root_probes_v1.json',
+    'tests/fixtures/vct_probes_v1.json',
+    'docs/mcts-v8-results/probe_web_v8_loss_20261007.json',
+    'docs/mcts-v8-results/e1/e1_manifest.json',
+    'docs/mcts-v8-results/e1h/e1h_manifest.json',
+    'docs/mcts-v8-results/e1s/e1s_manifest.json',
+    'docs/h6/h6_fresh_dev_probes_v1.json',
+    'docs/h6/h6_fresh_dev_probes_v2.json',
+    'docs/h6/h6_fresh_final_probes_v1.json',
+)
 LABELS_SETTINGS = {
     'from_ply': 5, 'outcome_weight': 0.1, 'proof_weight': 1.0, 'prove_losses': False, 'vct1': False,
     'probe_game_min_ply': 4, 'fast': 'fast4', 'split_salt': 'h7c-v1', 'val_fraction': 0.05, 'workers': LABELS_WORKERS,
+    'probe_files': list(C5_PROBE_FILES),
 }
 C5_REF_RECORDS = (
     'docs/h7c/c5/decision.json',
@@ -147,8 +163,25 @@ def step_record_path(k: int, step_name: str) -> str:
     return f'{cdir(k)}/judge.json' if step_name == 'arena' else f'{cdir(k)}/{step_name}.json'
 
 
+def verified_probe_files(root: Path = ROOT) -> list[Path]:
+    """Assert that h7c_labels.default_probe_files(root) matches the exact 13 probe files of c5."""
+    import h7c_labels as lab
+
+    root = Path(root)
+    paths = lab.default_probe_files(root)
+    rels = [Path(p).resolve().relative_to(root.resolve()).as_posix()
+            if Path(p).resolve().is_relative_to(root.resolve()) else str(p) for p in paths]
+    require(rels == list(C5_PROBE_FILES),
+            f'default_probe_files differs from pinned c5 13-file list: got {rels!r}')
+    c5_rep = json.loads((root / 'docs/h7c/c5/labels_c5_report.json').read_text(encoding='utf-8'))
+    require(c5_rep.get('probe_files') == list(C5_PROBE_FILES),
+            'C5_PROBE_FILES differs from docs/h7c/c5/labels_c5_report.json')
+    return paths
+
+
 def contract_body(root=ROOT, sources=SOURCES) -> dict:
     root = Path(root)
+    verified_probe_files(root)
     c5_val_rec = json.loads((root / 'docs/h7c/c5/value_record.json').read_text(encoding='utf-8'))
     c5_dec = json.loads((root / 'docs/h7c/c5/decision.json').read_text(encoding='utf-8'))
     return {
@@ -358,6 +391,7 @@ def prepare(args, root=ROOT, log=print) -> dict:
     require(not out.exists(), f'{out} exists: never overwritten')
     guard = Guard(root, contract_path(args.contract, root), c, [VALUE_CONFIG_PATH, *C5_REF_RECORDS])
     require(not any(s400_seeds.conflicts().values()), f'suite seed conflict: {s400_seeds.conflicts()}')
+    verified_probe_files(root)
     for s in SELFPLAY_SEEDS:
         sp.check_seeds(s, 1, [0])
     for table in (ARENA_S400_SEEDS, ARENA_S50_SEEDS):
@@ -540,7 +574,7 @@ def step_labels(c: dict, sha: str, eid: str, k: int, args, root: Path, log=print
     r_out = root / rdir(k) / 'labels_report.json'
     require(not v_out.exists() and not p_out.exists(), f'{v_out} or {p_out} exists')
     workers = getattr(args, 'workers', LABELS_WORKERS)
-    probe_files = lab.default_probe_files(root)
+    probe_files = verified_probe_files(root)
     rows, policy, summary = lab.build(
         lab.read_games([gpath]), probes=lab.probe_positions(probe_files, root),
         from_ply=LABELS_SETTINGS['from_ply'], outcome_weight=LABELS_SETTINGS['outcome_weight'],

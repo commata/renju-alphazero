@@ -3,9 +3,10 @@ pre-registered fast5 B2 truth budget, and symmetric UNKNOWN=fail rule (docs/h7r/
 
     prepare   (approved.prepare) verify canonical models, frozen identity, seed hygiene, and prior records
     suites    (approved.suites)  build or verify the fixed-order S400 suites (O1-confirm-b2 -> O1-dev-e -> O1-dev-f)
-    e1-build  (approved.e1_build) generate fresh canonical S50 games (option E1-B: 100 games/batch, max 5 batches,
-              seeds 9130-9134), screen & pool with fast5 B2 truth; stop when E1-P >= 5 or record
-              INVALID_INSUFFICIENT_E1P at cap
+    e1-build  (approved.e1_build) generate fresh canonical S50 games with root_vct2_check=False (option E1-B:
+              100 games/batch, max 10 batches = 1,000 games, seeds 202612021-202612030), screen, select with
+              e1_build_suite.select rules, and pool in parallel (run_chunks + Progress) with fast5 B2 truth;
+              stop when E1-P >= 5 or record INVALID_INSUFFICIENT_E1P (no judgment, END, canonical S50 unchanged)
     confirm   (approved.confirm) play 300 pairs S400 vs S50 on O1-confirm-b2 (seed 9115), evaluate fresh E1 suite
               on both S400 and S50 under fast5 B2 truth (symmetric UNKNOWN/TIMEOUT=fail), judge all 4 gates
     verify    re-verify a stage record against its commit, approval, raw JSONL, and E1 caches
@@ -39,6 +40,7 @@ import h7r_budget as b1  # noqa: E402
 import h7r_p1 as p1  # noqa: E402
 import h7r_s400_suites as s400_suites  # noqa: E402
 from h7r_p1 import Guard, committed, digest, file_sha256, require  # noqa: E402
+from hybrid import h7r_suite_seeds_s400 as s400_seeds  # noqa: E402
 
 FORMAT = 'h7r-budget2-contract-v1'
 CONTRACT_ID = 'TB-V3-BUDGET-2'
@@ -55,9 +57,9 @@ CONFIRM_SUITE = ('O1-confirm-b2', 'docs/h7r/suites/O1-confirm-b2.json')
 CONFIRM_SEED = 9115
 BOOTSTRAP_SEED = 20261231
 E1_CONTROL_SEED = 20261232
-E1_SOURCE_SEEDS = (9130, 9131, 9132, 9133, 9134)
+E1_SOURCE_SEEDS = s400_seeds.E1_SOURCE_SEED_LIST
 E1_BATCH_GAMES = 100
-E1_MAX_BATCHES = 5
+E1_MAX_BATCHES = 10
 E1_MIN_E1P = 5
 E1_CONTROL_COUNT = 40
 E1_RUNS = 3
@@ -139,12 +141,24 @@ def contract_body(root=ROOT, sources=SOURCES) -> dict:
             'option': 'E1-B',
             'source_games': {
                 'models': 'canonical H3 + H6 v3, S50 (factor 1)',
+                'root_vct2_check': False,
+                'root_vct2_rationale': 'matches original E1 dev source arms (VCT2 off: 3,991 tree moves -> 6 '
+                                       'PROVEN_LOSS [0.15%], 5 E1-P [0.125%]) and pool builder; VCT2-on e1h had 0 '
+                                       'PROVEN_LOSS',
+                'cap_rationale': '10 batches x 100 games = 1,000 games (~12k tree moves, ~3x original E1 dev volume) '
+                                 'with early stop on first batch reaching E1-P >= 5',
                 'batch_games': E1_BATCH_GAMES, 'max_batches': E1_MAX_BATCHES,
                 'batch_seeds': list(E1_SOURCE_SEEDS),
+                'batch_seed_registry': s400_seeds.POLICY,
                 'opening_rule': {'random_plies': 2, 'radius': 2},
                 'sampling': {'format': 'h7c-sampling-v1', 'plies': 4, 'temperature': 1.0},
+                'selection_rule': 'matches e1_build_suite.select(): PROVEN_LOSS drops same-color consecutive-move '
+                                  'same-episode (ply - 2) and D4 duplicates (against excluded manifests + prior '
+                                  'losses); E1-C control samples at most 1 per game and excludes seen D4 positions',
                 'min_e1_p': E1_MIN_E1P, 'control_count': E1_CONTROL_COUNT, 'control_seed': E1_CONTROL_SEED,
-                'insufficient_rule': 'if E1-P < 5 after all 5 batches (500 games), record INVALID_INSUFFICIENT_E1P and stop',
+                'insufficient_rule': 'if E1-P < 5 after all 10 batches (1,000 games), record '
+                                     'INVALID_INSUFFICIENT_E1P: no judgment (confirm refused), experiment END, '
+                                     'canonical S50 unchanged',
                 'exclude_manifests': [{'path': rel, 'sha256': file_sha256(root / rel)} for rel in EXCLUDE_E1_MANIFESTS],
             },
             'truth_path': {'runtime': 'fast5', 'required_vcf_binding': REQUIRED_VCF_BINDING,
@@ -162,7 +176,9 @@ def contract_body(root=ROOT, sources=SOURCES) -> dict:
                 'all of P STRONGER, no illegal move (tested 0, opponent illegal pairs 0), E1 gate PASS '
                 '(fresh suite, fast5 B2, symmetric UNKNOWN/TIMEOUT=fail), both time ratio_exact <= 5.5: '
                 'PASS (desktop GPU canonical candidate)',
-                'otherwise: END (failed items recorded), canonical unchanged',
+                'e1_build INVALID_INSUFFICIENT_E1P (E1-P < 5 at 10-batch / 1,000-game cap): no judgment, END, '
+                'confirm refused, canonical S50 unchanged',
+                'otherwise: END (failed items recorded), canonical S50 unchanged',
             ],
         },
         'seeds': {
@@ -171,7 +187,7 @@ def contract_body(root=ROOT, sources=SOURCES) -> dict:
             'e1_source_batches': list(E1_SOURCE_SEEDS),
             'e1_control': E1_CONTROL_SEED,
             'bootstrap': BOOTSTRAP_SEED,
-            'registry': 'v2 Arena seeds (9101-9140) + h7r-suite-seeds-s400',
+            'registry': 'confirm: v2 Arena seeds (9101-9140); suite & e1_source_batches: h7r-suite-seeds-s400',
         },
         'cpu_certification_requirement': 'CPU use of fast5 + S400 requires a separate CPU certification '
                                          '(seeds 8451 / 8452) and target CPU timing before any CPU or web promotion',
@@ -217,6 +233,8 @@ def load_contract(path=None, root=ROOT, stage=None, *, check_sources=True) -> tu
             and c['tactical']['truth_budget']['node_budget'] == TRUTH_BUDGET['node_budget']
             and c['tactical']['truth_budget']['call_limit'] == TRUTH_BUDGET['call_limit']
             and c['tactical']['truth_budget']['node_limit'] == TRUTH_BUDGET['node_limit']
+            and c['tactical']['source_games']['root_vct2_check'] is False
+            and c['tactical']['source_games']['max_batches'] == E1_MAX_BATCHES
             and c['tactical']['source_games']['batch_seeds'] == list(E1_SOURCE_SEEDS)
             and c['tactical']['source_games']['min_e1_p'] == E1_MIN_E1P
             and c['reading']['statistics'] == STATS and c['tactical']['gate'] == E1_GATE,
@@ -332,7 +350,6 @@ def truth_b2(history, move, *, budget=TRUTH_BUDGET, timeout_seconds: int = TRUTH
 
 def prepare(args, root=ROOT, log=print) -> dict:
     from hybrid import h7r_seeds as v2
-    from hybrid import h7r_suite_seeds_s400 as s400_seeds
 
     root = Path(root)
     c, sha, eid = load_contract(args.contract, root, 'prepare')
@@ -342,9 +359,11 @@ def prepare(args, root=ROOT, log=print) -> dict:
         MODELS['policy'], MODELS['value'], PRIOR_BUDGET1_CONFIRM, *EXCLUDE_E1_MANIFESTS,
     ])
     models = b1.check_models(c, root)
-    require(not any(s400_seeds.conflicts().values()), f'suite seed conflict: {s400_seeds.conflicts()}')
-    for s in (CONFIRM_SEED, *E1_SOURCE_SEEDS):
-        v2.check_arena_seed(s)
+    require(not any(s400_seeds.conflicts().values()), f's400 seed conflict: {s400_seeds.conflicts()}')
+    v2.check_arena_seed(CONFIRM_SEED)
+    for s in E1_SOURCE_SEEDS:
+        require(s in s400_seeds.E1_SOURCE_SEEDS and s not in v2.TRAINING_RUN_SEEDS,
+                f'E1 source seed {s} is not properly registered in {s400_seeds.POLICY}')
     hits = used_seeds(root)
     require(not hits, f'seeds already used in docs: {hits}')
     left = leftovers(root)
@@ -393,9 +412,22 @@ def suites(args, root=ROOT, log=print) -> dict:
 
 # --- e1-build (option E1-B) ---------------------------------------------------------------------------------------
 
+def _make_canonical_no_vct2_agent(policy_path: str, value_path: str, seed: int, device: str):
+    """Canonical H3 + H6 v3 S50 engine with root_vct2_check=False (matches original E1 source arm & pool builder)."""
+    from analysis import tb_v2_value, tb_v3
+    from analysis.mcts_v8_agent import MCTSV8Agent
+    from analysis.tb_v2_value_e4v2 import E4v2AttackAgent
+    import h7c_arena as ar
+
+    install_and_verify_fast5()
+    policy, leaf = ar._loaded(policy_path, value_path, device)
+    cfg = {**tb_v2_value.TB_V2_VALUE, 'root_vct2_check': False}
+    base = MCTSV8Agent(seed=seed, root_policy=policy, leaf_value=leaf, **cfg, **tb_v2_value.ENGINE_OPTIONS)
+    return E4v2AttackAgent(base, attack=True, config=tb_v3.ATTACK)
+
+
 def _play_e1_source_game(task) -> dict:
-    """One canonical S50 game with h7c_selfplay opening + 4-ply sampling; returns moves and tree records."""
-    import h7c_budget as hb
+    """One canonical S50 (root_vct2_check=False) game with h7c_selfplay opening + 4-ply sampling."""
     from hybrid.h7c_targets import SAMPLE_PLIES, proven_losses, raw_visits, sample_move
     from renju import BLACK, Game
     from scripts.h7c_selfplay import game_seed, opening_seed
@@ -409,8 +441,8 @@ def _play_e1_source_game(task) -> dict:
     for r, c in opening:
         game.play(r, c)
     agents = {
-        BLACK: hb.make_budget_agent(1, policy, value, gseed, device),
-        -BLACK: hb.make_budget_agent(1, policy, value, gseed + 1, device),
+        BLACK: _make_canonical_no_vct2_agent(policy, value, gseed, device),
+        -BLACK: _make_canonical_no_vct2_agent(policy, value, gseed + 1, device),
     }
     rng = Random(gseed + 2)
     tree_positions = []
@@ -474,26 +506,18 @@ def _load_excluded_d4(root: Path) -> set[tuple]:
 
 
 def _pool_task(task) -> dict:
-    """Build pool (VCT2 off, 3 seeds) and fast5 B2 truth for every candidate move of a PROVEN_LOSS position."""
-    from analysis import tb_v2_value, tb_v3
-    from analysis.mcts_v8_agent import MCTSV8Agent
-    from analysis.tb_v2_value_e4v2 import E4v2AttackAgent
-    import h7c_arena as ar
+    """Build pool (canonical S50 with root_vct2_check=False, 3 seeds) and fast5 B2 truth for every pool move."""
     from renju import Game
     from scripts.e1_build_suite import CLEAR, PROVEN_LOSS, e1_seeds
 
     pos, policy_path, value_path, device = task
-    install_and_verify_fast5()
-    policy, leaf = ar._loaded(policy_path, value_path, device)
     game = Game()
     for r, c in pos['history']:
         game.play(r, c)
     seeds = e1_seeds(pos['key'])
     runs, pool_moves = [], set()
-    cfg = {**tb_v2_value.TB_V2_VALUE, 'root_vct2_check': False}
     for s in seeds:
-        base = MCTSV8Agent(seed=s, root_policy=policy, leaf_value=leaf, **cfg, **tb_v2_value.ENGINE_OPTIONS)
-        agent = E4v2AttackAgent(base, attack=True, config=tb_v3.ATTACK)
+        agent = _make_canonical_no_vct2_agent(policy_path, value_path, s, device)
         mv = list(agent.select_move(game))
         d = agent.diagnostics
         children = [[list(m), int(v), round(float(q), 6)] for m, v, q in d.v8_root_visits]
@@ -509,35 +533,80 @@ def _pool_task(task) -> dict:
     return {**pos, 'e1_seeds': seeds, 'runs': runs, 'truths': truths, 'class': cls}
 
 
-def build_e1_manifest_from_batches(
-    batches: list[dict], *, excluded_d4: set[tuple], pool_fn, control_seed: int = E1_CONTROL_SEED,
-    min_e1_p: int = E1_MIN_E1P, control_count: int = E1_CONTROL_COUNT,
+def select_e1_candidates(
+    batches: list[dict], *, excluded_d4: set[tuple], control_seed: int = E1_CONTROL_SEED,
+    control_count: int = E1_CONTROL_COUNT,
 ) -> dict:
-    """Pure deterministic selection & manifest assembly across sequential screened batches (testable with fakes)."""
-    seen_d4 = set(excluded_d4)
-    e1_p, other_loss, controls = [], [], []
-    batches_used = 0
-    for batch in batches:
-        batches_used += 1
-        seen_episodes = set()
-        batch_loss = []
+    """Select PROVEN_LOSS and VCT2_CLEAR candidates following e1_build_suite.select() rules exactly:
+    - PROVEN_LOSS: sorted by (batch_idx, game_index, color=ply%2, ply); consecutive same-color moves in the same
+      game (ply - 2) are dropped as same_episode; D4 duplicates against excluded_d4 and prior losses are dropped.
+    - VCT2_CLEAR controls: seeded sample (control_seed), at most 1 control per game (batch_seed, game_index),
+      excluding all seen D4 positions (excluded_d4, selected losses, and already selected controls).
+    """
+    indexed = []
+    for b_idx, batch in enumerate(batches):
         for row in batch['screened']:
-            d4k = _d4_canonical(row['history'])
-            if d4k in seen_d4:
-                continue
-            ep = (row['batch_seed'], row['game_index'])
-            st = row['screen']['status']
-            if st == 'PROVEN_LOSS':
-                if ep in seen_episodes:
-                    continue
-                seen_episodes.add(ep)
-                seen_d4.add(d4k)
-                batch_loss.append(row)
-            elif st == 'VCT2_CLEAR':
-                seen_d4.add(d4k)
-                controls.append(row)
-        for pos in batch_loss:
-            pooled = pool_fn(pos)
+            indexed.append((b_idx, row))
+    indexed.sort(key=lambda pair: (pair[0], pair[1]['game_index'], pair[1]['ply'] % 2, pair[1]['ply']))
+    seen = set(excluded_d4)
+    losses = []
+    dropped = {'same_episode': 0, 'd4_duplicate': 0}
+    last_ply = {}
+    for _, row in indexed:
+        if row['screen']['status'] != 'PROVEN_LOSS':
+            continue
+        side_key = (row['batch_seed'], row['game_index'], row['ply'] % 2)
+        if last_ply.get(side_key) == row['ply'] - 2:
+            last_ply[side_key] = row['ply']
+            dropped['same_episode'] += 1
+            continue
+        last_ply[side_key] = row['ply']
+        h = _d4_canonical(row['history'])
+        if h in seen:
+            dropped['d4_duplicate'] += 1
+            continue
+        seen.add(h)
+        losses.append(row)
+    clear = [row for _, row in indexed if row['screen']['status'] == 'VCT2_CLEAR']
+    controls, control_games = [], set()
+    for row in Random(control_seed).sample(clear, len(clear)):
+        gkey = (row['batch_seed'], row['game_index'])
+        h = _d4_canonical(row['history'])
+        if gkey in control_games or h in seen:
+            continue
+        control_games.add(gkey)
+        seen.add(h)
+        controls.append(row)
+        if len(controls) == control_count:
+            break
+    return {'losses': losses, 'controls': controls, 'dropped': dropped}
+
+
+def build_e1_manifest_from_batches(
+    batches: list[dict], *, excluded_d4: set[tuple], pool_fn=None, pool_batch_fn=None,
+    control_seed: int = E1_CONTROL_SEED, min_e1_p: int = E1_MIN_E1P, control_count: int = E1_CONTROL_COUNT,
+) -> dict:
+    """Deterministic batch-by-batch selection & manifest assembly (results always ordered by candidate key)."""
+    require(pool_fn is not None or pool_batch_fn is not None, 'pool_fn or pool_batch_fn required')
+    pooled_by_key = {}
+    batches_used = 0
+    sel = {'losses': [], 'controls': [], 'dropped': {'same_episode': 0, 'd4_duplicate': 0}}
+    e1_p, other_loss = [], []
+    for idx in range(len(batches)):
+        batches_used = idx + 1
+        sel = select_e1_candidates(batches[:batches_used], excluded_d4=excluded_d4,
+                                   control_seed=control_seed, control_count=control_count)
+        new_losses = [pos for pos in sel['losses'] if pos['key'] not in pooled_by_key]
+        if new_losses:
+            if pool_batch_fn is not None:
+                pooled_by_key.update(pool_batch_fn(new_losses))
+            else:
+                for pos in new_losses:
+                    pooled_by_key[pos['key']] = pool_fn(pos)
+        # Re-assemble deterministically in candidate order (never worker completion order)
+        e1_p, other_loss = [], []
+        for pos in sel['losses']:
+            pooled = pooled_by_key[pos['key']]
             if pooled['class'] == 'E1-P':
                 e1_p.append(pooled)
             else:
@@ -545,16 +614,18 @@ def build_e1_manifest_from_batches(
         if len(e1_p) >= min_e1_p:
             break
     if len(e1_p) < min_e1_p:
-        return {'status': 'INVALID_INSUFFICIENT_E1P', 'batches_used': batches_used,
-                'e1_p_found': len(e1_p), 'other_loss_found': len(other_loss),
-                'control_pool': len(controls), 'manifest': None}
-    rng = Random(control_seed)
-    chosen_controls = list(controls)
-    rng.shuffle(chosen_controls)
-    chosen_controls = chosen_controls[:control_count]
+        return {
+            'status': 'INVALID_INSUFFICIENT_E1P',
+            'verdict': 'END',
+            'meaning': 'no judgment (confirm refused); experiment ends and canonical S50 remains unchanged',
+            'batches_used': batches_used,
+            'e1_p_found': len(e1_p), 'other_loss_found': len(other_loss),
+            'dropped': sel['dropped'],
+            'control_pool': len(sel['controls']), 'manifest': None,
+        }
     from scripts.e1_build_suite import e1_seeds
     control_entries = []
-    for row in chosen_controls:
+    for row in sel['controls']:
         k = f"{row['played'][0]},{row['played'][1]}"
         seeds = e1_seeds(row['key'])
         control_entries.append({
@@ -566,16 +637,19 @@ def build_e1_manifest_from_batches(
     manifest = {
         'format': 'e1-manifest-v1',
         'split': 'budget2-fresh-e1b',
+        'source_root_vct2_check': False,
         'truth_runtime': REQUIRED_VCF_BINDING,
         'budgets': {'screen': {'node_limit': 20_000, 'call_limit': 100_000, 'node_budget': 50_000},
                     'truth': {**TRUTH_BUDGET, 'per_move_timeout_seconds': TRUTH_TIMEOUT_SECONDS}},
         'e1_runs': E1_RUNS,
         'batches_used': batches_used,
+        'dropped': sel['dropped'],
         'summary': {'positions': len(positions), 'classes': {'E1-P': len(e1_p), 'E1-C': len(control_entries)}},
         'positions': positions,
     }
     return {'status': 'READY', 'batches_used': batches_used, 'e1_p_found': len(e1_p),
-            'e1_c_count': len(control_entries), 'other_loss_found': len(other_loss), 'manifest': manifest}
+            'e1_c_count': len(control_entries), 'other_loss_found': len(other_loss),
+            'dropped': sel['dropped'], 'manifest': manifest}
 
 
 def e1_build(args, root=ROOT, log=print) -> dict:
@@ -602,9 +676,16 @@ def e1_build(args, root=ROOT, log=print) -> dict:
     pool_of = (lambda: ThreadPoolExecutor(max_workers=1)) if threads else (
         lambda: ProcessPoolExecutor(max_workers=WORKERS, mp_context=get_context('spawn')))
 
+    pfile = src_dir / 'pool-cache.jsonl'
+    pcache = {}
+    if pfile.is_file():
+        for line in pfile.read_text(encoding='utf-8').splitlines():
+            if line.strip():
+                r = json.loads(line)
+                pcache[r['key']] = r
+
     batches, batch_meta = [], []
-    seen_d4 = set(excluded_d4)
-    e1_p_so_far = 0
+    built = None
     for b_idx, b_seed in enumerate(E1_SOURCE_SEEDS, 1):
         gfile = src_dir / f'batch-{b_idx}-seed{b_seed}.jsonl'
         done = {}
@@ -647,27 +728,23 @@ def e1_build(args, root=ROOT, log=print) -> dict:
         batches.append({'batch_seed': b_seed, 'screened': screened})
         batch_meta.append({'batch': b_idx, 'seed': b_seed, 'games': len(games), 'tree_positions': len(positions),
                            'games_sha256': file_sha256(gfile), 'screen_sha256': file_sha256(sfile)})
-        # Early probe via deterministic pool assembly across batches collected so far
-        pfile = src_dir / f'pool-cache.jsonl'
-        pcache = {}
-        if pfile.is_file():
-            for line in pfile.read_text(encoding='utf-8').splitlines():
-                if line.strip():
-                    r = json.loads(line)
-                    pcache[r['key']] = r
 
-        def pool_cached(pos):
-            if pos['key'] not in pcache:
-                res = _pool_task((pos, str(root / MODELS['policy']), str(root / MODELS['value']), device))
-                with pfile.open('a', encoding='utf-8') as fh:
-                    fh.write(json.dumps(res, separators=(',', ':')) + '\n')
-                    fh.flush()
-                pcache[pos['key']] = res
-            return pcache[pos['key']]
+        def pool_batch_parallel(new_losses: list[dict], _b_idx: int = b_idx) -> dict[str, dict]:
+            ptodo = [pos for pos in new_losses if pos['key'] not in pcache]
+            if ptodo:
+                tasks = [(pos, str(root / MODELS['policy']), str(root / MODELS['value']), device) for pos in ptodo]
+                with pfile.open('a', encoding='utf-8') as fh, pool_of() as pool:
+                    def pkeep(_, res):
+                        fh.write(json.dumps(res, separators=(',', ':')) + '\n')
+                        fh.flush()
+                        pcache[res['key']] = res
+                    run_chunks(pool, _pool_task, tasks,
+                               Progress(f'budget2-e1pool-b{_b_idx}', len(tasks), 'positions'), lambda _: 1,
+                               unit_name='positions', on_result=pkeep)
+            return {pos['key']: pcache[pos['key']] for pos in new_losses}
 
-        built = build_e1_manifest_from_batches(batches, excluded_d4=seen_d4, pool_fn=pool_cached)
-        e1_p_so_far = built['e1_p_found']
-        log(f"[budget2] e1-build batch {b_idx}/{E1_MAX_BATCHES} (seed {b_seed}): E1-P={e1_p_so_far}/{E1_MIN_E1P}",
+        built = build_e1_manifest_from_batches(batches, excluded_d4=excluded_d4, pool_batch_fn=pool_batch_parallel)
+        log(f"[budget2] e1-build batch {b_idx}/{E1_MAX_BATCHES} (seed {b_seed}): E1-P={built['e1_p_found']}/{E1_MIN_E1P}",
             flush=True)
         if built['status'] == 'READY':
             break
@@ -681,9 +758,12 @@ def e1_build(args, root=ROOT, log=print) -> dict:
         manifest_sha = file_sha256(mpath)
     rec = {
         'format': 'h7r-budget2-e1_build-v1', **log_field(args, 'e1_build'), **stamp(sha, eid, guard.check()),
-        'status': built['status'], 'batches_used': built['batches_used'],
+        'status': built['status'],
+        **({'verdict': built['verdict'], 'meaning': built['meaning']} if built['status'] != 'READY' else {}),
+        'batches_used': built['batches_used'],
         'e1_p_found': built['e1_p_found'], 'e1_c_count': built.get('e1_c_count', 0),
         'other_loss_found': built['other_loss_found'],
+        'dropped': built.get('dropped'),
         'manifest_path': c['output']['e1_manifest'] if manifest_sha else None,
         'manifest_sha256': manifest_sha,
         'fast5_runtime': rt,

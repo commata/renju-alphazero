@@ -148,6 +148,9 @@ class SuiteSeedsAndBuilderTest(unittest.TestCase):
     def test_s400_suite_seeds_have_zero_conflicts(self):
         self.assertEqual(s400_seeds.conflicts(), {k: [] for k in s400_seeds.conflicts()})
         self.assertEqual([x[0] for x in s400_seeds.SUITE_ORDER], ['confirm-b2', 'dev-e', 'dev-f'])
+        self.assertEqual(len(s400_seeds.E1_SOURCE_SEED_LIST), 10)
+        self.assertEqual(s400_seeds.E1_SOURCE_SEED_LIST[0], 202612021)
+        self.assertEqual(s400_seeds.E1_SOURCE_SEED_LIST[-1], 202612030)
 
     def test_fixed_order_build_check_and_order_independence(self):
         with TemporaryDirectory() as td:
@@ -192,6 +195,9 @@ class Budget2Test(unittest.TestCase):
         body = b2.contract_body(ROOT)
         self.assertEqual(body['approved'], {s: False for s in b2.STAGES})
         self.assertEqual(b2.used_seeds(ROOT), {})
+        self.assertIs(body['tactical']['source_games']['root_vct2_check'], False)
+        self.assertEqual(body['tactical']['source_games']['max_batches'], 10)
+        self.assertEqual(body['tactical']['source_games']['batch_seeds'], list(s400_seeds.E1_SOURCE_SEED_LIST))
         eid0 = b2.experiment_sha256(body)
         with TemporaryDirectory() as td:
             tmp = _init_repo(Path(td))
@@ -231,44 +237,70 @@ class Budget2Test(unittest.TestCase):
                 b2.install_and_verify_fast5()
 
     def test_build_e1_manifest_stops_early_and_handles_insufficient_cap(self):
-        def make_row(bseed, idx, r, c, status):
+        def make_row(bseed, idx, ply, r, c, status):
             return {
-                'key': f'b2e1:{bseed}-g{idx}-p5', 'batch_seed': bseed, 'game_index': idx, 'ply': 5,
+                'key': f'b2e1:{bseed}-g{idx}-p{ply}', 'batch_seed': bseed, 'game_index': idx, 'ply': ply,
                 'history': [[7, 7], [7, 8], [8, 7], [8, 8], [r, c]], 'played': [6, 6],
                 'screen': {'status': status, 'lost_depth': 2 if status == 'PROVEN_LOSS' else None,
                            'nodes': 100, 'budget_exhausted': False, 'seconds': 0.1},
             }
 
-        b1_rows = [make_row(9130, i, 2 + i, 2, 'PROVEN_LOSS') for i in range(3)] + [
-            make_row(9130, 10 + i, 10, 2 + i, 'VCT2_CLEAR') for i in range(4)
+        # Same-color consecutive ply (5 -> 7) in game 0 dropped as same_episode; ply 11 (non-consecutive) & ply 6 (other color) kept.
+        # Multiple VCT2_CLEAR rows in game 10 -> at most 1 control per game!
+        b1_rows = [
+            make_row(202612021, 0, 5, 2, 2, 'PROVEN_LOSS'),
+            make_row(202612021, 0, 7, 3, 2, 'PROVEN_LOSS'),   # dropped: same_episode (ply - 2, same color)
+            make_row(202612021, 0, 11, 4, 2, 'PROVEN_LOSS'),  # kept: non-consecutive same color
+            make_row(202612021, 0, 6, 5, 2, 'PROVEN_LOSS'),   # kept: opposite color
+            make_row(202612021, 10, 5, 10, 2, 'VCT2_CLEAR'),
+            make_row(202612021, 10, 7, 10, 3, 'VCT2_CLEAR'),  # same game 10 -> at most 1 control from game 10
+            make_row(202612021, 11, 5, 10, 4, 'VCT2_CLEAR'),
+            make_row(202612021, 12, 5, 10, 5, 'VCT2_CLEAR'),
         ]
-        b2_rows = [make_row(9131, i, 2 + i, 4, 'PROVEN_LOSS') for i in range(3)]
-        b3_rows = [make_row(9132, 0, 1, 1, 'PROVEN_LOSS')]  # should never be reached when min_e1_p=5
+        b2_rows = [make_row(202612022, i, 5, 2 + i, 4, 'PROVEN_LOSS') for i in range(3)]
+        b3_rows = [make_row(202612023, 0, 5, 1, 1, 'PROVEN_LOSS')]  # should never be reached when min_e1_p=5
         calls = []
 
-        def fake_pool(pos):
-            calls.append(pos['key'])
-            return {**pos, 'e1_seeds': [1, 2, 3], 'runs': [], 'truths': {'6,6': {'status': 'PROVEN_LOSS'}},
-                    'class': 'E1-P'}
+        # Return pooled results in REVERSED completion order to verify deterministic candidate-key assembly
+        def fake_pool_batch(positions):
+            calls.extend(p['key'] for p in positions)
+            return {
+                pos['key']: {**pos, 'e1_seeds': [1, 2, 3], 'runs': [], 'truths': {'6,6': {'status': 'PROVEN_LOSS'}},
+                             'class': 'E1-P'}
+                for pos in reversed(positions)
+            }
+
+        sel = b2.select_e1_candidates([{'batch_seed': 202612021, 'screened': b1_rows}],
+                                      excluded_d4=set(), control_seed=20261232, control_count=4)
+        self.assertEqual(sel['dropped']['same_episode'], 1)
+        self.assertEqual([r['key'] for r in sel['losses']], [
+            'b2e1:202612021-g0-p6', 'b2e1:202612021-g0-p5', 'b2e1:202612021-g0-p11',
+        ])
+        # Only 3 distinct games (10, 11, 12) had VCT2_CLEAR -> at most 1 control per game -> 3 controls
+        self.assertEqual(len(sel['controls']), 3)
+        self.assertEqual(len({(r['batch_seed'], r['game_index']) for r in sel['controls']}), 3)
 
         res = b2.build_e1_manifest_from_batches(
-            [{'batch_seed': 9130, 'screened': b1_rows},
-             {'batch_seed': 9131, 'screened': b2_rows},
-             {'batch_seed': 9132, 'screened': b3_rows}],
-            excluded_d4=set(), pool_fn=fake_pool, min_e1_p=5, control_count=3,
+            [{'batch_seed': 202612021, 'screened': b1_rows},
+             {'batch_seed': 202612022, 'screened': b2_rows},
+             {'batch_seed': 202612023, 'screened': b3_rows}],
+            excluded_d4=set(), pool_batch_fn=fake_pool_batch, min_e1_p=5, control_count=3,
         )
         self.assertEqual(res['status'], 'READY')
         self.assertEqual(res['batches_used'], 2)
         self.assertEqual(res['e1_p_found'], 6)
         self.assertEqual(res['e1_c_count'], 3)
-        self.assertTrue(all('9132' not in k for k in calls))
+        self.assertTrue(all('202612023' not in k for k in calls))
+        e1p_keys = [p['key'] for p in res['manifest']['positions'] if p['class'] == 'E1-P']
+        self.assertEqual(e1p_keys[:3], ['b2e1:202612021-g0-p6', 'b2e1:202612021-g0-p5', 'b2e1:202612021-g0-p11'])
 
-        # Insufficient cap -> INVALID_INSUFFICIENT_E1P
+        # Insufficient cap -> INVALID_INSUFFICIENT_E1P + verdict END + no manifest
         ins = b2.build_e1_manifest_from_batches(
-            [{'batch_seed': 9130, 'screened': b1_rows[:2]}],
-            excluded_d4=set(), pool_fn=fake_pool, min_e1_p=5, control_count=3,
+            [{'batch_seed': 202612021, 'screened': b1_rows[:2]}],
+            excluded_d4=set(), pool_batch_fn=fake_pool_batch, min_e1_p=5, control_count=3,
         )
         self.assertEqual(ins['status'], 'INVALID_INSUFFICIENT_E1P')
+        self.assertEqual(ins['verdict'], 'END')
         self.assertIsNone(ins['manifest'])
 
     def test_evaluate_position_b2_unknown_and_timeout_count_as_fail(self):
@@ -410,7 +442,17 @@ class ActorTest(unittest.TestCase):
         self.assertEqual(body['training']['config_sha256'], actor.VALUE_CONFIG_SHA)
         self.assertEqual(body['training']['seed'], 20261025)
         self.assertEqual(body['training']['seeds_per_cycle'], 1)
+        self.assertEqual(body['cycles']['labels']['probe_files'], list(actor.C5_PROBE_FILES))
+        self.assertEqual(len(actor.C5_PROBE_FILES), 13)
         self.assertTrue(body['arena']['descriptive_s50']['enabled'])
+
+    def test_verified_probe_files_rejects_drift(self):
+        import h7c_labels as lab
+
+        self.assertEqual(len(actor.verified_probe_files(ROOT)), 13)
+        with mock.patch.object(lab, 'default_probe_files', lambda root: [root / p for p in actor.C5_PROBE_FILES[:-1]]):
+            with self.assertRaisesRegex(ValueError, 'pinned c5 13-file list'):
+                actor.verified_probe_files(ROOT)
 
     def test_arena_contract_body_includes_primary_s400_and_descriptive_s50(self):
         body = actor.contract_body(ROOT)
@@ -495,6 +537,22 @@ class FixedContractsOnDiskTest(unittest.TestCase):
                 changed = [r['path'] for r in on_disk['sources']
                            if p1.file_sha256(ROOT / r['path']) != r['sha256']]
                 self.assertEqual(changed, [])
+
+    def test_desktop_blocks_use_feat_h7_c1_branch(self):
+        import re
+        docs = (
+            'docs/h7r/budget/TB-V3-BUDGET-2-draft.md',
+            'docs/h7r/r3/R3-S400-REARENA-1-draft.md',
+            'docs/h7r/r3/R3-S400-ACTOR-1-draft.md',
+        )
+        for rel in docs:
+            text = (ROOT / rel).read_text(encoding='utf-8')
+            blocks = re.findall(r'```bash\n(.*?)```', text, flags=re.S)
+            self.assertTrue(blocks, f'{rel}: no bash blocks found')
+            for idx, blk in enumerate(blocks):
+                self.assertIn('[ "$(git branch --show-current)" = feat/h7-c1 ]', blk, f'{rel} block {idx}')
+                self.assertIn('origin feat/h7-c1', blk, f'{rel} block {idx}')
+                self.assertNotIn('claude/upbeat-bell-8qncr7', blk, f'{rel} block {idx}')
 
 
 if __name__ == '__main__':

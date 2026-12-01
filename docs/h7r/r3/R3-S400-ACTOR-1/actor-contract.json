@@ -84,7 +84,22 @@
    "fast": "fast4",
    "split_salt": "h7c-v1",
    "val_fraction": 0.05,
-   "workers": 12
+   "workers": 12,
+   "probe_files": [
+    "tests/fixtures/stage7_probes_defense_v1.json",
+    "tests/fixtures/stage7_probes_v1.json",
+    "tests/fixtures/v8_budget_probes_v1.json",
+    "tests/fixtures/v8c_divergence_probes_v1.json",
+    "tests/fixtures/v8c_root_probes_v1.json",
+    "tests/fixtures/vct_probes_v1.json",
+    "docs/mcts-v8-results/probe_web_v8_loss_20261007.json",
+    "docs/mcts-v8-results/e1/e1_manifest.json",
+    "docs/mcts-v8-results/e1h/e1h_manifest.json",
+    "docs/mcts-v8-results/e1s/e1s_manifest.json",
+    "docs/h6/h6_fresh_dev_probes_v1.json",
+    "docs/h6/h6_fresh_dev_probes_v2.json",
+    "docs/h6/h6_fresh_final_probes_v1.json"
+   ]
   },
   "data": "each cycle trains on its own 1,000 self-play games only"
  },
@@ -230,7 +245,7 @@
  "sources": [
   {
    "path": "scripts/h7r_s400_actor.py",
-   "sha256": "61f996726c99f285a7ae09ed9abaf9778d26701fef0a472262bee2ba500a75b5"
+   "sha256": "9a992d2382a5594d5316bcf9611827e5f12061f51ba24f4cef8b33e4a8d9941b"
   },
   {
    "path": "scripts/h7r_s400_suites.py",
@@ -238,7 +253,7 @@
   },
   {
    "path": "src/hybrid/h7r_suite_seeds_s400.py",
-   "sha256": "c84e49e30c46a63a233507025ed008ce48438c1d0deba4171073ab6f5a9d6498"
+   "sha256": "b1beb876e30a5d1c4c94650d7e64a6dce6444f8f305a171f6a14395522c2c4fa"
   },
   {
    "path": "scripts/h7c_selfplay.py",

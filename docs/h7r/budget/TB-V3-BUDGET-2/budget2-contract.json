@@ -62,15 +62,24 @@
   "option": "E1-B",
   "source_games": {
    "models": "canonical H3 + H6 v3, S50 (factor 1)",
+   "root_vct2_check": false,
+   "root_vct2_rationale": "matches original E1 dev source arms (VCT2 off: 3,991 tree moves -> 6 PROVEN_LOSS [0.15%], 5 E1-P [0.125%]) and pool builder; VCT2-on e1h had 0 PROVEN_LOSS",
+   "cap_rationale": "10 batches x 100 games = 1,000 games (~12k tree moves, ~3x original E1 dev volume) with early stop on first batch reaching E1-P >= 5",
    "batch_games": 100,
-   "max_batches": 5,
+   "max_batches": 10,
    "batch_seeds": [
-    9130,
-    9131,
-    9132,
-    9133,
-    9134
+    202612021,
+    202612022,
+    202612023,
+    202612024,
+    202612025,
+    202612026,
+    202612027,
+    202612028,
+    202612029,
+    202612030
    ],
+   "batch_seed_registry": "h7r-suite-seeds-s400",
    "opening_rule": {
     "random_plies": 2,
     "radius": 2
@@ -80,10 +89,11 @@
     "plies": 4,
     "temperature": 1.0
    },
+   "selection_rule": "matches e1_build_suite.select(): PROVEN_LOSS drops same-color consecutive-move same-episode (ply - 2) and D4 duplicates (against excluded manifests + prior losses); E1-C control samples at most 1 per game and excludes seen D4 positions",
    "min_e1_p": 5,
    "control_count": 40,
    "control_seed": 20261232,
-   "insufficient_rule": "if E1-P < 5 after all 5 batches (500 games), record INVALID_INSUFFICIENT_E1P and stop",
+   "insufficient_rule": "if E1-P < 5 after all 10 batches (1,000 games), record INVALID_INSUFFICIENT_E1P: no judgment (confirm refused), experiment END, canonical S50 unchanged",
    "exclude_manifests": [
     {
      "path": "docs/mcts-v8-results/e1/e1_manifest.json",
@@ -132,22 +142,28 @@
   "P": "score - 0.5 over the 300 pairs: STRONGER (lower > 0) / WEAKER (upper < 0) / NOT_ESTABLISHED; class-level sensitivity reported",
   "table": [
    "all of P STRONGER, no illegal move (tested 0, opponent illegal pairs 0), E1 gate PASS (fresh suite, fast5 B2, symmetric UNKNOWN/TIMEOUT=fail), both time ratio_exact <= 5.5: PASS (desktop GPU canonical candidate)",
-   "otherwise: END (failed items recorded), canonical unchanged"
+   "e1_build INVALID_INSUFFICIENT_E1P (E1-P < 5 at 10-batch / 1,000-game cap): no judgment, END, confirm refused, canonical S50 unchanged",
+   "otherwise: END (failed items recorded), canonical S50 unchanged"
   ]
  },
  "seeds": {
   "suite": 202612011,
   "confirm": 9115,
   "e1_source_batches": [
-   9130,
-   9131,
-   9132,
-   9133,
-   9134
+   202612021,
+   202612022,
+   202612023,
+   202612024,
+   202612025,
+   202612026,
+   202612027,
+   202612028,
+   202612029,
+   202612030
   ],
   "e1_control": 20261232,
   "bootstrap": 20261231,
-  "registry": "v2 Arena seeds (9101-9140) + h7r-suite-seeds-s400"
+  "registry": "confirm: v2 Arena seeds (9101-9140); suite & e1_source_batches: h7r-suite-seeds-s400"
  },
  "cpu_certification_requirement": "CPU use of fast5 + S400 requires a separate CPU certification (seeds 8451 / 8452) and target CPU timing before any CPU or web promotion",
  "stages": {
@@ -167,7 +183,7 @@
  "sources": [
   {
    "path": "scripts/h7r_budget2.py",
-   "sha256": "fc5e0b8f92c8ff154e5ed176a9434402f6209ff88b072adf1b7fbada1f055ebf"
+   "sha256": "3677646a92a6a9fba56b627e3e0c28ecce4876f2ed9482c7be858b49593220a5"
   },
   {
    "path": "scripts/h7r_s400_suites.py",
@@ -175,7 +191,7 @@
   },
   {
    "path": "src/hybrid/h7r_suite_seeds_s400.py",
-   "sha256": "c84e49e30c46a63a233507025ed008ce48438c1d0deba4171073ab6f5a9d6498"
+   "sha256": "b1beb876e30a5d1c4c94650d7e64a6dce6444f8f305a171f6a14395522c2c4fa"
   },
   {
    "path": "scripts/h7r_budget.py",
