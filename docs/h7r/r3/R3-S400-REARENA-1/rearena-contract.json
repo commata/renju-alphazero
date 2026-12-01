@@ -1,0 +1,155 @@
+{
+ "format": "h7r-s400-rearena-contract-v1",
+ "contract_id": "R3-S400-REARENA-1",
+ "status": "fixed",
+ "approved": {
+  "prepare": false,
+  "arena": false
+ },
+ "purpose": "development diagnostic: re-evaluate R3-POLICY-LOOP-1 cycle-1 candidate (L1 + c5) against champion (H3 + c5) with both sides at S400 (factor 8) on O1-dev-c/d (300 pairs each) and test the paired budget shift delta_budget = P_S400 - P_S50; never a promotion",
+ "basis": {
+  "survey": "docs/h7r/research/RL-SURVEY-1.md",
+  "r3_c1_judge": {
+   "path": "docs/h7r/r3/R3-POLICY-LOOP-1/c1/judge.json",
+   "sha256": "73d7e988f1caabfd436f26fb20412c2a66abfe1c253018e84ec46e336fb0a06f"
+  },
+  "r3_c1_s50_arm_records_sha256": {
+   "O1-dev-c_L1_vs_champion": "18847e1cec74ee82e31d0d0b988b0ac117107f516849bebe829175a4cf6f50f7",
+   "O1-dev-d_L1_vs_champion": "2022a6deb94f2a6fdc752d55065d479ad2018798f501ca57a5a81e7dc54ffe6b"
+  },
+  "r3_c1_s50_bounds": {
+   "estimate": -0.033333,
+   "lower_one_sided": -0.05333,
+   "upper_one_sided": -0.01375
+  }
+ },
+ "draft": {
+  "path": "docs/h7r/r3/R3-S400-REARENA-1-draft.md"
+ },
+ "models": {
+  "L1": {
+   "policy": "runs/h7r/R3-POLICY-LOOP-1/c1/model/best.pt",
+   "value": "runs/h7c/c5/value/best.pt",
+   "identity": {
+    "policy_checkpoint_sha256": "d7ebb40bdb2176f9ccd4662e8ddcb93f5dce6183c4eedd5ef3265641dd77caa0",
+    "policy_metadata_sha256": "acf2b244dd134e8cfbce7e61f143c4ce1f30ac377624989a21d601b269dd2d32",
+    "value_checkpoint_sha256": "4e28a62a4a31e462ea116a28d625a80bf2833fdcb30dccbd308b7271c2803024",
+    "value_metadata_sha256": "1fcb49ead057881e964c4fac81f99968ee86f7494701343c6083eb82516008f1"
+   }
+  },
+  "champion": {
+   "policy": "runs/h3_policy_64x4/best.pt",
+   "value": "runs/h7c/c5/value/best.pt",
+   "identity": {
+    "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+    "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+    "value_checkpoint_sha256": "4e28a62a4a31e462ea116a28d625a80bf2833fdcb30dccbd308b7271c2803024",
+    "value_metadata_sha256": "1fcb49ead057881e964c4fac81f99968ee86f7494701343c6083eb82516008f1"
+   }
+  }
+ },
+ "arena": {
+  "tested_budget_factor": 8,
+  "opponent_budget_factor": 8,
+  "budget_name": "S400",
+  "workers": 6,
+  "device": "cuda",
+  "suites": [
+   {
+    "name": "O1-dev-c",
+    "path": "docs/h7r/suites/O1-dev-c.json",
+    "sha256": "309178135227a2a2435da764be67436dabc2477635d0271e2aad75d68d474357",
+    "pairs": 300,
+    "seed": 9116
+   },
+   {
+    "name": "O1-dev-d",
+    "path": "docs/h7r/suites/O1-dev-d.json",
+    "sha256": "bb12745be2846e155c4f8388338d07329635fa9e5bbe7cf23104e80322076427",
+    "pairs": 300,
+    "seed": 9117
+   }
+  ],
+  "stats": {
+   "suite_weights": "50:50 fixed",
+   "alpha_one_sided": 0.025,
+   "bootstrap": {
+    "samples": 20000,
+    "seed": 20261241,
+    "method": "percentile",
+    "unit": "opening pair"
+   }
+  }
+ },
+ "reading": {
+  "bootstrap_method": "joint stratified opening-pair bootstrap (50:50 suite weights, 20,000 samples, seed 20261241, one-sided alpha 0.025) over opening_id-matched pairs (s400_pair_score, s50_pair_score, class_id); class-level sensitivity reported",
+  "table": [
+   "tested_illegal > 0 or opponent_illegal_pairs non-empty: INVALID_ILLEGAL",
+   "delta_budget.lower_one_sided > 0 and P_S400.upper_one_sided >= 0: CONSISTENT_WITH_MISMATCH (supports opening policy training as a follow-up variable to R3-S400-ACTOR-1)",
+   "P_S400.upper_one_sided < 0: STILL_WEAKER_AT_S400 (hold policy training)",
+   "otherwise: INCONCLUSIVE (hold policy training)"
+  ],
+  "scope": "development diagnostic only; never a promotion, confirmation, or R4 entry"
+ },
+ "seeds": {
+  "arena": {
+   "O1-dev-c": 9116,
+   "O1-dev-d": 9117
+  },
+  "bootstrap": 20261241,
+  "registry": "v2 Arena seeds (9101-9140)"
+ },
+ "stages": {
+  "prepare": "verify L1/H3/c5 files, O1-dev-c/d suites, R3 c1 S50 arm records, and unused seeds",
+  "arena": "write v2 Arena contract, play both 300-pair S400 arms, and publish paired judge"
+ },
+ "output": {
+  "prepare": "docs/h7r/r3/R3-S400-REARENA-1/prepare.json",
+  "arena_contract": "docs/h7r/contracts-v2/R3-S400-REARENA-1-ARENA.json",
+  "arena": "docs/h7r/r3/R3-S400-REARENA-1/judge.json",
+  "runs": "runs/h7r/R3-S400-REARENA-1"
+ },
+ "sources": [
+  {
+   "path": "scripts/h7r_s400_rearena.py",
+   "sha256": "ecd07caed8ce00e7075c0b9da81a07682e004ed52ac52bd9d7f9a4baceaf85a1"
+  },
+  {
+   "path": "scripts/h7r_s400_arena.py",
+   "sha256": "8dd7b617b96a24ce4311ae0eedad8a42082ce665ef975fd9e0467683e97ef887"
+  },
+  {
+   "path": "scripts/h7r_budget.py",
+   "sha256": "f644f15504661fe0eb13fea0a93ba7b3e74ede0287d64358b93ac839359ae696"
+  },
+  {
+   "path": "scripts/h7c_budget.py",
+   "sha256": "4a9adbd26379a19a097fa8c9648834ad87a9f4cec38af79d22e655fbb5f36117"
+  },
+  {
+   "path": "scripts/h7c_arena.py",
+   "sha256": "f34f2207820e1e6b10f466f60157326053517dc3438e07b7ce2b8bf7914785de"
+  },
+  {
+   "path": "scripts/h7r_eval.py",
+   "sha256": "2a59def2413ff4ab87bfe85c09c24e8d0aeaddd920310ed1f2b61822bfcab19c"
+  },
+  {
+   "path": "scripts/h7r_p1.py",
+   "sha256": "4796f49f7d12a402a447554abe5b5f5fbfb568569a56892a78ea71debfcd4f12"
+  },
+  {
+   "path": "src/hybrid/h7r_eval.py",
+   "sha256": "6b7b197babdff170a27948d697c60728693681429627127d258f5d002ff27d1e"
+  },
+  {
+   "path": "src/hybrid/h7r_eval_v2.py",
+   "sha256": "049559de567eea991938864de2f5edf1b1c98598d10f46aec2d4ef75e976a0f0"
+  },
+  {
+   "path": "src/hybrid/h7r_openings.py",
+   "sha256": "d97eba732ded4fb58422e63317147f213c8724b22d4469da4cfd828626cfd09e"
+  }
+ ],
+ "scope": "development diagnostic only; never changes champion, canonical, or web"
+}

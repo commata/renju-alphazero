@@ -19,7 +19,8 @@ ROOT = Path(__file__).resolve().parents[1]
 V1_BLOCK = range(8781, 8800)
 V2_USERS = ('docs/h7r/r2/R2-S400-TRAIN/', 'docs/h7r/r2/R2-S400-PRESERVE-1/',  # the only places a v2 seed
             'docs/h7r/r3/R3-POLICY-LOOP-1/', 'docs/h7r/budget/TB-V3-BUDGET-1/',
-            'docs/h7r/contracts-v2/')  # may appear
+            'docs/h7r/budget/TB-V3-BUDGET-2/', 'docs/h7r/r3/R3-S400-REARENA-1/',
+            'docs/h7r/r3/R3-S400-ACTOR-1/', 'docs/h7r/contracts-v2/')  # may appear
 
 
 class RegistryTest(unittest.TestCase):

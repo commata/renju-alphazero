@@ -1,7 +1,7 @@
 # TB-V3-BUDGET-2: S400 배포 재확인 계약 초안 (미승인)
 
-- 작성일: 2026-12-01. 상태: **초안(draft, 미승인 — 모든 `approved` 플래그 `false`, 도구·실행 블록 미구현)**.
-- 계약 초안 JSON: `docs/h7r/budget/TB-V3-BUDGET-2/budget2-contract.draft.json`
+- 작성일: 2026-12-01. 상태: **계약 고정(fixed, 모든 `approved` 플래그 `false`, 도구·테스트·실행 블록 구현 완료)**.
+- 고정 계약 JSON: `docs/h7r/budget/TB-V3-BUDGET-2/budget2-contract.json` (초안 `budget2-contract.draft.json` 보존)
 - 근거: `RL-SURVEY-1` §2.3, §3, §4.3; `TB-V3-BUDGET-1` (`ae05ba1`); `TB-V3-BUDGET-DIAG-1` (`863f808`); `TB-V3-BUDGET-DIAG-FAST5-1` (`7258fa6`, `8461bdc`, `3dfa513`).
 - 원칙: **`TB-V3-BUDGET-1`의 `END` 판정은 그대로 보존**한다. 이미 결과를 본 확인 대국(`O1-confirm-main` seed 9111)이나 E1 dev 표본(`e1_manifest.json`)을 바뀐 규칙으로 다시 판정하지 않고, **새 확인 표본 + 새 E1 전술 표본 + 사전 고정 UNKNOWN 규칙**으로 처음부터 재판정한다.
 
@@ -51,21 +51,24 @@
 
 ## 3. 새 표본 설계 (재판정 금지)
 
-### 3.1 새 확인 오프닝 suite (`O1-confirm-b2.json`)
+### 3.1 새 확인 오프닝 suite (`O1-confirm-b2.json`) — 실행 순서 무관 고정 생성
 
 - `O1-confirm-main.json`(560개)은 이미 `TB-V3-BUDGET-1`(seed 9111)이 300개를 사용해 260개만 남는다.
-- 따라서 `scripts/h7r_dev_suites_2.py` 패턴을 따라 **새 O1 확인 suite `docs/h7r/suites/O1-confirm-b2.json` (300개, `distinct_classes: true`)**을 `suites` 단계에서 생성·동결한다.
-- 제외 대상: 기존 모든 suite(`O0`, `O1`, `O2`, `O1-confirm-main`, `O1-confirm-anchor`, `O1-dev-a`, `O1-dev-b`, `O1-dev-c`, `O1-dev-d`) 및 커밋된 모든 v1/v2 계약의 오프닝 동치류(`class_id` 겹침 0 검증).
-- suite 생성 seed: **`202612011`** (도구 구현 단계에서 별도 레지스트리 `src/hybrid/h7r_suite_seeds_budget2.py`에 등록하고 `test_h7r_seeds_v2.py` 규칙으로 무충돌 검증).
+- 실행 순서와 무관하게 `O1-confirm-b2`, `O1-dev-e`, `O1-dev-f` 세 suite가 항상 동일한 내용으로 서로를 제외하도록, 공용 도구 `scripts/h7r_s400_suites.py`와 레지스트리 `src/hybrid/h7r_suite_seeds_s400.py`에서 **고정 순서 `O1-confirm-b2 (202612011)` → `O1-dev-e (202612012)` → `O1-dev-f (202612013)`**로 한 번에 생성·검증한다.
+- 제외 대상: 기존 모든 suite(`O0`, `O1`, `O2`, `O1-confirm-main`, `O1-confirm-anchor`, `O1-dev-a`, `O1-dev-b`, `O1-dev-c`, `O1-dev-d`) 및 suite 생성 직전까지의 모든 커밋된 v1/v2 계약의 오프닝 동치류, 그리고 세 신규 suite 상호 간 동치류(`class_id` 겹침 0 검증).
+- 어느 계약(`TB-V3-BUDGET-2` 또는 `R3-S400-ACTOR-1`)이 먼저 `suites`를 실행하든 결과 파일은 바이트 단위로 동일하며, 이미 생성·커밋된 경우 뒤쪽 계약은 `check`로 동일성만 검증한다.
 
-### 3.2 새 E1 전술 표본 (`e1_budget2_manifest.json`)
+### 3.2 새 E1 전술 표본 (`e1_budget2_manifest.json`) — 옵션 E1-B 확정
 
 - `docs/mcts-v8-results/e1/e1_manifest.json`(45국면: `E1-P` 5, `E1-C` 40)은 이미 `TB-V3-BUDGET-1`에서 결과를 본 표본이므로 재사용하지 않는다.
-- 기존 `e1h_manifest.json`(40국면)은 `E1-C` 40개·`E1-P` 0개여서 `rescue_rate` 분모가 0이 되므로 단독 대체할 수 없다.
-- 따라서 `e1-build` 단계에서 `scripts/e1_build_suite.py` 규칙(국면당 3 seed, 에피소드당 1국면, 기존 `e1`·`e1s`·`e1h`와 D4 중복 제거) + **§2의 `fast5` B2 진실값 예산**으로 새 전술 매니페스트 `docs/h7r/budget/TB-V3-BUDGET-2/e1_budget2_manifest.json`을 생성·동결한다.
-- **검토 시 확정할 선택지 (새 E1 원천 대국)**:
-  - **옵션 E1-A (권장)**: `TB-V3-BUDGET-1` 확인 대국이 아닌 **미사용 기존 자가대국 로그**(예: `R3-POLICY-LOOP-1` c1 selfplay 1,000판 중 S50 tree 착수, 또는 별도 reserved seed로 새로 둔 S50 대국)에서 `screen` → `pool`을 수행해 최소 `E1-P ≥ 5`, `E1-C = 40`을 확보한다.
-  - **옵션 E1-B**: 새 reserved seed로 S50(원본 H3 + H6 v3) 대국을 새로 생성해 원천으로 사용한다(학습 데이터·기존 Arena와 완전 분리).
+- 기존 `e1h_manifest.json`(40국면)은 `E1-C` 40개·`E1-P` 0개여서 `rescue_rate` 분모가 0이므로 단독 대체할 수 없다.
+- **검토 확정 (옵션 E1-B)**: 학습 데이터 및 기존 Arena와 완전히 분리된 **새 reserved seed(`ARENA_SEEDS` `9130–9134`)**로 **원본 canonical 모델(`H3 + H6 v3`) S50 대국**을 새로 생성해 원천으로 사용한다.
+- **묶음 단위 추가 및 `E1-P < 5` INVALID 규칙 (사전 고정)**:
+  - 묶음 크기: **100판/묶음** (`opening_rule: random_plies=2, radius=2`, `sampling: SAMPLE_PLIES=4, T=1.0`, `workers=6`, `device=cuda`).
+  - 최대 묶음 수(상한): **5묶음 (최대 500판, seeds `9130, 9131, 9132, 9133, 9134`)**.
+  - 각 묶음 종료 후 S50 tree 착수를 `screen`(depth 0–2, `SCREEN_BUDGET`, `fast5` 바인딩 필수) → 기존 `e1`·`e1s`·`e1h`와 D4 중복 제거 및 에피소드당 1국면 선별 → `PROVEN_LOSS` 국면에 대해 `pool`(VCT2 off, 국면당 3 seed) + **`fast5` B2 진실값 예산**으로 `E1-P` 여부를 판정한다.
+  - **`E1-P >= 5`에 도달한 첫 묶음에서 중단**하고, 누적 `VCT2_CLEAR` 중 control `E1-C = 40`개(seed `20261232`)를 뽑아 `docs/h7r/budget/TB-V3-BUDGET-2/e1_budget2_manifest.json`으로 동결한다(`screen`과 `pool`은 S50만 보므로 S400 결과를 엿보지 않는다).
+  - 5묶음(500판) 상한에 도달했는데도 **`E1-P < 5`**이면 `e1-build.json`에 **`status: "INVALID_INSUFFICIENT_E1P"`**를 기록하고 종료한다(`confirm` 진행 금지).
 
 ---
 
@@ -73,8 +76,9 @@
 
 | 용도 | Seed | 레지스트리 / 근거 |
 |---|---|---|
-| 새 확인 suite 생성 (`O1-confirm-b2`) | `202612011` | 신규 `h7r-suite-seeds-budget2` (기존 suite seed·`RESERVED_SEEDS`·`ARENA_SEEDS`와 무충돌) |
+| 새 확인 suite 생성 (`O1-confirm-b2`) | `202612011` | 신규 `h7r-suite-seeds-s400` (`O1-confirm-b2`→`O1-dev-e`→`O1-dev-f` 고정 순서 생성) |
 | 확인 대국 300쌍 (`S400 vs S50`) | `9115` | `hybrid.h7r_seeds.ARENA_SEEDS` (`9101–9140`; 기존 사용 `9101–9114`, `9115` 미사용 확인) |
+| E1-B 원천 S50 대국 (100판×최대 5묶음) | `9130–9134` | `hybrid.h7r_seeds.ARENA_SEEDS` (학습 데이터 진입 차단 보장, 미사용 확인) |
 | Bootstrap (20,000회) | `20261231` | 저장소 미사용 |
 | E1 표본 control 추출 seed | `20261232` | 저장소 미사용 (`e1_build_suite.py` 기존 `2611`과 분리) |
 
@@ -116,8 +120,200 @@
 
 ---
 
-## 8. 검토에서 결정할 사항
+## 8. 데스크톱 실행 블록 (승인 뒤에만 실행)
 
-1. 새 E1 전술 표본 원천을 **옵션 E1-A**(미사용 기존 로그)로 할지 **옵션 E1-B**(새 reserved seed S50 대국 생성)로 할지 확정.
-2. `S400 (factor = 8)` 고정으로 `timing` 단계를 생략하고 `confirm`에서 5.5배 시간 gate를 적용하는 구성 승인 여부.
-3. 위 항목이 확정되면 4단계에서 도구(`scripts/h7r_budget2.py`), 테스트, 고정 계약 JSON, 데스크톱 실행 블록을 작성한다.
+- 브랜치: `claude/upbeat-bell-8qncr7`. 각 단계는 계약 JSON(`docs/h7r/budget/TB-V3-BUDGET-2/budget2-contract.json`)에서 해당 `approved.<stage>`가 `true`로 커밋된 뒤에만 실행한다.
+- 중단 시 `runs/h7r/TB-V3-BUDGET-2/<stage>.HEAD` 핀을 유지하며 실패 시 아무것도 커밋하지 않는다(`__FAILED__`). 같은 커밋에서 재실행하면 중단 지점부터 이어간다.
+
+### b2-P. prepare (`approved.prepare = true` 뒤)
+
+```bash
+(
+  set -euo pipefail
+  cd ~/renju-h6
+  source .venv/bin/activate
+  export PYTHONPATH="$PWD/src:$PWD/scripts"
+  unset CUBLAS_WORKSPACE_CONFIG
+  [ "$(git branch --show-current)" = claude/upbeat-bell-8qncr7 ] || { echo "STOP: wrong branch"; exit 1; }
+  git diff --quiet || { echo "STOP: unstaged tracked changes"; exit 1; }
+  N=prepare; D=docs/h7r/budget/TB-V3-BUDGET-2; R=runs/h7r/TB-V3-BUDGET-2; L="$R/logs"; T=scripts/h7r_budget2.py; O="$D/$N.json"
+  tracked(){ git cat-file -e "HEAD:$1" 2>/dev/null; }
+  if git diff --cached --quiet; then git pull --ff-only origin claude/upbeat-bell-8qncr7; fi
+  if tracked "$O"; then echo "STOP: $N is already recorded"; exit 1; fi
+  mkdir -p "$L"
+  python scripts/check_track_b_frozen.py
+  rc=0
+  if [ ! -e "$O" ]; then
+    log="$(mktemp "$L/$N-XXXXXXXX.log")"
+    set +e; python -u "$T" prepare --log-name "$(basename "$log")" 2>&1 | tee "$log"; codes=("${PIPESTATUS[@]}"); set -e
+    rc="${codes[0]}"; [ "${codes[1]}" -eq 0 ] || { echo "STOP: tee failed"; exit 1; }
+    echo "__EXIT__ $rc" >> "$log"
+  fi
+  [ -f "$O" ] || { echo "__FAILED__ $rc"; exit 1; }
+  python "$T" verify --stage "$N"
+  paths=("$O")
+  shopt -s nullglob
+  for f in "$L/$N"-*.log; do
+    [[ "$(tail -n 1 "$f")" =~ ^__EXIT__\ [0-9]+$ ]] || continue
+    n="$(basename "$f" .log)"; tracked "$D/stage-logs/$n.log" && continue
+    python scripts/h7r_d4_records.py copy-logs --resume --src-dir "$L" --pattern "$n.log" \
+      --dest-dir "$D/stage-logs" --manifest "$D/stage-logs/$n.manifest.json"
+    paths+=("$D/stage-logs/$n.log" "$D/stage-logs/$n.manifest.json")
+  done
+  expect=(); for f in "${paths[@]}"; do expect+=(--expect "$f"); done
+  git add -- "${paths[@]}"
+  python scripts/h7r_d4_records.py verify-staged "${expect[@]}"
+  git commit -m "H7-R BUDGET-2: $N exit $rc (records only)"
+  git push origin claude/upbeat-bell-8qncr7
+  echo "__RECORDED__ $rc"
+)
+```
+
+### b2-S. suites (`approved.suites = true` 뒤)
+
+```bash
+(
+  set -euo pipefail
+  cd ~/renju-h6
+  source .venv/bin/activate
+  export PYTHONPATH="$PWD/src:$PWD/scripts"
+  unset CUBLAS_WORKSPACE_CONFIG
+  [ "$(git branch --show-current)" = claude/upbeat-bell-8qncr7 ] || { echo "STOP: wrong branch"; exit 1; }
+  git diff --quiet || { echo "STOP: unstaged tracked changes"; exit 1; }
+  N=suites; D=docs/h7r/budget/TB-V3-BUDGET-2; R=runs/h7r/TB-V3-BUDGET-2; L="$R/logs"; T=scripts/h7r_budget2.py; O="$D/$N.json"
+  tracked(){ git cat-file -e "HEAD:$1" 2>/dev/null; }
+  if git diff --cached --quiet; then git pull --ff-only origin claude/upbeat-bell-8qncr7; fi
+  if tracked "$O"; then echo "STOP: $N is already recorded"; exit 1; fi
+  mkdir -p "$L"
+  python scripts/check_track_b_frozen.py
+  rc=0
+  if [ ! -e "$O" ]; then
+    log="$(mktemp "$L/$N-XXXXXXXX.log")"
+    set +e; python -u "$T" suites --log-name "$(basename "$log")" 2>&1 | tee "$log"; codes=("${PIPESTATUS[@]}"); set -e
+    rc="${codes[0]}"; [ "${codes[1]}" -eq 0 ] || { echo "STOP: tee failed"; exit 1; }
+    echo "__EXIT__ $rc" >> "$log"
+  fi
+  [ -f "$O" ] || { echo "__FAILED__ $rc"; exit 1; }
+  python "$T" verify --stage "$N"
+  paths=("$O")
+  for s in docs/h7r/suites/O1-confirm-b2.json docs/h7r/suites/O1-dev-e.json docs/h7r/suites/O1-dev-f.json docs/h7r/suites/O1-s400-suites-record.json; do
+    tracked "$s" || paths+=("$s")
+  done
+  shopt -s nullglob
+  for f in "$L/$N"-*.log; do
+    [[ "$(tail -n 1 "$f")" =~ ^__EXIT__\ [0-9]+$ ]] || continue
+    n="$(basename "$f" .log)"; tracked "$D/stage-logs/$n.log" && continue
+    python scripts/h7r_d4_records.py copy-logs --resume --src-dir "$L" --pattern "$n.log" \
+      --dest-dir "$D/stage-logs" --manifest "$D/stage-logs/$n.manifest.json"
+    paths+=("$D/stage-logs/$n.log" "$D/stage-logs/$n.manifest.json")
+  done
+  expect=(); for f in "${paths[@]}"; do expect+=(--expect "$f"); done
+  git add -- "${paths[@]}"
+  python scripts/h7r_d4_records.py verify-staged "${expect[@]}"
+  git commit -m "H7-R BUDGET-2: $N exit $rc (records only)"
+  git push origin claude/upbeat-bell-8qncr7
+  echo "__RECORDED__ $rc"
+)
+```
+
+### b2-E. e1-build (`approved.e1_build = true` 뒤, tmux)
+
+```bash
+(
+  set -euo pipefail
+  cd ~/renju-h6
+  source .venv/bin/activate
+  export PYTHONPATH="$PWD/src:$PWD/scripts"
+  unset CUBLAS_WORKSPACE_CONFIG
+  [ "$(git branch --show-current)" = claude/upbeat-bell-8qncr7 ] || { echo "STOP: wrong branch"; exit 1; }
+  git diff --quiet || { echo "STOP: unstaged tracked changes"; exit 1; }
+  N=e1_build; D=docs/h7r/budget/TB-V3-BUDGET-2; R=runs/h7r/TB-V3-BUDGET-2; L="$R/logs"; T=scripts/h7r_budget2.py
+  O="$D/e1-build.json"; M="$D/e1_budget2_manifest.json"; PIN="$R/$N.HEAD"
+  tracked(){ git cat-file -e "HEAD:$1" 2>/dev/null; }
+  mkdir -p "$L"; exec 9> "$L/$N.lock"; flock -n 9 || { echo "STOP: another $N block is running"; exit 1; }
+  if tracked "$O"; then rm -f "$PIN"; echo "STOP: $N is already recorded"; exit 1; fi
+  if [ -f "$PIN" ]; then
+    [ "$(git rev-parse HEAD)" = "$(cat "$PIN")" ] || { echo "STOP: HEAD moved since $N started"; exit 1; }
+  elif git diff --cached --quiet; then
+    git pull --ff-only origin claude/upbeat-bell-8qncr7
+  fi
+  rc=0
+  if [ ! -e "$O" ]; then
+    [ -f "$PIN" ] || git rev-parse HEAD > "$PIN"
+    python scripts/check_track_b_frozen.py
+    log="$(mktemp "$L/$N-XXXXXXXX.log")"
+    set +e; python -u "$T" e1-build --device cuda --log-name "$(basename "$log")" 2>&1 | tee "$log"; codes=("${PIPESTATUS[@]}"); set -e
+    rc="${codes[0]}"; [ "${codes[1]}" -eq 0 ] || { echo "STOP: tee failed"; exit 1; }
+    echo "__EXIT__ $rc" >> "$log"
+  fi
+  [ -f "$O" ] || { echo "__FAILED__ $rc"; exit 1; }
+  python "$T" verify --stage "$N"
+  paths=("$O"); [ -f "$M" ] && paths+=("$M")
+  shopt -s nullglob
+  for f in "$L/$N"-*.log; do
+    [[ "$(tail -n 1 "$f")" =~ ^__EXIT__\ [0-9]+$ ]] || continue
+    n="$(basename "$f" .log)"; tracked "$D/stage-logs/$n.log" && continue
+    python scripts/h7r_d4_records.py copy-logs --resume --src-dir "$L" --pattern "$n.log" \
+      --dest-dir "$D/stage-logs" --manifest "$D/stage-logs/$n.manifest.json"
+    paths+=("$D/stage-logs/$n.log" "$D/stage-logs/$n.manifest.json")
+  done
+  expect=(); for f in "${paths[@]}"; do expect+=(--expect "$f"); done
+  git add -- "${paths[@]}"
+  python scripts/h7r_d4_records.py verify-staged "${expect[@]}"
+  git commit -m "H7-R BUDGET-2: $N exit $rc (records only)"
+  rm -f "$PIN"
+  git push origin claude/upbeat-bell-8qncr7
+  echo "__RECORDED__ $rc"
+)
+```
+
+### b2-C. confirm (`approved.confirm = true` 뒤, tmux)
+
+```bash
+(
+  set -euo pipefail
+  cd ~/renju-h6
+  source .venv/bin/activate
+  export PYTHONPATH="$PWD/src:$PWD/scripts"
+  unset CUBLAS_WORKSPACE_CONFIG
+  [ "$(git branch --show-current)" = claude/upbeat-bell-8qncr7 ] || { echo "STOP: wrong branch"; exit 1; }
+  git diff --quiet || { echo "STOP: unstaged tracked changes"; exit 1; }
+  N=confirm; D=docs/h7r/budget/TB-V3-BUDGET-2; R=runs/h7r/TB-V3-BUDGET-2; L="$R/logs"; T=scripts/h7r_budget2.py
+  O="$D/$N.json"; PIN="$R/$N.HEAD"
+  tracked(){ git cat-file -e "HEAD:$1" 2>/dev/null; }
+  mkdir -p "$L"; exec 9> "$L/$N.lock"; flock -n 9 || { echo "STOP: another $N block is running"; exit 1; }
+  if tracked "$O"; then rm -f "$PIN"; echo "STOP: $N is already recorded"; exit 1; fi
+  if [ -f "$PIN" ]; then
+    [ "$(git rev-parse HEAD)" = "$(cat "$PIN")" ] || { echo "STOP: HEAD moved since $N started"; exit 1; }
+  elif git diff --cached --quiet; then
+    git pull --ff-only origin claude/upbeat-bell-8qncr7
+  fi
+  rc=0
+  if [ ! -e "$O" ]; then
+    [ -f "$PIN" ] || git rev-parse HEAD > "$PIN"
+    python scripts/check_track_b_frozen.py
+    log="$(mktemp "$L/$N-XXXXXXXX.log")"
+    set +e; python -u "$T" confirm --device cuda --log-name "$(basename "$log")" 2>&1 | tee "$log"; codes=("${PIPESTATUS[@]}"); set -e
+    rc="${codes[0]}"; [ "${codes[1]}" -eq 0 ] || { echo "STOP: tee failed"; exit 1; }
+    echo "__EXIT__ $rc" >> "$log"
+  fi
+  [ -f "$O" ] || { echo "__FAILED__ $rc"; exit 1; }
+  python "$T" verify --stage "$N"
+  paths=("$O")
+  shopt -s nullglob
+  for f in "$L/$N"-*.log; do
+    [[ "$(tail -n 1 "$f")" =~ ^__EXIT__\ [0-9]+$ ]] || continue
+    n="$(basename "$f" .log)"; tracked "$D/stage-logs/$n.log" && continue
+    python scripts/h7r_d4_records.py copy-logs --resume --src-dir "$L" --pattern "$n.log" \
+      --dest-dir "$D/stage-logs" --manifest "$D/stage-logs/$n.manifest.json"
+    paths+=("$D/stage-logs/$n.log" "$D/stage-logs/$n.manifest.json")
+  done
+  expect=(); for f in "${paths[@]}"; do expect+=(--expect "$f"); done
+  git add -- "${paths[@]}"
+  python scripts/h7r_d4_records.py verify-staged "${expect[@]}"
+  git commit -m "H7-R BUDGET-2: $N exit $rc (records only)"
+  rm -f "$PIN"
+  git push origin claude/upbeat-bell-8qncr7
+  echo "__RECORDED__ $rc"
+)
+```

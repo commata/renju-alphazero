@@ -1,7 +1,7 @@
 # R3-S400-REARENA-1: R3 c1 후보의 S400 재평가 진단 계약 초안 (미승인)
 
-- 작성일: 2026-12-01. 상태: **초안(draft, 미승인 — 모든 `approved` 플래그 `false`, 도구·실행 블록 미구현)**.
-- 계약 초안 JSON: `docs/h7r/r3/R3-S400-REARENA-1/rearena-contract.draft.json`
+- 작성일: 2026-12-01. 상태: **계약 고정(fixed, 모든 `approved` 플래그 `false`, 도구·테스트·실행 블록 구현 완료)**.
+- 고정 계약 JSON: `docs/h7r/r3/R3-S400-REARENA-1/rearena-contract.json` (초안 `rearena-contract.draft.json` 보존)
 - 근거: `RL-SURVEY-1` §2.2, §4.1 (탐색 예산 불일치 및 PUCT policy sharpening 설명 후보); `R3-POLICY-LOOP-1` c1 기록(`docs/h7r/r3/R3-POLICY-LOOP-1/c1/train.json`, `c1/judge.json`).
 - 범위: **개발 진단 전용.** champion 교체, 승급, 독립 확인, R4 진입 근거로 쓰지 않는다(`O1-dev-c/d`는 이미 결과를 본 개발 suite).
 
@@ -33,22 +33,22 @@
 
 ## 2. 통계 및 사전 고정 판독 규칙
 
-- **주 통계**: 두 suite 50:50 고정 가중, opening 쌍 단위 층화 percentile bootstrap (20,000회, seed `20261241`, 단측 $\alpha = 0.025$). class 단위 민감도 병행 보고.
-- **주 지표**: $P_{\text{S400}} = \text{score}_{\text{S400}} - 0.5$.
-  - 단측 하한 $> 0$ → `STRONGER`
-  - 단측 상한 $< 0$ → `WEAKER`
-  - 그 밖 → `NOT_ESTABLISHED`
-- **사전 고정 진단 판정 (결과 전 고정)**:
+- **주 통계**: 두 suite(`O1-dev-c`, `O1-dev-d`) 50:50 고정 가중, **opening ID로 짝지은 쌍 `(s400_pair_score, s50_pair_score, class_id)` 단위** 층화 percentile bootstrap (`scripts/h7r_p1.py` `stratified_bounds`, 20,000회, seed `20261241`, 단측 $\alpha = 0.025$). class 단위 민감도 병행 보고.
+  - 두 실행의 대국 seed가 달라 opening 배열 순서가 다르므로, 반드시 `opening_id`(`history_id`)로 짝짓고 두 suite 모두 300개 opening 집합이 정확히 일치함을 검증한다(불일치 시 거부).
+  - S50 원기록(`runs/h7r/R3-POLICY-LOOP-1/c1/arena/O1-dev-{c,d}_L1_vs_champion.json`)은 커밋된 `docs/h7r/r3/R3-POLICY-LOOP-1/c1/judge.json`의 `arm_records_sha256`과 대조한다.
+- **주 지표**:
+  - $P_{\text{S400}} = \text{score}_{\text{S400}} - 0.5$: 단측 하한 $> 0$ → `STRONGER`, 단측 상한 $< 0$ → `WEAKER`, 그 밖 → `NOT_ESTABLISHED`.
+  - $\Delta_{\text{budget}} = P_{\text{S400}} - P_{\text{S50}} = \text{score}_{\text{S400}} - \text{score}_{\text{S50}}$: 짝지은 opening 쌍을 층화 재표집해 단측 하한/상한 산출.
+- **사전 고정 진단 판정 (검토 반영 확정)**:
 
 | 조건 | 진단 판정 | 후속 분기 |
 |---|---|---|
 | 반칙 발생 (시험 측 $> 0$ 또는 상대 반칙 쌍 $> 0$) | `INVALID_ILLEGAL` | 무결성 점검 후 중단 |
-| $P_{\text{S400}}$ 판독이 `WEAKER`가 아님 (즉 단측 상한 $\ge 0$: `STRONGER` 또는 `NOT_ESTABLISHED`) | **`CONSISTENT_WITH_MISMATCH`** | "예산 불일치 가설과 부합"으로 기록. `R3-S400-ACTOR-1`의 후속 변수로 **policy 학습 계약**을 열 근거가 됨 |
-| $P_{\text{S400}}$ 판독이 여전히 `WEAKER` (단측 상한 $< 0$) | **`STILL_WEAKER_AT_S400`** | 예산 불일치만으로 설명되지 않음. **policy 학습 보류**(`R3-S400-ACTOR-1`은 `VALUE_ONLY` 유지) |
+| $\Delta_{\text{budget}}$ 단측 하한 $> 0$ **이고** $P_{\text{S400}}$이 `WEAKER`가 아님 (즉 $P_{\text{S400}}$ 단측 상한 $\ge 0$) | **`CONSISTENT_WITH_MISMATCH`** | 예산 불일치 가설과 부합. `R3-S400-ACTOR-1`의 후속 변수로 **policy 학습 계약**을 열 수 있음 |
+| $P_{\text{S400}}$ 단측 상한 $< 0$ (`WEAKER`) | **`STILL_WEAKER_AT_S400`** | 예산 불일치만으로 설명되지 않음. **policy 학습 보류** |
+| 그 밖 (예: $P_{\text{S400}}$은 `NOT_ESTABLISHED`이나 $\Delta_{\text{budget}}$ 단측 하한 $\le 0$) | **`INCONCLUSIVE`** | 격차 축소가 통계적으로 미확정. **policy 학습 보류** |
 
-- **서술 지표 (판정에 미반영)**:
-  - `O1-dev-c/d`의 각 opening ID로 짝지은 변화량 $\Delta_{\text{budget}} = P_{\text{S400}} - P_{\text{S50}}$ 및 95% bootstrap 구간을 서술한다(두 실행의 대국 seed가 달라 opening 배열 순서가 다르므로 반드시 `opening_id`로 짝짓는다).
-  - `move_split`, `score_split`, 수당 평균/p95 시간도 함께 기록한다.
+- **추가 서술 지표**: `move_split`, `score_split`, 수당 평균/p95 시간, 색별 점수.
 
 ---
 
@@ -79,8 +79,125 @@
 
 ---
 
-## 5. 검토에서 결정할 사항
+## 5. 데스크톱 실행 블록 (승인 뒤에만 실행)
 
-1. 진단 대상을 R3 c1(`L1`) 하나로 고정하고, 두 suite 합계 600쌍(약 4.5시간) 규모로 진행하는 안 승인 여부.
-2. `CONSISTENT_WITH_MISMATCH` 기준을 "상한 $\ge 0$ (더는 `WEAKER`가 아님)"으로 두는 사전 판독 규칙 승인 여부.
-3. 승인 후 4단계에서 도구(`scripts/h7r_s400_rearena.py`), 테스트, 고정 계약 JSON, 데스크톱 실행 블록을 작성한다.
+- 브랜치: `claude/upbeat-bell-8qncr7`. 각 단계는 `docs/h7r/r3/R3-S400-REARENA-1/rearena-contract.json`에서 해당 `approved.<stage>`가 `true`로 커밋된 뒤에만 실행한다.
+
+### ra-P. prepare (`approved.prepare = true` 뒤)
+
+```bash
+(
+  set -euo pipefail
+  cd ~/renju-h6
+  source .venv/bin/activate
+  export PYTHONPATH="$PWD/src:$PWD/scripts"
+  unset CUBLAS_WORKSPACE_CONFIG
+  [ "$(git branch --show-current)" = claude/upbeat-bell-8qncr7 ] || { echo "STOP: wrong branch"; exit 1; }
+  git diff --quiet || { echo "STOP: unstaged tracked changes"; exit 1; }
+  N=prepare; D=docs/h7r/r3/R3-S400-REARENA-1; R=runs/h7r/R3-S400-REARENA-1; L="$R/logs"; T=scripts/h7r_s400_rearena.py; O="$D/$N.json"
+  tracked(){ git cat-file -e "HEAD:$1" 2>/dev/null; }
+  if git diff --cached --quiet; then git pull --ff-only origin claude/upbeat-bell-8qncr7; fi
+  if tracked "$O"; then echo "STOP: $N is already recorded"; exit 1; fi
+  mkdir -p "$L"
+  python scripts/check_track_b_frozen.py
+  rc=0
+  if [ ! -e "$O" ]; then
+    log="$(mktemp "$L/$N-XXXXXXXX.log")"
+    set +e; python -u "$T" prepare --log-name "$(basename "$log")" 2>&1 | tee "$log"; codes=("${PIPESTATUS[@]}"); set -e
+    rc="${codes[0]}"; [ "${codes[1]}" -eq 0 ] || { echo "STOP: tee failed"; exit 1; }
+    echo "__EXIT__ $rc" >> "$log"
+  fi
+  [ -f "$O" ] || { echo "__FAILED__ $rc"; exit 1; }
+  python "$T" verify --stage "$N"
+  paths=("$O")
+  shopt -s nullglob
+  for f in "$L/$N"-*.log; do
+    [[ "$(tail -n 1 "$f")" =~ ^__EXIT__\ [0-9]+$ ]] || continue
+    n="$(basename "$f" .log)"; tracked "$D/stage-logs/$n.log" && continue
+    python scripts/h7r_d4_records.py copy-logs --resume --src-dir "$L" --pattern "$n.log" \
+      --dest-dir "$D/stage-logs" --manifest "$D/stage-logs/$n.manifest.json"
+    paths+=("$D/stage-logs/$n.log" "$D/stage-logs/$n.manifest.json")
+  done
+  expect=(); for f in "${paths[@]}"; do expect+=(--expect "$f"); done
+  git add -- "${paths[@]}"
+  python scripts/h7r_d4_records.py verify-staged "${expect[@]}"
+  git commit -m "H7-R REARENA-1: $N exit $rc (records only)"
+  git push origin claude/upbeat-bell-8qncr7
+  echo "__RECORDED__ $rc"
+)
+```
+
+### ra-AC. arena-contract (`approved.arena = true` 뒤, 대국 전 계약 커밋)
+
+```bash
+(
+  set -euo pipefail
+  cd ~/renju-h6
+  source .venv/bin/activate
+  export PYTHONPATH="$PWD/src:$PWD/scripts"
+  unset CUBLAS_WORKSPACE_CONFIG
+  [ "$(git branch --show-current)" = claude/upbeat-bell-8qncr7 ] || { echo "STOP: wrong branch"; exit 1; }
+  git diff --quiet || { echo "STOP: unstaged tracked changes"; exit 1; }
+  AC=docs/h7r/contracts-v2/R3-S400-REARENA-1-ARENA.json; T=scripts/h7r_s400_rearena.py
+  tracked(){ git cat-file -e "HEAD:$1" 2>/dev/null; }
+  if git diff --cached --quiet; then git pull --ff-only origin claude/upbeat-bell-8qncr7; fi
+  if tracked "$AC"; then echo "STOP: $AC already recorded"; exit 1; fi
+  python scripts/check_track_b_frozen.py
+  [ -f "$AC" ] || python -u "$T" arena-contract
+  git add -- "$AC"
+  python scripts/h7r_d4_records.py verify-staged --expect "$AC"
+  git commit -m "H7-R REARENA-1: arena-contract (records only)"
+  git push origin claude/upbeat-bell-8qncr7
+)
+```
+
+### ra-A. arena (`ra-AC` 커밋 뒤, tmux, 약 4.5시간)
+
+```bash
+(
+  set -euo pipefail
+  cd ~/renju-h6
+  source .venv/bin/activate
+  export PYTHONPATH="$PWD/src:$PWD/scripts"
+  unset CUBLAS_WORKSPACE_CONFIG
+  [ "$(git branch --show-current)" = claude/upbeat-bell-8qncr7 ] || { echo "STOP: wrong branch"; exit 1; }
+  git diff --quiet || { echo "STOP: unstaged tracked changes"; exit 1; }
+  N=arena; D=docs/h7r/r3/R3-S400-REARENA-1; R=runs/h7r/R3-S400-REARENA-1; L="$R/logs"; T=scripts/h7r_s400_rearena.py
+  O="$D/judge.json"; PIN="$R/$N.HEAD"
+  tracked(){ git cat-file -e "HEAD:$1" 2>/dev/null; }
+  mkdir -p "$L"; exec 9> "$L/$N.lock"; flock -n 9 || { echo "STOP: another $N block is running"; exit 1; }
+  if tracked "$O"; then rm -f "$PIN"; echo "STOP: $N is already recorded"; exit 1; fi
+  if [ -f "$PIN" ]; then
+    [ "$(git rev-parse HEAD)" = "$(cat "$PIN")" ] || { echo "STOP: HEAD moved since $N started"; exit 1; }
+  elif git diff --cached --quiet; then
+    git pull --ff-only origin claude/upbeat-bell-8qncr7
+  fi
+  rc=0
+  if [ ! -e "$O" ]; then
+    [ -f "$PIN" ] || git rev-parse HEAD > "$PIN"
+    python scripts/check_track_b_frozen.py
+    log="$(mktemp "$L/$N-XXXXXXXX.log")"
+    set +e; python -u "$T" arena --device cuda --log-name "$(basename "$log")" 2>&1 | tee "$log"; codes=("${PIPESTATUS[@]}"); set -e
+    rc="${codes[0]}"; [ "${codes[1]}" -eq 0 ] || { echo "STOP: tee failed"; exit 1; }
+    echo "__EXIT__ $rc" >> "$log"
+  fi
+  [ -f "$O" ] || { echo "__FAILED__ $rc"; exit 1; }
+  python "$T" verify --stage "$N"
+  paths=("$O")
+  shopt -s nullglob
+  for f in "$L/$N"-*.log; do
+    [[ "$(tail -n 1 "$f")" =~ ^__EXIT__\ [0-9]+$ ]] || continue
+    n="$(basename "$f" .log)"; tracked "$D/stage-logs/$n.log" && continue
+    python scripts/h7r_d4_records.py copy-logs --resume --src-dir "$L" --pattern "$n.log" \
+      --dest-dir "$D/stage-logs" --manifest "$D/stage-logs/$n.manifest.json"
+    paths+=("$D/stage-logs/$n.log" "$D/stage-logs/$n.manifest.json")
+  done
+  expect=(); for f in "${paths[@]}"; do expect+=(--expect "$f"); done
+  git add -- "${paths[@]}"
+  python scripts/h7r_d4_records.py verify-staged "${expect[@]}"
+  git commit -m "H7-R REARENA-1: $N exit $rc (records only)"
+  rm -f "$PIN"
+  git push origin claude/upbeat-bell-8qncr7
+  echo "__RECORDED__ $rc"
+)
+```
