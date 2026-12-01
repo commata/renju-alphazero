@@ -1,0 +1,109 @@
+{
+ "format": "h7r-s400-rearena-contract-v1",
+ "contract_id": "R3-S400-REARENA-1",
+ "status": "draft",
+ "approved": {
+  "prepare": false,
+  "arena": false
+ },
+ "purpose": "development diagnostic: re-evaluate R3-POLICY-LOOP-1 cycle-1 candidate (L1 + c5) against champion (H3 + c5) with both sides at S400 (factor 8) on the same O1-dev-c/d suites (300 pairs each) to test the search-budget mismatch hypothesis; never a promotion",
+ "basis": {
+  "survey": "docs/h7r/research/RL-SURVEY-1.md (§2.2, §4.1)",
+  "r3_c1_train": "docs/h7r/r3/R3-POLICY-LOOP-1/c1/train.json",
+  "r3_c1_judge": "docs/h7r/r3/R3-POLICY-LOOP-1/c1/judge.json",
+  "r3_c1_s50_reference": {
+   "P_estimate": -0.033333,
+   "lower_one_sided": -0.05333,
+   "upper_one_sided": -0.01375,
+   "reading": "WEAKER"
+  }
+ },
+ "draft": {
+  "path": "docs/h7r/r3/R3-S400-REARENA-1-draft.md"
+ },
+ "models": {
+  "L1": {
+   "policy": "runs/h7r/R3-POLICY-LOOP-1/c1/model/best.pt",
+   "value": "runs/h7c/c5/value/best.pt",
+   "identity": {
+    "policy_checkpoint_sha256": "d7ebb40bdb2176f9ccd4662e8ddcb93f5dce6183c4eedd5ef3265641dd77caa0",
+    "policy_metadata_sha256": "acf2b244dd134e8cfbce7e61f143c4ce1f30ac377624989a21d601b269dd2d32",
+    "value_checkpoint_sha256": "4e28a62a4a31e462ea116a28d625a80bf2833fdcb30dccbd308b7271c2803024",
+    "value_metadata_sha256": "1fcb49ead057881e964c4fac81f99968ee86f7494701343c6083eb82516008f1"
+   }
+  },
+  "champion": {
+   "policy": "runs/h3_policy_64x4/best.pt",
+   "value": "runs/h7c/c5/value/best.pt",
+   "identity": {
+    "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+    "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+    "value_checkpoint_sha256": "4e28a62a4a31e462ea116a28d625a80bf2833fdcb30dccbd308b7271c2803024",
+    "value_metadata_sha256": "1fcb49ead057881e964c4fac81f99968ee86f7494701343c6083eb82516008f1"
+   }
+  }
+ },
+ "arena": {
+  "tested_budget_factor": 8,
+  "opponent_budget_factor": 8,
+  "budget_name": "S400",
+  "workers": 6,
+  "device": "cuda",
+  "suites": [
+   {
+    "name": "O1-dev-c",
+    "path": "docs/h7r/suites/O1-dev-c.json",
+    "sha256": "309178135227a2a2435da764be67436dabc2477635d0271e2aad75d68d474357",
+    "pairs": 300,
+    "arena_seed": 9116
+   },
+   {
+    "name": "O1-dev-d",
+    "path": "docs/h7r/suites/O1-dev-d.json",
+    "sha256": "bb12745be2846e155c4f8388338d07329635fa9e5bbe7cf23104e80322076427",
+    "pairs": 300,
+    "arena_seed": 9117
+   }
+  ],
+  "stats": {
+   "suite_weights": "50:50 fixed",
+   "alpha_one_sided": 0.025,
+   "bootstrap": {
+    "samples": 20000,
+    "seed": 20261241,
+    "method": "percentile",
+    "unit": "opening pair"
+   }
+  }
+ },
+ "reading": {
+  "P_S400": "score - 0.5 over O1-dev-c/d (50:50, 600 pairs total): STRONGER (lower > 0) / WEAKER (upper < 0) / NOT_ESTABLISHED; class-level sensitivity reported",
+  "diagnostic_decision": [
+   "tested_illegal > 0 or opponent_illegal_pairs non-empty: INVALID_ILLEGAL",
+   "upper_one_sided >= 0 (not WEAKER): CONSISTENT_WITH_MISMATCH (supports opening policy training as a follow-up variable to R3-S400-ACTOR-1)",
+   "upper_one_sided < 0 (still WEAKER): STILL_WEAKER_AT_S400 (hold policy training; keep VALUE_ONLY)"
+  ],
+  "descriptive_only": "opening-ID paired delta P_S400 - P_S50 against R3-POLICY-LOOP-1 c1",
+  "scope": "development diagnostic only; never a promotion, confirmation, or R4 entry"
+ },
+ "seeds": {
+  "arena": {
+   "O1-dev-c": 9116,
+   "O1-dev-d": 9117
+  },
+  "bootstrap": 20261241,
+  "registry": "v2 Arena seeds (hybrid.h7r_seeds.ARENA_SEEDS 9101-9140; 9101-9114 used, 9115 reserved for TB-V3-BUDGET-2)"
+ },
+ "cost_estimate": {
+  "basis": "TB-V3-BUDGET-1 confirm-0qDkyexk.log (S400 vs S50 300 pairs = 83.1 min, S400 2.3083 s/move, S50 0.5190 s/move -> S400 vs S400 multiplier 1.633x -> 135.7 min per 300 pairs)",
+  "per_suite_hours": "2.0-2.6",
+  "total_hours": "4.0-5.2"
+ },
+ "output": {
+  "prepare": "docs/h7r/r3/R3-S400-REARENA-1/prepare.json",
+  "arena_contract": "docs/h7r/contracts-v2/R3-S400-REARENA-1-ARENA.json",
+  "judge": "docs/h7r/r3/R3-S400-REARENA-1/judge.json",
+  "runs": "runs/h7r/R3-S400-REARENA-1"
+ },
+ "sources": []
+}

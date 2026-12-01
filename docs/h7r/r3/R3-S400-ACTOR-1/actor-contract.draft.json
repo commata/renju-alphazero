@@ -1,0 +1,242 @@
+{
+ "format": "h7r-s400-actor-contract-v1",
+ "contract_id": "R3-S400-ACTOR-1",
+ "status": "draft",
+ "approved": {
+  "prepare": false,
+  "suites": false,
+  "loop": false
+ },
+ "purpose": "R3 development experiment: from research champion (H3 + c5), keep the exact c3-c5 VALUE_ONLY training recipe and change only the self-play actor search budget from S50 to S400 (factor 8), evaluating at S400 on fresh development suites O1-dev-e/f for at most 3 cycles; never a promotion or formal R4",
+ "basis": {
+  "survey": "docs/h7r/research/RL-SURVEY-1.md (§3, §4.2, §5 rank-1)",
+  "c5_recipe_records": {
+   "decision": "docs/h7c/c5/decision.json",
+   "selfplay": "docs/h7c/c5/selfplay_c5_seed8805.json",
+   "labels": "docs/h7c/c5/labels_c5_report.json",
+   "value_record": "docs/h7c/c5/value_record.json",
+   "value_best": "docs/h7c/c5/value_best.json",
+   "value_config": "configs/h7c/c1_value.json"
+  }
+ },
+ "draft": {
+  "path": "docs/h7r/r3/R3-S400-ACTOR-1-draft.md"
+ },
+ "single_variable_change": {
+  "changed": "self-play actor search budget factor 1 (S50: 50/100) -> factor 8 (S400: 400/800) via h7c_budget.make_budget_agent(factor=8); no separate S400 retarget step",
+  "unchanged": "all c3-c5 VALUE_ONLY selfplay, labels, cache, value training hyperparameters, training seed count (1), replay anchor, and checkpoint selection rule",
+  "out_of_scope_followups": [
+   "rolling data window (RL-SURVEY-1 rank-2)",
+   "search Q mixing / q_ratio (RL-SURVEY-1 rank-3: requires pre-specifying root Q weighted-average formula, perspective sign, and off-tree route handling in a future contract)",
+   "playout cap randomization",
+   "policy training (only if R3-S400-REARENA-1 returns CONSISTENT_WITH_MISMATCH)"
+  ]
+ },
+ "start": {
+  "policy": {
+   "path": "runs/h3_policy_64x4/best.pt",
+   "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+   "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609"
+  },
+  "value": {
+   "path": "runs/h7c/c5/value/best.pt",
+   "value_checkpoint_sha256": "4e28a62a4a31e462ea116a28d625a80bf2833fdcb30dccbd308b7271c2803024",
+   "value_metadata_sha256": "1fcb49ead057881e964c4fac81f99968ee86f7494701343c6083eb82516008f1"
+  },
+  "champion": "H3 policy + c5 value (also the fixed Arena opponent of every cycle)"
+ },
+ "cycles": {
+  "max": 3,
+  "selfplay": {
+   "games": 1000,
+   "workers": 6,
+   "device": "cuda",
+   "actor_budget_factor": 8,
+   "actor_budget_name": "S400",
+   "opening_rule": {
+    "random_plies": 2,
+    "radius": 2
+   },
+   "sampling": {
+    "format": "h7c-sampling-v1",
+    "plies": 4,
+    "temperature": 1.0
+   },
+   "target_format": "h7c-target-v1",
+   "actor_model": "H3 policy + value selected in cycle k-1 (cycle 1: c5)"
+  },
+  "labels": {
+   "from_ply": 5,
+   "outcome_weight": 0.1,
+   "proof_weight": 1.0,
+   "prove_losses": false,
+   "vct1": false,
+   "probe_game_min_ply": 4,
+   "fast": "fast4",
+   "split": {
+    "salt": "h7c-v1",
+    "val": 0.05
+   },
+   "probe_files": "exact 13-file list from c5 labels_c5_report.json",
+   "workers": 12
+  },
+  "data": "each cycle trains on its own 1,000 self-play games only (no rolling window)"
+ },
+ "training": {
+  "mode": "VALUE_ONLY",
+  "trainer": "scripts/h7c_train_value.py (src/hybrid/h7c_train.py train_value)",
+  "config_path": "configs/h7c/c1_value.json",
+  "config_sha256": "d151bc73923549e1e68787a98b676483a21dbda6f89258f01c9768609311aaa0",
+  "seeds_per_cycle": 1,
+  "seed": 20261025,
+  "hyperparameters": {
+   "batch_size": 1024,
+   "epochs": 3.0,
+   "learning_rate": 0.0002,
+   "weight_decay": 0.0001,
+   "min_lr_ratio": 0.05,
+   "augment_d4": true,
+   "evaluations": 10,
+   "h6_guard_ratio": 1.05,
+   "device": "cuda"
+  },
+  "mix": "cycle:replay = 50:50 per epoch",
+  "replay_anchor_labels_sha256": "b80f617f203b7bf1a579ff48a1056fe4d54fa2b1718818d5d83187a7ecda5084",
+  "replay_cache": "data/tactical/h6/value_cache_v3",
+  "frozen": {
+   "policy": "H3 (never trained)",
+   "trunk_frozen": true,
+   "policy_head_frozen": true
+  },
+  "parent_value": "value selected in cycle k-1 (cycle 1: c5)",
+  "selection": "among 10 evenly spaced evaluations, eligible = replay_val.weighted_mse <= 1.05 * parent.replay_val.weighted_mse; best = lowest objective = 0.5 * (cycle_val.weighted_mse + replay_val.weighted_mse) (first on tie); none: NO_CANDIDATE"
+ },
+ "suites": {
+  "record": "docs/h7r/suites/O1-dev-ef-record.json",
+  "seed_policy": "h7r-suite-seeds-dev3",
+  "exclude": "all symmetry classes of O0, O1, O2, O1-confirm-main, O1-confirm-anchor, O1-dev-a..d, O1-confirm-b2 (if built), all committed v1/v2 contracts, and between e and f",
+  "specs": [
+   {
+    "name": "O1-dev-e",
+    "path": "docs/h7r/suites/O1-dev-e.json",
+    "sha256": null,
+    "pairs": 300,
+    "distinct_classes": true,
+    "suite_seed": 202612012
+   },
+   {
+    "name": "O1-dev-f",
+    "path": "docs/h7r/suites/O1-dev-f.json",
+    "sha256": null,
+    "pairs": 300,
+    "distinct_classes": true,
+    "suite_seed": 202612013
+   }
+  ],
+  "use": "development only; never a confirmation"
+ },
+ "arena": {
+  "primary": {
+   "models": "V<k> = H3 policy + cycle-k value candidate vs champion = H3 + c5",
+   "tested_budget_factor": 8,
+   "opponent_budget_factor": 8,
+   "budget_name": "S400",
+   "workers": 6,
+   "device": "cuda",
+   "arms": "one per suite (O1-dev-e, O1-dev-f) and cycle, 300 pairs each (600 pairs total)",
+   "stats": {
+    "suite_weights": "50:50 fixed",
+    "alpha_one_sided": 0.025,
+    "bootstrap": {
+     "samples": 20000,
+     "seed": 20261251,
+     "method": "percentile",
+     "unit": "opening pair"
+    }
+   },
+   "reading": "P_k = score - 0.5, suites 50:50, stratified opening bootstrap; STRONGER (lower > 0) / WEAKER (upper < 0) / NOT_ESTABLISHED; class-level sensitivity reported",
+   "change": "P_k - P_(k-1) paired by opening_id, descriptive only",
+   "comparability_note": "primary evaluation budget is S400 (and 600 pairs on O1-dev-e/f), so scores are NOT directly comparable to historical H7-c c3-c8 S50 Arena (50 pairs) records"
+  },
+  "optional_s50_descriptive": {
+   "enabled": "TBD_IN_REVIEW (Option A default: false; Option B: true, descriptive only, excluded from progression rules, +1.0 h/cycle)",
+   "tested_budget_factor": 1,
+   "opponent_budget_factor": 1
+  }
+ },
+ "rules": {
+  "delta": 0.02,
+  "max_cycles": 3,
+  "table": [
+   "train NO_CANDIDATE: END_NO_CANDIDATE",
+   "illegal move (tested > 0 or opponent illegal pairs non-empty): STOP_ILLEGAL",
+   "primary S400 lower > 0: END_STRONGER (independent confirmation contract required before promotion or R4)",
+   "primary S400 upper < -0.02: STOP_REGRESSION (do not run next self-play with that model)",
+   "otherwise, k < 3: CONTINUE",
+   "otherwise, k = 3: END_BUDGET"
+  ],
+  "multiplicity": "at most three STRONGER readings at nominal one-sided 2.5% each (union bound ~7.5%); END_STRONGER only selects a candidate for an independent confirmation contract"
+ },
+ "seeds": {
+  "selfplay_run": [
+   8812,
+   8813,
+   8814
+  ],
+  "suite": {
+   "O1-dev-e": 202612012,
+   "O1-dev-f": 202612013
+  },
+  "training": [
+   20261025,
+   20261025,
+   20261025
+  ],
+  "arena_s400": {
+   "1": {
+    "O1-dev-e": 9118,
+    "O1-dev-f": 9119
+   },
+   "2": {
+    "O1-dev-e": 9120,
+    "O1-dev-f": 9121
+   },
+   "3": {
+    "O1-dev-e": 9122,
+    "O1-dev-f": 9123
+   }
+  },
+  "arena_s50_descriptive_optional": {
+   "1": {
+    "O1-dev-e": 9124,
+    "O1-dev-f": 9125
+   },
+   "2": {
+    "O1-dev-e": 9126,
+    "O1-dev-f": 9127
+   },
+   "3": {
+    "O1-dev-e": 9128,
+    "O1-dev-f": 9129
+   }
+  },
+  "bootstrap": 20261251,
+  "registry": "selfplay RUN_SEEDS 8801-8999 (8800-8811 used); v2 ARENA_SEEDS 9101-9140 (9101-9114 used, 9115 BUDGET-2, 9116-9117 REARENA-1)"
+ },
+ "cost_estimate": {
+  "basis": "c5 selfplay S50 62.8 min (45.1 plies) x BUDGET-1 time ratio 4.448-4.809x = 4.7-5.0 h (cross-checked via confirm 83.1 min x 1.633 x 1000/600 x 45.1/35.1 = 4.85 h); S400 vs S400 600 pairs = 83.1 min x 1.633 x 2 = 4.5 h; labels/cache ~0.4 h; value train ~0.1 h",
+  "per_cycle_hours_option_a": "9.5-10.5",
+  "max_3_cycles_hours_option_a": "29-32",
+  "per_cycle_hours_option_b_with_s50": "10.5-11.5",
+  "max_3_cycles_hours_option_b_with_s50": "32-35"
+ },
+ "output": {
+  "prepare": "docs/h7r/r3/R3-S400-ACTOR-1/prepare.json",
+  "suites": "docs/h7r/suites/O1-dev-ef-record.json",
+  "cycle": "docs/h7r/r3/R3-S400-ACTOR-1/c{k}/<step>.json",
+  "judge": "docs/h7r/r3/R3-S400-ACTOR-1/c{k}/judge.json",
+  "runs": "runs/h7r/R3-S400-ACTOR-1/c{k}",
+  "arena_contract": "docs/h7r/contracts-v2/R3-S400-ACTOR-ARENA-{k}.json"
+ },
+ "sources": []
+}

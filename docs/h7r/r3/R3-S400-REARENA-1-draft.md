@@ -1,0 +1,86 @@
+# R3-S400-REARENA-1: R3 c1 후보의 S400 재평가 진단 계약 초안 (미승인)
+
+- 작성일: 2026-12-01. 상태: **초안(draft, 미승인 — 모든 `approved` 플래그 `false`, 도구·실행 블록 미구현)**.
+- 계약 초안 JSON: `docs/h7r/r3/R3-S400-REARENA-1/rearena-contract.draft.json`
+- 근거: `RL-SURVEY-1` §2.2, §4.1 (탐색 예산 불일치 및 PUCT policy sharpening 설명 후보); `R3-POLICY-LOOP-1` c1 기록(`docs/h7r/r3/R3-POLICY-LOOP-1/c1/train.json`, `c1/judge.json`).
+- 범위: **개발 진단 전용.** champion 교체, 승급, 독립 확인, R4 진입 근거로 쓰지 않는다(`O1-dev-c/d`는 이미 결과를 본 개발 suite).
+
+---
+
+## 0. 질문과 배경
+
+1. `R3-POLICY-LOOP-1` c1에서 S400 재탐색 목표로 학습한 policy 후보 `L1` (`d7ebb40bdb21`) + `c5` value는 **S50 Arena**(`O1-dev-c/d` 각 300쌍)에서 champion(`H3 + c5`) 대비 **`P_S50 = −3.33%p` (`[−5.33, −1.38]%p`, `WEAKER`)**였다.
+2. 작업 가설(`RL-SURVEY-1` §4.1): S400 방문 분포에 맞춰 날카로워진(sharpened) policy prior가 얕은 **S50(50/100 sims)** 탐색에서는 후보 탐색 폭을 좁혀 손해를 보았을 수 있으며, 목표와 같은 **S400(400/800 sims)** 예산으로 평가하면 양상이 달라질 수 있다.
+3. **질문**: `L1 + c5`와 `champion(H3 + c5)`을 **양쪽 모두 S400**으로 같은 개발 suite(`O1-dev-c/d` 각 300쌍)에서 다시 겨루면, `L1`이 여전히 `WEAKER`인가 아니면 더는 `WEAKER`가 아닌가.
+
+---
+
+## 1. 고정 사항
+
+| 항목 | 값 |
+|---|---|
+| 시험 후보 (`L1`) | policy: `runs/h7r/R3-POLICY-LOOP-1/c1/model/best.pt` (`d7ebb40bdb2176f9ccd4662e8ddcb93f5dce6183c4eedd5ef3265641dd77caa0`, meta `acf2b244dd13...`) + value: `runs/h7c/c5/value/best.pt` (`4e28a62a4a31...`, meta `1fcb49ea...`) |
+| 비교 상대 (`champion`) | policy: `runs/h3_policy_64x4/best.pt` (`efee483284df...`, meta `5648b7fb...`) + value: `runs/h7c/c5/value/best.pt` (`4e28a62a4a31...`, meta `1fcb49ea...`) |
+| 탐색 예산 (양쪽 동일) | **`S400` (`factor = 8`: `simulations = 400`, `tactical_simulations = 800`)**, `h7c_budget.make_budget_agent(factor=8)` |
+| 평가 suite | `O1-dev-c` (`309178135227...`, 300쌍) + `O1-dev-d` (`bb12745be284...`, 300쌍) — R3 c1 S50 평가와 동일 opening 집합 |
+| 실행 장치 / worker | 데스크톱 GPU (`cuda`), `workers = 6` |
+| 동결 제약 | `TB-V3`, `fast5`, `canonical`, `tb_v3_net` 코드 변경 없음. 실행 전 `check_track_b_frozen.py` 필수 |
+| S50 대조 기준 기록 | `docs/h7r/r3/R3-POLICY-LOOP-1/c1/judge.json` (`O1-dev-c` 0.46083, `O1-dev-d` 0.47250, `P_S50 = −3.33%p`, `[−5.33, −1.38]`, `WEAKER`) |
+
+- **주의 (표본 규모)**: 두 suite 합계 600쌍(1,200판)이다. `R3` c1과 같은 opening 집합(`O1-dev-c/d`)을 써야 S50 결과와 opening ID 단위로 직접 비교할 수 있다.
+
+---
+
+## 2. 통계 및 사전 고정 판독 규칙
+
+- **주 통계**: 두 suite 50:50 고정 가중, opening 쌍 단위 층화 percentile bootstrap (20,000회, seed `20261241`, 단측 $\alpha = 0.025$). class 단위 민감도 병행 보고.
+- **주 지표**: $P_{\text{S400}} = \text{score}_{\text{S400}} - 0.5$.
+  - 단측 하한 $> 0$ → `STRONGER`
+  - 단측 상한 $< 0$ → `WEAKER`
+  - 그 밖 → `NOT_ESTABLISHED`
+- **사전 고정 진단 판정 (결과 전 고정)**:
+
+| 조건 | 진단 판정 | 후속 분기 |
+|---|---|---|
+| 반칙 발생 (시험 측 $> 0$ 또는 상대 반칙 쌍 $> 0$) | `INVALID_ILLEGAL` | 무결성 점검 후 중단 |
+| $P_{\text{S400}}$ 판독이 `WEAKER`가 아님 (즉 단측 상한 $\ge 0$: `STRONGER` 또는 `NOT_ESTABLISHED`) | **`CONSISTENT_WITH_MISMATCH`** | "예산 불일치 가설과 부합"으로 기록. `R3-S400-ACTOR-1`의 후속 변수로 **policy 학습 계약**을 열 근거가 됨 |
+| $P_{\text{S400}}$ 판독이 여전히 `WEAKER` (단측 상한 $< 0$) | **`STILL_WEAKER_AT_S400`** | 예산 불일치만으로 설명되지 않음. **policy 학습 보류**(`R3-S400-ACTOR-1`은 `VALUE_ONLY` 유지) |
+
+- **서술 지표 (판정에 미반영)**:
+  - `O1-dev-c/d`의 각 opening ID로 짝지은 변화량 $\Delta_{\text{budget}} = P_{\text{S400}} - P_{\text{S50}}$ 및 95% bootstrap 구간을 서술한다(두 실행의 대국 seed가 달라 opening 배열 순서가 다르므로 반드시 `opening_id`로 짝짓는다).
+  - `move_split`, `score_split`, 수당 평균/p95 시간도 함께 기록한다.
+
+---
+
+## 3. Seed 배정 (미사용 확인 완료)
+
+| 용도 | Seed | 레지스트리 / 근거 |
+|---|---|---|
+| `O1-dev-c` (300쌍, S400 vs S400) | `9116` | `hybrid.h7r_seeds.ARENA_SEEDS` (`9101–9140`; 기존 사용 `9101–9114`, `9115`는 `TB-V3-BUDGET-2` 예약) |
+| `O1-dev-d` (300쌍, S400 vs S400) | `9117` | `hybrid.h7r_seeds.ARENA_SEEDS` |
+| Bootstrap (20,000회) | `20261241` | 저장소 미사용 |
+
+---
+
+## 4. 단계 및 비용 산출 (`TB-V3-BUDGET-1` 실측 근거)
+
+| 단계 | 내용 | 예상 시간 |
+|---|---|---|
+| `prepare` | `L1`·`H3`·`c5` 체크포인트/메타데이터 SHA, `O1-dev-c/d` SHA, R3 c1 기록 SHA, seed 충돌 검사 | 수 분 |
+| `arena` | v2 평가 계약 기록 → `O1-dev-c` 300쌍 + `O1-dev-d` 300쌍 (양쪽 S400, 6 worker, 이어하기 지원) → judge | **약 4.5시간 (4.0–5.2시간)** |
+
+- **산출 근거 (`TB-V3-BUDGET-1 confirm-0qDkyexk.log`, `confirm.json`)**:
+  - `TB-V3-BUDGET-1 confirm` (S400 vs S50, 300쌍 = 600판, 6 worker, RTX 5070): 총 21,071수(평균 35.1수/판), 벽시계 **`83.1분`**.
+  - 수당 평균 시간 실측: S400 **`2.3083초/수`**, S50 **`0.5190초/수`**.
+  - 한쪽 S50을 S400으로 바꿀 때의 시간 배율:
+    $$\frac{2.3083 + 2.3083}{2.3083 + 0.5190} = \frac{4.6166}{2.8273} \approx 1.633\text{배}$$
+  - 따라서 **S400 vs S400 300쌍(600판)** 예상 벽시계 = $83.1\text{분} \times 1.633 \approx 135.7\text{분} \approx \mathbf{2.26\text{시간}}$ (대국 길이 편차 감안 `2.0–2.6시간`).
+  - **두 suite 합계 600쌍(1,200판)** 예상 벽시계 = $135.7\text{분} \times 2 \approx 271\text{분} \approx \mathbf{4.5\text{시간}}$ (`4.0–5.2시간`).
+
+---
+
+## 5. 검토에서 결정할 사항
+
+1. 진단 대상을 R3 c1(`L1`) 하나로 고정하고, 두 suite 합계 600쌍(약 4.5시간) 규모로 진행하는 안 승인 여부.
+2. `CONSISTENT_WITH_MISMATCH` 기준을 "상한 $\ge 0$ (더는 `WEAKER`가 아님)"으로 두는 사전 판독 규칙 승인 여부.
+3. 승인 후 4단계에서 도구(`scripts/h7r_s400_rearena.py`), 테스트, 고정 계약 JSON, 데스크톱 실행 블록을 작성한다.

@@ -54,7 +54,7 @@
 
 1. **AlphaGo Zero(S1) vs AlphaZero(S2)**:
    - 공통 구조: 단일 잔차망(policy + value), PUCT 탐색, 루트 Dirichlet 노이즈(`Dir(α)` 25% 혼합), 초반 수 온도 $\tau = 1$ 샘플링 후 후반 $\tau \to 0$, policy 타깃은 루트 방문 비율 $\pi_a \propto N_a^{1/\tau}$, value 타깃은 최종 대국 결과 $z \in \{-1, 0, +1\}$.
-   - **승급 gating 차이**: AlphaGo Zero는 후보가 현 최강 망을 400판 대결에서 55% 이상 이길 때만 교체하는 gating을 썼으나, AlphaZero는 gating을 제거하고 **단일 최신 망을 연속 갱신**하며 대량 자가대국(수천 TPU, 수백만 판)으로 분산을 흡수했다. 단, 소규모 단일 GPU 환경(사이클당 1,000판)에서는 gating 없이 퇴보한 정책을 다음 자가대국에 투입할 경우(본 저장소 `R3-POLICY-LOOP-1`) 회복 없이 열화가 고정될 위험이 크다.
+   - **승급 gating 차이**: AlphaGo Zero는 후보가 현 최강 망을 400판 대결에서 55% 이상 이길 때만 교체하는 gating을 썼으나, AlphaZero는 gating을 제거하고 **단일 최신 망을 연속 갱신**하며 대량 자가대국(수천 TPU, 수백만 판)으로 분산을 흡수했다. 단, 소규모 단일 GPU 환경(사이클당 1,000판)에서는 gating 없이 퇴보한 정책을 다음 자가대국에 투입할 경우(본 저장소 `R3-POLICY-LOOP-1`) 3사이클 동안 회복되지 않았다(인접 사이클 변화 −0.08%p, −0.17%p 구간은 모두 0을 포함하므로 열화가 고정·심화됐다고 단정하지 않는다).
 2. **Expert Iteration (ExIt, S3)**:
    - 트리 탐색(expert, System 2)이 만든 개선된 정책을 신경망(apprentice, System 1)으로 증류하고, 개선된 신경망이 다시 탐색을 강화하는 부트스트랩 구조다(Hex에서 MoHex 1.0 격파).
    - 핵심 전제는 **탐색(expert)이 실제로 망(apprentice)보다 강한 정책 분포를 생성하고, 증류된 망이 다시 같은 탐색 예산에서 탐색 품질을 끌어올려야 한다**는 점이다.
@@ -91,7 +91,7 @@
 1. **Rapfi (`dotb1ue/rapfi`, S14, S15)**:
    - Gomocup 2024 우승 및 Botzone 520개 에이전트 중 1위(CPU 전용 제한 자원 조건).
    - 대형 CNN에서 증류한 **패턴 기반 코드북(`MixNet`) + 증분 갱신(incremental update)**을 깊이 우선 알파-베타 탐색 및 VCF/VCT 탐색과 결합했다.
-   - 시사점: 오목·렌주에서는 깊은 수읽기(VCF/VCT + 탐색 깊이)가 CNN 1회 평가의 정밀도보다 훨씬 큰 기력 레버로 작동한다. 이는 본 저장소에서 S400이 S50보다 `+7.0%p` 강하게 나온 결과와 맥락이 일치한다.
+   - [참고 의견 — 판독 아님] 오목·렌주에서는 깊은 수읽기(VCF/VCT + 탐색 깊이)가 CNN 1회 평가의 정밀도보다 큰 기력 레버로 작동하는 사례가 보고돼 있으며, 본 저장소에서 S400이 S50보다 `+7.0%p` 강하게 나온 실측과 방향상 유사한 참고 사례로 볼 수 있다(단, 엔진 구조가 달라 직접 인과 근거로 삼지 않는다).
 2. **KataGomo (`hzyhhzy/KataGomo`, S16)**:
    - KataGo(v1.12+)를 오목(Freestyle/Standard)·렌주(`Gom2024` 브랜치)·Hex 등으로 확장한 오픈소스 프로젝트.
    - **렌주 금수 처리**: 규칙 엔진(`board.cpp`/`boardhistory.cpp`)과 신경망 입력(`nninput.cpp`)에서 흑의 금수(삼삼·사사·장목)를 불법 수로 마스킹해 자가대국·탐색·평가 전반에서 금지한다.
@@ -112,13 +112,13 @@
 
 - **적용 가능성 기준**: `가능`(현재 동결 제약·후보 factory 안에서 스크립트/학습 설정만으로 즉시 적용) / `조건부`(후보 factory 확장, 예산 계수 조정, 또는 새 엔진 버전 단계 필요) / `불가`(현재 TB-V3/fast5 동결 계약이나 단일 GPU 자원 범위와 직접 충돌).
 - **동결 확인 대상**: `TB-V3 엔진`(`src/analysis/tb_v3.py`, `tb_v2_value.py`, `puct_value_v1.py`, `mcts_v8.py` 등 63파일), `fast5`(`tb_v3_fast5.py`, `rt30/fast5.py`, `rt30/vcfcore/`), `canonical`(`analysis/canonical.py`).
-- **비용 기준**: 본 저장소 데스크톱(RTX 5070, WSL2, 6 worker) 실측값 기준 — S50 자가대국 1,000판 ≈ 1.0–1.15h, S400 수당 시간 ≈ S50의 4.45–4.81배(→ S400 자가대국 1,000판 ≈ 4.5–5.5h), value 학습 1 seed ≈ 4–5분, policy 학습 1 seed ≈ 1.5–2분, S50 Arena 300쌍 ≈ 0.5h, S400 vs S400 Arena 300쌍 ≈ 3.0–3.5h.
+- **비용 기준**: 본 저장소 데스크톱(RTX 5070, WSL2, 6 worker) 실측값 기준 — `c5` S50 자가대국 1,000판 = `62.8분`(평균 45.1수, `R3` 51–69분), `TB-V3-BUDGET-1 confirm` S400 vs S50 300쌍(600판, 평균 35.1수) = `83.1분`(S400 평균 `2.3083초/수`, S50 평균 `0.5190초/수`, 수당 시간비 `4.448배`; `timing` `4.809배`). 양쪽 S400 전환 배율은 `(2×2.3083)/(2.3083+0.5190) = 1.633배`이므로 S400 vs S400 300쌍 ≈ `135.7분(2.26h)`, 600쌍 ≈ `4.5h`; S400 자가대국 1,000판 ≈ `4.7–5.0h`(c5 62.8분 × 4.45–4.81배 및 confirm 길이 보정 4.85h 일치). value 학습 1 seed ≈ 4–5분, policy 학습 1 seed ≈ 1.5–2분, S50 Arena 300쌍 ≈ 0.5h.
 
 | 기법 | 출처 | 주장된 효과와 근거 수준 | 이 저장소 적용 가능성 | 필요한 변경 | 동결 제약과의 충돌 | 예상 비용 (GPU 시간) |
 |---|---|---|---|---|---|---|
-| **Actor 탐색 예산 상향 (S50 → S400) + 동일 예산 평가** | S2, S8, S14, 본 저장소 `TB-V3-BUDGET-1` | 본 저장소에서 S400 vs S50 `+7.0%p` `[+4.0, +10.0]`(렌주, RTX 5070, 300쌍, 확정 실측). 깊은 탐색이 더 정확한 대국 궤적·결과를 생성한다는 원리(S2, S8) | **가능** | `h7c_budget.make_budget_agent(factor=8)`로 자가대국·Arena 실행; 별도 S400 재탐색 단계 제거 | **충돌 없음** (TB-V3 코드·fast5·canonical 미수정; 측정/후보 예산 설정만 변경) | 사이클당 약 11–13h (자가대국 1,000판 ~5h + S400 Arena 600쌍 ~6.5h + 학습 ~0.1h), 3사이클 ~33–39h |
+| **Actor 탐색 예산 상향 (S50 → S400) + 동일 예산 평가** | S2, S8, S14, 본 저장소 `TB-V3-BUDGET-1` | 본 저장소에서 S400 vs S50 `+7.0%p` `[+4.0, +10.0]`(렌주, RTX 5070, 300쌍, 확정 실측). 깊은 탐색이 더 정확한 대국 궤적·결과를 생성한다는 원리(S2, S8) | **가능** | `h7c_budget.make_budget_agent(factor=8)`로 자가대국·Arena 실행; 별도 S400 재탐색 단계 제거 | **충돌 없음** (TB-V3 코드·fast5·canonical 미수정; 측정/후보 예산 설정만 변경) | 사이클당 약 9.5–10.5h (자가대국 1,000판 ~4.8h + S400 Arena 600쌍 ~4.5h + labels/학습 ~0.5h), 3사이클 ~29–32h |
 | **Rolling Data Window + 세대당 대국 수 확대** | S9, S10, S16 (`training.md`) | KataGomo(오목/렌주, RTX 4090)에서 세대당 10,000판 + `vloss_val - vloss_train < 0.05` 관리로 value 과적합 방지; KataGo(바둑)에서 망각 억제(실전 경험·문서) | **가능** | `h7c_labels`·`h7c_train_value` 입력에 최근 $W$사이클 누적 캐시 구성 및 train/val 갭 로깅 추가 | **충돌 없음** (TB-V3·fast5·canonical·`tb_v3_net` 무관) | 자가대국 비례(S50 3,000판 ~3h, S400 3,000판 ~15h); 누적 학습 자체는 ~0.2h |
-| **Value 타깃에 탐색 $Q$ 혼합 (`q_ratio · Q + (1-q_ratio) · z`)** | S11, S12 (`test52`), S10(short-term value) | 체스 LC0 `test52`(128×10)에서 outcome 분산 완화(기력은 `test51`과 유사); KataGo 바둑 단기 MCTS 평균은 value 수렴 가속(비통제/부분 대조) | **가능** | `h7c_selfplay.py`가 이미 기록하는 `raw_visits`의 root 평균 $Q$를 `h7c_labels`의 outcome 행 타깃에 혼합(proof 행 우선 유지) | **충돌 없음** (TB-V3·fast5·canonical·`tb_v3_net` 무관; 라벨 파이프라인만 변경) | 기존 자가대국 재사용 시 학습 ~0.2h + S400 Arena 600쌍 ~6.5h |
+| **Value 타깃에 탐색 $Q$ 혼합 (`q_ratio · Q + (1-q_ratio) · z`)** | S11, S12 (`test52`), S10(short-term value) | 체스 LC0 `test52`(128×10)에서 outcome 분산 완화(기력은 `test51`과 유사); KataGo 바둑 단기 MCTS 평균은 value 수렴 가속(비통제/부분 대조) | **가능** | `h7c_selfplay.py`가 기록하는 자식 `raw_visits`에서 root $Q$ 정의(가중 평균·부호 관점)와 트리 밖 수 처리 규칙을 사전 고정한 뒤 `h7c_labels` outcome 행 타깃에 혼합(proof 우선 유지) | **충돌 없음** (TB-V3·fast5·canonical·`tb_v3_net` 무관; 라벨 파이프라인만 변경) | 기존 자가대국 재사용 시 학습 ~0.2h + S400 Arena 600쌍 ~4.5h |
 | **Policy Surprise Weighting (KL 기반 가중 학습)** | S10 (`KataGoMethods.md`) | KataGo 바둑 `g170`에서 주요 학습 가속 요인 중 하나로 보고(정량 단독 ablation 수치 미공개) | **가능** | `h7r_p1_train.py`에서 `KL(prior \|\| target)` 비례 표본 가중치(0.5 균일 + 0.5 KL 비례) 적용 | **충돌 없음** (학습 스크립트만 변경; 단, policy 학습 재개는 `R3-S400-REARENA-1` 선행 필요) | 기존 자료 재사용 시 학습 ~0.1h + Arena ~1–6.5h |
 | **오프닝 다양화 및 초반 샘플링 온도/수수 조정** | S1, S2, S11 (`test49.9`, `test53`) | AlphaZero(체스·바둑·쇼기) 30수 $\tau=1$ 탐색; LC0 `test53`에서 종반 $\tau=0$ 적용 시 명백한 약화 확인(체스 128×10) | **가능** | `h7c_selfplay.py`의 opening 생성기(`O1` 5수 등 확장) 또는 `SAMPLE_PLIES`(현 4수) 조정 | **충돌 없음** (TB-V3·fast5·canonical 무관; `h7c_targets.py`는 신규 버전 함수로 분리) | S400 1,000판 기준 ~5h + Arena ~6.5h |
 | **Gating 완화 / 세대 간 대국 / GSPRT 평가** | S2(무gating), S11(세대 간 대국), S18(Fishtest GSPRT) | Fishtest(체스 Stockfish)에서 Pentanomial + GSPRT로 고정 표본 대비 대국 수 대폭 절감(이론·시뮬레이션 검증) | **조건부** | 새 평가 계약에서 축차 검정(GSPRT) 또는 다중 후보 토너먼트 도입(현 계약 패턴은 고정 표본) | **충돌 없음** (TB-V3·fast5·canonical 무관; 평가 통계 계약만 신규 제정) | 평가 비용 30–50% 절감 기대(단, 계약·검증 도구 신규 개발 필요) |
@@ -175,7 +175,7 @@
 - **판정 방법**:
   - 출발점: `H3 policy` + `c5 value`. 최대 3사이클(사이클당 S400 자가대국 1,000판 → `h7c_labels` → `VALUE_ONLY` 학습 → 새 개발 suite 두 묶음에서 양쪽 S400 300쌍×2 Arena).
   - 통계: 50:50 고정 가중 stratified pair bootstrap(20,000회, 단측 $\alpha = 0.025$), `STOP_REGRESSION`($\delta = 2\%\text{p}$), `END_STRONGER` 시 별도 독립 확인 계약을 거쳐 R4 진입 근거로 사용.
-- **예상 비용**: 사이클당 약 11–13 GPU 시간(자가대국 ~5h + Arena 600쌍 ~6.5h + 학습 ~5분), 최대 3사이클 약 33–39시간.
+- **예상 비용**: 사이클당 약 9.5–10.5 GPU 시간(자가대국 1,000판 ~4.7–5.0h + S400 Arena 600쌍 ~4.5h + labels/학습 ~0.5h; `TB-V3-BUDGET-1 confirm` 83.1분 실측 기준), 최대 3사이클 약 29–32시간.
 
 ### 2순위 (후속 변수 1): Rolling Data Window 누적 학습 및 세대당 대국 다양성 확대 (`VALUE_ONLY`)
 
@@ -192,6 +192,10 @@
   2. `h7c_selfplay.py`는 이미 모든 tree 수의 `raw_visits`에 `(visits, mean_value)`를 저장하고 있어, TB-V3/fast5/canonical을 건드리지 않고 `h7c_labels`의 outcome 행 타깃만 교체해 단일 변수 실험이 가능하다(증명된 WIN/LOSS 라벨 우선 규칙은 유지).
   3. 단, 탐색 $Q$값의 신뢰도는 탐색 깊이에 비례하므로 S50보다 **S400 actor 자가대국 데이터(1순위 산출물) 위에서 적용**하는 것이 합리적이다.
 - **판정 방법**: S400 자가대국 자료에서 `q_ratio = 0`(기존 proof + $z$) 대 `q_ratio = 0.25` 또는 `0.5`(proof 우선 유지, outcome 행만 $Q$ 혼합)를 H-dev 및 동일 S400 Arena 계약(단측 $\alpha = 0.025$)으로 대조한다.
+- **후속 계약 시 사전 정의 필수 항목 (이번 초안 범위 밖)**:
+  1. `raw_visits`에는 자식 노드별 `(visits, mean_value)`만 있고 root $Q$ 자체가 없으므로, root $Q$ 계산식(예: 자식 방문 수 가중 평균 여부)을 명시해야 한다.
+  2. `mean_value`가 `to_play`(현재 차례) 관점인지 직전 착수자 관점인지 부호 규약을 코드(`puct_value_v1.py` / `mcts_v8.py`) 기준으로 확정해야 한다.
+  3. 트리를 거치지 않은 수(`stage1`–`stage5`, `own_vcf`, `own_vct`, `own_vct2` 등 `raw_visits`가 빈 수)를 기존 $z$ 유지로 둘지 제외할지 처리 규칙을 계약에 고정해야 한다.
 
 ### 상위 3순위에서 제외한 기법과 사유
 

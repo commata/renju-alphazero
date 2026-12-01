@@ -1,0 +1,124 @@
+{
+ "format": "h7r-budget2-contract-v1",
+ "contract_id": "TB-V3-BUDGET-2",
+ "status": "draft",
+ "approved": {
+  "prepare": false,
+  "suites": false,
+  "e1_build": false,
+  "confirm": false
+ },
+ "purpose": "re-confirmation of S400 (factor 8) vs canonical S50 with canonical models on a fresh confirmation opening suite and a fresh E1 tactical suite under a pre-registered fast5 B2 truth budget and symmetric UNKNOWN=fail rule; TB-V3-BUDGET-1 END stands unchanged",
+ "basis": {
+  "survey": "docs/h7r/research/RL-SURVEY-1.md (§2.3, §3, §4.3)",
+  "prior_confirm": {
+   "contract_id": "TB-V3-BUDGET-1",
+   "record": "docs/h7r/budget/TB-V3-BUDGET-1/confirm.json",
+   "verdict": "END",
+   "note": "TB-V3-BUDGET-1 END is preserved as historical record and never re-judged"
+  },
+  "prior_diag_fast5": {
+   "report": "docs/h7r/budget/TB-V3-BUDGET-DIAG-FAST5-1.md",
+   "b2_record": "docs/h7r/budget/TB-V3-BUDGET-DIAG-FAST5-1/B2.json"
+  }
+ },
+ "draft": {
+  "path": "docs/h7r/budget/TB-V3-BUDGET-2-draft.md"
+ },
+ "models": {
+  "policy": "runs/h3_policy_64x4/best.pt",
+  "value": "runs/h6_value_head_v3/best.pt",
+  "identity": {
+   "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+   "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+   "value_checkpoint_sha256": "a0fcccc401a833a08994e21cd7e963d5e7adc7a7cff715de14259bbed733ceca",
+   "value_metadata_sha256": "51fd3fa4623314d415e1c75140c048a88daf9526098bd38ef771e11929d306ea"
+  },
+  "note": "canonical pair (original H3 + H6 v3) on both sides"
+ },
+ "budget": {
+  "tested_factor": 8,
+  "tested_name": "S400",
+  "opponent_factor": 1,
+  "opponent_name": "S50",
+  "scaled": "simulations and tactical_simulations (h7c_budget.budget)",
+  "time_cap": 5.5,
+  "time_cap_rule": "both mean and p95 ratio_exact (unrounded) <= 5.5 on the 300 confirmation pairs"
+ },
+ "confirm": {
+  "suite": {
+   "name": "O1-confirm-b2",
+   "path": "docs/h7r/suites/O1-confirm-b2.json",
+   "sha256": null,
+   "count": 300,
+   "distinct_classes": true,
+   "suite_seed": 202612011,
+   "seed_policy": "h7r-suite-seeds-budget2",
+   "exclude": "all symmetry classes of O0, O1, O2, O1-confirm-main, O1-confirm-anchor, O1-dev-a..d and every committed v1/v2 contract"
+  },
+  "pairs": 300,
+  "confirm_seed": 9115,
+  "workers": 6,
+  "device": "cuda"
+ },
+ "tactical": {
+  "suite_path": "docs/h7r/budget/TB-V3-BUDGET-2/e1_budget2_manifest.json",
+  "suite_sha256": null,
+  "source_choice": "TBD_IN_REVIEW (E1-A unused prior games vs E1-B fresh reserved-seed S50 games; exclude D4 duplicates of e1, e1s, e1h)",
+  "truth_path": {
+   "runtime": "fast5",
+   "required_vcf_binding": "rt30.fast5.find_vcf_with_stats",
+   "fail_closed_without_fast5": true
+  },
+  "truth_budget": {
+   "name": "B2",
+   "node_limit": 20000,
+   "call_limit": 1000000,
+   "node_budget": 100000000,
+   "per_move_timeout_seconds": 360
+  },
+  "unknown_rule": "any final move remaining UNKNOWN or TIMEOUT at fast5 B2 counts as failure (TRUTH_UNRESOLVED) symmetrically on both S400 and S50",
+  "gate": {
+   "unsound_witness": "the budget agent: exactly 0",
+   "rescue_rate": "not lower than S50 (exact fraction)",
+   "veto_recall": "not lower than S50 (exact fraction)",
+   "false_veto": "not higher than S50"
+  }
+ },
+ "reading": {
+  "statistics": {
+   "alpha_one_sided": 0.025,
+   "bootstrap": {
+    "samples": 20000,
+    "seed": 20261231,
+    "method": "percentile",
+    "unit": "opening pair"
+   }
+  },
+  "P": "score - 0.5 over the 300 pairs: STRONGER (lower > 0) / WEAKER (upper < 0) / NOT_ESTABLISHED; class-level sensitivity reported",
+  "table": [
+   "all of P STRONGER, no illegal move (tested 0, opponent illegal pairs 0), E1 gate PASS (fresh suite, fast5 B2, symmetric UNKNOWN=fail), both time ratio_exact <= 5.5: PASS (desktop GPU canonical candidate)",
+   "otherwise: END (failed items recorded), canonical unchanged"
+  ]
+ },
+ "seeds": {
+  "suite": 202612011,
+  "confirm": 9115,
+  "bootstrap": 20261231,
+  "e1_control": 20261232,
+  "registry": "v2 Arena seeds (hybrid.h7r_seeds.ARENA_SEEDS 9101-9140; 9101-9114 used before)"
+ },
+ "cpu_certification_requirement": "CPU use of fast5 + S400 requires a separate CPU certification (seeds 8451 / 8452) and target CPU timing before any CPU or web canonical promotion",
+ "cost_estimate": {
+  "basis": "TB-V3-BUDGET-1 confirm-0qDkyexk.log (300 pairs S400 vs S50 = 83.1 min, 6 workers, RTX 5070) + DIAG-FAST5-1 B2 (54.23 s/move)",
+  "confirm_hours": "1.5-1.8"
+ },
+ "output": {
+  "prepare": "docs/h7r/budget/TB-V3-BUDGET-2/prepare.json",
+  "suites": "docs/h7r/suites/O1-confirm-b2-record.json",
+  "e1_build": "docs/h7r/budget/TB-V3-BUDGET-2/e1_budget2_manifest.json",
+  "confirm": "docs/h7r/budget/TB-V3-BUDGET-2/confirm.json",
+  "runs": "runs/h7r/TB-V3-BUDGET-2"
+ },
+ "sources": []
+}

@@ -1,0 +1,123 @@
+# TB-V3-BUDGET-2: S400 배포 재확인 계약 초안 (미승인)
+
+- 작성일: 2026-12-01. 상태: **초안(draft, 미승인 — 모든 `approved` 플래그 `false`, 도구·실행 블록 미구현)**.
+- 계약 초안 JSON: `docs/h7r/budget/TB-V3-BUDGET-2/budget2-contract.draft.json`
+- 근거: `RL-SURVEY-1` §2.3, §3, §4.3; `TB-V3-BUDGET-1` (`ae05ba1`); `TB-V3-BUDGET-DIAG-1` (`863f808`); `TB-V3-BUDGET-DIAG-FAST5-1` (`7258fa6`, `8461bdc`, `3dfa513`).
+- 원칙: **`TB-V3-BUDGET-1`의 `END` 판정은 그대로 보존**한다. 이미 결과를 본 확인 대국(`O1-confirm-main` seed 9111)이나 E1 dev 표본(`e1_manifest.json`)을 바뀐 규칙으로 다시 판정하지 않고, **새 확인 표본 + 새 E1 전술 표본 + 사전 고정 UNKNOWN 규칙**으로 처음부터 재판정한다.
+
+---
+
+## 0. 배경과 목적
+
+1. `TB-V3-BUDGET-1`에서 원본 canonical 모델(`H3 policy efee483284df` + `H6 v3 value a0fcccc401a8`)의 `S400`은 `S50` 대비 **+7.0%p** (`[+4.0, +10.0]%p`, `STRONGER`), 반칙 0, 수당 시간 평균 4.45배 / p95 4.22배(5.5배 상한 통과)를 기록했다. 그러나 E1 전술 gate에서 `rescue_rate`가 `12/15` 대 `15/15`로 실패해 `END`로 종료됐다.
+2. 후속 진단 `TB-V3-BUDGET-DIAG-1`과 `TB-V3-BUDGET-DIAG-FAST5-1`에서 replay 실패 3건은 모두 동일 국면 `8411-p8-white/11`의 `[8,9]` 착수였고, 기존 B0 판정 예산(1,000만 노드 / 10만 호출)에서 `UNKNOWN`이었으나 `fast5` 네이티브 VCF 경로의 B2 예산(1억 노드 / 100만 호출, 실측 22.6M 노드 / 264,696 호출 / 54.23초)에서 `VCT2_CLEAR`로 판정됐다(근거: `RL-SURVEY-1` §4.3).
+3. **질문**: `fast5` B2 진실값 판정 예산과 양쪽 동일 UNKNOWN 처리 규칙을 사전에 고정하고, **새 확인 오프닝 300쌍과 새 E1 전술 표본**에서 `S400` 대 `S50`을 다시 평가할 때 `S400`이 데스크톱 GPU `canonical` 배포 후보 gate를 모두 통과하는가.
+
+---
+
+## 1. 고정 사항 (TB-V3-BUDGET-1과 동일 구조)
+
+| 항목 | 값 |
+|---|---|
+| 모델 쌍 (양쪽 동일) | 원본 canonical: `runs/h3_policy_64x4/best.pt` (`efee483284df`, meta `5648b7fb...`) + `runs/h6_value_head_v3/best.pt` (`a0fcccc401a8`, meta `51fd3fa4...`) |
+| 시험 예산 | `S400` (`factor = 8`: `simulations = 400`, `tactical_simulations = 800`, `h7c_budget.make_budget_agent(factor=8)`) |
+| 기준 상대 | `S50` (`factor = 1`: `simulations = 50`, `tactical_simulations = 100`, 동결 TB-V3 Resolve / fast5) |
+| 실행 장치 / worker | 데스크톱 GPU (`cuda`), `workers = 6` (E1 truth 판정은 CPU + fast5 네이티브 바인딩) |
+| 동결 제약 | `TB-V3` 엔진(63파일), `fast5`, `canonical`, `tb_v3_net` 코드 변경 없음. 실행 전 `check_track_b_frozen.py` 필수 |
+| 수당 시간 상한 | 확인 300쌍에서 `ratio_exact` (unrounded) 평균 ≤ `5.5` 및 p95 ≤ `5.5` (`TB-V3-BUDGET-1`과 동일) |
+| 통계 설정 | 300쌍, opening pair 단위 percentile bootstrap 20,000회, 단측 $\alpha = 0.025$, class 단위 민감도 병행 보고 |
+
+- `TB-V3-BUDGET-1`의 `timing` 단계에서 이미 데스크톱 GPU 기준 `S400`이 4.81배(p95 4.53배)로 선택됐고 `confirm`에서도 4.45배(p95 4.22배)가 확인됐으므로, 본 계약은 `S400 (factor = 8)` 단일 예산을 시험 대상으로 고정하고 `confirm` 300쌍에서 5.5배 시간 gate를 그대로 적용한다.
+
+---
+
+## 2. 사전 고정 UNKNOWN 처리 규칙 (핵심 변경점)
+
+근거: `TB-V3-BUDGET-DIAG-FAST5-1` (`7258fa6`, `8461bdc`, `3dfa513`), `RL-SURVEY-1` §4.3.
+
+1. **진실값 판정 경로 고정 (`fast5` 필수)**:
+   - 모든 E1 전술 평가 및 진실값 판정 프로세스는 시작 시 `fast5`를 설치하고, 판정기의 VCF 바인딩이 `rt30.fast5.find_vcf_with_stats`임을 코드로 검증한다(네이티브 빌드 식별값을 기록에 저장).
+   - `fast5`가 바인딩되지 않은 순수 Python 경로로의 폴백은 금지한다(fail-closed).
+2. **진실값 판정 예산 고정 (B2 수준)**:
+   - `node_limit`: `20,000` (개별 VCF 호출당 노드 한도 — B0·B2 동일)
+   - `call_limit`: `1,000,000` (착수당 총 VCF 호출 한도 — B0의 10배)
+   - `node_budget`: `100,000,000` (착수당 총 노드 한도 — B0의 10배)
+   - 단건 시간 상한(안전장치): `360초` (`DIAG-FAST5-1` B2 실측 `54.23초`의 약 6.6배; 시간 초과 시 `TIMEOUT`으로 구분 기록).
+3. **UNKNOWN / TIMEOUT 처리 규칙 (양쪽 대칭)**:
+   - B2 예산 + `fast5` 경로에서도 `UNKNOWN` 또는 `TIMEOUT`으로 남은 최종 착수는 **`S50`과 `S400` 양쪽 모두에서 동일하게 실패(`TRUTH_UNRESOLVED`, `rescue_rate` 미통과)**로 집계한다.
+   - 한쪽만 예외로 제외하거나 사후에 예산을 B3 이상으로 올리지 않는다.
+
+---
+
+## 3. 새 표본 설계 (재판정 금지)
+
+### 3.1 새 확인 오프닝 suite (`O1-confirm-b2.json`)
+
+- `O1-confirm-main.json`(560개)은 이미 `TB-V3-BUDGET-1`(seed 9111)이 300개를 사용해 260개만 남는다.
+- 따라서 `scripts/h7r_dev_suites_2.py` 패턴을 따라 **새 O1 확인 suite `docs/h7r/suites/O1-confirm-b2.json` (300개, `distinct_classes: true`)**을 `suites` 단계에서 생성·동결한다.
+- 제외 대상: 기존 모든 suite(`O0`, `O1`, `O2`, `O1-confirm-main`, `O1-confirm-anchor`, `O1-dev-a`, `O1-dev-b`, `O1-dev-c`, `O1-dev-d`) 및 커밋된 모든 v1/v2 계약의 오프닝 동치류(`class_id` 겹침 0 검증).
+- suite 생성 seed: **`202612011`** (도구 구현 단계에서 별도 레지스트리 `src/hybrid/h7r_suite_seeds_budget2.py`에 등록하고 `test_h7r_seeds_v2.py` 규칙으로 무충돌 검증).
+
+### 3.2 새 E1 전술 표본 (`e1_budget2_manifest.json`)
+
+- `docs/mcts-v8-results/e1/e1_manifest.json`(45국면: `E1-P` 5, `E1-C` 40)은 이미 `TB-V3-BUDGET-1`에서 결과를 본 표본이므로 재사용하지 않는다.
+- 기존 `e1h_manifest.json`(40국면)은 `E1-C` 40개·`E1-P` 0개여서 `rescue_rate` 분모가 0이 되므로 단독 대체할 수 없다.
+- 따라서 `e1-build` 단계에서 `scripts/e1_build_suite.py` 규칙(국면당 3 seed, 에피소드당 1국면, 기존 `e1`·`e1s`·`e1h`와 D4 중복 제거) + **§2의 `fast5` B2 진실값 예산**으로 새 전술 매니페스트 `docs/h7r/budget/TB-V3-BUDGET-2/e1_budget2_manifest.json`을 생성·동결한다.
+- **검토 시 확정할 선택지 (새 E1 원천 대국)**:
+  - **옵션 E1-A (권장)**: `TB-V3-BUDGET-1` 확인 대국이 아닌 **미사용 기존 자가대국 로그**(예: `R3-POLICY-LOOP-1` c1 selfplay 1,000판 중 S50 tree 착수, 또는 별도 reserved seed로 새로 둔 S50 대국)에서 `screen` → `pool`을 수행해 최소 `E1-P ≥ 5`, `E1-C = 40`을 확보한다.
+  - **옵션 E1-B**: 새 reserved seed로 S50(원본 H3 + H6 v3) 대국을 새로 생성해 원천으로 사용한다(학습 데이터·기존 Arena와 완전 분리).
+
+---
+
+## 4. Seed 배정 (미사용 확인 완료)
+
+| 용도 | Seed | 레지스트리 / 근거 |
+|---|---|---|
+| 새 확인 suite 생성 (`O1-confirm-b2`) | `202612011` | 신규 `h7r-suite-seeds-budget2` (기존 suite seed·`RESERVED_SEEDS`·`ARENA_SEEDS`와 무충돌) |
+| 확인 대국 300쌍 (`S400 vs S50`) | `9115` | `hybrid.h7r_seeds.ARENA_SEEDS` (`9101–9140`; 기존 사용 `9101–9114`, `9115` 미사용 확인) |
+| Bootstrap (20,000회) | `20261231` | 저장소 미사용 |
+| E1 표본 control 추출 seed | `20261232` | 저장소 미사용 (`e1_build_suite.py` 기존 `2611`과 분리) |
+
+---
+
+## 5. Gate 및 판정 규칙 (`TB-V3-BUDGET-1`과 동일 구조)
+
+네 항목을 모두 통과해야 `PASS`, 하나라도 실패하면 `END`(실패 항목 기록, canonical 유지):
+
+1. **강도 (`P STRONGER`)**: `P = score - 0.5`의 단측 95% 하한 $> 0$ (class 단위 민감도 병행 보고).
+2. **반칙 (`no illegal move`)**: 시험 측 반칙 `0`, 상대 반칙 쌍 `0`.
+3. **수당 시간 (`time ratios <= 5.5`)**: 확인 300쌍에서 `ratio_exact` 평균 $\le 5.5$ **및** p95 $\le 5.5$.
+4. **E1 전술 gate (새 표본, `fast5` B2 truth, 양쪽 UNKNOWN = 실패)**:
+   - `unsound_witness == 0`
+   - `rescue_rate >= S50` (정확 분수 비교; 양쪽 모두 분모 0이면 퇴보 없음, 한쪽만 0이면 비교 불가로 FAIL)
+   - `veto_recall >= S50` (동일)
+   - `false_veto <= S50`
+
+---
+
+## 6. CPU `fast5` 인증 및 승격 범위
+
+- 이 계약의 `PASS`는 **데스크톱 GPU(`cuda`)에서 `S400`을 `canonical` 후보로 지명**할 뿐이며, 자동으로 `canonical`이나 웹(SER5)을 바꾸지 않는다.
+- `CLAUDE.md` 규칙에 따라 **CPU에서 `fast5` + `S400`을 사용하려면 별도의 CPU 인증(seeds `8451` / `8452`)**과 대상 CPU(SER5) 수당 시간 실측·승격 계약이 반드시 뒤따라야 한다. `fast4` CPU 인증이나 GPU `PASS`는 CPU 인증을 대체하지 않는다.
+
+---
+
+## 7. 단계 및 비용 산출 (실측 근거)
+
+| 단계 | 내용 | 예상 시간 및 산출 근거 |
+|---|---|---|
+| `prepare` | 모델·동결 파일·seed 충돌·이전 기록 무결성 검사 | 수 분 |
+| `suites` | `O1-confirm-b2.json` 300개 생성 및 overlap 0 검증 | 수 분 |
+| `e1-build` | 새 E1 전술 표본 구축 (`fast5` B2 truth) | 원천 대국 선택에 따라 20–60분(별도 단계로 분리, `confirm` 전 동결) |
+| `confirm` | `O1-confirm-b2` 300쌍(600판, S400 vs S50, 6 worker) + 새 E1 평가(`fast5` B2) + judge | **약 1.5–1.8시간** |
+
+- **확인 300쌍 산출 근거**: `TB-V3-BUDGET-1` `confirm-0qDkyexk.log` 실측에서 동일 모델·동일 조건(S400 vs S50, 300쌍 = 600판, 6 worker, RTX 5070)이 정확히 **`83.1분` (1.385시간)** 소요됐다(총 21,071수, 평균 35.1수/판; S400 `2.3083초/수`, S50 `0.5190초/수`).
+- **E1 전술 평가 산출 근거**: `TB-V3-BUDGET-1` `confirm-0qDkyexk.log` B0 실측 `3.8분`(S400 2.5분 + S50 1.3분). `fast5` B2에서는 B0 한도를 넘는 국면에만 추가 탐색이 돌며, `DIAG-FAST5-1` B2 단건 실측이 `54.23초`였으므로 5–20분 수준으로 추정한다.
+
+---
+
+## 8. 검토에서 결정할 사항
+
+1. 새 E1 전술 표본 원천을 **옵션 E1-A**(미사용 기존 로그)로 할지 **옵션 E1-B**(새 reserved seed S50 대국 생성)로 할지 확정.
+2. `S400 (factor = 8)` 고정으로 `timing` 단계를 생략하고 `confirm`에서 5.5배 시간 gate를 적용하는 구성 승인 여부.
+3. 위 항목이 확정되면 4단계에서 도구(`scripts/h7r_budget2.py`), 테스트, 고정 계약 JSON, 데스크톱 실행 블록을 작성한다.
