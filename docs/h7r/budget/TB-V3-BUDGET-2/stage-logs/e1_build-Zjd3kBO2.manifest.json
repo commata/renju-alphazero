@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "e1_build-Zjd3kBO2.log",
+ "logs": [
+  {
+   "original": "runs/h7r/TB-V3-BUDGET-2/logs/e1_build-Zjd3kBO2.log",
+   "copy": "docs/h7r/budget/TB-V3-BUDGET-2/stage-logs/e1_build-Zjd3kBO2.log",
+   "bytes": 15719,
+   "sha256": "8feb9f099a3202d82895ee17a1ef5273d43e62520c37b2f780b396a9e823f3b6"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}

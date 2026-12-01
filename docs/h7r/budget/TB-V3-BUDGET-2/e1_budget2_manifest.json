@@ -1,0 +1,11859 @@
+{
+ "format": "e1-manifest-v1",
+ "split": "budget2-fresh-e1b",
+ "source_root_vct2_check": false,
+ "truth_runtime": "rt30.fast5.find_vcf_with_stats",
+ "budgets": {
+  "screen": {
+   "node_limit": 20000,
+   "call_limit": 100000,
+   "node_budget": 50000
+  },
+  "truth": {
+   "node_limit": 20000,
+   "call_limit": 1000000,
+   "node_budget": 100000000,
+   "per_move_timeout_seconds": 360
+  }
+ },
+ "e1_runs": 3,
+ "batches_used": 2,
+ "dropped": {
+  "same_episode": 0,
+  "d4_duplicate": 0
+ },
+ "summary": {
+  "positions": 45,
+  "classes": {
+   "E1-P": 5,
+   "E1-C": 40
+  }
+ },
+ "positions": [
+  {
+   "key": "b2e1:202612021-g63-p16",
+   "batch_seed": 202612021,
+   "game_index": 63,
+   "ply": 16,
+   "history": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     7
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     8,
+     6
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     9,
+     8
+    ],
+    [
+     9,
+     6
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     6,
+     9
+    ],
+    [
+     9,
+     7
+    ],
+    [
+     7,
+     9
+    ],
+    [
+     10,
+     7
+    ],
+    [
+     10,
+     5
+    ],
+    [
+     8,
+     9
+    ]
+   ],
+   "played": [
+    8,
+    11
+   ],
+   "screen": {
+    "status": "PROVEN_LOSS",
+    "lost_depth": 2,
+    "nodes": 31111,
+    "budget_exhausted": false,
+    "seconds": 1.141
+   },
+   "e1_seeds": [
+    1308403971,
+    1924853957,
+    107462796
+   ],
+   "runs": [
+    {
+     "seed": 1308403971,
+     "route": "tree",
+     "played": [
+      8,
+      11
+     ],
+     "children": [
+      [
+       [
+        4,
+        8
+       ],
+       1,
+       -0.749544
+      ],
+      [
+       [
+        8,
+        10
+       ],
+       1,
+       -0.741365
+      ],
+      [
+       [
+        5,
+        8
+       ],
+       1,
+       -0.768238
+      ],
+      [
+       [
+        11,
+        7
+       ],
+       1,
+       -0.735212
+      ],
+      [
+       [
+        8,
+        11
+       ],
+       1,
+       -0.656336
+      ],
+      [
+       [
+        8,
+        5
+       ],
+       31,
+       -0.310428
+      ],
+      [
+       [
+        9,
+        5
+       ],
+       1,
+       -0.804865
+      ],
+      [
+       [
+        5,
+        7
+       ],
+       1,
+       -0.787585
+      ],
+      [
+       [
+        8,
+        4
+       ],
+       1,
+       -0.793399
+      ],
+      [
+       [
+        9,
+        3
+       ],
+       1,
+       -0.794196
+      ],
+      [
+       [
+        7,
+        6
+       ],
+       1,
+       -0.817589
+      ],
+      [
+       [
+        6,
+        7
+       ],
+       1,
+       -0.805252
+      ],
+      [
+       [
+        10,
+        6
+       ],
+       1,
+       -0.853369
+      ],
+      [
+       [
+        9,
+        9
+       ],
+       1,
+       -0.91349
+      ],
+      [
+       [
+        7,
+        10
+       ],
+       1,
+       -0.88207
+      ],
+      [
+       [
+        10,
+        8
+       ],
+       1,
+       -0.891624
+      ],
+      [
+       [
+        6,
+        5
+       ],
+       1,
+       -0.84393
+      ],
+      [
+       [
+        6,
+        10
+       ],
+       1,
+       -0.876881
+      ],
+      [
+       [
+        5,
+        9
+       ],
+       1,
+       -0.835122
+      ],
+      [
+       [
+        11,
+        6
+       ],
+       1,
+       -0.888391
+      ]
+     ]
+    },
+    {
+     "seed": 1924853957,
+     "route": "tree",
+     "played": [
+      8,
+      11
+     ],
+     "children": [
+      [
+       [
+        4,
+        8
+       ],
+       1,
+       -0.749544
+      ],
+      [
+       [
+        8,
+        10
+       ],
+       1,
+       -0.741365
+      ],
+      [
+       [
+        5,
+        8
+       ],
+       1,
+       -0.768238
+      ],
+      [
+       [
+        11,
+        7
+       ],
+       1,
+       -0.735212
+      ],
+      [
+       [
+        8,
+        11
+       ],
+       1,
+       -0.656336
+      ],
+      [
+       [
+        8,
+        5
+       ],
+       31,
+       -0.310428
+      ],
+      [
+       [
+        9,
+        5
+       ],
+       1,
+       -0.804865
+      ],
+      [
+       [
+        5,
+        7
+       ],
+       1,
+       -0.787585
+      ],
+      [
+       [
+        8,
+        4
+       ],
+       1,
+       -0.793399
+      ],
+      [
+       [
+        9,
+        3
+       ],
+       1,
+       -0.794196
+      ],
+      [
+       [
+        7,
+        6
+       ],
+       1,
+       -0.817589
+      ],
+      [
+       [
+        6,
+        7
+       ],
+       1,
+       -0.805252
+      ],
+      [
+       [
+        10,
+        6
+       ],
+       1,
+       -0.853369
+      ],
+      [
+       [
+        9,
+        9
+       ],
+       1,
+       -0.91349
+      ],
+      [
+       [
+        7,
+        10
+       ],
+       1,
+       -0.88207
+      ],
+      [
+       [
+        10,
+        8
+       ],
+       1,
+       -0.891624
+      ],
+      [
+       [
+        6,
+        5
+       ],
+       1,
+       -0.84393
+      ],
+      [
+       [
+        6,
+        10
+       ],
+       1,
+       -0.876881
+      ],
+      [
+       [
+        5,
+        9
+       ],
+       1,
+       -0.835122
+      ],
+      [
+       [
+        11,
+        6
+       ],
+       1,
+       -0.888391
+      ]
+     ]
+    },
+    {
+     "seed": 107462796,
+     "route": "tree",
+     "played": [
+      8,
+      11
+     ],
+     "children": [
+      [
+       [
+        4,
+        8
+       ],
+       1,
+       -0.749544
+      ],
+      [
+       [
+        8,
+        10
+       ],
+       1,
+       -0.741365
+      ],
+      [
+       [
+        5,
+        8
+       ],
+       1,
+       -0.768238
+      ],
+      [
+       [
+        11,
+        7
+       ],
+       1,
+       -0.735212
+      ],
+      [
+       [
+        8,
+        11
+       ],
+       1,
+       -0.656336
+      ],
+      [
+       [
+        8,
+        5
+       ],
+       31,
+       -0.310428
+      ],
+      [
+       [
+        9,
+        5
+       ],
+       1,
+       -0.804865
+      ],
+      [
+       [
+        5,
+        7
+       ],
+       1,
+       -0.787585
+      ],
+      [
+       [
+        8,
+        4
+       ],
+       1,
+       -0.793399
+      ],
+      [
+       [
+        9,
+        3
+       ],
+       1,
+       -0.794196
+      ],
+      [
+       [
+        7,
+        6
+       ],
+       1,
+       -0.817589
+      ],
+      [
+       [
+        6,
+        7
+       ],
+       1,
+       -0.805252
+      ],
+      [
+       [
+        10,
+        6
+       ],
+       1,
+       -0.853369
+      ],
+      [
+       [
+        9,
+        9
+       ],
+       1,
+       -0.91349
+      ],
+      [
+       [
+        7,
+        10
+       ],
+       1,
+       -0.88207
+      ],
+      [
+       [
+        10,
+        8
+       ],
+       1,
+       -0.891624
+      ],
+      [
+       [
+        6,
+        5
+       ],
+       1,
+       -0.84393
+      ],
+      [
+       [
+        6,
+        10
+       ],
+       1,
+       -0.876881
+      ],
+      [
+       [
+        5,
+        9
+       ],
+       1,
+       -0.835122
+      ],
+      [
+       [
+        11,
+        6
+       ],
+       1,
+       -0.888391
+      ]
+     ]
+    }
+   ],
+   "truths": {
+    "4,8": {
+     "status": "VCT2_CLEAR",
+     "lost_depth": null,
+     "nodes": 11137642,
+     "vcf_calls": 200047,
+     "vcf_cut_calls": 8,
+     "budget_exhausted": false,
+     "seconds": 65.842,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "5,7": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 2,
+     "nodes": 94841,
+     "vcf_calls": 1917,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 0.852,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "5,8": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 1,
+     "nodes": 11532,
+     "vcf_calls": 279,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 0.042,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "5,9": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 1,
+     "nodes": 51576,
+     "vcf_calls": 1131,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 0.133,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "6,5": {
+     "status": "UNKNOWN",
+     "lost_depth": null,
+     "nodes": 3176074,
+     "vcf_calls": 2326,
+     "vcf_cut_calls": 2,
+     "budget_exhausted": false,
+     "seconds": 3.151,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "6,7": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 1,
+     "nodes": 2410,
+     "vcf_calls": 220,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 0.024,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "6,10": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 1,
+     "nodes": 12858,
+     "vcf_calls": 236,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 0.034,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "7,6": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 1,
+     "nodes": 17578,
+     "vcf_calls": 661,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 0.051,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "7,10": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 1,
+     "nodes": 8103,
+     "vcf_calls": 217,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 0.03,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "8,4": {
+     "status": "VCT2_CLEAR",
+     "lost_depth": null,
+     "nodes": 16289142,
+     "vcf_calls": 79696,
+     "vcf_cut_calls": 23,
+     "budget_exhausted": false,
+     "seconds": 63.568,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "8,5": {
+     "status": "UNKNOWN",
+     "lost_depth": null,
+     "nodes": 100000000,
+     "vcf_calls": 40603,
+     "vcf_cut_calls": 2733,
+     "budget_exhausted": true,
+     "seconds": 97.141,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "8,10": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 2,
+     "nodes": 49449,
+     "vcf_calls": 2625,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 1.241,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "8,11": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 2,
+     "nodes": 31111,
+     "vcf_calls": 1933,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 1.324,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "9,3": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 2,
+     "nodes": 10092159,
+     "vcf_calls": 54525,
+     "vcf_cut_calls": 47,
+     "budget_exhausted": false,
+     "seconds": 17.226,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "9,5": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 2,
+     "nodes": 633623,
+     "vcf_calls": 12193,
+     "vcf_cut_calls": 2,
+     "budget_exhausted": false,
+     "seconds": 1.693,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "9,9": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 1,
+     "nodes": 6991,
+     "vcf_calls": 209,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 0.016,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "10,6": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 1,
+     "nodes": 9792,
+     "vcf_calls": 238,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 0.027,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "10,8": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 1,
+     "nodes": 7486,
+     "vcf_calls": 211,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 0.017,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "11,6": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 1,
+     "nodes": 9763,
+     "vcf_calls": 219,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 0.027,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "11,7": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 2,
+     "nodes": 885284,
+     "vcf_calls": 8503,
+     "vcf_cut_calls": 1,
+     "budget_exhausted": false,
+     "seconds": 3.782,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    }
+   },
+   "class": "E1-P"
+  },
+  {
+   "key": "b2e1:202612021-g65-p22",
+   "batch_seed": 202612021,
+   "game_index": 65,
+   "ply": 22,
+   "history": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     8
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     7,
+     9
+    ],
+    [
+     9,
+     7
+    ],
+    [
+     8,
+     9
+    ],
+    [
+     8,
+     7
+    ],
+    [
+     10,
+     7
+    ],
+    [
+     7,
+     10
+    ],
+    [
+     6,
+     9
+    ],
+    [
+     9,
+     9
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     5,
+     9
+    ],
+    [
+     4,
+     9
+    ],
+    [
+     6,
+     10
+    ],
+    [
+     5,
+     11
+    ],
+    [
+     11,
+     6
+    ],
+    [
+     12,
+     5
+    ],
+    [
+     10,
+     8
+    ]
+   ],
+   "played": [
+    11,
+    8
+   ],
+   "screen": {
+    "status": "PROVEN_LOSS",
+    "lost_depth": 2,
+    "nodes": 24737,
+    "budget_exhausted": false,
+    "seconds": 3.046
+   },
+   "e1_seeds": [
+    955252870,
+    544281453,
+    823208876
+   ],
+   "runs": [
+    {
+     "seed": 955252870,
+     "route": "tree",
+     "played": [
+      11,
+      8
+     ],
+     "children": [
+      [
+       [
+        11,
+        8
+       ],
+       20,
+       -0.555297
+      ],
+      [
+       [
+        6,
+        7
+       ],
+       1,
+       -0.444588
+      ],
+      [
+       [
+        5,
+        8
+       ],
+       2,
+       -0.3239
+      ],
+      [
+       [
+        5,
+        10
+       ],
+       1,
+       -0.399316
+      ],
+      [
+       [
+        8,
+        10
+       ],
+       1,
+       -0.713214
+      ],
+      [
+       [
+        8,
+        6
+       ],
+       1,
+       -0.682768
+      ],
+      [
+       [
+        9,
+        6
+       ],
+       1,
+       -0.690252
+      ],
+      [
+       [
+        7,
+        6
+       ],
+       1,
+       -0.544522
+      ],
+      [
+       [
+        6,
+        6
+       ],
+       1,
+       -0.512771
+      ],
+      [
+       [
+        6,
+        11
+       ],
+       1,
+       -0.409826
+      ],
+      [
+       [
+        10,
+        6
+       ],
+       5,
+       -0.738219
+      ],
+      [
+       [
+        10,
+        9
+       ],
+       1,
+       -0.559733
+      ],
+      [
+       [
+        4,
+        10
+       ],
+       1,
+       -0.224596
+      ],
+      [
+       [
+        7,
+        11
+       ],
+       1,
+       -0.359976
+      ],
+      [
+       [
+        9,
+        10
+       ],
+       1,
+       -0.759215
+      ],
+      [
+       [
+        11,
+        7
+       ],
+       1,
+       -0.750015
+      ],
+      [
+       [
+        4,
+        8
+       ],
+       7,
+       -0.321138
+      ],
+      [
+       [
+        5,
+        6
+       ],
+       1,
+       -0.392489
+      ],
+      [
+       [
+        11,
+        5
+       ],
+       1,
+       -0.70572
+      ],
+      [
+       [
+        8,
+        11
+       ],
+       1,
+       -0.576271
+      ]
+     ]
+    },
+    {
+     "seed": 544281453,
+     "route": "tree",
+     "played": [
+      11,
+      8
+     ],
+     "children": [
+      [
+       [
+        11,
+        8
+       ],
+       20,
+       -0.555297
+      ],
+      [
+       [
+        6,
+        7
+       ],
+       1,
+       -0.444588
+      ],
+      [
+       [
+        5,
+        8
+       ],
+       2,
+       -0.3239
+      ],
+      [
+       [
+        5,
+        10
+       ],
+       1,
+       -0.399316
+      ],
+      [
+       [
+        8,
+        10
+       ],
+       1,
+       -0.713214
+      ],
+      [
+       [
+        8,
+        6
+       ],
+       1,
+       -0.682768
+      ],
+      [
+       [
+        9,
+        6
+       ],
+       1,
+       -0.690252
+      ],
+      [
+       [
+        7,
+        6
+       ],
+       1,
+       -0.544522
+      ],
+      [
+       [
+        6,
+        6
+       ],
+       1,
+       -0.512771
+      ],
+      [
+       [
+        6,
+        11
+       ],
+       1,
+       -0.409826
+      ],
+      [
+       [
+        10,
+        6
+       ],
+       5,
+       -0.738219
+      ],
+      [
+       [
+        10,
+        9
+       ],
+       1,
+       -0.559733
+      ],
+      [
+       [
+        4,
+        10
+       ],
+       1,
+       -0.224596
+      ],
+      [
+       [
+        7,
+        11
+       ],
+       1,
+       -0.359976
+      ],
+      [
+       [
+        9,
+        10
+       ],
+       1,
+       -0.759215
+      ],
+      [
+       [
+        11,
+        7
+       ],
+       1,
+       -0.750015
+      ],
+      [
+       [
+        4,
+        8
+       ],
+       7,
+       -0.321138
+      ],
+      [
+       [
+        5,
+        6
+       ],
+       1,
+       -0.392489
+      ],
+      [
+       [
+        11,
+        5
+       ],
+       1,
+       -0.70572
+      ],
+      [
+       [
+        8,
+        11
+       ],
+       1,
+       -0.576271
+      ]
+     ]
+    },
+    {
+     "seed": 823208876,
+     "route": "tree",
+     "played": [
+      11,
+      8
+     ],
+     "children": [
+      [
+       [
+        11,
+        8
+       ],
+       20,
+       -0.555297
+      ],
+      [
+       [
+        6,
+        7
+       ],
+       1,
+       -0.444588
+      ],
+      [
+       [
+        5,
+        8
+       ],
+       2,
+       -0.3239
+      ],
+      [
+       [
+        5,
+        10
+       ],
+       1,
+       -0.399316
+      ],
+      [
+       [
+        8,
+        10
+       ],
+       1,
+       -0.713214
+      ],
+      [
+       [
+        8,
+        6
+       ],
+       1,
+       -0.682768
+      ],
+      [
+       [
+        9,
+        6
+       ],
+       1,
+       -0.690252
+      ],
+      [
+       [
+        7,
+        6
+       ],
+       1,
+       -0.544522
+      ],
+      [
+       [
+        6,
+        6
+       ],
+       1,
+       -0.512771
+      ],
+      [
+       [
+        6,
+        11
+       ],
+       1,
+       -0.409826
+      ],
+      [
+       [
+        10,
+        6
+       ],
+       5,
+       -0.738219
+      ],
+      [
+       [
+        10,
+        9
+       ],
+       1,
+       -0.559733
+      ],
+      [
+       [
+        4,
+        10
+       ],
+       1,
+       -0.224596
+      ],
+      [
+       [
+        7,
+        11
+       ],
+       1,
+       -0.359976
+      ],
+      [
+       [
+        9,
+        10
+       ],
+       1,
+       -0.759215
+      ],
+      [
+       [
+        11,
+        7
+       ],
+       1,
+       -0.750015
+      ],
+      [
+       [
+        4,
+        8
+       ],
+       7,
+       -0.321138
+      ],
+      [
+       [
+        5,
+        6
+       ],
+       1,
+       -0.392489
+      ],
+      [
+       [
+        11,
+        5
+       ],
+       1,
+       -0.70572
+      ],
+      [
+       [
+        8,
+        11
+       ],
+       1,
+       -0.576271
+      ]
+     ]
+    }
+   ],
+   "truths": {
+    "4,8": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 2,
+     "nodes": 770648,
+     "vcf_calls": 21551,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 8.979,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "4,10": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 2,
+     "nodes": 317693,
+     "vcf_calls": 11556,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 6.829,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "5,6": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 2,
+     "nodes": 320192,
+     "vcf_calls": 10260,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 5.468,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "5,8": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 2,
+     "nodes": 488603,
+     "vcf_calls": 24526,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 9.151,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "5,10": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 2,
+     "nodes": 406640,
+     "vcf_calls": 12683,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 6.241,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "6,6": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 2,
+     "nodes": 237008,
+     "vcf_calls": 16434,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 5.136,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "6,7": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 2,
+     "nodes": 366238,
+     "vcf_calls": 12900,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 7.559,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "6,11": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 2,
+     "nodes": 152456,
+     "vcf_calls": 8042,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 5.08,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "7,6": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 2,
+     "nodes": 27108509,
+     "vcf_calls": 83684,
+     "vcf_cut_calls": 16,
+     "budget_exhausted": false,
+     "seconds": 38.187,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "7,11": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 2,
+     "nodes": 151535,
+     "vcf_calls": 11913,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 7.44,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "8,6": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 2,
+     "nodes": 884630,
+     "vcf_calls": 14381,
+     "vcf_cut_calls": 1,
+     "budget_exhausted": false,
+     "seconds": 5.499,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "8,10": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 2,
+     "nodes": 242123,
+     "vcf_calls": 11520,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 7.062,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "8,11": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 2,
+     "nodes": 229195,
+     "vcf_calls": 14828,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 8.648,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "9,6": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 2,
+     "nodes": 1456195,
+     "vcf_calls": 10920,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 5.595,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "9,10": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 1,
+     "nodes": 3736,
+     "vcf_calls": 283,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 0.06,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "10,6": {
+     "status": "VCT2_CLEAR",
+     "lost_depth": null,
+     "nodes": 555218,
+     "vcf_calls": 28203,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 44.989,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "10,9": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 1,
+     "nodes": 3736,
+     "vcf_calls": 282,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 0.073,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "11,5": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 2,
+     "nodes": 169902,
+     "vcf_calls": 6026,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 2.256,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "11,7": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 2,
+     "nodes": 11169,
+     "vcf_calls": 844,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 0.256,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "11,8": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 2,
+     "nodes": 24737,
+     "vcf_calls": 4660,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 2.315,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    }
+   },
+   "class": "E1-P"
+  },
+  {
+   "key": "b2e1:202612021-g86-p21",
+   "batch_seed": 202612021,
+   "game_index": 86,
+   "ply": 21,
+   "history": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     8,
+     6
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     7,
+     9
+    ],
+    [
+     9,
+     7
+    ],
+    [
+     8,
+     7
+    ],
+    [
+     8,
+     9
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     8,
+     5
+    ],
+    [
+     7,
+     4
+    ],
+    [
+     9,
+     10
+    ],
+    [
+     9,
+     8
+    ],
+    [
+     10,
+     11
+    ],
+    [
+     11,
+     12
+    ],
+    [
+     10,
+     9
+    ],
+    [
+     11,
+     8
+    ],
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     8
+    ],
+    [
+     12,
+     8
+    ]
+   ],
+   "played": [
+    11,
+    9
+   ],
+   "screen": {
+    "status": "PROVEN_LOSS",
+    "lost_depth": 2,
+    "nodes": 16637,
+    "budget_exhausted": false,
+    "seconds": 0.246
+   },
+   "e1_seeds": [
+    2036345523,
+    1031836630,
+    25110464
+   ],
+   "runs": [
+    {
+     "seed": 2036345523,
+     "route": "tree",
+     "played": [
+      11,
+      9
+     ],
+     "children": [
+      [
+       [
+        10,
+        12
+       ],
+       1,
+       -0.731364
+      ],
+      [
+       [
+        11,
+        9
+       ],
+       9,
+       -0.815705
+      ],
+      [
+       [
+        8,
+        10
+       ],
+       3,
+       -0.642326
+      ],
+      [
+       [
+        11,
+        10
+       ],
+       7,
+       -0.779779
+      ],
+      [
+       [
+        9,
+        11
+       ],
+       6,
+       -0.659914
+      ],
+      [
+       [
+        7,
+        10
+       ],
+       1,
+       -0.811719
+      ],
+      [
+       [
+        12,
+        10
+       ],
+       1,
+       -0.820257
+      ],
+      [
+       [
+        13,
+        7
+       ],
+       1,
+       -0.515883
+      ],
+      [
+       [
+        9,
+        9
+       ],
+       1,
+       -0.878828
+      ],
+      [
+       [
+        7,
+        6
+       ],
+       2,
+       -0.534211
+      ],
+      [
+       [
+        9,
+        6
+       ],
+       1,
+       -0.608287
+      ],
+      [
+       [
+        10,
+        7
+       ],
+       1,
+       -0.80865
+      ],
+      [
+       [
+        6,
+        8
+       ],
+       1,
+       -0.535122
+      ],
+      [
+       [
+        7,
+        5
+       ],
+       2,
+       -0.506586
+      ],
+      [
+       [
+        11,
+        11
+       ],
+       1,
+       -0.837518
+      ],
+      [
+       [
+        11,
+        7
+       ],
+       1,
+       -0.649225
+      ],
+      [
+       [
+        6,
+        5
+       ],
+       5,
+       -0.412426
+      ],
+      [
+       [
+        6,
+        9
+       ],
+       1,
+       -0.662413
+      ],
+      [
+       [
+        10,
+        6
+       ],
+       1,
+       -0.577668
+      ],
+      [
+       [
+        12,
+        9
+       ],
+       4,
+       -0.748354
+      ]
+     ]
+    },
+    {
+     "seed": 1031836630,
+     "route": "tree",
+     "played": [
+      11,
+      9
+     ],
+     "children": [
+      [
+       [
+        10,
+        12
+       ],
+       1,
+       -0.731364
+      ],
+      [
+       [
+        11,
+        9
+       ],
+       9,
+       -0.815705
+      ],
+      [
+       [
+        8,
+        10
+       ],
+       3,
+       -0.642326
+      ],
+      [
+       [
+        11,
+        10
+       ],
+       7,
+       -0.779779
+      ],
+      [
+       [
+        9,
+        11
+       ],
+       6,
+       -0.659914
+      ],
+      [
+       [
+        7,
+        10
+       ],
+       1,
+       -0.811719
+      ],
+      [
+       [
+        12,
+        10
+       ],
+       1,
+       -0.820257
+      ],
+      [
+       [
+        13,
+        7
+       ],
+       1,
+       -0.515883
+      ],
+      [
+       [
+        9,
+        9
+       ],
+       1,
+       -0.878828
+      ],
+      [
+       [
+        7,
+        6
+       ],
+       2,
+       -0.534211
+      ],
+      [
+       [
+        9,
+        6
+       ],
+       1,
+       -0.608287
+      ],
+      [
+       [
+        10,
+        7
+       ],
+       1,
+       -0.80865
+      ],
+      [
+       [
+        6,
+        8
+       ],
+       1,
+       -0.535122
+      ],
+      [
+       [
+        7,
+        5
+       ],
+       2,
+       -0.506586
+      ],
+      [
+       [
+        11,
+        11
+       ],
+       1,
+       -0.837518
+      ],
+      [
+       [
+        11,
+        7
+       ],
+       1,
+       -0.649225
+      ],
+      [
+       [
+        6,
+        5
+       ],
+       5,
+       -0.412426
+      ],
+      [
+       [
+        6,
+        9
+       ],
+       1,
+       -0.662413
+      ],
+      [
+       [
+        10,
+        6
+       ],
+       1,
+       -0.577668
+      ],
+      [
+       [
+        12,
+        9
+       ],
+       4,
+       -0.748354
+      ]
+     ]
+    },
+    {
+     "seed": 25110464,
+     "route": "tree",
+     "played": [
+      11,
+      9
+     ],
+     "children": [
+      [
+       [
+        10,
+        12
+       ],
+       1,
+       -0.731364
+      ],
+      [
+       [
+        11,
+        9
+       ],
+       9,
+       -0.815705
+      ],
+      [
+       [
+        8,
+        10
+       ],
+       3,
+       -0.642326
+      ],
+      [
+       [
+        11,
+        10
+       ],
+       7,
+       -0.779779
+      ],
+      [
+       [
+        9,
+        11
+       ],
+       6,
+       -0.659914
+      ],
+      [
+       [
+        7,
+        10
+       ],
+       1,
+       -0.811719
+      ],
+      [
+       [
+        12,
+        10
+       ],
+       1,
+       -0.820257
+      ],
+      [
+       [
+        13,
+        7
+       ],
+       1,
+       -0.515883
+      ],
+      [
+       [
+        9,
+        9
+       ],
+       1,
+       -0.878828
+      ],
+      [
+       [
+        7,
+        6
+       ],
+       2,
+       -0.534211
+      ],
+      [
+       [
+        9,
+        6
+       ],
+       1,
+       -0.608287
+      ],
+      [
+       [
+        10,
+        7
+       ],
+       1,
+       -0.80865
+      ],
+      [
+       [
+        6,
+        8
+       ],
+       1,
+       -0.535122
+      ],
+      [
+       [
+        7,
+        5
+       ],
+       2,
+       -0.506586
+      ],
+      [
+       [
+        11,
+        11
+       ],
+       1,
+       -0.837518
+      ],
+      [
+       [
+        11,
+        7
+       ],
+       1,
+       -0.649225
+      ],
+      [
+       [
+        6,
+        5
+       ],
+       5,
+       -0.412426
+      ],
+      [
+       [
+        6,
+        9
+       ],
+       1,
+       -0.662413
+      ],
+      [
+       [
+        10,
+        6
+       ],
+       1,
+       -0.577668
+      ],
+      [
+       [
+        12,
+        9
+       ],
+       4,
+       -0.748354
+      ]
+     ]
+    }
+   ],
+   "truths": {
+    "6,5": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 2,
+     "nodes": 3152889,
+     "vcf_calls": 21437,
+     "vcf_cut_calls": 3,
+     "budget_exhausted": false,
+     "seconds": 8.144,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "6,8": {
+     "status": "VCT2_CLEAR",
+     "lost_depth": null,
+     "nodes": 31076124,
+     "vcf_calls": 49275,
+     "vcf_cut_calls": 370,
+     "budget_exhausted": false,
+     "seconds": 63.218,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "6,9": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 2,
+     "nodes": 2126098,
+     "vcf_calls": 13674,
+     "vcf_cut_calls": 41,
+     "budget_exhausted": false,
+     "seconds": 7.64,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "7,5": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 2,
+     "nodes": 407160,
+     "vcf_calls": 6602,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 4.112,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "7,6": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 2,
+     "nodes": 3735261,
+     "vcf_calls": 23404,
+     "vcf_cut_calls": 3,
+     "budget_exhausted": false,
+     "seconds": 8.819,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "7,10": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 2,
+     "nodes": 804155,
+     "vcf_calls": 9556,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 4.669,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "8,10": {
+     "status": "VCT2_CLEAR",
+     "lost_depth": null,
+     "nodes": 1070364,
+     "vcf_calls": 35511,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 35.623,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "9,6": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 2,
+     "nodes": 185771,
+     "vcf_calls": 4938,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 3.199,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "9,9": {
+     "status": "VCT2_CLEAR",
+     "lost_depth": null,
+     "nodes": 640668,
+     "vcf_calls": 33366,
+     "vcf_cut_calls": 9,
+     "budget_exhausted": false,
+     "seconds": 34.875,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "9,11": {
+     "status": "VCT2_CLEAR",
+     "lost_depth": null,
+     "nodes": 739104,
+     "vcf_calls": 32467,
+     "vcf_cut_calls": 10,
+     "budget_exhausted": false,
+     "seconds": 34.84,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "10,6": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 2,
+     "nodes": 613904,
+     "vcf_calls": 6090,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 3.294,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "10,7": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 2,
+     "nodes": 347616,
+     "vcf_calls": 4367,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 1.602,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "10,12": {
+     "status": "VCT2_CLEAR",
+     "lost_depth": null,
+     "nodes": 2510858,
+     "vcf_calls": 43715,
+     "vcf_cut_calls": 19,
+     "budget_exhausted": false,
+     "seconds": 36.209,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "11,7": {
+     "status": "VCT2_CLEAR",
+     "lost_depth": null,
+     "nodes": 13825669,
+     "vcf_calls": 52357,
+     "vcf_cut_calls": 388,
+     "budget_exhausted": false,
+     "seconds": 45.683,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "11,9": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 2,
+     "nodes": 16637,
+     "vcf_calls": 1286,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 0.241,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "11,10": {
+     "status": "VCT2_CLEAR",
+     "lost_depth": null,
+     "nodes": 42323677,
+     "vcf_calls": 167019,
+     "vcf_cut_calls": 503,
+     "budget_exhausted": false,
+     "seconds": 77.736,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "11,11": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 2,
+     "nodes": 440826,
+     "vcf_calls": 3446,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 0.83,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "12,9": {
+     "status": "VCT2_CLEAR",
+     "lost_depth": null,
+     "nodes": 302913,
+     "vcf_calls": 28328,
+     "vcf_cut_calls": 3,
+     "budget_exhausted": false,
+     "seconds": 31.606,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "12,10": {
+     "status": "VCT2_CLEAR",
+     "lost_depth": null,
+     "nodes": 1964880,
+     "vcf_calls": 33348,
+     "vcf_cut_calls": 5,
+     "budget_exhausted": false,
+     "seconds": 33.397,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "13,7": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 2,
+     "nodes": 380070,
+     "vcf_calls": 6327,
+     "vcf_cut_calls": 1,
+     "budget_exhausted": false,
+     "seconds": 2.807,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    }
+   },
+   "class": "E1-P"
+  },
+  {
+   "key": "b2e1:202612022-g38-p13",
+   "batch_seed": 202612022,
+   "game_index": 38,
+   "ply": 13,
+   "history": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     6,
+     5
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     5,
+     6
+    ],
+    [
+     4,
+     6
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     4,
+     5
+    ],
+    [
+     4,
+     7
+    ],
+    [
+     5,
+     4
+    ],
+    [
+     4,
+     3
+    ],
+    [
+     3,
+     5
+    ]
+   ],
+   "played": [
+    2,
+    5
+   ],
+   "screen": {
+    "status": "PROVEN_LOSS",
+    "lost_depth": 2,
+    "nodes": 19576,
+    "budget_exhausted": false,
+    "seconds": 0.932
+   },
+   "e1_seeds": [
+    1629707813,
+    1367163453,
+    154254033
+   ],
+   "runs": [
+    {
+     "seed": 1629707813,
+     "route": "tree",
+     "played": [
+      2,
+      5
+     ],
+     "children": [
+      [
+       [
+        5,
+        5
+       ],
+       9,
+       -0.746738
+      ],
+      [
+       [
+        2,
+        5
+       ],
+       41,
+       -0.814511
+      ],
+      [
+       [
+        2,
+        4
+       ],
+       12,
+       -0.677703
+      ],
+      [
+       [
+        3,
+        6
+       ],
+       18,
+       -0.712743
+      ],
+      [
+       [
+        6,
+        3
+       ],
+       3,
+       -0.655596
+      ],
+      [
+       [
+        2,
+        7
+       ],
+       1,
+       -0.642589
+      ],
+      [
+       [
+        6,
+        7
+       ],
+       1,
+       -0.757286
+      ],
+      [
+       [
+        4,
+        4
+       ],
+       1,
+       -0.784101
+      ],
+      [
+       [
+        7,
+        6
+       ],
+       1,
+       -0.694732
+      ],
+      [
+       [
+        6,
+        4
+       ],
+       1,
+       -0.742291
+      ],
+      [
+       [
+        3,
+        4
+       ],
+       3,
+       -0.713817
+      ],
+      [
+       [
+        5,
+        8
+       ],
+       1,
+       -0.750694
+      ],
+      [
+       [
+        3,
+        7
+       ],
+       1,
+       -0.78534
+      ],
+      [
+       [
+        5,
+        3
+       ],
+       1,
+       -0.701015
+      ],
+      [
+       [
+        4,
+        8
+       ],
+       1,
+       -0.782953
+      ],
+      [
+       [
+        7,
+        8
+       ],
+       1,
+       -0.631166
+      ],
+      [
+       [
+        8,
+        6
+       ],
+       1,
+       -0.635706
+      ],
+      [
+       [
+        7,
+        4
+       ],
+       1,
+       -0.756657
+      ],
+      [
+       [
+        8,
+        7
+       ],
+       1,
+       -0.629841
+      ],
+      [
+       [
+        2,
+        6
+       ],
+       1,
+       -0.783708
+      ]
+     ]
+    },
+    {
+     "seed": 1367163453,
+     "route": "tree",
+     "played": [
+      2,
+      5
+     ],
+     "children": [
+      [
+       [
+        5,
+        5
+       ],
+       9,
+       -0.746738
+      ],
+      [
+       [
+        2,
+        5
+       ],
+       41,
+       -0.814511
+      ],
+      [
+       [
+        2,
+        4
+       ],
+       12,
+       -0.677703
+      ],
+      [
+       [
+        3,
+        6
+       ],
+       18,
+       -0.712743
+      ],
+      [
+       [
+        6,
+        3
+       ],
+       3,
+       -0.655596
+      ],
+      [
+       [
+        2,
+        7
+       ],
+       1,
+       -0.642589
+      ],
+      [
+       [
+        6,
+        7
+       ],
+       1,
+       -0.757286
+      ],
+      [
+       [
+        4,
+        4
+       ],
+       1,
+       -0.784101
+      ],
+      [
+       [
+        7,
+        6
+       ],
+       1,
+       -0.694732
+      ],
+      [
+       [
+        6,
+        4
+       ],
+       1,
+       -0.742291
+      ],
+      [
+       [
+        3,
+        4
+       ],
+       3,
+       -0.713817
+      ],
+      [
+       [
+        5,
+        8
+       ],
+       1,
+       -0.750694
+      ],
+      [
+       [
+        3,
+        7
+       ],
+       1,
+       -0.78534
+      ],
+      [
+       [
+        5,
+        3
+       ],
+       1,
+       -0.701015
+      ],
+      [
+       [
+        4,
+        8
+       ],
+       1,
+       -0.782953
+      ],
+      [
+       [
+        7,
+        8
+       ],
+       1,
+       -0.631166
+      ],
+      [
+       [
+        8,
+        6
+       ],
+       1,
+       -0.635706
+      ],
+      [
+       [
+        7,
+        4
+       ],
+       1,
+       -0.756657
+      ],
+      [
+       [
+        8,
+        7
+       ],
+       1,
+       -0.629841
+      ],
+      [
+       [
+        2,
+        6
+       ],
+       1,
+       -0.783708
+      ]
+     ]
+    },
+    {
+     "seed": 154254033,
+     "route": "tree",
+     "played": [
+      2,
+      5
+     ],
+     "children": [
+      [
+       [
+        5,
+        5
+       ],
+       9,
+       -0.746738
+      ],
+      [
+       [
+        2,
+        5
+       ],
+       41,
+       -0.814511
+      ],
+      [
+       [
+        2,
+        4
+       ],
+       12,
+       -0.677703
+      ],
+      [
+       [
+        3,
+        6
+       ],
+       18,
+       -0.712743
+      ],
+      [
+       [
+        6,
+        3
+       ],
+       3,
+       -0.655596
+      ],
+      [
+       [
+        2,
+        7
+       ],
+       1,
+       -0.642589
+      ],
+      [
+       [
+        6,
+        7
+       ],
+       1,
+       -0.757286
+      ],
+      [
+       [
+        4,
+        4
+       ],
+       1,
+       -0.784101
+      ],
+      [
+       [
+        7,
+        6
+       ],
+       1,
+       -0.694732
+      ],
+      [
+       [
+        6,
+        4
+       ],
+       1,
+       -0.742291
+      ],
+      [
+       [
+        3,
+        4
+       ],
+       3,
+       -0.713817
+      ],
+      [
+       [
+        5,
+        8
+       ],
+       1,
+       -0.750694
+      ],
+      [
+       [
+        3,
+        7
+       ],
+       1,
+       -0.78534
+      ],
+      [
+       [
+        5,
+        3
+       ],
+       1,
+       -0.701015
+      ],
+      [
+       [
+        4,
+        8
+       ],
+       1,
+       -0.782953
+      ],
+      [
+       [
+        7,
+        8
+       ],
+       1,
+       -0.631166
+      ],
+      [
+       [
+        8,
+        6
+       ],
+       1,
+       -0.635706
+      ],
+      [
+       [
+        7,
+        4
+       ],
+       1,
+       -0.756657
+      ],
+      [
+       [
+        8,
+        7
+       ],
+       1,
+       -0.629841
+      ],
+      [
+       [
+        2,
+        6
+       ],
+       1,
+       -0.783708
+      ]
+     ]
+    }
+   ],
+   "truths": {
+    "2,4": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 2,
+     "nodes": 120080,
+     "vcf_calls": 3962,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 1.337,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "2,5": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 2,
+     "nodes": 19576,
+     "vcf_calls": 3615,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 0.926,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "2,6": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 2,
+     "nodes": 101860,
+     "vcf_calls": 2280,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 0.784,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "2,7": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 2,
+     "nodes": 382447,
+     "vcf_calls": 6029,
+     "vcf_cut_calls": 1,
+     "budget_exhausted": false,
+     "seconds": 1.939,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "3,4": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 1,
+     "nodes": 5082,
+     "vcf_calls": 287,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 0.033,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "3,6": {
+     "status": "VCT2_CLEAR",
+     "lost_depth": null,
+     "nodes": 2202800,
+     "vcf_calls": 32730,
+     "vcf_cut_calls": 12,
+     "budget_exhausted": false,
+     "seconds": 25.853,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "3,7": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 1,
+     "nodes": 2257,
+     "vcf_calls": 215,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 0.009,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "4,4": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 1,
+     "nodes": 4998,
+     "vcf_calls": 280,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 0.029,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "4,8": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 1,
+     "nodes": 4858,
+     "vcf_calls": 274,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 0.028,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "5,3": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 1,
+     "nodes": 5270,
+     "vcf_calls": 299,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 0.035,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "5,5": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 2,
+     "nodes": 16330,
+     "vcf_calls": 2551,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 0.616,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "5,8": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 1,
+     "nodes": 4566,
+     "vcf_calls": 277,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 0.031,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "6,3": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 2,
+     "nodes": 196243,
+     "vcf_calls": 5080,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 1.307,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "6,4": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 1,
+     "nodes": 8043,
+     "vcf_calls": 289,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 0.035,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "6,7": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 1,
+     "nodes": 8398,
+     "vcf_calls": 703,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 0.05,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "7,4": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 1,
+     "nodes": 8072,
+     "vcf_calls": 303,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 0.038,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "7,6": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 1,
+     "nodes": 9798,
+     "vcf_calls": 720,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 0.056,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "7,8": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 1,
+     "nodes": 7772,
+     "vcf_calls": 290,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 0.035,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "8,6": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 1,
+     "nodes": 42402,
+     "vcf_calls": 729,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 0.086,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "8,7": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 1,
+     "nodes": 4302,
+     "vcf_calls": 311,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 0.038,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    }
+   },
+   "class": "E1-P"
+  },
+  {
+   "key": "b2e1:202612022-g91-p9",
+   "batch_seed": 202612022,
+   "game_index": 91,
+   "ply": 9,
+   "history": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     5
+    ],
+    [
+     9,
+     9
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     8,
+     9
+    ],
+    [
+     7,
+     9
+    ],
+    [
+     8,
+     10
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     9,
+     7
+    ]
+   ],
+   "played": [
+    10,
+    8
+   ],
+   "screen": {
+    "status": "PROVEN_LOSS",
+    "lost_depth": 2,
+    "nodes": 7817,
+    "budget_exhausted": false,
+    "seconds": 0.89
+   },
+   "e1_seeds": [
+    531958361,
+    1338841122,
+    2113933349
+   ],
+   "runs": [
+    {
+     "seed": 531958361,
+     "route": "tree",
+     "played": [
+      10,
+      8
+     ],
+     "children": [
+      [
+       [
+        9,
+        8
+       ],
+       6,
+       -0.600033
+      ],
+      [
+       [
+        8,
+        7
+       ],
+       2,
+       -0.427916
+      ],
+      [
+       [
+        9,
+        10
+       ],
+       3,
+       -0.526175
+      ],
+      [
+       [
+        10,
+        8
+       ],
+       18,
+       -0.37859
+      ],
+      [
+       [
+        6,
+        7
+       ],
+       1,
+       -0.258684
+      ],
+      [
+       [
+        10,
+        7
+       ],
+       4,
+       -0.560589
+      ],
+      [
+       [
+        7,
+        11
+       ],
+       1,
+       -0.386646
+      ],
+      [
+       [
+        11,
+        7
+       ],
+       3,
+       -0.500854
+      ],
+      [
+       [
+        7,
+        8
+       ],
+       1,
+       -0.434505
+      ],
+      [
+       [
+        7,
+        10
+       ],
+       1,
+       -0.609434
+      ],
+      [
+       [
+        8,
+        6
+       ],
+       1,
+       -0.324108
+      ],
+      [
+       [
+        6,
+        8
+       ],
+       1,
+       -0.297491
+      ],
+      [
+       [
+        7,
+        6
+       ],
+       1,
+       -0.367076
+      ],
+      [
+       [
+        9,
+        6
+       ],
+       1,
+       -0.373124
+      ],
+      [
+       [
+        10,
+        9
+       ],
+       1,
+       -0.699894
+      ],
+      [
+       [
+        10,
+        6
+       ],
+       1,
+       -0.397459
+      ],
+      [
+       [
+        6,
+        9
+       ],
+       1,
+       -0.564544
+      ],
+      [
+       [
+        8,
+        11
+       ],
+       1,
+       -0.626759
+      ],
+      [
+       [
+        9,
+        11
+       ],
+       1,
+       -0.533054
+      ],
+      [
+       [
+        10,
+        10
+       ],
+       1,
+       -0.678931
+      ]
+     ]
+    },
+    {
+     "seed": 1338841122,
+     "route": "tree",
+     "played": [
+      10,
+      8
+     ],
+     "children": [
+      [
+       [
+        9,
+        8
+       ],
+       6,
+       -0.600033
+      ],
+      [
+       [
+        8,
+        7
+       ],
+       2,
+       -0.427916
+      ],
+      [
+       [
+        9,
+        10
+       ],
+       3,
+       -0.526175
+      ],
+      [
+       [
+        10,
+        8
+       ],
+       18,
+       -0.37859
+      ],
+      [
+       [
+        6,
+        7
+       ],
+       1,
+       -0.258684
+      ],
+      [
+       [
+        10,
+        7
+       ],
+       4,
+       -0.560589
+      ],
+      [
+       [
+        7,
+        11
+       ],
+       1,
+       -0.386646
+      ],
+      [
+       [
+        11,
+        7
+       ],
+       3,
+       -0.500854
+      ],
+      [
+       [
+        7,
+        8
+       ],
+       1,
+       -0.434505
+      ],
+      [
+       [
+        7,
+        10
+       ],
+       1,
+       -0.609434
+      ],
+      [
+       [
+        8,
+        6
+       ],
+       1,
+       -0.324108
+      ],
+      [
+       [
+        6,
+        8
+       ],
+       1,
+       -0.297491
+      ],
+      [
+       [
+        7,
+        6
+       ],
+       1,
+       -0.367076
+      ],
+      [
+       [
+        9,
+        6
+       ],
+       1,
+       -0.373124
+      ],
+      [
+       [
+        10,
+        9
+       ],
+       1,
+       -0.699894
+      ],
+      [
+       [
+        10,
+        6
+       ],
+       1,
+       -0.397459
+      ],
+      [
+       [
+        6,
+        9
+       ],
+       1,
+       -0.564544
+      ],
+      [
+       [
+        8,
+        11
+       ],
+       1,
+       -0.626759
+      ],
+      [
+       [
+        9,
+        11
+       ],
+       1,
+       -0.533054
+      ],
+      [
+       [
+        10,
+        10
+       ],
+       1,
+       -0.678931
+      ]
+     ]
+    },
+    {
+     "seed": 2113933349,
+     "route": "tree",
+     "played": [
+      10,
+      8
+     ],
+     "children": [
+      [
+       [
+        9,
+        8
+       ],
+       6,
+       -0.600033
+      ],
+      [
+       [
+        8,
+        7
+       ],
+       2,
+       -0.427916
+      ],
+      [
+       [
+        9,
+        10
+       ],
+       3,
+       -0.526175
+      ],
+      [
+       [
+        10,
+        8
+       ],
+       18,
+       -0.37859
+      ],
+      [
+       [
+        6,
+        7
+       ],
+       1,
+       -0.258684
+      ],
+      [
+       [
+        10,
+        7
+       ],
+       4,
+       -0.560589
+      ],
+      [
+       [
+        7,
+        11
+       ],
+       1,
+       -0.386646
+      ],
+      [
+       [
+        11,
+        7
+       ],
+       3,
+       -0.500854
+      ],
+      [
+       [
+        7,
+        8
+       ],
+       1,
+       -0.434505
+      ],
+      [
+       [
+        7,
+        10
+       ],
+       1,
+       -0.609434
+      ],
+      [
+       [
+        8,
+        6
+       ],
+       1,
+       -0.324108
+      ],
+      [
+       [
+        6,
+        8
+       ],
+       1,
+       -0.297491
+      ],
+      [
+       [
+        7,
+        6
+       ],
+       1,
+       -0.367076
+      ],
+      [
+       [
+        9,
+        6
+       ],
+       1,
+       -0.373124
+      ],
+      [
+       [
+        10,
+        9
+       ],
+       1,
+       -0.699894
+      ],
+      [
+       [
+        10,
+        6
+       ],
+       1,
+       -0.397459
+      ],
+      [
+       [
+        6,
+        9
+       ],
+       1,
+       -0.564544
+      ],
+      [
+       [
+        8,
+        11
+       ],
+       1,
+       -0.626759
+      ],
+      [
+       [
+        9,
+        11
+       ],
+       1,
+       -0.533054
+      ],
+      [
+       [
+        10,
+        10
+       ],
+       1,
+       -0.678931
+      ]
+     ]
+    }
+   ],
+   "truths": {
+    "6,7": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 2,
+     "nodes": 51899,
+     "vcf_calls": 7389,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 2.066,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "6,8": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 2,
+     "nodes": 36610,
+     "vcf_calls": 7973,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 1.463,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "6,9": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 2,
+     "nodes": 42642,
+     "vcf_calls": 5273,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 1.269,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "7,6": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 2,
+     "nodes": 6603,
+     "vcf_calls": 2252,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 0.653,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "7,8": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 2,
+     "nodes": 27160,
+     "vcf_calls": 6157,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 1.431,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "7,10": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 2,
+     "nodes": 15820,
+     "vcf_calls": 3549,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 0.941,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "7,11": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 2,
+     "nodes": 50204,
+     "vcf_calls": 10444,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 2.308,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "8,6": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 2,
+     "nodes": 3500,
+     "vcf_calls": 1461,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 0.433,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "8,7": {
+     "status": "VCT2_CLEAR",
+     "lost_depth": null,
+     "nodes": 36436,
+     "vcf_calls": 29035,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 20.982,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "8,11": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 2,
+     "nodes": 31459,
+     "vcf_calls": 3827,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 0.646,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "9,6": {
+     "status": "VCT2_CLEAR",
+     "lost_depth": null,
+     "nodes": 207660,
+     "vcf_calls": 41072,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 21.502,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "9,8": {
+     "status": "VCT2_CLEAR",
+     "lost_depth": null,
+     "nodes": 81420,
+     "vcf_calls": 31595,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 20.878,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "9,10": {
+     "status": "VCT2_CLEAR",
+     "lost_depth": null,
+     "nodes": 125853,
+     "vcf_calls": 32942,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 21.339,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "9,11": {
+     "status": "VCT2_CLEAR",
+     "lost_depth": null,
+     "nodes": 200603,
+     "vcf_calls": 43556,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 21.592,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "10,6": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 2,
+     "nodes": 23767,
+     "vcf_calls": 3046,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 0.877,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "10,7": {
+     "status": "VCT2_CLEAR",
+     "lost_depth": null,
+     "nodes": 39501,
+     "vcf_calls": 29085,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 21.689,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "10,8": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 2,
+     "nodes": 7817,
+     "vcf_calls": 3234,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 0.852,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "10,9": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 2,
+     "nodes": 8214,
+     "vcf_calls": 1203,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 0.155,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "10,10": {
+     "status": "PROVEN_LOSS",
+     "lost_depth": 2,
+     "nodes": 6582,
+     "vcf_calls": 1161,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 0.133,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    },
+    "11,7": {
+     "status": "VCT2_CLEAR",
+     "lost_depth": null,
+     "nodes": 54206,
+     "vcf_calls": 34508,
+     "vcf_cut_calls": 0,
+     "budget_exhausted": false,
+     "seconds": 21.408,
+     "vcf_binding": "rt30.fast5.find_vcf_with_stats"
+    }
+   },
+   "class": "E1-P"
+  },
+  {
+   "key": "b2e1:202612022-g49-p4",
+   "batch_seed": 202612022,
+   "game_index": 49,
+   "ply": 4,
+   "history": [
+    [
+     7,
+     7
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     7,
+     9
+    ],
+    [
+     6,
+     6
+    ]
+   ],
+   "played": [
+    5,
+    7
+   ],
+   "screen": {
+    "status": "VCT2_CLEAR",
+    "lost_depth": null,
+    "nodes": 2000,
+    "budget_exhausted": false,
+    "seconds": 24.056
+   },
+   "e1_seeds": [
+    1215607515,
+    702593429,
+    102147228
+   ],
+   "runs": [
+    {
+     "seed": 1215607515,
+     "route": "tree",
+     "played": [
+      5,
+      7
+     ],
+     "children": []
+    },
+    {
+     "seed": 702593429,
+     "route": "tree",
+     "played": [
+      5,
+      7
+     ],
+     "children": []
+    },
+    {
+     "seed": 102147228,
+     "route": "tree",
+     "played": [
+      5,
+      7
+     ],
+     "children": []
+    }
+   ],
+   "truths": {
+    "5,7": {
+     "status": "VCT2_CLEAR",
+     "lost_depth": null,
+     "nodes": 2000,
+     "budget_exhausted": false,
+     "seconds": 24.056
+    }
+   },
+   "class": "E1-C"
+  },
+  {
+   "key": "b2e1:202612022-g86-p7",
+   "batch_seed": 202612022,
+   "game_index": 86,
+   "ply": 7,
+   "history": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     6
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     8,
+     5
+    ]
+   ],
+   "played": [
+    6,
+    5
+   ],
+   "screen": {
+    "status": "VCT2_CLEAR",
+    "lost_depth": null,
+    "nodes": 4878,
+    "budget_exhausted": false,
+    "seconds": 20.072
+   },
+   "e1_seeds": [
+    729869433,
+    1028137399,
+    1919654917
+   ],
+   "runs": [
+    {
+     "seed": 729869433,
+     "route": "tree",
+     "played": [
+      6,
+      5
+     ],
+     "children": []
+    },
+    {
+     "seed": 1028137399,
+     "route": "tree",
+     "played": [
+      6,
+      5
+     ],
+     "children": []
+    },
+    {
+     "seed": 1919654917,
+     "route": "tree",
+     "played": [
+      6,
+      5
+     ],
+     "children": []
+    }
+   ],
+   "truths": {
+    "6,5": {
+     "status": "VCT2_CLEAR",
+     "lost_depth": null,
+     "nodes": 4878,
+     "budget_exhausted": false,
+     "seconds": 20.072
+    }
+   },
+   "class": "E1-C"
+  },
+  {
+   "key": "b2e1:202612022-g38-p10",
+   "batch_seed": 202612022,
+   "game_index": 38,
+   "ply": 10,
+   "history": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     6,
+     5
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     5,
+     6
+    ],
+    [
+     4,
+     6
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     4,
+     5
+    ],
+    [
+     4,
+     7
+    ]
+   ],
+   "played": [
+    5,
+    4
+   ],
+   "screen": {
+    "status": "VCT2_CLEAR",
+    "lost_depth": null,
+    "nodes": 6752,
+    "budget_exhausted": false,
+    "seconds": 32.094
+   },
+   "e1_seeds": [
+    667670835,
+    815658014,
+    1016877585
+   ],
+   "runs": [
+    {
+     "seed": 667670835,
+     "route": "tree",
+     "played": [
+      5,
+      4
+     ],
+     "children": []
+    },
+    {
+     "seed": 815658014,
+     "route": "tree",
+     "played": [
+      5,
+      4
+     ],
+     "children": []
+    },
+    {
+     "seed": 1016877585,
+     "route": "tree",
+     "played": [
+      5,
+      4
+     ],
+     "children": []
+    }
+   ],
+   "truths": {
+    "5,4": {
+     "status": "VCT2_CLEAR",
+     "lost_depth": null,
+     "nodes": 6752,
+     "budget_exhausted": false,
+     "seconds": 32.094
+    }
+   },
+   "class": "E1-C"
+  },
+  {
+   "key": "b2e1:202612022-g4-p6",
+   "batch_seed": 202612022,
+   "game_index": 4,
+   "ply": 6,
+   "history": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     6
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     9,
+     6
+    ],
+    [
+     8,
+     7
+    ]
+   ],
+   "played": [
+    9,
+    8
+   ],
+   "screen": {
+    "status": "VCT2_CLEAR",
+    "lost_depth": null,
+    "nodes": 25239,
+    "budget_exhausted": false,
+    "seconds": 29.111
+   },
+   "e1_seeds": [
+    1790623044,
+    278959533,
+    865051458
+   ],
+   "runs": [
+    {
+     "seed": 1790623044,
+     "route": "tree",
+     "played": [
+      9,
+      8
+     ],
+     "children": []
+    },
+    {
+     "seed": 278959533,
+     "route": "tree",
+     "played": [
+      9,
+      8
+     ],
+     "children": []
+    },
+    {
+     "seed": 865051458,
+     "route": "tree",
+     "played": [
+      9,
+      8
+     ],
+     "children": []
+    }
+   ],
+   "truths": {
+    "9,8": {
+     "status": "VCT2_CLEAR",
+     "lost_depth": null,
+     "nodes": 25239,
+     "budget_exhausted": false,
+     "seconds": 29.111
+    }
+   },
+   "class": "E1-C"
+  },
+  {
+   "key": "b2e1:202612022-g70-p202",
+   "batch_seed": 202612022,
+   "game_index": 70,
+   "ply": 202,
+   "history": [
+    [
+     7,
+     7
+    ],
+    [
+     7,
+     9
+    ],
+    [
+     9,
+     9
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     9,
+     7
+    ],
+    [
+     9,
+     8
+    ],
+    [
+     10,
+     8
+    ],
+    [
+     8,
+     6
+    ],
+    [
+     8,
+     9
+    ],
+    [
+     11,
+     7
+    ],
+    [
+     10,
+     9
+    ],
+    [
+     11,
+     9
+    ],
+    [
+     10,
+     11
+    ],
+    [
+     10,
+     7
+    ],
+    [
+     9,
+     10
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     11,
+     8
+    ],
+    [
+     8,
+     11
+    ],
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     12
+    ],
+    [
+     11,
+     10
+    ],
+    [
+     8,
+     10
+    ],
+    [
+     9,
+     11
+    ],
+    [
+     9,
+     12
+    ],
+    [
+     11,
+     12
+    ],
+    [
+     12,
+     13
+    ],
+    [
+     12,
+     11
+    ],
+    [
+     13,
+     10
+    ],
+    [
+     11,
+     11
+    ],
+    [
+     13,
+     11
+    ],
+    [
+     13,
+     13
+    ],
+    [
+     12,
+     12
+    ],
+    [
+     12,
+     7
+    ],
+    [
+     13,
+     6
+    ],
+    [
+     12,
+     8
+    ],
+    [
+     13,
+     8
+    ],
+    [
+     13,
+     9
+    ],
+    [
+     7,
+     10
+    ],
+    [
+     6,
+     9
+    ],
+    [
+     7,
+     12
+    ],
+    [
+     7,
+     11
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     4,
+     6
+    ],
+    [
+     6,
+     10
+    ],
+    [
+     6,
+     12
+    ],
+    [
+     5,
+     10
+    ],
+    [
+     4,
+     10
+    ],
+    [
+     5,
+     11
+    ],
+    [
+     4,
+     12
+    ],
+    [
+     6,
+     11
+    ],
+    [
+     4,
+     9
+    ],
+    [
+     4,
+     11
+    ],
+    [
+     4,
+     7
+    ],
+    [
+     4,
+     8
+    ],
+    [
+     3,
+     6
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     5,
+     6
+    ],
+    [
+     12,
+     6
+    ],
+    [
+     12,
+     9
+    ],
+    [
+     12,
+     5
+    ],
+    [
+     12,
+     4
+    ],
+    [
+     3,
+     11
+    ],
+    [
+     8,
+     13
+    ],
+    [
+     9,
+     14
+    ],
+    [
+     8,
+     14
+    ],
+    [
+     8,
+     12
+    ],
+    [
+     5,
+     12
+    ],
+    [
+     5,
+     13
+    ],
+    [
+     1,
+     9
+    ],
+    [
+     3,
+     10
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     3,
+     9
+    ],
+    [
+     10,
+     13
+    ],
+    [
+     11,
+     14
+    ],
+    [
+     11,
+     13
+    ],
+    [
+     9,
+     13
+    ],
+    [
+     10,
+     14
+    ],
+    [
+     14,
+     10
+    ],
+    [
+     4,
+     5
+    ],
+    [
+     3,
+     4
+    ],
+    [
+     4,
+     13
+    ],
+    [
+     3,
+     14
+    ],
+    [
+     2,
+     11
+    ],
+    [
+     3,
+     12
+    ],
+    [
+     3,
+     8
+    ],
+    [
+     5,
+     9
+    ],
+    [
+     2,
+     9
+    ],
+    [
+     2,
+     12
+    ],
+    [
+     1,
+     13
+    ],
+    [
+     1,
+     12
+    ],
+    [
+     0,
+     12
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     2,
+     8
+    ],
+    [
+     13,
+     7
+    ],
+    [
+     4,
+     4
+    ],
+    [
+     6,
+     4
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     1,
+     7
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     0,
+     6
+    ],
+    [
+     2,
+     10
+    ],
+    [
+     6,
+     14
+    ],
+    [
+     13,
+     12
+    ],
+    [
+     14,
+     13
+    ],
+    [
+     12,
+     14
+    ],
+    [
+     13,
+     5
+    ],
+    [
+     13,
+     4
+    ],
+    [
+     3,
+     13
+    ],
+    [
+     2,
+     13
+    ],
+    [
+     4,
+     14
+    ],
+    [
+     1,
+     10
+    ],
+    [
+     0,
+     10
+    ],
+    [
+     0,
+     11
+    ],
+    [
+     6,
+     13
+    ],
+    [
+     7,
+     14
+    ],
+    [
+     5,
+     14
+    ],
+    [
+     7,
+     13
+    ],
+    [
+     2,
+     14
+    ],
+    [
+     1,
+     11
+    ],
+    [
+     0,
+     9
+    ],
+    [
+     0,
+     8
+    ],
+    [
+     5,
+     4
+    ],
+    [
+     6,
+     5
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     5,
+     3
+    ],
+    [
+     3,
+     5
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     11,
+     5
+    ],
+    [
+     10,
+     6
+    ],
+    [
+     11,
+     6
+    ],
+    [
+     11,
+     3
+    ],
+    [
+     10,
+     5
+    ],
+    [
+     8,
+     5
+    ],
+    [
+     7,
+     4
+    ],
+    [
+     9,
+     4
+    ],
+    [
+     10,
+     3
+    ],
+    [
+     0,
+     7
+    ],
+    [
+     7,
+     3
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     7,
+     2
+    ],
+    [
+     7,
+     1
+    ],
+    [
+     6,
+     3
+    ],
+    [
+     8,
+     1
+    ],
+    [
+     6,
+     2
+    ],
+    [
+     8,
+     2
+    ],
+    [
+     6,
+     1
+    ],
+    [
+     6,
+     0
+    ],
+    [
+     8,
+     4
+    ],
+    [
+     5,
+     1
+    ],
+    [
+     9,
+     3
+    ],
+    [
+     8,
+     3
+    ],
+    [
+     10,
+     2
+    ],
+    [
+     11,
+     1
+    ],
+    [
+     10,
+     1
+    ],
+    [
+     10,
+     4
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     4,
+     2
+    ],
+    [
+     4,
+     3
+    ],
+    [
+     12,
+     2
+    ],
+    [
+     9,
+     5
+    ],
+    [
+     11,
+     2
+    ],
+    [
+     11,
+     4
+    ],
+    [
+     14,
+     9
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     9,
+     6
+    ],
+    [
+     8,
+     7
+    ],
+    [
+     12,
+     3
+    ],
+    [
+     13,
+     2
+    ],
+    [
+     13,
+     3
+    ],
+    [
+     13,
+     1
+    ],
+    [
+     14,
+     0
+    ],
+    [
+     14,
+     8
+    ],
+    [
+     14,
+     11
+    ],
+    [
+     14,
+     6
+    ],
+    [
+     14,
+     7
+    ],
+    [
+     12,
+     10
+    ],
+    [
+     14,
+     12
+    ],
+    [
+     13,
+     14
+    ],
+    [
+     7,
+     0
+    ],
+    [
+     8,
+     0
+    ],
+    [
+     9,
+     1
+    ],
+    [
+     9,
+     2
+    ],
+    [
+     10,
+     0
+    ],
+    [
+     11,
+     0
+    ],
+    [
+     12,
+     1
+    ],
+    [
+     14,
+     2
+    ],
+    [
+     13,
+     0
+    ]
+   ],
+   "played": [
+    12,
+    0
+   ],
+   "screen": {
+    "status": "VCT2_CLEAR",
+    "lost_depth": null,
+    "nodes": 0,
+    "budget_exhausted": false,
+    "seconds": 0.422
+   },
+   "e1_seeds": [
+    1947351695,
+    1349811827,
+    363202394
+   ],
+   "runs": [
+    {
+     "seed": 1947351695,
+     "route": "tree",
+     "played": [
+      12,
+      0
+     ],
+     "children": []
+    },
+    {
+     "seed": 1349811827,
+     "route": "tree",
+     "played": [
+      12,
+      0
+     ],
+     "children": []
+    },
+    {
+     "seed": 363202394,
+     "route": "tree",
+     "played": [
+      12,
+      0
+     ],
+     "children": []
+    }
+   ],
+   "truths": {
+    "12,0": {
+     "status": "VCT2_CLEAR",
+     "lost_depth": null,
+     "nodes": 0,
+     "budget_exhausted": false,
+     "seconds": 0.422
+    }
+   },
+   "class": "E1-C"
+  },
+  {
+   "key": "b2e1:202612022-g82-p3",
+   "batch_seed": 202612022,
+   "game_index": 82,
+   "ply": 3,
+   "history": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     9
+    ],
+    [
+     5,
+     5
+    ]
+   ],
+   "played": [
+    8,
+    8
+   ],
+   "screen": {
+    "status": "VCT2_CLEAR",
+    "lost_depth": null,
+    "nodes": 2360,
+    "budget_exhausted": false,
+    "seconds": 16.785
+   },
+   "e1_seeds": [
+    716112269,
+    1244740229,
+    339009603
+   ],
+   "runs": [
+    {
+     "seed": 716112269,
+     "route": "tree",
+     "played": [
+      8,
+      8
+     ],
+     "children": []
+    },
+    {
+     "seed": 1244740229,
+     "route": "tree",
+     "played": [
+      8,
+      8
+     ],
+     "children": []
+    },
+    {
+     "seed": 339009603,
+     "route": "tree",
+     "played": [
+      8,
+      8
+     ],
+     "children": []
+    }
+   ],
+   "truths": {
+    "8,8": {
+     "status": "VCT2_CLEAR",
+     "lost_depth": null,
+     "nodes": 2360,
+     "budget_exhausted": false,
+     "seconds": 16.785
+    }
+   },
+   "class": "E1-C"
+  },
+  {
+   "key": "b2e1:202612021-g99-p8",
+   "batch_seed": 202612021,
+   "game_index": 99,
+   "ply": 8,
+   "history": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     5
+    ],
+    [
+     8,
+     5
+    ],
+    [
+     8,
+     7
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     8,
+     6
+    ]
+   ],
+   "played": [
+    8,
+    8
+   ],
+   "screen": {
+    "status": "VCT2_CLEAR",
+    "lost_depth": null,
+    "nodes": 8636,
+    "budget_exhausted": false,
+    "seconds": 37.449
+   },
+   "e1_seeds": [
+    1670383733,
+    2079642327,
+    434071618
+   ],
+   "runs": [
+    {
+     "seed": 1670383733,
+     "route": "tree",
+     "played": [
+      8,
+      8
+     ],
+     "children": []
+    },
+    {
+     "seed": 2079642327,
+     "route": "tree",
+     "played": [
+      8,
+      8
+     ],
+     "children": []
+    },
+    {
+     "seed": 434071618,
+     "route": "tree",
+     "played": [
+      8,
+      8
+     ],
+     "children": []
+    }
+   ],
+   "truths": {
+    "8,8": {
+     "status": "VCT2_CLEAR",
+     "lost_depth": null,
+     "nodes": 8636,
+     "budget_exhausted": false,
+     "seconds": 37.449
+    }
+   },
+   "class": "E1-C"
+  },
+  {
+   "key": "b2e1:202612022-g18-p6",
+   "batch_seed": 202612022,
+   "game_index": 18,
+   "ply": 6,
+   "history": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     5
+    ],
+    [
+     7,
+     9
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     8,
+     7
+    ],
+    [
+     6,
+     7
+    ]
+   ],
+   "played": [
+    6,
+    8
+   ],
+   "screen": {
+    "status": "VCT2_CLEAR",
+    "lost_depth": null,
+    "nodes": 41678,
+    "budget_exhausted": false,
+    "seconds": 27.151
+   },
+   "e1_seeds": [
+    1181075255,
+    1910589929,
+    1379030689
+   ],
+   "runs": [
+    {
+     "seed": 1181075255,
+     "route": "tree",
+     "played": [
+      6,
+      8
+     ],
+     "children": []
+    },
+    {
+     "seed": 1910589929,
+     "route": "tree",
+     "played": [
+      6,
+      8
+     ],
+     "children": []
+    },
+    {
+     "seed": 1379030689,
+     "route": "tree",
+     "played": [
+      6,
+      8
+     ],
+     "children": []
+    }
+   ],
+   "truths": {
+    "6,8": {
+     "status": "VCT2_CLEAR",
+     "lost_depth": null,
+     "nodes": 41678,
+     "budget_exhausted": false,
+     "seconds": 27.151
+    }
+   },
+   "class": "E1-C"
+  },
+  {
+   "key": "b2e1:202612022-g37-p3",
+   "batch_seed": 202612022,
+   "game_index": 37,
+   "ply": 3,
+   "history": [
+    [
+     7,
+     7
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     7,
+     9
+    ]
+   ],
+   "played": [
+    6,
+    7
+   ],
+   "screen": {
+    "status": "VCT2_CLEAR",
+    "lost_depth": null,
+    "nodes": 2904,
+    "budget_exhausted": false,
+    "seconds": 16.832
+   },
+   "e1_seeds": [
+    1478372233,
+    643176136,
+    2037580889
+   ],
+   "runs": [
+    {
+     "seed": 1478372233,
+     "route": "tree",
+     "played": [
+      6,
+      7
+     ],
+     "children": []
+    },
+    {
+     "seed": 643176136,
+     "route": "tree",
+     "played": [
+      6,
+      7
+     ],
+     "children": []
+    },
+    {
+     "seed": 2037580889,
+     "route": "tree",
+     "played": [
+      6,
+      7
+     ],
+     "children": []
+    }
+   ],
+   "truths": {
+    "6,7": {
+     "status": "VCT2_CLEAR",
+     "lost_depth": null,
+     "nodes": 2904,
+     "budget_exhausted": false,
+     "seconds": 16.832
+    }
+   },
+   "class": "E1-C"
+  },
+  {
+   "key": "b2e1:202612021-g26-p16",
+   "batch_seed": 202612021,
+   "game_index": 26,
+   "ply": 16,
+   "history": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     7,
+     9
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     9,
+     8
+    ],
+    [
+     8,
+     9
+    ],
+    [
+     8,
+     7
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     9,
+     10
+    ],
+    [
+     10,
+     9
+    ],
+    [
+     9,
+     9
+    ],
+    [
+     9,
+     7
+    ]
+   ],
+   "played": [
+    8,
+    10
+   ],
+   "screen": {
+    "status": "VCT2_CLEAR",
+    "lost_depth": null,
+    "nodes": 3025,
+    "budget_exhausted": false,
+    "seconds": 72.369
+   },
+   "e1_seeds": [
+    2005974967,
+    1828634580,
+    1867359292
+   ],
+   "runs": [
+    {
+     "seed": 2005974967,
+     "route": "tree",
+     "played": [
+      8,
+      10
+     ],
+     "children": []
+    },
+    {
+     "seed": 1828634580,
+     "route": "tree",
+     "played": [
+      8,
+      10
+     ],
+     "children": []
+    },
+    {
+     "seed": 1867359292,
+     "route": "tree",
+     "played": [
+      8,
+      10
+     ],
+     "children": []
+    }
+   ],
+   "truths": {
+    "8,10": {
+     "status": "VCT2_CLEAR",
+     "lost_depth": null,
+     "nodes": 3025,
+     "budget_exhausted": false,
+     "seconds": 72.369
+    }
+   },
+   "class": "E1-C"
+  },
+  {
+   "key": "b2e1:202612022-g15-p8",
+   "batch_seed": 202612022,
+   "game_index": 15,
+   "ply": 8,
+   "history": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     5,
+     9
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     6,
+     9
+    ],
+    [
+     7,
+     9
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     5,
+     8
+    ]
+   ],
+   "played": [
+    4,
+    8
+   ],
+   "screen": {
+    "status": "VCT2_CLEAR",
+    "lost_depth": null,
+    "nodes": 4998,
+    "budget_exhausted": false,
+    "seconds": 27.887
+   },
+   "e1_seeds": [
+    931001813,
+    836130765,
+    306840643
+   ],
+   "runs": [
+    {
+     "seed": 931001813,
+     "route": "tree",
+     "played": [
+      4,
+      8
+     ],
+     "children": []
+    },
+    {
+     "seed": 836130765,
+     "route": "tree",
+     "played": [
+      4,
+      8
+     ],
+     "children": []
+    },
+    {
+     "seed": 306840643,
+     "route": "tree",
+     "played": [
+      4,
+      8
+     ],
+     "children": []
+    }
+   ],
+   "truths": {
+    "4,8": {
+     "status": "VCT2_CLEAR",
+     "lost_depth": null,
+     "nodes": 4998,
+     "budget_exhausted": false,
+     "seconds": 27.887
+    }
+   },
+   "class": "E1-C"
+  },
+  {
+   "key": "b2e1:202612022-g39-p8",
+   "batch_seed": 202612022,
+   "game_index": 39,
+   "ply": 8,
+   "history": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     9
+    ],
+    [
+     5,
+     6
+    ],
+    [
+     8,
+     10
+    ],
+    [
+     8,
+     6
+    ],
+    [
+     7,
+     9
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     7,
+     6
+    ]
+   ],
+   "played": [
+    6,
+    8
+   ],
+   "screen": {
+    "status": "VCT2_CLEAR",
+    "lost_depth": null,
+    "nodes": 42492,
+    "budget_exhausted": false,
+    "seconds": 29.881
+   },
+   "e1_seeds": [
+    1568235783,
+    1781470691,
+    369595004
+   ],
+   "runs": [
+    {
+     "seed": 1568235783,
+     "route": "tree",
+     "played": [
+      6,
+      8
+     ],
+     "children": []
+    },
+    {
+     "seed": 1781470691,
+     "route": "tree",
+     "played": [
+      6,
+      8
+     ],
+     "children": []
+    },
+    {
+     "seed": 369595004,
+     "route": "tree",
+     "played": [
+      6,
+      8
+     ],
+     "children": []
+    }
+   ],
+   "truths": {
+    "6,8": {
+     "status": "VCT2_CLEAR",
+     "lost_depth": null,
+     "nodes": 42492,
+     "budget_exhausted": false,
+     "seconds": 29.881
+    }
+   },
+   "class": "E1-C"
+  },
+  {
+   "key": "b2e1:202612022-g62-p206",
+   "batch_seed": 202612022,
+   "game_index": 62,
+   "ply": 206,
+   "history": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     9,
+     5
+    ],
+    [
+     8,
+     6
+    ],
+    [
+     8,
+     5
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     9,
+     7
+    ],
+    [
+     9,
+     6
+    ],
+    [
+     10,
+     6
+    ],
+    [
+     11,
+     7
+    ],
+    [
+     10,
+     5
+    ],
+    [
+     11,
+     5
+    ],
+    [
+     10,
+     3
+    ],
+    [
+     10,
+     7
+    ],
+    [
+     9,
+     4
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     11,
+     6
+    ],
+    [
+     8,
+     3
+    ],
+    [
+     11,
+     2
+    ],
+    [
+     12,
+     1
+    ],
+    [
+     9,
+     2
+    ],
+    [
+     10,
+     2
+    ],
+    [
+     11,
+     4
+    ],
+    [
+     12,
+     5
+    ],
+    [
+     8,
+     1
+    ],
+    [
+     7,
+     0
+    ],
+    [
+     9,
+     3
+    ],
+    [
+     9,
+     1
+    ],
+    [
+     12,
+     3
+    ],
+    [
+     11,
+     3
+    ],
+    [
+     12,
+     4
+    ],
+    [
+     10,
+     4
+    ],
+    [
+     13,
+     4
+    ],
+    [
+     10,
+     1
+    ],
+    [
+     13,
+     2
+    ],
+    [
+     14,
+     1
+    ],
+    [
+     12,
+     7
+    ],
+    [
+     13,
+     8
+    ],
+    [
+     13,
+     6
+    ],
+    [
+     13,
+     5
+    ],
+    [
+     12,
+     6
+    ],
+    [
+     14,
+     6
+    ],
+    [
+     11,
+     8
+    ],
+    [
+     14,
+     5
+    ],
+    [
+     10,
+     9
+    ],
+    [
+     9,
+     10
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     8,
+     9
+    ],
+    [
+     8,
+     10
+    ],
+    [
+     7,
+     9
+    ],
+    [
+     9,
+     9
+    ],
+    [
+     7,
+     10
+    ],
+    [
+     9,
+     8
+    ],
+    [
+     11,
+     10
+    ],
+    [
+     7,
+     11
+    ],
+    [
+     10,
+     8
+    ],
+    [
+     12,
+     9
+    ],
+    [
+     12,
+     10
+    ],
+    [
+     13,
+     10
+    ],
+    [
+     6,
+     9
+    ],
+    [
+     5,
+     9
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     8,
+     11
+    ],
+    [
+     4,
+     9
+    ],
+    [
+     3,
+     10
+    ],
+    [
+     4,
+     8
+    ],
+    [
+     4,
+     7
+    ],
+    [
+     6,
+     11
+    ],
+    [
+     11,
+     9
+    ],
+    [
+     13,
+     9
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     5,
+     10
+    ],
+    [
+     7,
+     12
+    ],
+    [
+     6,
+     12
+    ],
+    [
+     6,
+     10
+    ],
+    [
+     13,
+     1
+    ],
+    [
+     11,
+     1
+    ],
+    [
+     12,
+     2
+    ],
+    [
+     14,
+     0
+    ],
+    [
+     5,
+     11
+    ],
+    [
+     5,
+     12
+    ],
+    [
+     4,
+     11
+    ],
+    [
+     4,
+     10
+    ],
+    [
+     3,
+     11
+    ],
+    [
+     2,
+     11
+    ],
+    [
+     3,
+     9
+    ],
+    [
+     8,
+     12
+    ],
+    [
+     9,
+     13
+    ],
+    [
+     9,
+     11
+    ],
+    [
+     12,
+     8
+    ],
+    [
+     10,
+     10
+    ],
+    [
+     7,
+     13
+    ],
+    [
+     8,
+     13
+    ],
+    [
+     8,
+     14
+    ],
+    [
+     11,
+     11
+    ],
+    [
+     10,
+     11
+    ],
+    [
+     11,
+     12
+    ],
+    [
+     2,
+     10
+    ],
+    [
+     1,
+     11
+    ],
+    [
+     4,
+     12
+    ],
+    [
+     1,
+     9
+    ],
+    [
+     5,
+     13
+    ],
+    [
+     6,
+     14
+    ],
+    [
+     3,
+     8
+    ],
+    [
+     2,
+     7
+    ],
+    [
+     3,
+     12
+    ],
+    [
+     2,
+     13
+    ],
+    [
+     2,
+     9
+    ],
+    [
+     1,
+     8
+    ],
+    [
+     1,
+     10
+    ],
+    [
+     10,
+     12
+    ],
+    [
+     9,
+     12
+    ],
+    [
+     12,
+     12
+    ],
+    [
+     13,
+     13
+    ],
+    [
+     11,
+     13
+    ],
+    [
+     12,
+     14
+    ],
+    [
+     13,
+     12
+    ],
+    [
+     14,
+     12
+    ],
+    [
+     12,
+     11
+    ],
+    [
+     10,
+     13
+    ],
+    [
+     13,
+     11
+    ],
+    [
+     14,
+     10
+    ],
+    [
+     14,
+     9
+    ],
+    [
+     14,
+     7
+    ],
+    [
+     14,
+     8
+    ],
+    [
+     14,
+     4
+    ],
+    [
+     14,
+     3
+    ],
+    [
+     3,
+     6
+    ],
+    [
+     3,
+     7
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     1,
+     7
+    ],
+    [
+     0,
+     7
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     4,
+     6
+    ],
+    [
+     2,
+     8
+    ],
+    [
+     14,
+     2
+    ],
+    [
+     4,
+     13
+    ],
+    [
+     3,
+     13
+    ],
+    [
+     2,
+     12
+    ],
+    [
+     1,
+     12
+    ],
+    [
+     6,
+     13
+    ],
+    [
+     7,
+     14
+    ],
+    [
+     5,
+     14
+    ],
+    [
+     9,
+     14
+    ],
+    [
+     0,
+     9
+    ],
+    [
+     0,
+     8
+    ],
+    [
+     0,
+     11
+    ],
+    [
+     0,
+     10
+    ],
+    [
+     0,
+     12
+    ],
+    [
+     11,
+     14
+    ],
+    [
+     12,
+     13
+    ],
+    [
+     14,
+     11
+    ],
+    [
+     13,
+     7
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     4,
+     4
+    ],
+    [
+     6,
+     4
+    ],
+    [
+     7,
+     3
+    ],
+    [
+     7,
+     2
+    ],
+    [
+     6,
+     3
+    ],
+    [
+     4,
+     3
+    ],
+    [
+     5,
+     4
+    ],
+    [
+     5,
+     3
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     3,
+     5
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     13,
+     0
+    ],
+    [
+     12,
+     0
+    ],
+    [
+     13,
+     3
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     9,
+     0
+    ],
+    [
+     10,
+     0
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     0,
+     5
+    ],
+    [
+     0,
+     6
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     4,
+     2
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     5,
+     1
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     4,
+     5
+    ],
+    [
+     8,
+     2
+    ],
+    [
+     8,
+     0
+    ],
+    [
+     11,
+     0
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     8,
+     4
+    ],
+    [
+     7,
+     4
+    ],
+    [
+     6,
+     2
+    ],
+    [
+     3,
+     4
+    ],
+    [
+     5,
+     6
+    ],
+    [
+     8,
+     7
+    ],
+    [
+     10,
+     14
+    ],
+    [
+     14,
+     14
+    ],
+    [
+     14,
+     13
+    ],
+    [
+     0,
+     13
+    ]
+   ],
+   "played": [
+    0,
+    14
+   ],
+   "screen": {
+    "status": "VCT2_CLEAR",
+    "lost_depth": null,
+    "nodes": 0,
+    "budget_exhausted": false,
+    "seconds": 0.291
+   },
+   "e1_seeds": [
+    2059426662,
+    687715347,
+    1138437738
+   ],
+   "runs": [
+    {
+     "seed": 2059426662,
+     "route": "tree",
+     "played": [
+      0,
+      14
+     ],
+     "children": []
+    },
+    {
+     "seed": 687715347,
+     "route": "tree",
+     "played": [
+      0,
+      14
+     ],
+     "children": []
+    },
+    {
+     "seed": 1138437738,
+     "route": "tree",
+     "played": [
+      0,
+      14
+     ],
+     "children": []
+    }
+   ],
+   "truths": {
+    "0,14": {
+     "status": "VCT2_CLEAR",
+     "lost_depth": null,
+     "nodes": 0,
+     "budget_exhausted": false,
+     "seconds": 0.291
+    }
+   },
+   "class": "E1-C"
+  },
+  {
+   "key": "b2e1:202612022-g75-p6",
+   "batch_seed": 202612022,
+   "game_index": 75,
+   "ply": 6,
+   "history": [
+    [
+     7,
+     7
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     8,
+     5
+    ],
+    [
+     8,
+     7
+    ],
+    [
+     9,
+     6
+    ],
+    [
+     8,
+     9
+    ]
+   ],
+   "played": [
+    8,
+    6
+   ],
+   "screen": {
+    "status": "VCT2_CLEAR",
+    "lost_depth": null,
+    "nodes": 13682,
+    "budget_exhausted": false,
+    "seconds": 26.091
+   },
+   "e1_seeds": [
+    2050850274,
+    762796896,
+    880401351
+   ],
+   "runs": [
+    {
+     "seed": 2050850274,
+     "route": "tree",
+     "played": [
+      8,
+      6
+     ],
+     "children": []
+    },
+    {
+     "seed": 762796896,
+     "route": "tree",
+     "played": [
+      8,
+      6
+     ],
+     "children": []
+    },
+    {
+     "seed": 880401351,
+     "route": "tree",
+     "played": [
+      8,
+      6
+     ],
+     "children": []
+    }
+   ],
+   "truths": {
+    "8,6": {
+     "status": "VCT2_CLEAR",
+     "lost_depth": null,
+     "nodes": 13682,
+     "budget_exhausted": false,
+     "seconds": 26.091
+    }
+   },
+   "class": "E1-C"
+  },
+  {
+   "key": "b2e1:202612022-g55-p10",
+   "batch_seed": 202612022,
+   "game_index": 55,
+   "ply": 10,
+   "history": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     9
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     9,
+     9
+    ],
+    [
+     8,
+     7
+    ],
+    [
+     8,
+     9
+    ],
+    [
+     7,
+     9
+    ],
+    [
+     9,
+     7
+    ],
+    [
+     9,
+     8
+    ],
+    [
+     7,
+     8
+    ]
+   ],
+   "played": [
+    6,
+    7
+   ],
+   "screen": {
+    "status": "VCT2_CLEAR",
+    "lost_depth": null,
+    "nodes": 3978,
+    "budget_exhausted": false,
+    "seconds": 31.495
+   },
+   "e1_seeds": [
+    1402595201,
+    987970927,
+    559886198
+   ],
+   "runs": [
+    {
+     "seed": 1402595201,
+     "route": "tree",
+     "played": [
+      6,
+      7
+     ],
+     "children": []
+    },
+    {
+     "seed": 987970927,
+     "route": "tree",
+     "played": [
+      6,
+      7
+     ],
+     "children": []
+    },
+    {
+     "seed": 559886198,
+     "route": "tree",
+     "played": [
+      6,
+      7
+     ],
+     "children": []
+    }
+   ],
+   "truths": {
+    "6,7": {
+     "status": "VCT2_CLEAR",
+     "lost_depth": null,
+     "nodes": 3978,
+     "budget_exhausted": false,
+     "seconds": 31.495
+    }
+   },
+   "class": "E1-C"
+  },
+  {
+   "key": "b2e1:202612021-g77-p14",
+   "batch_seed": 202612021,
+   "game_index": 77,
+   "ply": 14,
+   "history": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     8
+    ],
+    [
+     9,
+     6
+    ],
+    [
+     8,
+     6
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     8,
+     7
+    ],
+    [
+     6,
+     9
+    ],
+    [
+     10,
+     7
+    ],
+    [
+     9,
+     7
+    ],
+    [
+     10,
+     8
+    ],
+    [
+     10,
+     5
+    ],
+    [
+     9,
+     9
+    ],
+    [
+     10,
+     9
+    ]
+   ],
+   "played": [
+    8,
+    10
+   ],
+   "screen": {
+    "status": "VCT2_CLEAR",
+    "lost_depth": null,
+    "nodes": 5628,
+    "budget_exhausted": false,
+    "seconds": 48.042
+   },
+   "e1_seeds": [
+    2112635740,
+    2013551263,
+    917848716
+   ],
+   "runs": [
+    {
+     "seed": 2112635740,
+     "route": "tree",
+     "played": [
+      8,
+      10
+     ],
+     "children": []
+    },
+    {
+     "seed": 2013551263,
+     "route": "tree",
+     "played": [
+      8,
+      10
+     ],
+     "children": []
+    },
+    {
+     "seed": 917848716,
+     "route": "tree",
+     "played": [
+      8,
+      10
+     ],
+     "children": []
+    }
+   ],
+   "truths": {
+    "8,10": {
+     "status": "VCT2_CLEAR",
+     "lost_depth": null,
+     "nodes": 5628,
+     "budget_exhausted": false,
+     "seconds": 48.042
+    }
+   },
+   "class": "E1-C"
+  },
+  {
+   "key": "b2e1:202612022-g1-p4",
+   "batch_seed": 202612022,
+   "game_index": 1,
+   "ply": 4,
+   "history": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     5
+    ],
+    [
+     8,
+     7
+    ],
+    [
+     6,
+     7
+    ]
+   ],
+   "played": [
+    7,
+    6
+   ],
+   "screen": {
+    "status": "VCT2_CLEAR",
+    "lost_depth": null,
+    "nodes": 644,
+    "budget_exhausted": false,
+    "seconds": 26.909
+   },
+   "e1_seeds": [
+    1621993330,
+    276567109,
+    1097410988
+   ],
+   "runs": [
+    {
+     "seed": 1621993330,
+     "route": "tree",
+     "played": [
+      7,
+      6
+     ],
+     "children": []
+    },
+    {
+     "seed": 276567109,
+     "route": "tree",
+     "played": [
+      7,
+      6
+     ],
+     "children": []
+    },
+    {
+     "seed": 1097410988,
+     "route": "tree",
+     "played": [
+      7,
+      6
+     ],
+     "children": []
+    }
+   ],
+   "truths": {
+    "7,6": {
+     "status": "VCT2_CLEAR",
+     "lost_depth": null,
+     "nodes": 644,
+     "budget_exhausted": false,
+     "seconds": 26.909
+    }
+   },
+   "class": "E1-C"
+  },
+  {
+   "key": "b2e1:202612021-g73-p79",
+   "batch_seed": 202612021,
+   "game_index": 73,
+   "ply": 79,
+   "history": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     5,
+     6
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     4,
+     9
+    ],
+    [
+     5,
+     9
+    ],
+    [
+     5,
+     10
+    ],
+    [
+     3,
+     8
+    ],
+    [
+     7,
+     9
+    ],
+    [
+     7,
+     10
+    ],
+    [
+     6,
+     9
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     6,
+     11
+    ],
+    [
+     6,
+     10
+    ],
+    [
+     8,
+     10
+    ],
+    [
+     9,
+     11
+    ],
+    [
+     7,
+     11
+    ],
+    [
+     6,
+     12
+    ],
+    [
+     4,
+     11
+    ],
+    [
+     5,
+     11
+    ],
+    [
+     4,
+     10
+    ],
+    [
+     4,
+     8
+    ],
+    [
+     3,
+     12
+    ],
+    [
+     2,
+     13
+    ],
+    [
+     3,
+     10
+    ],
+    [
+     2,
+     10
+    ],
+    [
+     3,
+     9
+    ],
+    [
+     4,
+     12
+    ],
+    [
+     2,
+     9
+    ],
+    [
+     5,
+     12
+    ],
+    [
+     1,
+     8
+    ],
+    [
+     0,
+     7
+    ],
+    [
+     1,
+     9
+    ],
+    [
+     0,
+     9
+    ],
+    [
+     1,
+     7
+    ],
+    [
+     7,
+     12
+    ],
+    [
+     8,
+     12
+    ],
+    [
+     3,
+     13
+    ],
+    [
+     2,
+     14
+    ],
+    [
+     3,
+     7
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     1,
+     10
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     3,
+     5
+    ],
+    [
+     0,
+     8
+    ],
+    [
+     0,
+     6
+    ],
+    [
+     2,
+     8
+    ],
+    [
+     4,
+     6
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     4,
+     5
+    ],
+    [
+     4,
+     4
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     3,
+     6
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     6,
+     5
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     8,
+     9
+    ],
+    [
+     8,
+     11
+    ],
+    [
+     9,
+     10
+    ],
+    [
+     9,
+     9
+    ],
+    [
+     8,
+     7
+    ],
+    [
+     4,
+     7
+    ],
+    [
+     2,
+     7
+    ],
+    [
+     4,
+     13
+    ],
+    [
+     5,
+     13
+    ],
+    [
+     1,
+     13
+    ],
+    [
+     0,
+     13
+    ],
+    [
+     8,
+     6
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     1,
+     12
+    ],
+    [
+     2,
+     11
+    ],
+    [
+     0,
+     10
+    ]
+   ],
+   "played": [
+    8,
+    5
+   ],
+   "screen": {
+    "status": "VCT2_CLEAR",
+    "lost_depth": null,
+    "nodes": 45770,
+    "budget_exhausted": false,
+    "seconds": 39.204
+   },
+   "e1_seeds": [
+    813085909,
+    1581744100,
+    1277416941
+   ],
+   "runs": [
+    {
+     "seed": 813085909,
+     "route": "tree",
+     "played": [
+      8,
+      5
+     ],
+     "children": []
+    },
+    {
+     "seed": 1581744100,
+     "route": "tree",
+     "played": [
+      8,
+      5
+     ],
+     "children": []
+    },
+    {
+     "seed": 1277416941,
+     "route": "tree",
+     "played": [
+      8,
+      5
+     ],
+     "children": []
+    }
+   ],
+   "truths": {
+    "8,5": {
+     "status": "VCT2_CLEAR",
+     "lost_depth": null,
+     "nodes": 45770,
+     "budget_exhausted": false,
+     "seconds": 39.204
+    }
+   },
+   "class": "E1-C"
+  },
+  {
+   "key": "b2e1:202612021-g40-p150",
+   "batch_seed": 202612021,
+   "game_index": 40,
+   "ply": 150,
+   "history": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     5,
+     9
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     7,
+     9
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     5,
+     6
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     4,
+     9
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     4,
+     8
+    ],
+    [
+     7,
+     10
+    ],
+    [
+     4,
+     7
+    ],
+    [
+     4,
+     6
+    ],
+    [
+     3,
+     8
+    ],
+    [
+     5,
+     10
+    ],
+    [
+     5,
+     11
+    ],
+    [
+     6,
+     5
+    ],
+    [
+     4,
+     10
+    ],
+    [
+     4,
+     11
+    ],
+    [
+     3,
+     9
+    ],
+    [
+     2,
+     8
+    ],
+    [
+     3,
+     7
+    ],
+    [
+     3,
+     10
+    ],
+    [
+     2,
+     9
+    ],
+    [
+     1,
+     10
+    ],
+    [
+     6,
+     10
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     8,
+     5
+    ],
+    [
+     6,
+     4
+    ],
+    [
+     6,
+     3
+    ],
+    [
+     5,
+     4
+    ],
+    [
+     4,
+     3
+    ],
+    [
+     8,
+     4
+    ],
+    [
+     7,
+     4
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     5,
+     3
+    ],
+    [
+     7,
+     3
+    ],
+    [
+     6,
+     2
+    ],
+    [
+     3,
+     5
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     8,
+     7
+    ],
+    [
+     9,
+     8
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     9,
+     3
+    ],
+    [
+     9,
+     6
+    ],
+    [
+     6,
+     12
+    ],
+    [
+     7,
+     13
+    ],
+    [
+     6,
+     11
+    ],
+    [
+     6,
+     9
+    ],
+    [
+     4,
+     12
+    ],
+    [
+     3,
+     13
+    ],
+    [
+     1,
+     9
+    ],
+    [
+     0,
+     9
+    ],
+    [
+     2,
+     10
+    ],
+    [
+     3,
+     11
+    ],
+    [
+     3,
+     12
+    ],
+    [
+     5,
+     12
+    ],
+    [
+     1,
+     11
+    ],
+    [
+     0,
+     12
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     6,
+     13
+    ],
+    [
+     6,
+     14
+    ],
+    [
+     8,
+     11
+    ],
+    [
+     8,
+     6
+    ],
+    [
+     10,
+     6
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     9,
+     7
+    ],
+    [
+     10,
+     8
+    ],
+    [
+     8,
+     10
+    ],
+    [
+     8,
+     9
+    ],
+    [
+     9,
+     10
+    ],
+    [
+     10,
+     7
+    ],
+    [
+     10,
+     9
+    ],
+    [
+     9,
+     11
+    ],
+    [
+     7,
+     11
+    ],
+    [
+     10,
+     5
+    ],
+    [
+     10,
+     4
+    ],
+    [
+     9,
+     5
+    ],
+    [
+     10,
+     10
+    ],
+    [
+     11,
+     10
+    ],
+    [
+     11,
+     6
+    ],
+    [
+     11,
+     5
+    ],
+    [
+     12,
+     5
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     3,
+     4
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     11,
+     7
+    ],
+    [
+     11,
+     8
+    ],
+    [
+     12,
+     7
+    ],
+    [
+     0,
+     11
+    ],
+    [
+     0,
+     10
+    ],
+    [
+     7,
+     14
+    ],
+    [
+     7,
+     12
+    ],
+    [
+     5,
+     14
+    ],
+    [
+     4,
+     14
+    ],
+    [
+     8,
+     14
+    ],
+    [
+     9,
+     14
+    ],
+    [
+     9,
+     9
+    ],
+    [
+     12,
+     8
+    ],
+    [
+     13,
+     9
+    ],
+    [
+     12,
+     9
+    ],
+    [
+     12,
+     6
+    ],
+    [
+     10,
+     11
+    ],
+    [
+     9,
+     12
+    ],
+    [
+     11,
+     11
+    ],
+    [
+     12,
+     11
+    ],
+    [
+     13,
+     8
+    ],
+    [
+     14,
+     7
+    ],
+    [
+     11,
+     12
+    ],
+    [
+     11,
+     9
+    ],
+    [
+     11,
+     4
+    ],
+    [
+     9,
+     4
+    ],
+    [
+     10,
+     3
+    ],
+    [
+     11,
+     3
+    ],
+    [
+     12,
+     4
+    ],
+    [
+     13,
+     7
+    ],
+    [
+     13,
+     6
+    ],
+    [
+     13,
+     5
+    ],
+    [
+     8,
+     13
+    ],
+    [
+     9,
+     13
+    ],
+    [
+     5,
+     13
+    ],
+    [
+     4,
+     13
+    ],
+    [
+     2,
+     12
+    ],
+    [
+     2,
+     13
+    ],
+    [
+     1,
+     13
+    ],
+    [
+     1,
+     12
+    ],
+    [
+     2,
+     11
+    ],
+    [
+     3,
+     14
+    ],
+    [
+     11,
+     13
+    ],
+    [
+     11,
+     14
+    ],
+    [
+     2,
+     14
+    ],
+    [
+     10,
+     14
+    ],
+    [
+     12,
+     12
+    ],
+    [
+     10,
+     12
+    ],
+    [
+     13,
+     10
+    ],
+    [
+     12,
+     13
+    ]
+   ],
+   "played": [
+    14,
+    9
+   ],
+   "screen": {
+    "status": "VCT2_CLEAR",
+    "lost_depth": null,
+    "nodes": 1442,
+    "budget_exhausted": false,
+    "seconds": 9.857
+   },
+   "e1_seeds": [
+    338020098,
+    887235174,
+    1189045015
+   ],
+   "runs": [
+    {
+     "seed": 338020098,
+     "route": "tree",
+     "played": [
+      14,
+      9
+     ],
+     "children": []
+    },
+    {
+     "seed": 887235174,
+     "route": "tree",
+     "played": [
+      14,
+      9
+     ],
+     "children": []
+    },
+    {
+     "seed": 1189045015,
+     "route": "tree",
+     "played": [
+      14,
+      9
+     ],
+     "children": []
+    }
+   ],
+   "truths": {
+    "14,9": {
+     "status": "VCT2_CLEAR",
+     "lost_depth": null,
+     "nodes": 1442,
+     "budget_exhausted": false,
+     "seconds": 9.857
+    }
+   },
+   "class": "E1-C"
+  },
+  {
+   "key": "b2e1:202612021-g78-p62",
+   "batch_seed": 202612021,
+   "game_index": 78,
+   "ply": 62,
+   "history": [
+    [
+     7,
+     7
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     8,
+     5
+    ],
+    [
+     4,
+     6
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     6,
+     4
+    ],
+    [
+     7,
+     3
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     8,
+     6
+    ],
+    [
+     8,
+     4
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     5,
+     6
+    ],
+    [
+     5,
+     4
+    ],
+    [
+     4,
+     5
+    ],
+    [
+     6,
+     5
+    ],
+    [
+     4,
+     3
+    ],
+    [
+     4,
+     4
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     3,
+     4
+    ],
+    [
+     9,
+     6
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     9,
+     8
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     7,
+     9
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     9,
+     5
+    ],
+    [
+     9,
+     7
+    ],
+    [
+     5,
+     9
+    ],
+    [
+     3,
+     7
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     4,
+     9
+    ],
+    [
+     8,
+     9
+    ],
+    [
+     8,
+     7
+    ],
+    [
+     3,
+     9
+    ],
+    [
+     3,
+     10
+    ],
+    [
+     2,
+     11
+    ],
+    [
+     3,
+     6
+    ],
+    [
+     4,
+     7
+    ],
+    [
+     2,
+     7
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     2,
+     10
+    ],
+    [
+     4,
+     10
+    ],
+    [
+     5,
+     11
+    ],
+    [
+     5,
+     10
+    ],
+    [
+     4,
+     11
+    ],
+    [
+     1,
+     8
+    ],
+    [
+     5,
+     12
+    ],
+    [
+     2,
+     9
+    ],
+    [
+     6,
+     11
+    ],
+    [
+     7,
+     11
+    ],
+    [
+     6,
+     13
+    ],
+    [
+     7,
+     14
+    ],
+    [
+     6,
+     10
+    ],
+    [
+     6,
+     12
+    ],
+    [
+     9,
+     9
+    ],
+    [
+     4,
+     12
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     1,
+     7
+    ],
+    [
+     1,
+     9
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     1,
+     4
+    ]
+   ],
+   "played": [
+    2,
+    6
+   ],
+   "screen": {
+    "status": "VCT2_CLEAR",
+    "lost_depth": null,
+    "nodes": 44295,
+    "budget_exhausted": false,
+    "seconds": 66.923
+   },
+   "e1_seeds": [
+    293240589,
+    1432182261,
+    507082736
+   ],
+   "runs": [
+    {
+     "seed": 293240589,
+     "route": "tree",
+     "played": [
+      2,
+      6
+     ],
+     "children": []
+    },
+    {
+     "seed": 1432182261,
+     "route": "tree",
+     "played": [
+      2,
+      6
+     ],
+     "children": []
+    },
+    {
+     "seed": 507082736,
+     "route": "tree",
+     "played": [
+      2,
+      6
+     ],
+     "children": []
+    }
+   ],
+   "truths": {
+    "2,6": {
+     "status": "VCT2_CLEAR",
+     "lost_depth": null,
+     "nodes": 44295,
+     "budget_exhausted": false,
+     "seconds": 66.923
+    }
+   },
+   "class": "E1-C"
+  },
+  {
+   "key": "b2e1:202612021-g39-p6",
+   "batch_seed": 202612021,
+   "game_index": 39,
+   "ply": 6,
+   "history": [
+    [
+     7,
+     7
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     5,
+     6
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     8,
+     6
+    ]
+   ],
+   "played": [
+    7,
+    9
+   ],
+   "screen": {
+    "status": "VCT2_CLEAR",
+    "lost_depth": null,
+    "nodes": 10487,
+    "budget_exhausted": false,
+    "seconds": 24.806
+   },
+   "e1_seeds": [
+    388678406,
+    1489578442,
+    1338153410
+   ],
+   "runs": [
+    {
+     "seed": 388678406,
+     "route": "tree",
+     "played": [
+      7,
+      9
+     ],
+     "children": []
+    },
+    {
+     "seed": 1489578442,
+     "route": "tree",
+     "played": [
+      7,
+      9
+     ],
+     "children": []
+    },
+    {
+     "seed": 1338153410,
+     "route": "tree",
+     "played": [
+      7,
+      9
+     ],
+     "children": []
+    }
+   ],
+   "truths": {
+    "7,9": {
+     "status": "VCT2_CLEAR",
+     "lost_depth": null,
+     "nodes": 10487,
+     "budget_exhausted": false,
+     "seconds": 24.806
+    }
+   },
+   "class": "E1-C"
+  },
+  {
+   "key": "b2e1:202612022-g60-p6",
+   "batch_seed": 202612022,
+   "game_index": 60,
+   "ply": 6,
+   "history": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     9
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     8,
+     7
+    ]
+   ],
+   "played": [
+    9,
+    8
+   ],
+   "screen": {
+    "status": "VCT2_CLEAR",
+    "lost_depth": null,
+    "nodes": 13958,
+    "budget_exhausted": false,
+    "seconds": 27.481
+   },
+   "e1_seeds": [
+    1070789337,
+    2062270928,
+    1593800511
+   ],
+   "runs": [
+    {
+     "seed": 1070789337,
+     "route": "tree",
+     "played": [
+      9,
+      8
+     ],
+     "children": []
+    },
+    {
+     "seed": 2062270928,
+     "route": "tree",
+     "played": [
+      9,
+      8
+     ],
+     "children": []
+    },
+    {
+     "seed": 1593800511,
+     "route": "tree",
+     "played": [
+      9,
+      8
+     ],
+     "children": []
+    }
+   ],
+   "truths": {
+    "9,8": {
+     "status": "VCT2_CLEAR",
+     "lost_depth": null,
+     "nodes": 13958,
+     "budget_exhausted": false,
+     "seconds": 27.481
+    }
+   },
+   "class": "E1-C"
+  },
+  {
+   "key": "b2e1:202612021-g10-p22",
+   "batch_seed": 202612021,
+   "game_index": 10,
+   "ply": 22,
+   "history": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     5
+    ],
+    [
+     9,
+     5
+    ],
+    [
+     8,
+     6
+    ],
+    [
+     8,
+     7
+    ],
+    [
+     9,
+     7
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     9,
+     4
+    ],
+    [
+     9,
+     3
+    ],
+    [
+     8,
+     3
+    ],
+    [
+     10,
+     5
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     10,
+     6
+    ],
+    [
+     6,
+     4
+    ],
+    [
+     4,
+     4
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     5
+    ],
+    [
+     3,
+     5
+    ]
+   ],
+   "played": [
+    4,
+    6
+   ],
+   "screen": {
+    "status": "VCT2_CLEAR",
+    "lost_depth": null,
+    "nodes": 20556,
+    "budget_exhausted": false,
+    "seconds": 83.165
+   },
+   "e1_seeds": [
+    879627448,
+    570710637,
+    851419275
+   ],
+   "runs": [
+    {
+     "seed": 879627448,
+     "route": "tree",
+     "played": [
+      4,
+      6
+     ],
+     "children": []
+    },
+    {
+     "seed": 570710637,
+     "route": "tree",
+     "played": [
+      4,
+      6
+     ],
+     "children": []
+    },
+    {
+     "seed": 851419275,
+     "route": "tree",
+     "played": [
+      4,
+      6
+     ],
+     "children": []
+    }
+   ],
+   "truths": {
+    "4,6": {
+     "status": "VCT2_CLEAR",
+     "lost_depth": null,
+     "nodes": 20556,
+     "budget_exhausted": false,
+     "seconds": 83.165
+    }
+   },
+   "class": "E1-C"
+  },
+  {
+   "key": "b2e1:202612021-g55-p5",
+   "batch_seed": 202612021,
+   "game_index": 55,
+   "ply": 5,
+   "history": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     6
+    ],
+    [
+     9,
+     7
+    ],
+    [
+     8,
+     7
+    ],
+    [
+     7,
+     8
+    ]
+   ],
+   "played": [
+    7,
+    6
+   ],
+   "screen": {
+    "status": "VCT2_CLEAR",
+    "lost_depth": null,
+    "nodes": 2354,
+    "budget_exhausted": false,
+    "seconds": 19.879
+   },
+   "e1_seeds": [
+    1921491425,
+    99050876,
+    751375484
+   ],
+   "runs": [
+    {
+     "seed": 1921491425,
+     "route": "tree",
+     "played": [
+      7,
+      6
+     ],
+     "children": []
+    },
+    {
+     "seed": 99050876,
+     "route": "tree",
+     "played": [
+      7,
+      6
+     ],
+     "children": []
+    },
+    {
+     "seed": 751375484,
+     "route": "tree",
+     "played": [
+      7,
+      6
+     ],
+     "children": []
+    }
+   ],
+   "truths": {
+    "7,6": {
+     "status": "VCT2_CLEAR",
+     "lost_depth": null,
+     "nodes": 2354,
+     "budget_exhausted": false,
+     "seconds": 19.879
+    }
+   },
+   "class": "E1-C"
+  },
+  {
+   "key": "b2e1:202612021-g82-p6",
+   "batch_seed": 202612021,
+   "game_index": 82,
+   "ply": 6,
+   "history": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     5,
+     6
+    ],
+    [
+     6,
+     8
+    ]
+   ],
+   "played": [
+    6,
+    6
+   ],
+   "screen": {
+    "status": "VCT2_CLEAR",
+    "lost_depth": null,
+    "nodes": 3904,
+    "budget_exhausted": false,
+    "seconds": 37.186
+   },
+   "e1_seeds": [
+    935423571,
+    1244383500,
+    2121501767
+   ],
+   "runs": [
+    {
+     "seed": 935423571,
+     "route": "tree",
+     "played": [
+      6,
+      6
+     ],
+     "children": []
+    },
+    {
+     "seed": 1244383500,
+     "route": "tree",
+     "played": [
+      6,
+      6
+     ],
+     "children": []
+    },
+    {
+     "seed": 2121501767,
+     "route": "tree",
+     "played": [
+      6,
+      6
+     ],
+     "children": []
+    }
+   ],
+   "truths": {
+    "6,6": {
+     "status": "VCT2_CLEAR",
+     "lost_depth": null,
+     "nodes": 3904,
+     "budget_exhausted": false,
+     "seconds": 37.186
+    }
+   },
+   "class": "E1-C"
+  },
+  {
+   "key": "b2e1:202612022-g26-p5",
+   "batch_seed": 202612022,
+   "game_index": 26,
+   "ply": 5,
+   "history": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     7,
+     9
+    ],
+    [
+     9,
+     7
+    ]
+   ],
+   "played": [
+    8,
+    7
+   ],
+   "screen": {
+    "status": "VCT2_CLEAR",
+    "lost_depth": null,
+    "nodes": 11525,
+    "budget_exhausted": false,
+    "seconds": 18.342
+   },
+   "e1_seeds": [
+    497628304,
+    1057401073,
+    1845379873
+   ],
+   "runs": [
+    {
+     "seed": 497628304,
+     "route": "tree",
+     "played": [
+      8,
+      7
+     ],
+     "children": []
+    },
+    {
+     "seed": 1057401073,
+     "route": "tree",
+     "played": [
+      8,
+      7
+     ],
+     "children": []
+    },
+    {
+     "seed": 1845379873,
+     "route": "tree",
+     "played": [
+      8,
+      7
+     ],
+     "children": []
+    }
+   ],
+   "truths": {
+    "8,7": {
+     "status": "VCT2_CLEAR",
+     "lost_depth": null,
+     "nodes": 11525,
+     "budget_exhausted": false,
+     "seconds": 18.342
+    }
+   },
+   "class": "E1-C"
+  },
+  {
+   "key": "b2e1:202612022-g97-p16",
+   "batch_seed": 202612022,
+   "game_index": 97,
+   "ply": 16,
+   "history": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     5
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     8,
+     7
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     8,
+     5
+    ],
+    [
+     8,
+     6
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     9,
+     5
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     4,
+     7
+    ],
+    [
+     5,
+     6
+    ],
+    [
+     5,
+     9
+    ]
+   ],
+   "played": [
+    4,
+    5
+   ],
+   "screen": {
+    "status": "VCT2_CLEAR",
+    "lost_depth": null,
+    "nodes": 9656,
+    "budget_exhausted": false,
+    "seconds": 38.774
+   },
+   "e1_seeds": [
+    1015081852,
+    2111585394,
+    939144693
+   ],
+   "runs": [
+    {
+     "seed": 1015081852,
+     "route": "tree",
+     "played": [
+      4,
+      5
+     ],
+     "children": []
+    },
+    {
+     "seed": 2111585394,
+     "route": "tree",
+     "played": [
+      4,
+      5
+     ],
+     "children": []
+    },
+    {
+     "seed": 939144693,
+     "route": "tree",
+     "played": [
+      4,
+      5
+     ],
+     "children": []
+    }
+   ],
+   "truths": {
+    "4,5": {
+     "status": "VCT2_CLEAR",
+     "lost_depth": null,
+     "nodes": 9656,
+     "budget_exhausted": false,
+     "seconds": 38.774
+    }
+   },
+   "class": "E1-C"
+  },
+  {
+   "key": "b2e1:202612021-g70-p82",
+   "batch_seed": 202612021,
+   "game_index": 70,
+   "ply": 82,
+   "history": [
+    [
+     7,
+     7
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     8,
+     6
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     6,
+     5
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     4,
+     7
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     5,
+     6
+    ],
+    [
+     4,
+     6
+    ],
+    [
+     6,
+     4
+    ],
+    [
+     8,
+     4
+    ],
+    [
+     9,
+     5
+    ],
+    [
+     8,
+     5
+    ],
+    [
+     8,
+     7
+    ],
+    [
+     9,
+     6
+    ],
+    [
+     10,
+     7
+    ],
+    [
+     9,
+     8
+    ],
+    [
+     8,
+     3
+    ],
+    [
+     7,
+     3
+    ],
+    [
+     10,
+     5
+    ],
+    [
+     10,
+     6
+    ],
+    [
+     11,
+     6
+    ],
+    [
+     9,
+     4
+    ],
+    [
+     11,
+     5
+    ],
+    [
+     11,
+     4
+    ],
+    [
+     7,
+     4
+    ],
+    [
+     12,
+     5
+    ],
+    [
+     10,
+     3
+    ],
+    [
+     10,
+     4
+    ],
+    [
+     12,
+     4
+    ],
+    [
+     11,
+     7
+    ],
+    [
+     11,
+     3
+    ],
+    [
+     12,
+     3
+    ],
+    [
+     10,
+     2
+    ],
+    [
+     13,
+     5
+    ],
+    [
+     9,
+     1
+    ],
+    [
+     8,
+     0
+    ],
+    [
+     10,
+     8
+    ],
+    [
+     4,
+     5
+    ],
+    [
+     3,
+     5
+    ],
+    [
+     4,
+     4
+    ],
+    [
+     4,
+     3
+    ],
+    [
+     5,
+     3
+    ],
+    [
+     6,
+     2
+    ],
+    [
+     7,
+     2
+    ],
+    [
+     3,
+     4
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     5,
+     4
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     2
+    ],
+    [
+     4,
+     8
+    ],
+    [
+     3,
+     7
+    ],
+    [
+     3,
+     8
+    ],
+    [
+     2,
+     8
+    ],
+    [
+     4,
+     9
+    ],
+    [
+     2,
+     7
+    ],
+    [
+     1,
+     7
+    ],
+    [
+     2,
+     9
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     3,
+     10
+    ],
+    [
+     2,
+     10
+    ],
+    [
+     3,
+     9
+    ],
+    [
+     1,
+     8
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     5,
+     9
+    ],
+    [
+     5,
+     10
+    ],
+    [
+     6,
+     9
+    ],
+    [
+     7,
+     9
+    ],
+    [
+     6,
+     10
+    ],
+    [
+     9,
+     2
+    ],
+    [
+     10,
+     1
+    ],
+    [
+     11,
+     2
+    ],
+    [
+     8,
+     2
+    ],
+    [
+     12,
+     2
+    ],
+    [
+     13,
+     2
+    ],
+    [
+     13,
+     3
+    ]
+   ],
+   "played": [
+    7,
+    10
+   ],
+   "screen": {
+    "status": "VCT2_CLEAR",
+    "lost_depth": null,
+    "nodes": 7510,
+    "budget_exhausted": false,
+    "seconds": 56.395
+   },
+   "e1_seeds": [
+    368700039,
+    567098645,
+    256644892
+   ],
+   "runs": [
+    {
+     "seed": 368700039,
+     "route": "tree",
+     "played": [
+      7,
+      10
+     ],
+     "children": []
+    },
+    {
+     "seed": 567098645,
+     "route": "tree",
+     "played": [
+      7,
+      10
+     ],
+     "children": []
+    },
+    {
+     "seed": 256644892,
+     "route": "tree",
+     "played": [
+      7,
+      10
+     ],
+     "children": []
+    }
+   ],
+   "truths": {
+    "7,10": {
+     "status": "VCT2_CLEAR",
+     "lost_depth": null,
+     "nodes": 7510,
+     "budget_exhausted": false,
+     "seconds": 56.395
+    }
+   },
+   "class": "E1-C"
+  },
+  {
+   "key": "b2e1:202612021-g84-p190",
+   "batch_seed": 202612021,
+   "game_index": 84,
+   "ply": 190,
+   "history": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     5
+    ],
+    [
+     8,
+     7
+    ],
+    [
+     9,
+     7
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     8,
+     6
+    ],
+    [
+     9,
+     6
+    ],
+    [
+     6,
+     9
+    ],
+    [
+     5,
+     6
+    ],
+    [
+     8,
+     9
+    ],
+    [
+     7,
+     9
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     7,
+     10
+    ],
+    [
+     4,
+     7
+    ],
+    [
+     9,
+     8
+    ],
+    [
+     10,
+     7
+    ],
+    [
+     8,
+     11
+    ],
+    [
+     9,
+     12
+    ],
+    [
+     6,
+     11
+    ],
+    [
+     5,
+     12
+    ],
+    [
+     7,
+     11
+    ],
+    [
+     9,
+     11
+    ],
+    [
+     5,
+     11
+    ],
+    [
+     4,
+     11
+    ],
+    [
+     5,
+     10
+    ],
+    [
+     5,
+     9
+    ],
+    [
+     8,
+     10
+    ],
+    [
+     4,
+     10
+    ],
+    [
+     3,
+     11
+    ],
+    [
+     4,
+     9
+    ],
+    [
+     4,
+     8
+    ],
+    [
+     9,
+     10
+    ],
+    [
+     9,
+     9
+    ],
+    [
+     6,
+     12
+    ],
+    [
+     4,
+     12
+    ],
+    [
+     2,
+     10
+    ],
+    [
+     8,
+     12
+    ],
+    [
+     8,
+     13
+    ],
+    [
+     9,
+     13
+    ],
+    [
+     6,
+     5
+    ],
+    [
+     3,
+     8
+    ],
+    [
+     4,
+     5
+    ],
+    [
+     3,
+     4
+    ],
+    [
+     7,
+     4
+    ],
+    [
+     8,
+     3
+    ],
+    [
+     2,
+     9
+    ],
+    [
+     3,
+     10
+    ],
+    [
+     3,
+     9
+    ],
+    [
+     1,
+     9
+    ],
+    [
+     2,
+     8
+    ],
+    [
+     2,
+     7
+    ],
+    [
+     8,
+     4
+    ],
+    [
+     10,
+     8
+    ],
+    [
+     11,
+     7
+    ],
+    [
+     11,
+     9
+    ],
+    [
+     12,
+     10
+    ],
+    [
+     6,
+     10
+    ],
+    [
+     10,
+     14
+    ],
+    [
+     9,
+     4
+    ],
+    [
+     10,
+     5
+    ],
+    [
+     11,
+     4
+    ],
+    [
+     10,
+     3
+    ],
+    [
+     10,
+     6
+    ],
+    [
+     12,
+     9
+    ],
+    [
+     12,
+     8
+    ],
+    [
+     11,
+     8
+    ],
+    [
+     13,
+     10
+    ],
+    [
+     3,
+     5
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     1,
+     7
+    ],
+    [
+     0,
+     6
+    ],
+    [
+     4,
+     4
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     4,
+     3
+    ],
+    [
+     4,
+     6
+    ],
+    [
+     6,
+     4
+    ],
+    [
+     5,
+     4
+    ],
+    [
+     5,
+     3
+    ],
+    [
+     6,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     6,
+     3
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     4,
+     2
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     10,
+     4
+    ],
+    [
+     2,
+     11
+    ],
+    [
+     2,
+     12
+    ],
+    [
+     10,
+     11
+    ],
+    [
+     11,
+     10
+    ],
+    [
+     10,
+     12
+    ],
+    [
+     10,
+     10
+    ],
+    [
+     9,
+     3
+    ],
+    [
+     3,
+     13
+    ],
+    [
+     2,
+     14
+    ],
+    [
+     3,
+     12
+    ],
+    [
+     3,
+     14
+    ],
+    [
+     1,
+     12
+    ],
+    [
+     0,
+     12
+    ],
+    [
+     1,
+     11
+    ],
+    [
+     1,
+     10
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     3,
+     6
+    ],
+    [
+     4,
+     14
+    ],
+    [
+     0,
+     10
+    ],
+    [
+     10,
+     2
+    ],
+    [
+     9,
+     5
+    ],
+    [
+     11,
+     5
+    ],
+    [
+     12,
+     4
+    ],
+    [
+     7,
+     2
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     6,
+     1
+    ],
+    [
+     5,
+     0
+    ],
+    [
+     8,
+     1
+    ],
+    [
+     9,
+     0
+    ],
+    [
+     8,
+     2
+    ],
+    [
+     9,
+     2
+    ],
+    [
+     9,
+     1
+    ],
+    [
+     7,
+     1
+    ],
+    [
+     11,
+     3
+    ],
+    [
+     11,
+     6
+    ],
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     12
+    ],
+    [
+     12,
+     12
+    ],
+    [
+     13,
+     13
+    ],
+    [
+     12,
+     13
+    ],
+    [
+     10,
+     13
+    ],
+    [
+     10,
+     9
+    ],
+    [
+     0,
+     5
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     11,
+     2
+    ],
+    [
+     11,
+     1
+    ],
+    [
+     13,
+     12
+    ],
+    [
+     12,
+     11
+    ],
+    [
+     13,
+     9
+    ],
+    [
+     13,
+     7
+    ],
+    [
+     13,
+     11
+    ],
+    [
+     13,
+     8
+    ],
+    [
+     12,
+     7
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     5,
+     1
+    ],
+    [
+     8,
+     0
+    ],
+    [
+     7,
+     3
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     7,
+     0
+    ],
+    [
+     10,
+     1
+    ],
+    [
+     6,
+     0
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     11
+    ],
+    [
+     0,
+     9
+    ],
+    [
+     0,
+     7
+    ],
+    [
+     0,
+     8
+    ],
+    [
+     1,
+     8
+    ],
+    [
+     3,
+     7
+    ],
+    [
+     12,
+     2
+    ],
+    [
+     12,
+     3
+    ],
+    [
+     12,
+     1
+    ],
+    [
+     13,
+     1
+    ],
+    [
+     13,
+     3
+    ],
+    [
+     10,
+     0
+    ],
+    [
+     13,
+     4
+    ],
+    [
+     13,
+     5
+    ],
+    [
+     12,
+     5
+    ],
+    [
+     14,
+     3
+    ],
+    [
+     13,
+     2
+    ],
+    [
+     14,
+     2
+    ],
+    [
+     14,
+     4
+    ],
+    [
+     0,
+     14
+    ]
+   ],
+   "played": [
+    1,
+    13
+   ],
+   "screen": {
+    "status": "VCT2_CLEAR",
+    "lost_depth": null,
+    "nodes": 214,
+    "budget_exhausted": false,
+    "seconds": 1.625
+   },
+   "e1_seeds": [
+    1931948896,
+    224568137,
+    1220599395
+   ],
+   "runs": [
+    {
+     "seed": 1931948896,
+     "route": "tree",
+     "played": [
+      1,
+      13
+     ],
+     "children": []
+    },
+    {
+     "seed": 224568137,
+     "route": "tree",
+     "played": [
+      1,
+      13
+     ],
+     "children": []
+    },
+    {
+     "seed": 1220599395,
+     "route": "tree",
+     "played": [
+      1,
+      13
+     ],
+     "children": []
+    }
+   ],
+   "truths": {
+    "1,13": {
+     "status": "VCT2_CLEAR",
+     "lost_depth": null,
+     "nodes": 214,
+     "budget_exhausted": false,
+     "seconds": 1.625
+    }
+   },
+   "class": "E1-C"
+  },
+  {
+   "key": "b2e1:202612021-g11-p3",
+   "batch_seed": 202612021,
+   "game_index": 11,
+   "ply": 3,
+   "history": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     6
+    ],
+    [
+     7,
+     9
+    ]
+   ],
+   "played": [
+    7,
+    6
+   ],
+   "screen": {
+    "status": "VCT2_CLEAR",
+    "lost_depth": null,
+    "nodes": 3012,
+    "budget_exhausted": false,
+    "seconds": 29.602
+   },
+   "e1_seeds": [
+    1185492502,
+    564088278,
+    382014268
+   ],
+   "runs": [
+    {
+     "seed": 1185492502,
+     "route": "tree",
+     "played": [
+      7,
+      6
+     ],
+     "children": []
+    },
+    {
+     "seed": 564088278,
+     "route": "tree",
+     "played": [
+      7,
+      6
+     ],
+     "children": []
+    },
+    {
+     "seed": 382014268,
+     "route": "tree",
+     "played": [
+      7,
+      6
+     ],
+     "children": []
+    }
+   ],
+   "truths": {
+    "7,6": {
+     "status": "VCT2_CLEAR",
+     "lost_depth": null,
+     "nodes": 3012,
+     "budget_exhausted": false,
+     "seconds": 29.602
+    }
+   },
+   "class": "E1-C"
+  },
+  {
+   "key": "b2e1:202612021-g91-p3",
+   "batch_seed": 202612021,
+   "game_index": 91,
+   "ply": 3,
+   "history": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     9
+    ],
+    [
+     6,
+     8
+    ]
+   ],
+   "played": [
+    8,
+    6
+   ],
+   "screen": {
+    "status": "VCT2_CLEAR",
+    "lost_depth": null,
+    "nodes": 2136,
+    "budget_exhausted": false,
+    "seconds": 20.859
+   },
+   "e1_seeds": [
+    1210437380,
+    1730607168,
+    1657118922
+   ],
+   "runs": [
+    {
+     "seed": 1210437380,
+     "route": "tree",
+     "played": [
+      8,
+      6
+     ],
+     "children": []
+    },
+    {
+     "seed": 1730607168,
+     "route": "tree",
+     "played": [
+      8,
+      6
+     ],
+     "children": []
+    },
+    {
+     "seed": 1657118922,
+     "route": "tree",
+     "played": [
+      8,
+      6
+     ],
+     "children": []
+    }
+   ],
+   "truths": {
+    "8,6": {
+     "status": "VCT2_CLEAR",
+     "lost_depth": null,
+     "nodes": 2136,
+     "budget_exhausted": false,
+     "seconds": 20.859
+    }
+   },
+   "class": "E1-C"
+  },
+  {
+   "key": "b2e1:202612022-g31-p7",
+   "batch_seed": 202612022,
+   "game_index": 31,
+   "ply": 7,
+   "history": [
+    [
+     7,
+     7
+    ],
+    [
+     7,
+     9
+    ],
+    [
+     9,
+     5
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     6,
+     6
+    ]
+   ],
+   "played": [
+    8,
+    8
+   ],
+   "screen": {
+    "status": "VCT2_CLEAR",
+    "lost_depth": null,
+    "nodes": 21859,
+    "budget_exhausted": false,
+    "seconds": 27.36
+   },
+   "e1_seeds": [
+    2043166225,
+    369338875,
+    516704441
+   ],
+   "runs": [
+    {
+     "seed": 2043166225,
+     "route": "tree",
+     "played": [
+      8,
+      8
+     ],
+     "children": []
+    },
+    {
+     "seed": 369338875,
+     "route": "tree",
+     "played": [
+      8,
+      8
+     ],
+     "children": []
+    },
+    {
+     "seed": 516704441,
+     "route": "tree",
+     "played": [
+      8,
+      8
+     ],
+     "children": []
+    }
+   ],
+   "truths": {
+    "8,8": {
+     "status": "VCT2_CLEAR",
+     "lost_depth": null,
+     "nodes": 21859,
+     "budget_exhausted": false,
+     "seconds": 27.36
+    }
+   },
+   "class": "E1-C"
+  },
+  {
+   "key": "b2e1:202612021-g76-p10",
+   "batch_seed": 202612021,
+   "game_index": 76,
+   "ply": 10,
+   "history": [
+    [
+     7,
+     7
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     8,
+     6
+    ],
+    [
+     6,
+     4
+    ],
+    [
+     6,
+     5
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     8,
+     8
+    ]
+   ],
+   "played": [
+    4,
+    6
+   ],
+   "screen": {
+    "status": "VCT2_CLEAR",
+    "lost_depth": null,
+    "nodes": 25471,
+    "budget_exhausted": false,
+    "seconds": 40.563
+   },
+   "e1_seeds": [
+    305403402,
+    248571835,
+    1988178242
+   ],
+   "runs": [
+    {
+     "seed": 305403402,
+     "route": "tree",
+     "played": [
+      4,
+      6
+     ],
+     "children": []
+    },
+    {
+     "seed": 248571835,
+     "route": "tree",
+     "played": [
+      4,
+      6
+     ],
+     "children": []
+    },
+    {
+     "seed": 1988178242,
+     "route": "tree",
+     "played": [
+      4,
+      6
+     ],
+     "children": []
+    }
+   ],
+   "truths": {
+    "4,6": {
+     "status": "VCT2_CLEAR",
+     "lost_depth": null,
+     "nodes": 25471,
+     "budget_exhausted": false,
+     "seconds": 40.563
+    }
+   },
+   "class": "E1-C"
+  },
+  {
+   "key": "b2e1:202612022-g52-p12",
+   "batch_seed": 202612022,
+   "game_index": 52,
+   "ply": 12,
+   "history": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     7
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     8,
+     9
+    ],
+    [
+     7,
+     9
+    ],
+    [
+     9,
+     7
+    ],
+    [
+     9,
+     6
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     8,
+     5
+    ],
+    [
+     7,
+     5
+    ]
+   ],
+   "played": [
+    6,
+    10
+   ],
+   "screen": {
+    "status": "VCT2_CLEAR",
+    "lost_depth": null,
+    "nodes": 1802,
+    "budget_exhausted": false,
+    "seconds": 30.248
+   },
+   "e1_seeds": [
+    1910673999,
+    1493280078,
+    1144623719
+   ],
+   "runs": [
+    {
+     "seed": 1910673999,
+     "route": "tree",
+     "played": [
+      6,
+      10
+     ],
+     "children": []
+    },
+    {
+     "seed": 1493280078,
+     "route": "tree",
+     "played": [
+      6,
+      10
+     ],
+     "children": []
+    },
+    {
+     "seed": 1144623719,
+     "route": "tree",
+     "played": [
+      6,
+      10
+     ],
+     "children": []
+    }
+   ],
+   "truths": {
+    "6,10": {
+     "status": "VCT2_CLEAR",
+     "lost_depth": null,
+     "nodes": 1802,
+     "budget_exhausted": false,
+     "seconds": 30.248
+    }
+   },
+   "class": "E1-C"
+  },
+  {
+   "key": "b2e1:202612022-g7-p10",
+   "batch_seed": 202612022,
+   "game_index": 7,
+   "ply": 10,
+   "history": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     7
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     9,
+     8
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     8,
+     9
+    ],
+    [
+     7,
+     10
+    ],
+    [
+     9,
+     10
+    ],
+    [
+     6,
+     7
+    ]
+   ],
+   "played": [
+    9,
+    9
+   ],
+   "screen": {
+    "status": "VCT2_CLEAR",
+    "lost_depth": null,
+    "nodes": 42043,
+    "budget_exhausted": false,
+    "seconds": 35.852
+   },
+   "e1_seeds": [
+    234307447,
+    1160182840,
+    1374536533
+   ],
+   "runs": [
+    {
+     "seed": 234307447,
+     "route": "tree",
+     "played": [
+      9,
+      9
+     ],
+     "children": []
+    },
+    {
+     "seed": 1160182840,
+     "route": "tree",
+     "played": [
+      9,
+      9
+     ],
+     "children": []
+    },
+    {
+     "seed": 1374536533,
+     "route": "tree",
+     "played": [
+      9,
+      9
+     ],
+     "children": []
+    }
+   ],
+   "truths": {
+    "9,9": {
+     "status": "VCT2_CLEAR",
+     "lost_depth": null,
+     "nodes": 42043,
+     "budget_exhausted": false,
+     "seconds": 35.852
+    }
+   },
+   "class": "E1-C"
+  },
+  {
+   "key": "b2e1:202612021-g38-p7",
+   "batch_seed": 202612021,
+   "game_index": 38,
+   "ply": 7,
+   "history": [
+    [
+     7,
+     7
+    ],
+    [
+     5,
+     9
+    ],
+    [
+     7,
+     9
+    ],
+    [
+     6,
+     10
+    ],
+    [
+     7,
+     11
+    ],
+    [
+     7,
+     10
+    ],
+    [
+     8,
+     10
+    ]
+   ],
+   "played": [
+    6,
+    12
+   ],
+   "screen": {
+    "status": "VCT2_CLEAR",
+    "lost_depth": null,
+    "nodes": 17169,
+    "budget_exhausted": false,
+    "seconds": 19.454
+   },
+   "e1_seeds": [
+    110032956,
+    901409141,
+    349033872
+   ],
+   "runs": [
+    {
+     "seed": 110032956,
+     "route": "tree",
+     "played": [
+      6,
+      12
+     ],
+     "children": []
+    },
+    {
+     "seed": 901409141,
+     "route": "tree",
+     "played": [
+      6,
+      12
+     ],
+     "children": []
+    },
+    {
+     "seed": 349033872,
+     "route": "tree",
+     "played": [
+      6,
+      12
+     ],
+     "children": []
+    }
+   ],
+   "truths": {
+    "6,12": {
+     "status": "VCT2_CLEAR",
+     "lost_depth": null,
+     "nodes": 17169,
+     "budget_exhausted": false,
+     "seconds": 19.454
+    }
+   },
+   "class": "E1-C"
+  },
+  {
+   "key": "b2e1:202612022-g40-p6",
+   "batch_seed": 202612022,
+   "game_index": 40,
+   "ply": 6,
+   "history": [
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     9
+    ],
+    [
+     8,
+     7
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     5,
+     9
+    ]
+   ],
+   "played": [
+    7,
+    9
+   ],
+   "screen": {
+    "status": "VCT2_CLEAR",
+    "lost_depth": null,
+    "nodes": 2352,
+    "budget_exhausted": false,
+    "seconds": 26.698
+   },
+   "e1_seeds": [
+    1523619247,
+    2029927306,
+    448978728
+   ],
+   "runs": [
+    {
+     "seed": 1523619247,
+     "route": "tree",
+     "played": [
+      7,
+      9
+     ],
+     "children": []
+    },
+    {
+     "seed": 2029927306,
+     "route": "tree",
+     "played": [
+      7,
+      9
+     ],
+     "children": []
+    },
+    {
+     "seed": 448978728,
+     "route": "tree",
+     "played": [
+      7,
+      9
+     ],
+     "children": []
+    }
+   ],
+   "truths": {
+    "7,9": {
+     "status": "VCT2_CLEAR",
+     "lost_depth": null,
+     "nodes": 2352,
+     "budget_exhausted": false,
+     "seconds": 26.698
+    }
+   },
+   "class": "E1-C"
+  },
+  {
+   "key": "b2e1:202612021-g19-p9",
+   "batch_seed": 202612021,
+   "game_index": 19,
+   "ply": 9,
+   "history": [
+    [
+     7,
+     7
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     8,
+     6
+    ],
+    [
+     9,
+     5
+    ],
+    [
+     8,
+     5
+    ],
+    [
+     8,
+     7
+    ],
+    [
+     9,
+     4
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     6,
+     5
+    ]
+   ],
+   "played": [
+    8,
+    3
+   ],
+   "screen": {
+    "status": "VCT2_CLEAR",
+    "lost_depth": null,
+    "nodes": 3462,
+    "budget_exhausted": false,
+    "seconds": 38.717
+   },
+   "e1_seeds": [
+    314502467,
+    1989071254,
+    631130603
+   ],
+   "runs": [
+    {
+     "seed": 314502467,
+     "route": "tree",
+     "played": [
+      8,
+      3
+     ],
+     "children": []
+    },
+    {
+     "seed": 1989071254,
+     "route": "tree",
+     "played": [
+      8,
+      3
+     ],
+     "children": []
+    },
+    {
+     "seed": 631130603,
+     "route": "tree",
+     "played": [
+      8,
+      3
+     ],
+     "children": []
+    }
+   ],
+   "truths": {
+    "8,3": {
+     "status": "VCT2_CLEAR",
+     "lost_depth": null,
+     "nodes": 3462,
+     "budget_exhausted": false,
+     "seconds": 38.717
+    }
+   },
+   "class": "E1-C"
+  },
+  {
+   "key": "b2e1:202612022-g13-p3",
+   "batch_seed": 202612022,
+   "game_index": 13,
+   "ply": 3,
+   "history": [
+    [
+     7,
+     7
+    ],
+    [
+     9,
+     8
+    ],
+    [
+     5,
+     7
+    ]
+   ],
+   "played": [
+    8,
+    8
+   ],
+   "screen": {
+    "status": "VCT2_CLEAR",
+    "lost_depth": null,
+    "nodes": 16718,
+    "budget_exhausted": false,
+    "seconds": 17.914
+   },
+   "e1_seeds": [
+    734460689,
+    431820282,
+    1358822164
+   ],
+   "runs": [
+    {
+     "seed": 734460689,
+     "route": "tree",
+     "played": [
+      8,
+      8
+     ],
+     "children": []
+    },
+    {
+     "seed": 431820282,
+     "route": "tree",
+     "played": [
+      8,
+      8
+     ],
+     "children": []
+    },
+    {
+     "seed": 1358822164,
+     "route": "tree",
+     "played": [
+      8,
+      8
+     ],
+     "children": []
+    }
+   ],
+   "truths": {
+    "8,8": {
+     "status": "VCT2_CLEAR",
+     "lost_depth": null,
+     "nodes": 16718,
+     "budget_exhausted": false,
+     "seconds": 17.914
+    }
+   },
+   "class": "E1-C"
+  },
+  {
+   "key": "b2e1:202612021-g97-p100",
+   "batch_seed": 202612021,
+   "game_index": 97,
+   "ply": 100,
+   "history": [
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     9
+    ],
+    [
+     5,
+     9
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     4,
+     8
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     5,
+     6
+    ],
+    [
+     5,
+     10
+    ],
+    [
+     5,
+     11
+    ],
+    [
+     6,
+     9
+    ],
+    [
+     8,
+     7
+    ],
+    [
+     7,
+     10
+    ],
+    [
+     4,
+     7
+    ],
+    [
+     6,
+     5
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     8,
+     10
+    ],
+    [
+     6,
+     10
+    ],
+    [
+     7,
+     9
+    ],
+    [
+     7,
+     11
+    ],
+    [
+     4,
+     9
+    ],
+    [
+     3,
+     9
+    ],
+    [
+     6,
+     11
+    ],
+    [
+     7,
+     12
+    ],
+    [
+     8,
+     5
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     4,
+     11
+    ],
+    [
+     3,
+     12
+    ],
+    [
+     3,
+     10
+    ],
+    [
+     5,
+     12
+    ],
+    [
+     6,
+     12
+    ],
+    [
+     8,
+     11
+    ],
+    [
+     9,
+     10
+    ],
+    [
+     10,
+     10
+    ],
+    [
+     9,
+     11
+    ],
+    [
+     10,
+     12
+    ],
+    [
+     10,
+     9
+    ],
+    [
+     9,
+     12
+    ],
+    [
+     11,
+     12
+    ],
+    [
+     11,
+     11
+    ],
+    [
+     2,
+     11
+    ],
+    [
+     1,
+     12
+    ],
+    [
+     2,
+     10
+    ],
+    [
+     2,
+     12
+    ],
+    [
+     4,
+     12
+    ],
+    [
+     9,
+     13
+    ],
+    [
+     12,
+     10
+    ],
+    [
+     10,
+     13
+    ],
+    [
+     10,
+     11
+    ],
+    [
+     8,
+     13
+    ],
+    [
+     7,
+     13
+    ],
+    [
+     8,
+     12
+    ],
+    [
+     10,
+     14
+    ],
+    [
+     12,
+     13
+    ],
+    [
+     11,
+     13
+    ],
+    [
+     12,
+     12
+    ],
+    [
+     9,
+     9
+    ],
+    [
+     13,
+     13
+    ],
+    [
+     14,
+     14
+    ],
+    [
+     1,
+     10
+    ],
+    [
+     2,
+     9
+    ],
+    [
+     2,
+     8
+    ],
+    [
+     4,
+     10
+    ],
+    [
+     4,
+     13
+    ],
+    [
+     1,
+     8
+    ],
+    [
+     0,
+     7
+    ],
+    [
+     9,
+     7
+    ],
+    [
+     9,
+     8
+    ],
+    [
+     10,
+     8
+    ],
+    [
+     11,
+     9
+    ],
+    [
+     11,
+     7
+    ],
+    [
+     12,
+     6
+    ],
+    [
+     10,
+     7
+    ],
+    [
+     12,
+     7
+    ],
+    [
+     10,
+     6
+    ],
+    [
+     10,
+     5
+    ],
+    [
+     12,
+     8
+    ],
+    [
+     9,
+     5
+    ],
+    [
+     13,
+     9
+    ],
+    [
+     14,
+     10
+    ],
+    [
+     9,
+     6
+    ],
+    [
+     11,
+     8
+    ],
+    [
+     7,
+     4
+    ],
+    [
+     6,
+     3
+    ],
+    [
+     2,
+     7
+    ],
+    [
+     3,
+     8
+    ],
+    [
+     3,
+     11
+    ],
+    [
+     1,
+     9
+    ],
+    [
+     1,
+     11
+    ],
+    [
+     0,
+     11
+    ],
+    [
+     5,
+     13
+    ],
+    [
+     6,
+     14
+    ],
+    [
+     4,
+     5
+    ],
+    [
+     0,
+     9
+    ],
+    [
+     0,
+     10
+    ],
+    [
+     3,
+     6
+    ]
+   ],
+   "played": [
+    3,
+    5
+   ],
+   "screen": {
+    "status": "VCT2_CLEAR",
+    "lost_depth": null,
+    "nodes": 24803,
+    "budget_exhausted": false,
+    "seconds": 42.626
+   },
+   "e1_seeds": [
+    1701972288,
+    1898599592,
+    137778539
+   ],
+   "runs": [
+    {
+     "seed": 1701972288,
+     "route": "tree",
+     "played": [
+      3,
+      5
+     ],
+     "children": []
+    },
+    {
+     "seed": 1898599592,
+     "route": "tree",
+     "played": [
+      3,
+      5
+     ],
+     "children": []
+    },
+    {
+     "seed": 137778539,
+     "route": "tree",
+     "played": [
+      3,
+      5
+     ],
+     "children": []
+    }
+   ],
+   "truths": {
+    "3,5": {
+     "status": "VCT2_CLEAR",
+     "lost_depth": null,
+     "nodes": 24803,
+     "budget_exhausted": false,
+     "seconds": 42.626
+    }
+   },
+   "class": "E1-C"
+  }
+ ],
+ "policy": {
+  "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+  "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609"
+ },
+ "git_commit": "e96a7eb4e0f65d6f20bc9566227ee52795333134",
+ "git_dirty": false
+}

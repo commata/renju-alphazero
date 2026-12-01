@@ -1,0 +1,88 @@
+{
+ "format": "h7r-budget2-e1_build-v1",
+ "log_name": "e1_build-Zjd3kBO2.log",
+ "contract_id": "TB-V3-BUDGET-2",
+ "experiment_sha256": "b25748c0bed41a4ebdf4d76801f767a2926680d24df88334894192e63773b59e",
+ "contract_file_sha256": "d43b0991ede15321aa444b0b7098642b51a7828e464b9d18373142ec2e4b8aad",
+ "git": {
+  "commit": "e96a7eb4e0f65d6f20bc9566227ee52795333134",
+  "dirty": false
+ },
+ "status": "READY",
+ "batches_used": 2,
+ "e1_p_found": 5,
+ "e1_c_count": 40,
+ "other_loss_found": 1,
+ "dropped": {
+  "same_episode": 0,
+  "d4_duplicate": 0
+ },
+ "manifest_path": "docs/h7r/budget/TB-V3-BUDGET-2/e1_budget2_manifest.json",
+ "manifest_sha256": "dc17304b2b645474956cfd1fb74bb1e6d1f9d941faa3b6164e768f0f291bf228",
+ "fast5_runtime": {
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "vcf_binding": "rt30.fast5.find_vcf_with_stats",
+  "native_build": {
+   "python": "3.12.3",
+   "soabi": "cpython-312-x86_64-linux-gnu",
+   "ext_suffix": ".cpython-312-x86_64-linux-gnu.so",
+   "flags": [
+    "-O2",
+    "-shared",
+    "-fPIC"
+   ],
+   "sources": {
+    "threat_windows.c": "2a1e309ca5d34b2d313cd86d3adc412613fc8b5ae671181a055315f8400fefe5",
+    "forbidden.c": "211fd89d65db9963b8d1c31f09c4d235f927ad6744010672b0ae6c70d3435822"
+   },
+   "executable": "/home/tack/renju-h6/.venv/bin/python",
+   "platform": "Linux-6.18.54.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+   "compiler": "x86_64-linux-gnu-gcc",
+   "compiler_version": "x86_64-linux-gnu-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+   "modules": {
+    "_threat_windows.cpython-312-x86_64-linux-gnu.so": "2c855e2ac4f15b729bc8c1088da73acaecd8e283da67938cab1421de73b3942b",
+    "_forbidden.cpython-312-x86_64-linux-gnu.so": "5e0112d8f4f063075841ab2e3d186ff38c34f67a60a16536e150318e84536adc"
+   }
+  },
+  "vcf_build": {
+   "python": "3.12.3",
+   "soabi": "cpython-312-x86_64-linux-gnu",
+   "ext_suffix": ".cpython-312-x86_64-linux-gnu.so",
+   "flags": [
+    "-O2",
+    "-shared",
+    "-fPIC"
+   ],
+   "sources": {
+    "vcf_core.c": "c9fcfec0751b6f3b8286d694f925a854b6c5e307e2ab47d4ea1149ac46d474d5",
+    "forbidden.c": "211fd89d65db9963b8d1c31f09c4d235f927ad6744010672b0ae6c70d3435822"
+   },
+   "executable": "/home/tack/renju-h6/.venv/bin/python",
+   "platform": "Linux-6.18.54.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+   "compiler": "gcc",
+   "compiler_version": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+   "modules": {
+    "_vcf_core.cpython-312-x86_64-linux-gnu.so": "ace8e26e1bdddb3d5c21703143dd08b49cc0405c9259f65095c371a4506e950e"
+   }
+  }
+ },
+ "batches": [
+  {
+   "batch": 1,
+   "seed": 202612021,
+   "games": 100,
+   "tree_positions": 1867,
+   "games_sha256": "27382611435d30fdc1dde66ccc8f5bbd81f87b10272a7ab6f521f0196100150c",
+   "screen_sha256": "a9f331e432f35ca7bec55025837a4d4f64850a172134493bcd8cf54412429eb4"
+  },
+  {
+   "batch": 2,
+   "seed": 202612022,
+   "games": 100,
+   "tree_positions": 1503,
+   "games_sha256": "f45e6d6c76d4f575d6b4116c2d4a246b910068458bd54830add69f67dd0d6a72",
+   "screen_sha256": "69ad33cc3e4d97411025d6ddf1224b20d9eab60ff0ea304733ba48d18e65fa5b"
+  }
+ ]
+}
