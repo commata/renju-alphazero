@@ -1,0 +1,52 @@
+[budget2] prepare PASS -> /home/tack/renju-h6/docs/h7r/budget/TB-V3-BUDGET-2/prepare.json
+{
+  "format": "h7r-budget2-prepare-v1",
+  "log_name": "prepare-sZrJrmak.log",
+  "contract_id": "TB-V3-BUDGET-2",
+  "experiment_sha256": "b25748c0bed41a4ebdf4d76801f767a2926680d24df88334894192e63773b59e",
+  "contract_file_sha256": "d43b0991ede15321aa444b0b7098642b51a7828e464b9d18373142ec2e4b8aad",
+  "git": {
+    "commit": "36aa26a5484551657e3dd74f416a9f886fed81be",
+    "dirty": false
+  },
+  "passed": true,
+  "models": {
+    "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+    "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+    "value_checkpoint_sha256": "a0fcccc401a833a08994e21cd7e963d5e7adc7a7cff715de14259bbed733ceca",
+    "value_metadata_sha256": "51fd3fa4623314d415e1c75140c048a88daf9526098bd38ef771e11929d306ea"
+  },
+  "prior_budget1_sha256": "d49e66ed19f4d09b6cbfe3639cac0b0c16f3f0003b3b60578198e80367df6cfc",
+  "exclude_manifests": [
+    {
+      "path": "docs/mcts-v8-results/e1/e1_manifest.json",
+      "sha256": "da6c9dbe0fe4eac6809efba7dc86f668ba13b7aa52db9070f47d593c1f378dc4"
+    },
+    {
+      "path": "docs/mcts-v8-results/e1s/e1s_manifest.json",
+      "sha256": "bb4666dfb39bf8a1444a26474688c465c06f87eb20fcada4cf27adf0d31a8fca"
+    },
+    {
+      "path": "docs/mcts-v8-results/e1h/e1h_manifest.json",
+      "sha256": "77dd7eec2f31336ac5cbc46477c29e91412783ee14971d66d118499f129868f2"
+    }
+  ],
+  "seeds_checked": {
+    "confirm": 9115,
+    "e1_source_batches": [
+      202612021,
+      202612022,
+      202612023,
+      202612024,
+      202612025,
+      202612026,
+      202612027,
+      202612028,
+      202612029,
+      202612030
+    ],
+    "suite": 202612011,
+    "bootstrap": 20261231
+  }
+}
+__EXIT__ 0

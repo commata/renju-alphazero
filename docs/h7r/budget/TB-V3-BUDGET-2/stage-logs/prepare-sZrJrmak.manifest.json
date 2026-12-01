@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "prepare-sZrJrmak.log",
+ "logs": [
+  {
+   "original": "runs/h7r/TB-V3-BUDGET-2/logs/prepare-sZrJrmak.log",
+   "copy": "docs/h7r/budget/TB-V3-BUDGET-2/stage-logs/prepare-sZrJrmak.log",
+   "bytes": 1812,
+   "sha256": "b242d858bae5390823a2f2018a6cefe2b84f689414ddf8d5d7443b475b5805cf"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}
