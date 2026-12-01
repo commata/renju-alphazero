@@ -3,8 +3,8 @@
  "contract_id": "R3-S400-REARENA-1",
  "status": "fixed",
  "approved": {
-  "prepare": false,
-  "arena": false
+  "prepare": true,
+  "arena": true
  },
  "purpose": "development diagnostic: re-evaluate R3-POLICY-LOOP-1 cycle-1 candidate (L1 + c5) against champion (H3 + c5) with both sides at S400 (factor 8) on O1-dev-c/d (300 pairs each) and test the paired budget shift delta_budget = P_S400 - P_S50; never a promotion",
  "basis": {

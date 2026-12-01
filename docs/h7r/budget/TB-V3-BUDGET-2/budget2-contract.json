@@ -3,9 +3,9 @@
  "contract_id": "TB-V3-BUDGET-2",
  "status": "fixed",
  "approved": {
-  "prepare": false,
-  "suites": false,
-  "e1_build": false,
+  "prepare": true,
+  "suites": true,
+  "e1_build": true,
   "confirm": false
  },
  "purpose": "re-confirmation of S400 (factor 8) vs canonical S50 with canonical models on fresh confirmation openings (O1-confirm-b2) and a fresh E1-B tactical suite under a pre-registered fast5 B2 truth budget and symmetric UNKNOWN=fail rule; TB-V3-BUDGET-1 END stands unchanged",

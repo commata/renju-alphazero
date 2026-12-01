@@ -525,14 +525,19 @@ class ActorTest(unittest.TestCase):
 
 
 class FixedContractsOnDiskTest(unittest.TestCase):
-    def test_fixed_contracts_match_current_sources_and_are_unapproved(self):
+    def test_fixed_contracts_match_current_sources_and_valid_approvals(self):
         for mod in (b2, rearena, actor):
             with self.subTest(mod.CONTRACT_ID):
                 path = ROOT / mod.CONTRACT
                 self.assertTrue(path.is_file(), f'{path} missing')
                 on_disk = json.loads(path.read_text(encoding='utf-8'))
                 fresh = mod.contract_body(ROOT)
-                self.assertEqual(on_disk['approved'], {s: False for s in mod.STAGES})
+                approved = on_disk['approved']
+                self.assertEqual(list(approved), list(mod.STAGES))
+                self.assertTrue(all(type(v) is bool for v in approved.values()))
+                for i, s in enumerate(mod.STAGES):
+                    if approved[s]:
+                        self.assertTrue(all(approved[x] for x in mod.STAGES[:i]), f'{mod.CONTRACT_ID}: out-of-order {s}')
                 self.assertEqual(mod.experiment_sha256(on_disk), mod.experiment_sha256(fresh))
                 changed = [r['path'] for r in on_disk['sources']
                            if p1.file_sha256(ROOT / r['path']) != r['sha256']]
