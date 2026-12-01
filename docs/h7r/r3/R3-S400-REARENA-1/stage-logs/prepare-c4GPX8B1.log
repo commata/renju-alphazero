@@ -1,0 +1,42 @@
+[rearena] prepare PASS -> /home/tack/renju-h6/docs/h7r/r3/R3-S400-REARENA-1/prepare.json
+{
+  "format": "h7r-s400-rearena-prepare-v1",
+  "log_name": "prepare-c4GPX8B1.log",
+  "contract_id": "R3-S400-REARENA-1",
+  "experiment_sha256": "9d4eb8d7b2af5e238cf9b1a8ed7135b08b3028c3dd962c118ced0f7e3eb08874",
+  "contract_file_sha256": "69ed1b908f0afa29e2fa619888eec7edfbfa76f63aecc13b272dd8737f6067f4",
+  "git": {
+    "commit": "05a3f403cb735550f9895abe0ac97abdc108ae1c",
+    "dirty": false
+  },
+  "passed": true,
+  "models": {
+    "L1": {
+      "policy_checkpoint_sha256": "d7ebb40bdb2176f9ccd4662e8ddcb93f5dce6183c4eedd5ef3265641dd77caa0",
+      "policy_metadata_sha256": "acf2b244dd134e8cfbce7e61f143c4ce1f30ac377624989a21d601b269dd2d32",
+      "value_checkpoint_sha256": "4e28a62a4a31e462ea116a28d625a80bf2833fdcb30dccbd308b7271c2803024",
+      "value_metadata_sha256": "1fcb49ead057881e964c4fac81f99968ee86f7494701343c6083eb82516008f1"
+    },
+    "champion": {
+      "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+      "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+      "value_checkpoint_sha256": "4e28a62a4a31e462ea116a28d625a80bf2833fdcb30dccbd308b7271c2803024",
+      "value_metadata_sha256": "1fcb49ead057881e964c4fac81f99968ee86f7494701343c6083eb82516008f1"
+    }
+  },
+  "s50_reference_arms": {
+    "O1-dev-c": {
+      "path": "runs/h7r/R3-POLICY-LOOP-1/c1/arena/O1-dev-c_L1_vs_champion.json",
+      "sha256": "18847e1cec74ee82e31d0d0b988b0ac117107f516849bebe829175a4cf6f50f7"
+    },
+    "O1-dev-d": {
+      "path": "runs/h7r/R3-POLICY-LOOP-1/c1/arena/O1-dev-d_L1_vs_champion.json",
+      "sha256": "2022a6deb94f2a6fdc752d55065d479ad2018798f501ca57a5a81e7dc54ffe6b"
+    }
+  },
+  "seeds_checked": {
+    "O1-dev-c": 9116,
+    "O1-dev-d": 9117
+  }
+}
+__EXIT__ 0

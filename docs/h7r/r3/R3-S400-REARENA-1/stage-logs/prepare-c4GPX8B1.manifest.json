@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "prepare-c4GPX8B1.log",
+ "logs": [
+  {
+   "original": "runs/h7r/R3-S400-REARENA-1/logs/prepare-c4GPX8B1.log",
+   "copy": "docs/h7r/r3/R3-S400-REARENA-1/stage-logs/prepare-c4GPX8B1.log",
+   "bytes": 1859,
+   "sha256": "583f7007d296f9f2b39ee088d04d3a0646f142d696b7f49469fdb334f9d2ebec"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}
