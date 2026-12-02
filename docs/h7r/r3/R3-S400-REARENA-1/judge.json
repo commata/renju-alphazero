@@ -1,0 +1,205 @@
+{
+ "format": "h7r-s400-rearena-arena-v1",
+ "log_name": "arena-maekfw14.log",
+ "contract_id": "R3-S400-REARENA-1",
+ "experiment_sha256": "9d4eb8d7b2af5e238cf9b1a8ed7135b08b3028c3dd962c118ced0f7e3eb08874",
+ "contract_file_sha256": "69ed1b908f0afa29e2fa619888eec7edfbfa76f63aecc13b272dd8737f6067f4",
+ "git": {
+  "commit": "f44f05c4b0c8009439069c88057759f6d7b0ed57",
+  "dirty": false
+ },
+ "arena_contract_id": "R3-S400-REARENA-1-ARENA",
+ "arena_contract_sha256": "3d02a5f52dbd383daf0654a4c18c2f28800582e0cbf95bdf09af517a9216e7b3",
+ "s400_arm_records_sha256": {
+  "O1-dev-c_L1_S400_vs_champion_S400": "3f06a6cd95852dec21551eb9545bf4ffeb50ff6e24a06c558a74f102ab155c1f",
+  "O1-dev-d_L1_S400_vs_champion_S400": "55b00b6381a63caaff2390d3b1b0ede38eba985db1764e0f8cd3d722e5ff03a2"
+ },
+ "s50_reference_arms": {
+  "O1-dev-c": {
+   "path": "runs/h7r/R3-POLICY-LOOP-1/c1/arena/O1-dev-c_L1_vs_champion.json",
+   "sha256": "18847e1cec74ee82e31d0d0b988b0ac117107f516849bebe829175a4cf6f50f7"
+  },
+  "O1-dev-d": {
+   "path": "runs/h7r/R3-POLICY-LOOP-1/c1/arena/O1-dev-d_L1_vs_champion.json",
+   "sha256": "2022a6deb94f2a6fdc752d55065d479ad2018798f501ca57a5a81e7dc54ffe6b"
+  }
+ },
+ "models": {
+  "L1": {
+   "policy_checkpoint_sha256": "d7ebb40bdb2176f9ccd4662e8ddcb93f5dce6183c4eedd5ef3265641dd77caa0",
+   "policy_metadata_sha256": "acf2b244dd134e8cfbce7e61f143c4ce1f30ac377624989a21d601b269dd2d32",
+   "value_checkpoint_sha256": "4e28a62a4a31e462ea116a28d625a80bf2833fdcb30dccbd308b7271c2803024",
+   "value_metadata_sha256": "1fcb49ead057881e964c4fac81f99968ee86f7494701343c6083eb82516008f1"
+  },
+  "champion": {
+   "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+   "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+   "value_checkpoint_sha256": "4e28a62a4a31e462ea116a28d625a80bf2833fdcb30dccbd308b7271c2803024",
+   "value_metadata_sha256": "1fcb49ead057881e964c4fac81f99968ee86f7494701343c6083eb82516008f1"
+  }
+ },
+ "bounds": {
+  "P_S400": {
+   "estimate": -0.007083,
+   "lower_one_sided": -0.02708,
+   "upper_one_sided": 0.01292
+  },
+  "delta_budget": {
+   "estimate": 0.02625,
+   "lower_one_sided": -0.0025,
+   "upper_one_sided": 0.05458
+  },
+  "unit": "opening",
+  "units": {
+   "O1-dev-c": 300,
+   "O1-dev-d": 300
+  }
+ },
+ "reading_S400": "NOT_ESTABLISHED",
+ "sensitivity_class_level": {
+  "P_S400": {
+   "estimate": -0.007083,
+   "lower_one_sided": -0.02708,
+   "upper_one_sided": 0.01292
+  },
+  "delta_budget": {
+   "estimate": 0.02625,
+   "lower_one_sided": -0.0025,
+   "upper_one_sided": 0.05458
+  },
+  "reading_S400": "NOT_ESTABLISHED",
+  "decision": "INCONCLUSIVE"
+ },
+ "per_suite": {
+  "O1-dev-c": {
+   "s400": {
+    "pairs": 300,
+    "valid": true,
+    "opponent_illegal_pairs": [],
+    "tested_illegal": 0,
+    "move_split": 215,
+    "score_split": 91,
+    "score_split_positive": 43,
+    "score_split_negative": 48,
+    "distinct_classes": 300,
+    "score": 0.4875,
+    "improvement": -0.0125,
+    "ci95": [
+     -0.04083,
+     0.01583
+    ],
+    "lower_one_sided": -0.04083,
+    "alpha_one_sided": 0.025,
+    "pair_sd": 0.2501,
+    "score_by_tested_colour": {
+     "black": 0.49667,
+     "white": 0.47833
+    },
+    "bootstrap": {
+     "samples": 20000,
+     "seed": 20261241,
+     "method": "percentile",
+     "unit": "opening pair"
+    }
+   },
+   "s50": {
+    "pairs": 300,
+    "valid": true,
+    "opponent_illegal_pairs": [],
+    "tested_illegal": 0,
+    "move_split": 215,
+    "score_split": 100,
+    "score_split_positive": 36,
+    "score_split_negative": 64,
+    "distinct_classes": 300,
+    "score": 0.46083,
+    "improvement": -0.03917,
+    "ci95": [
+     -0.06833,
+     -0.01
+    ],
+    "lower_one_sided": -0.06833,
+    "alpha_one_sided": 0.025,
+    "pair_sd": 0.25724,
+    "score_by_tested_colour": {
+     "black": 0.47667,
+     "white": 0.445
+    },
+    "bootstrap": {
+     "samples": 20000,
+     "seed": 20261241,
+     "method": "percentile",
+     "unit": "opening pair"
+    }
+   },
+   "delta_estimate": 0.026667
+  },
+  "O1-dev-d": {
+   "s400": {
+    "pairs": 300,
+    "valid": true,
+    "opponent_illegal_pairs": [],
+    "tested_illegal": 0,
+    "move_split": 224,
+    "score_split": 87,
+    "score_split_positive": 44,
+    "score_split_negative": 43,
+    "distinct_classes": 300,
+    "score": 0.49833,
+    "improvement": -0.00167,
+    "ci95": [
+     -0.02917,
+     0.02667
+    ],
+    "lower_one_sided": -0.02917,
+    "alpha_one_sided": 0.025,
+    "pair_sd": 0.24494,
+    "score_by_tested_colour": {
+     "black": 0.47833,
+     "white": 0.51833
+    },
+    "bootstrap": {
+     "samples": 20000,
+     "seed": 20261241,
+     "method": "percentile",
+     "unit": "opening pair"
+    }
+   },
+   "s50": {
+    "pairs": 300,
+    "valid": true,
+    "opponent_illegal_pairs": [],
+    "tested_illegal": 0,
+    "move_split": 210,
+    "score_split": 83,
+    "score_split_positive": 33,
+    "score_split_negative": 50,
+    "distinct_classes": 300,
+    "score": 0.4725,
+    "improvement": -0.0275,
+    "ci95": [
+     -0.055,
+     0.00083
+    ],
+    "lower_one_sided": -0.055,
+    "alpha_one_sided": 0.025,
+    "pair_sd": 0.24297,
+    "score_by_tested_colour": {
+     "black": 0.44333,
+     "white": 0.50167
+    },
+    "bootstrap": {
+     "samples": 20000,
+     "seed": 20261241,
+     "method": "percentile",
+     "unit": "opening pair"
+    }
+   },
+   "delta_estimate": 0.025833
+  }
+ },
+ "illegal": false,
+ "decision": "INCONCLUSIVE",
+ "next": "policy training held; keep VALUE_ONLY",
+ "scope": "development diagnostic only; never a promotion, confirmation, or R4 entry"
+}
