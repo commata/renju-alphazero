@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "c1-labels-z91nfsls.log",
+ "logs": [
+  {
+   "original": "runs/h7r/R3-S400-ACTOR-1/logs/c1-labels-z91nfsls.log",
+   "copy": "docs/h7r/r3/R3-S400-ACTOR-1/stage-logs/c1-labels-z91nfsls.log",
+   "bytes": 2953,
+   "sha256": "92cd04d42d35b6daa3c2a1da16c2d155a2d045b4a78d69ce8f6101fb8f5cefe7"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}
