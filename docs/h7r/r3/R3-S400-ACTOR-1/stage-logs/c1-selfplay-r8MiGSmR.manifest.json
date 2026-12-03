@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "c1-selfplay-r8MiGSmR.log",
+ "logs": [
+  {
+   "original": "runs/h7r/R3-S400-ACTOR-1/logs/c1-selfplay-r8MiGSmR.log",
+   "copy": "docs/h7r/r3/R3-S400-ACTOR-1/stage-logs/c1-selfplay-r8MiGSmR.log",
+   "bytes": 18759,
+   "sha256": "d05718cd0f769882976783efea65b47e13c94c59a4f1a31dbf21f5685dfc7a3d"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}
