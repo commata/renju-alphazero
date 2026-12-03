@@ -1,0 +1,30 @@
+{
+ "format": "h7r-s400-actor-suites-v1",
+ "log_name": "suites-GO13SqBw.log",
+ "contract_id": "R3-S400-ACTOR-1",
+ "experiment_sha256": "278fa6c70d566da56aac6a6d4cf0726fb7f995e9d2e0f3f1eb4a7c3a5fd2a690",
+ "contract_file_sha256": "9cfdf032ed8443c9cb1d7bf2123f954cf43c8def27e715846302a8f9c8ce1512",
+ "git": {
+  "commit": "385b77841558f4580e57cf1ca2358b05b6e56934",
+  "dirty": false
+ },
+ "action": "checked_existing",
+ "suites_record_path": "docs/h7r/suites/O1-s400-suites-record.json",
+ "suites_record_sha256": "59bda6d374d0e51267af7db0aa36e00fc7205e43354feb1215f5e85a763f8975",
+ "suites": {
+  "O1-dev-e": {
+   "path": "docs/h7r/suites/O1-dev-e.json",
+   "sha256": "bf4c62494a6b54cee5a58b0162507e212c00746e9868dde7b52cbfc9c8ad742c",
+   "seed": 202612012,
+   "count": 300,
+   "distinct_classes": 300
+  },
+  "O1-dev-f": {
+   "path": "docs/h7r/suites/O1-dev-f.json",
+   "sha256": "4f6761e6b5c57f2b89098d505983edc8098895a8a024403dba2fc542aeb5ad50",
+   "seed": 202612013,
+   "count": 300,
+   "distinct_classes": 300
+  }
+ }
+}

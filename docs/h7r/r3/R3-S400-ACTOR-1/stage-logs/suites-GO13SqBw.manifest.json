@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "suites-GO13SqBw.log",
+ "logs": [
+  {
+   "original": "runs/h7r/R3-S400-ACTOR-1/logs/suites-GO13SqBw.log",
+   "copy": "docs/h7r/r3/R3-S400-ACTOR-1/stage-logs/suites-GO13SqBw.log",
+   "bytes": 1233,
+   "sha256": "fcc1e5ec7015b05f209d1e04aae9ac2af2dcbfe4717025f4fd0a87bc25285dd7"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}
