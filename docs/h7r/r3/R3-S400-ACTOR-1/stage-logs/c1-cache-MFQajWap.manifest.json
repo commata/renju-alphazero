@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "c1-cache-MFQajWap.log",
+ "logs": [
+  {
+   "original": "runs/h7r/R3-S400-ACTOR-1/logs/c1-cache-MFQajWap.log",
+   "copy": "docs/h7r/r3/R3-S400-ACTOR-1/stage-logs/c1-cache-MFQajWap.log",
+   "bytes": 3481,
+   "sha256": "88b66ee0101a9b62f131290ac48f5a14cced387696820e1640dc6c78c1955762"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}
