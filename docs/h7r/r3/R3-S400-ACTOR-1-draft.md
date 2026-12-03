@@ -1,6 +1,6 @@
 # R3-S400-ACTOR-1: S400 Actor 자가대국 VALUE_ONLY 학습 루프 계약 초안 (미승인)
 
-- 작성일: 2026-12-01. 상태: **계약 고정(fixed, 모든 `approved` 플래그 `false`, 도구·테스트·실행 블록 구현 완료)**.
+- 작성일: 2026-12-01. 상태: **계약 고정 (`prepare`, `suites`, `loop` 승인 완료)**.
 - 고정 계약 JSON: `docs/h7r/r3/R3-S400-ACTOR-1/actor-contract.json` (초안 `actor-contract.draft.json` 보존)
 - 근거: `RL-SURVEY-1` §3, §4.2, §5 (1순위 추천: actor 탐색 예산 `S50 → S400`, `VALUE_ONLY`); `H7-c c3–c5` 원기록(`docs/h7c/c5/decision.json`, `selfplay_c5_seed8805.json`, `labels_c5_report.json`, `value_record.json`, `value_best.json`, `configs/h7c/c1_value.json`).
 - 범위: **R3 개발 실험.** champion 교체, 독립 확인, 정식 R4 자동 루프 진입은 이 계약 안에서 하지 않는다. 이 recipe가 `END_STRONGER`를 낸 뒤 별도의 독립 확인 계약(새 표본·전술·시간 gate)을 통과해야 R4 진입 근거가 된다(`docs/h7-rl-plan.md` §5).

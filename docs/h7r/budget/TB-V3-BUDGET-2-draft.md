@@ -1,6 +1,6 @@
 # TB-V3-BUDGET-2: S400 배포 재확인 계약 초안 (미승인)
 
-- 작성일: 2026-12-01. 상태: **계약 고정 (`prepare`, `suites`, `e1_build` 승인 완료; `confirm`은 `e1-build` 결과 확인 후 별도 승인)**.
+- 작성일: 2026-12-01. 상태: **계약 고정 (전 단계 `prepare`, `suites`, `e1_build`, `confirm` 승인 완료; `e1-build` 2묶음 `READY` 확인 후 `confirm` 승인)**.
 - 고정 계약 JSON: `docs/h7r/budget/TB-V3-BUDGET-2/budget2-contract.json` (초안 `budget2-contract.draft.json` 보존)
 - 근거: `RL-SURVEY-1` §2.3, §3, §4.3; `TB-V3-BUDGET-1` (`ae05ba1`); `TB-V3-BUDGET-DIAG-1` (`863f808`); `TB-V3-BUDGET-DIAG-FAST5-1` (`7258fa6`, `8461bdc`, `3dfa513`).
 - 원칙: **`TB-V3-BUDGET-1`의 `END` 판정은 그대로 보존**한다. 이미 결과를 본 확인 대국(`O1-confirm-main` seed 9111)이나 E1 dev 표본(`e1_manifest.json`)을 바뀐 규칙으로 다시 판정하지 않고, **새 확인 표본 + 새 E1 전술 표본 + 사전 고정 UNKNOWN 규칙**으로 처음부터 재판정한다.

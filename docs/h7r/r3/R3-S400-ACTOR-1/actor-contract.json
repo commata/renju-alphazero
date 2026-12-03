@@ -3,9 +3,9 @@
  "contract_id": "R3-S400-ACTOR-1",
  "status": "fixed",
  "approved": {
-  "prepare": false,
-  "suites": false,
-  "loop": false
+  "prepare": true,
+  "suites": true,
+  "loop": true
  },
  "purpose": "R3 development experiment: from H3 + c5, keep the exact c3-c5 VALUE_ONLY recipe and change only the self-play actor search budget from S50 to S400 (factor 8), evaluating primarily at S400 (plus descriptive S50 Option B) on fresh suites O1-dev-e/f for at most 3 cycles; never a promotion",
  "basis": {
