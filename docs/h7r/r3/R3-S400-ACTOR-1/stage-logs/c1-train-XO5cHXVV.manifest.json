@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "c1-train-XO5cHXVV.log",
+ "logs": [
+  {
+   "original": "runs/h7r/R3-S400-ACTOR-1/logs/c1-train-XO5cHXVV.log",
+   "copy": "docs/h7r/r3/R3-S400-ACTOR-1/stage-logs/c1-train-XO5cHXVV.log",
+   "bytes": 10154,
+   "sha256": "08a90e3a920eb52b9c9f181b12f56e696c5bd1c53d5bd645318b4567054449ca"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}
