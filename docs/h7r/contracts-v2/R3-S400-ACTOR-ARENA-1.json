@@ -1,0 +1,114 @@
+{
+ "format": "h7r-eval-contract-v2",
+ "seed_policy": "h7r-seeds-v2",
+ "contract_id": "R3-S400-ACTOR-ARENA-1",
+ "purpose": "pilot",
+ "status": "fixed",
+ "meaning": "R3-S400-ACTOR-1 cycle 1 (278fa6c70d56): primary S400 + descriptive S50 (Option B); dev only",
+ "models": {
+  "V1": {
+   "policy": "runs/h3_policy_64x4/best.pt",
+   "value": "runs/h7r/R3-S400-ACTOR-1/c1/value/best.pt",
+   "identity": {
+    "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+    "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+    "value_checkpoint_sha256": "5fbfbf38238d7abc9eaa6331066921eef86cf1607292b1de5f9e7e196162bf63",
+    "value_metadata_sha256": "39dca73c788a81a05976f037d98ec03b93fd0411fb42ea32197b832485735c76"
+   }
+  },
+  "champion": {
+   "policy": "runs/h3_policy_64x4/best.pt",
+   "value": "runs/h7c/c5/value/best.pt",
+   "identity": {
+    "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+    "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+    "value_checkpoint_sha256": "4e28a62a4a31e462ea116a28d625a80bf2833fdcb30dccbd308b7271c2803024",
+    "value_metadata_sha256": "1fcb49ead057881e964c4fac81f99968ee86f7494701343c6083eb82516008f1"
+   }
+  }
+ },
+ "arms": [
+  {
+   "name": "O1-dev-e_V1_S400_vs_champion_S400",
+   "tested": {
+    "model": "V1",
+    "budget": 8
+   },
+   "opponent": {
+    "model": "champion",
+    "budget": 8
+   },
+   "pairs": 300,
+   "seed": 9118,
+   "suite": {
+    "path": "docs/h7r/suites/O1-dev-e.json",
+    "sha256": "bf4c62494a6b54cee5a58b0162507e212c00746e9868dde7b52cbfc9c8ad742c"
+   }
+  },
+  {
+   "name": "O1-dev-e_V1_S50_vs_champion_S50",
+   "tested": {
+    "model": "V1",
+    "budget": 1
+   },
+   "opponent": {
+    "model": "champion",
+    "budget": 1
+   },
+   "pairs": 300,
+   "seed": 9124,
+   "suite": {
+    "path": "docs/h7r/suites/O1-dev-e.json",
+    "sha256": "bf4c62494a6b54cee5a58b0162507e212c00746e9868dde7b52cbfc9c8ad742c"
+   }
+  },
+  {
+   "name": "O1-dev-f_V1_S400_vs_champion_S400",
+   "tested": {
+    "model": "V1",
+    "budget": 8
+   },
+   "opponent": {
+    "model": "champion",
+    "budget": 8
+   },
+   "pairs": 300,
+   "seed": 9119,
+   "suite": {
+    "path": "docs/h7r/suites/O1-dev-f.json",
+    "sha256": "4f6761e6b5c57f2b89098d505983edc8098895a8a024403dba2fc542aeb5ad50"
+   }
+  },
+  {
+   "name": "O1-dev-f_V1_S50_vs_champion_S50",
+   "tested": {
+    "model": "V1",
+    "budget": 1
+   },
+   "opponent": {
+    "model": "champion",
+    "budget": 1
+   },
+   "pairs": 300,
+   "seed": 9125,
+   "suite": {
+    "path": "docs/h7r/suites/O1-dev-f.json",
+    "sha256": "4f6761e6b5c57f2b89098d505983edc8098895a8a024403dba2fc542aeb5ad50"
+   }
+  }
+ ],
+ "stats": {
+  "alpha_one_sided": 0.025,
+  "bootstrap": {
+   "samples": 20000,
+   "seed": 20261251,
+   "method": "percentile",
+   "unit": "opening pair"
+  }
+ },
+ "actor": {
+  "contract_id": "R3-S400-ACTOR-1",
+  "experiment_sha256": "278fa6c70d566da56aac6a6d4cf0726fb7f995e9d2e0f3f1eb4a7c3a5fd2a690",
+  "cycle": 1
+ }
+}
