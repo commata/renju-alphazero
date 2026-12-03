@@ -1,0 +1,24 @@
+[s400-actor] prepare PASS -> /home/tack/renju-h6/docs/h7r/r3/R3-S400-ACTOR-1/prepare.json
+{
+  "format": "h7r-s400-actor-prepare-v1",
+  "log_name": "prepare-oLdN0hWI.log",
+  "contract_id": "R3-S400-ACTOR-1",
+  "experiment_sha256": "278fa6c70d566da56aac6a6d4cf0726fb7f995e9d2e0f3f1eb4a7c3a5fd2a690",
+  "contract_file_sha256": "9cfdf032ed8443c9cb1d7bf2123f954cf43c8def27e715846302a8f9c8ce1512",
+  "git": {
+    "commit": "c95e9edb17e7fa97e421b5d77e4ded8cae87e86c",
+    "dirty": false
+  },
+  "passed": true,
+  "models": {
+    "champion": {
+      "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+      "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+      "value_checkpoint_sha256": "4e28a62a4a31e462ea116a28d625a80bf2833fdcb30dccbd308b7271c2803024",
+      "value_metadata_sha256": "1fcb49ead057881e964c4fac81f99968ee86f7494701343c6083eb82516008f1"
+    }
+  },
+  "replay_anchor_labels_sha256": "b80f617f203b7bf1a579ff48a1056fe4d54fa2b1718818d5d83187a7ecda5084",
+  "value_config_sha256": "d151bc73923549e1e68787a98b676483a21dbda6f89258f01c9768609311aaa0"
+}
+__EXIT__ 0
