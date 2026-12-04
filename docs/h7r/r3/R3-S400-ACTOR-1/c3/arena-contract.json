@@ -1,0 +1,14 @@
+{
+ "format": "h7r-s400-actor-arena-contract-v1",
+ "log_name": "c3-arena-contract-MgfLRbml.log",
+ "contract_id": "R3-S400-ACTOR-1",
+ "experiment_sha256": "278fa6c70d566da56aac6a6d4cf0726fb7f995e9d2e0f3f1eb4a7c3a5fd2a690",
+ "contract_file_sha256": "9cfdf032ed8443c9cb1d7bf2123f954cf43c8def27e715846302a8f9c8ce1512",
+ "git": {
+  "commit": "4a4f929cb6415051d3029d77c27d92ee5838eb77",
+  "dirty": false
+ },
+ "cycle": 3,
+ "arena_contract_path": "docs/h7r/contracts-v2/R3-S400-ACTOR-ARENA-3.json",
+ "arena_contract_sha256": "737a1e3016549af237edc65ecb8fc92fa1e685c69e1015ae3d0f9e60f751f42d"
+}

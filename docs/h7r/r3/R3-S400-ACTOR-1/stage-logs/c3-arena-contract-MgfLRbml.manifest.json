@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "c3-arena-contract-MgfLRbml.log",
+ "logs": [
+  {
+   "original": "runs/h7r/R3-S400-ACTOR-1/logs/c3-arena-contract-MgfLRbml.log",
+   "copy": "docs/h7r/r3/R3-S400-ACTOR-1/stage-logs/c3-arena-contract-MgfLRbml.log",
+   "bytes": 610,
+   "sha256": "c3c839eccd838e46e71c16893a320b602dcdb0d12d7a51a5b21a70ccd50f126c"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}
