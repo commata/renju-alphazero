@@ -1,0 +1,61 @@
+{
+ "format": "h7r-s400-actor-selfplay-v1",
+ "log_name": "c3-selfplay-WZaghixu.log",
+ "contract_id": "R3-S400-ACTOR-1",
+ "experiment_sha256": "278fa6c70d566da56aac6a6d4cf0726fb7f995e9d2e0f3f1eb4a7c3a5fd2a690",
+ "contract_file_sha256": "9cfdf032ed8443c9cb1d7bf2123f954cf43c8def27e715846302a8f9c8ce1512",
+ "git": {
+  "commit": "2f2b0f007a9f06e4a30dd471b8e8f87fc5d761f2",
+  "dirty": false
+ },
+ "cycle": 3,
+ "run_seed": 8814,
+ "actor_budget_factor": 8,
+ "models": {
+  "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+  "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+  "value_checkpoint_sha256": "61c0812898cbd8c6d47e5d3f62f9d50ff6198b77866c4cb170465dbfb3c75e26",
+  "value_metadata_sha256": "8eccde9986ed141465efa9a787ae44c1d32dd4d3699bd169825ec637245f0597"
+ },
+ "jsonl": "runs/h7r/R3-S400-ACTOR-1/c3/selfplay.jsonl",
+ "jsonl_sha256": "12d7abd278ac47f3cebfdbf4645f4647fa9fe0c87bb16a044ba2b023cf4663cd",
+ "games": 1000,
+ "wall_seconds": 19495.5,
+ "summary": {
+  "games": 1000,
+  "results": {
+   "black": 594,
+   "white": 372,
+   "draw": 34
+  },
+  "moves": 39882,
+  "routes": {
+   "tree": 18535,
+   "stage4": 7124,
+   "stage2": 7594,
+   "own_vct2": 500,
+   "own_vct": 831,
+   "own_vcf": 2583,
+   "stage3": 945,
+   "stage1": 966,
+   "stage5": 804
+  },
+  "events": {
+   "sampled": 3787,
+   "engine": 35882,
+   "no_distribution": 213
+  },
+  "target_kinds": {
+   "visits": 18427,
+   "none": 15630,
+   "proof_one_hot": 5825
+  },
+  "length_mean": 42.88,
+  "move_seconds": {
+   "mean": 2.92,
+   "p99": 12.2608,
+   "max": 22.6049
+  },
+  "game_minutes": 1942.4
+ }
+}
