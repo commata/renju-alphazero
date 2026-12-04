@@ -1,0 +1,311 @@
+[h7c-value] step 21/213 objective 0.42284 (cycle 0.2696515917778015, H6 0.57603)
+[h7c-value] step 43/213 objective 0.42339 (cycle 0.2698618471622467, H6 0.57691)
+[h7c-value] step 64/213 objective 0.42298 (cycle 0.27019810676574707, H6 0.57577)
+[h7c-value] step 85/213 objective 0.42261 (cycle 0.2688082754611969, H6 0.57641)
+[h7c-value] step 106/213 objective 0.42189 (cycle 0.2681545913219452, H6 0.57562)
+[h7c-value] step 128/213 objective 0.42216 (cycle 0.26792752742767334, H6 0.57640)
+[h7c-value] step 149/213 objective 0.42348 (cycle 0.2695915997028351, H6 0.57737)
+[h7c-value] step 170/213 objective 0.42229 (cycle 0.2679212987422943, H6 0.57666)
+[h7c-value] step 192/213 objective 0.42181 (cycle 0.2672182023525238, H6 0.57640)
+[h7c-value] step 213/213 objective 0.42164 (cycle 0.2670365869998932, H6 0.57625)
+{
+  "format": "h7r-s400-actor-train-v1",
+  "log_name": "c3-train-F8lV4eCK.log",
+  "contract_id": "R3-S400-ACTOR-1",
+  "experiment_sha256": "278fa6c70d566da56aac6a6d4cf0726fb7f995e9d2e0f3f1eb4a7c3a5fd2a690",
+  "contract_file_sha256": "9cfdf032ed8443c9cb1d7bf2123f954cf43c8def27e715846302a8f9c8ce1512",
+  "git": {
+    "commit": "a52a084bca7db511cedf9360c8e868066b8719c0",
+    "dirty": false
+  },
+  "cycle": 3,
+  "parent_value": {
+    "path": "runs/h7r/R3-S400-ACTOR-1/c2/value/best.pt",
+    "value_checkpoint_sha256": "61c0812898cbd8c6d47e5d3f62f9d50ff6198b77866c4cb170465dbfb3c75e26",
+    "value_metadata_sha256": "8eccde9986ed141465efa9a787ae44c1d32dd4d3699bd169825ec637245f0597"
+  },
+  "config_sha256": "d151bc73923549e1e68787a98b676483a21dbda6f89258f01c9768609311aaa0",
+  "verdict": "CANDIDATE",
+  "best": {
+    "step": 213,
+    "objective": 0.42164333164691925,
+    "cycle_wmse": 0.2670365869998932,
+    "replay_wmse": 0.5762500762939453,
+    "eligible": true,
+    "cycle_val": {
+      "states": 908,
+      "mse": 0.5303380489349365,
+      "sign_acc": 0.7732558250427246,
+      "mean_value": 0.1447407454252243,
+      "mean_target": 0.019823787733912468,
+      "saturated": 0.07158590108156204
+    },
+    "replay_val": {
+      "states": 106212,
+      "mse": 0.8589718341827393,
+      "sign_acc": 0.6626181602478027,
+      "mean_value": 0.1164962574839592,
+      "mean_target": 0.033536698669195175,
+      "saturated": 0.03895040228962898
+    }
+  },
+  "parent_val": {
+    "objective": 0.4237506687641144,
+    "cycle_wmse": 0.2700401544570923,
+    "replay_wmse": 0.5774611830711365,
+    "cycle_val": {
+      "states": 908,
+      "mse": 0.5324564576148987,
+      "sign_acc": 0.7688953280448914,
+      "mean_value": 0.14356476068496704,
+      "mean_target": 0.019823787733912468,
+      "saturated": 0.07158590108156204
+    },
+    "replay_val": {
+      "states": 106212,
+      "mse": 0.859229564666748,
+      "sign_acc": 0.6623639464378357,
+      "mean_value": 0.11504165828227997,
+      "mean_target": 0.033536698669195175,
+      "saturated": 0.036455392837524414
+    }
+  },
+  "evaluations": [
+    {
+      "step": 21,
+      "objective": 0.42283985018730164,
+      "cycle_wmse": 0.2696515917778015,
+      "replay_wmse": 0.5760281085968018,
+      "eligible": true,
+      "cycle_val": {
+        "states": 908,
+        "mse": 0.5419376492500305,
+        "sign_acc": 0.7718023061752319,
+        "mean_value": 0.15943950414657593,
+        "mean_target": 0.019823787733912468,
+        "saturated": 0.07819383591413498
+      },
+      "replay_val": {
+        "states": 106212,
+        "mse": 0.8630595803260803,
+        "sign_acc": 0.6608010530471802,
+        "mean_value": 0.1251508593559265,
+        "mean_target": 0.033536698669195175,
+        "saturated": 0.041699618101119995
+      }
+    },
+    {
+      "step": 43,
+      "objective": 0.42338718473911285,
+      "cycle_wmse": 0.2698618471622467,
+      "replay_wmse": 0.576912522315979,
+      "eligible": true,
+      "cycle_val": {
+        "states": 908,
+        "mse": 0.5375542044639587,
+        "sign_acc": 0.7761628031730652,
+        "mean_value": 0.14209139347076416,
+        "mean_target": 0.019823787733912468,
+        "saturated": 0.07488986849784851
+      },
+      "replay_val": {
+        "states": 106212,
+        "mse": 0.8598414063453674,
+        "sign_acc": 0.6610175967216492,
+        "mean_value": 0.10517964512109756,
+        "mean_target": 0.033536698669195175,
+        "saturated": 0.03842315450310707
+      }
+    },
+    {
+      "step": 64,
+      "objective": 0.42298248410224915,
+      "cycle_wmse": 0.27019810676574707,
+      "replay_wmse": 0.5757668614387512,
+      "eligible": true,
+      "cycle_val": {
+        "states": 908,
+        "mse": 0.543158769607544,
+        "sign_acc": 0.7718023061752319,
+        "mean_value": 0.16981899738311768,
+        "mean_target": 0.019823787733912468,
+        "saturated": 0.07929515093564987
+      },
+      "replay_val": {
+        "states": 106212,
+        "mse": 0.8617982268333435,
+        "sign_acc": 0.6616013050079346,
+        "mean_value": 0.13834738731384277,
+        "mean_target": 0.033536698669195175,
+        "saturated": 0.04074869304895401
+      }
+    },
+    {
+      "step": 85,
+      "objective": 0.4226111024618149,
+      "cycle_wmse": 0.2688082754611969,
+      "replay_wmse": 0.5764139294624329,
+      "eligible": true,
+      "cycle_val": {
+        "states": 908,
+        "mse": 0.5330573320388794,
+        "sign_acc": 0.7732558250427246,
+        "mean_value": 0.14242467284202576,
+        "mean_target": 0.019823787733912468,
+        "saturated": 0.07158590108156204
+      },
+      "replay_val": {
+        "states": 106212,
+        "mse": 0.8570814728736877,
+        "sign_acc": 0.6630512475967407,
+        "mean_value": 0.11071213334798813,
+        "mean_target": 0.033536698669195175,
+        "saturated": 0.03653071075677872
+      }
+    },
+    {
+      "step": 106,
+      "objective": 0.4218858927488327,
+      "cycle_wmse": 0.2681545913219452,
+      "replay_wmse": 0.5756171941757202,
+      "eligible": true,
+      "cycle_val": {
+        "states": 908,
+        "mse": 0.5340099334716797,
+        "sign_acc": 0.7776162624359131,
+        "mean_value": 0.15310141444206238,
+        "mean_target": 0.019823787733912468,
+        "saturated": 0.06938326358795166
+      },
+      "replay_val": {
+        "states": 106212,
+        "mse": 0.860072910785675,
+        "sign_acc": 0.6617048978805542,
+        "mean_value": 0.13080358505249023,
+        "mean_target": 0.033536698669195175,
+        "saturated": 0.03897864744067192
+      }
+    },
+    {
+      "step": 128,
+      "objective": 0.4221627414226532,
+      "cycle_wmse": 0.26792752742767334,
+      "replay_wmse": 0.5763979554176331,
+      "eligible": true,
+      "cycle_val": {
+        "states": 908,
+        "mse": 0.536883533000946,
+        "sign_acc": 0.7718023061752319,
+        "mean_value": 0.16648785769939423,
+        "mean_target": 0.019823787733912468,
+        "saturated": 0.07929515093564987
+      },
+      "replay_val": {
+        "states": 106212,
+        "mse": 0.8629118800163269,
+        "sign_acc": 0.6608104705810547,
+        "mean_value": 0.13343802094459534,
+        "mean_target": 0.033536698669195175,
+        "saturated": 0.041944414377212524
+      }
+    },
+    {
+      "step": 149,
+      "objective": 0.42348091304302216,
+      "cycle_wmse": 0.2695915997028351,
+      "replay_wmse": 0.5773702263832092,
+      "eligible": true,
+      "cycle_val": {
+        "states": 908,
+        "mse": 0.541842520236969,
+        "sign_acc": 0.7718023061752319,
+        "mean_value": 0.17473351955413818,
+        "mean_target": 0.019823787733912468,
+        "saturated": 0.08149779587984085
+      },
+      "replay_val": {
+        "states": 106212,
+        "mse": 0.8641386032104492,
+        "sign_acc": 0.6604244112968445,
+        "mean_value": 0.13682693243026733,
+        "mean_target": 0.033536698669195175,
+        "saturated": 0.042565811425447464
+      }
+    },
+    {
+      "step": 170,
+      "objective": 0.4222903996706009,
+      "cycle_wmse": 0.2679212987422943,
+      "replay_wmse": 0.5766595005989075,
+      "eligible": true,
+      "cycle_val": {
+        "states": 908,
+        "mse": 0.5355618000030518,
+        "sign_acc": 0.770348846912384,
+        "mean_value": 0.15799567103385925,
+        "mean_target": 0.019823787733912468,
+        "saturated": 0.075991190969944
+      },
+      "replay_val": {
+        "states": 106212,
+        "mse": 0.8614097237586975,
+        "sign_acc": 0.6613659262657166,
+        "mean_value": 0.1239125058054924,
+        "mean_target": 0.033536698669195175,
+        "saturated": 0.04095582291483879
+      }
+    },
+    {
+      "step": 192,
+      "objective": 0.4218103438615799,
+      "cycle_wmse": 0.2672182023525238,
+      "replay_wmse": 0.576402485370636,
+      "eligible": true,
+      "cycle_val": {
+        "states": 908,
+        "mse": 0.5308754444122314,
+        "sign_acc": 0.7718023061752319,
+        "mean_value": 0.1432182490825653,
+        "mean_target": 0.019823787733912468,
+        "saturated": 0.07158590108156204
+      },
+      "replay_val": {
+        "states": 106212,
+        "mse": 0.8588759899139404,
+        "sign_acc": 0.6623921990394592,
+        "mean_value": 0.11368924379348755,
+        "mean_target": 0.033536698669195175,
+        "saturated": 0.038884494453668594
+      }
+    },
+    {
+      "step": 213,
+      "objective": 0.42164333164691925,
+      "cycle_wmse": 0.2670365869998932,
+      "replay_wmse": 0.5762500762939453,
+      "eligible": true,
+      "cycle_val": {
+        "states": 908,
+        "mse": 0.5303380489349365,
+        "sign_acc": 0.7732558250427246,
+        "mean_value": 0.1447407454252243,
+        "mean_target": 0.019823787733912468,
+        "saturated": 0.07158590108156204
+      },
+      "replay_val": {
+        "states": 106212,
+        "mse": 0.8589718341827393,
+        "sign_acc": 0.6626181602478027,
+        "mean_value": 0.1164962574839592,
+        "mean_target": 0.033536698669195175,
+        "saturated": 0.03895040228962898
+      }
+    }
+  ],
+  "candidate": {
+    "checkpoint_sha256": "36b7586dfe13ec3db28ea89f8ac4b2df6bfad9aef3a795d7805e29443dc22caf",
+    "metadata_sha256": "a6acd6e4b0f4f483cef57c876aa21f2e1dbf760e1fa8c498b7d3ae5f251f483c"
+  },
+  "value_record_sha256": "6f0d79256c5ed1e20e2329ced20ffda3d6252fd085d788170a303fd7037e823d"
+}
+__EXIT__ 0

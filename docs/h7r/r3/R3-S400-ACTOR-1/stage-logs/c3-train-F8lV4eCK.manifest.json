@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "c3-train-F8lV4eCK.log",
+ "logs": [
+  {
+   "original": "runs/h7r/R3-S400-ACTOR-1/logs/c3-train-F8lV4eCK.log",
+   "copy": "docs/h7r/r3/R3-S400-ACTOR-1/stage-logs/c3-train-F8lV4eCK.log",
+   "bytes": 10148,
+   "sha256": "dce108c7a560c270b3302c84be7e280df53dde0847aa2b31c724d0c45a9ba480"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}
