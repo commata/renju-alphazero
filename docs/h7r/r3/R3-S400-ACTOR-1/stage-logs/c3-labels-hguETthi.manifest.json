@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "c3-labels-hguETthi.log",
+ "logs": [
+  {
+   "original": "runs/h7r/R3-S400-ACTOR-1/logs/c3-labels-hguETthi.log",
+   "copy": "docs/h7r/r3/R3-S400-ACTOR-1/stage-logs/c3-labels-hguETthi.log",
+   "bytes": 2952,
+   "sha256": "5b47a5e0dc61a5502c365e6d152ae2fff84382ac6c51b4bc66189e90a1f42c63"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}

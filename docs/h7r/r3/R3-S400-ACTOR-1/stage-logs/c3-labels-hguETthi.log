@@ -1,0 +1,107 @@
+[h7c-proofs] 989 games (11 dropped: probe), 37,202 positions, 12 worker(s)
+[h7c-proofs] 37,202/37,202 positions  100.0%  0.6 min  ETA 0 min  248/248 chunks
+{
+  "format": "h7r-s400-actor-labels-v1",
+  "log_name": "c3-labels-hguETthi.log",
+  "contract_id": "R3-S400-ACTOR-1",
+  "experiment_sha256": "278fa6c70d566da56aac6a6d4cf0726fb7f995e9d2e0f3f1eb4a7c3a5fd2a690",
+  "contract_file_sha256": "9cfdf032ed8443c9cb1d7bf2123f954cf43c8def27e715846302a8f9c8ce1512",
+  "git": {
+    "commit": "f8c7b0fdb5f334c74dc981e401dcb49b5a7b4fe9",
+    "dirty": false
+  },
+  "cycle": 3,
+  "selfplay_sha256": "12d7abd278ac47f3cebfdbf4645f4647fa9fe0c87bb16a044ba2b023cf4663cd",
+  "value_rows": "runs/h7r/R3-S400-ACTOR-1/c3/value_rows.jsonl.gz",
+  "value_rows_sha256": "a86dfb2bbc94b5f082c7454ca51b3a67afd20ea9e3106a90553cb2f366c44ba8",
+  "policy_rows": "runs/h7r/R3-S400-ACTOR-1/c3/policy_rows.jsonl.gz",
+  "policy_rows_sha256": "3b1c2f390c245e7edbdeb4c09caac01206e7ab6c32686ec0bbb4e00cbfe1f664",
+  "report_sha256": "909b18bedcb565948799ce9006b0906f8b0e23c33173e948a811ffb771ca9413",
+  "settings": {
+    "from_ply": 5,
+    "outcome_weight": 0.1,
+    "proof_weight": 1.0,
+    "prove_losses": false,
+    "vct1": false,
+    "probe_game_min_ply": 4,
+    "fast": "fast4"
+  },
+  "summary": {
+    "identity": {
+      "cycle": 3,
+      "engine_hash": "d0ef0da6b8b922cf3020acf6ff6090424a3f321079b658abd88833dd4ce5f85b",
+      "runtime_hash": "7c727150922dc87207e61447e26f9348cec4a19d15a61d16d00e6f209d98ad0e",
+      "model_hash": "48d9a4b239174e9251fe3662946c5c8db7bdac33765b06a2b2eb3afcc45f7023",
+      "frozen_models": false
+    },
+    "games_in": 1000,
+    "games_kept": 989,
+    "dropped": {
+      "probe_game": 11
+    },
+    "results": {
+      "black": 590,
+      "white": 366,
+      "draw": 33
+    },
+    "value": {
+      "cross_split_masked": {
+        "train": 0,
+        "val": 316,
+        "test": 0
+      },
+      "rows": 37202,
+      "labelled": 36886,
+      "by_split": {
+        "train": 35908,
+        "val": 1294
+      },
+      "by_kind": {
+        "outcome": 31534,
+        "proof_vcf": 2535,
+        "proof_unstoppable_four": 925,
+        "proof_forced_loss": 946,
+        "proof_immediate_win": 946
+      },
+      "by_depth": {
+        "0": 5352
+      },
+      "sign": {
+        "-1": 14628,
+        "+1": 14998,
+        "0": 7260
+      },
+      "sign_by_side": {
+        "white": {
+          "-1": 7883,
+          "+1": 7105,
+          "0": 3630
+        },
+        "black": {
+          "+1": 7893,
+          "-1": 6745,
+          "0": 3630
+        }
+      },
+      "masked_by_flag": {
+        "cross_split_duplicate": 316
+      }
+    },
+    "policy": {
+      "rows": 23796,
+      "unmasked_by_kind": {
+        "visits": 17694,
+        "proof_one_hot": 5701
+      },
+      "unmasked_by_split": {
+        "train": 22827,
+        "val": 568
+      },
+      "masked": {
+        "probe_position": 150,
+        "cross_split_duplicate": 251
+      }
+    }
+  }
+}
+__EXIT__ 0
