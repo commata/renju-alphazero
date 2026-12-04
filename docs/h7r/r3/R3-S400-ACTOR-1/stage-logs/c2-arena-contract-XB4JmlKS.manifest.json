@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "c2-arena-contract-XB4JmlKS.log",
+ "logs": [
+  {
+   "original": "runs/h7r/R3-S400-ACTOR-1/logs/c2-arena-contract-XB4JmlKS.log",
+   "copy": "docs/h7r/r3/R3-S400-ACTOR-1/stage-logs/c2-arena-contract-XB4JmlKS.log",
+   "bytes": 610,
+   "sha256": "31bf42cebaf2d3dcdb97e9f1870528b85825f47fc2037215f2f4b946ae12af39"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}
