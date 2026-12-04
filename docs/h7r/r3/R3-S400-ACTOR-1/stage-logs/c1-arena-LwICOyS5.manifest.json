@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "c1-arena-LwICOyS5.log",
+ "logs": [
+  {
+   "original": "runs/h7r/R3-S400-ACTOR-1/logs/c1-arena-LwICOyS5.log",
+   "copy": "docs/h7r/r3/R3-S400-ACTOR-1/stage-logs/c1-arena-LwICOyS5.log",
+   "bytes": 29244,
+   "sha256": "32fdd83f9e2c33f74960ddfc48cd0f69fd43dc77fed25b01e2362474a8040042"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}
