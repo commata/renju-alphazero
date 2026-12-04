@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "c2-cache-vTRZeGUl.log",
+ "logs": [
+  {
+   "original": "runs/h7r/R3-S400-ACTOR-1/logs/c2-cache-vTRZeGUl.log",
+   "copy": "docs/h7r/r3/R3-S400-ACTOR-1/stage-logs/c2-cache-vTRZeGUl.log",
+   "bytes": 3484,
+   "sha256": "ba158c80a30817794c7b72b44d9f6ecac054e4d941b97c64fdf469abf7825e36"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}
