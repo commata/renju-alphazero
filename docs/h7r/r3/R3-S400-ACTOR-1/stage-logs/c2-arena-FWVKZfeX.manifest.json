@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "c2-arena-FWVKZfeX.log",
+ "logs": [
+  {
+   "original": "runs/h7r/R3-S400-ACTOR-1/logs/c2-arena-FWVKZfeX.log",
+   "copy": "docs/h7r/r3/R3-S400-ACTOR-1/stage-logs/c2-arena-FWVKZfeX.log",
+   "bytes": 27097,
+   "sha256": "0cad1b33355a62231e512dd8d4e2384c8186be895108e10f5a36227dba0d5822"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}
