@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "c3-cache-dawsS2wp.log",
+ "logs": [
+  {
+   "original": "runs/h7r/R3-S400-ACTOR-1/logs/c3-cache-dawsS2wp.log",
+   "copy": "docs/h7r/r3/R3-S400-ACTOR-1/stage-logs/c3-cache-dawsS2wp.log",
+   "bytes": 3482,
+   "sha256": "11924fc61c85b97d8eaf826858b65a24ab284cf2ae2156c75c2bde2095b4b016"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}
