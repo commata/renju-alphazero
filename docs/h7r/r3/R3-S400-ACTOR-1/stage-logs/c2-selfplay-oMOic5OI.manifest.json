@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "c2-selfplay-oMOic5OI.log",
+ "logs": [
+  {
+   "original": "runs/h7r/R3-S400-ACTOR-1/logs/c2-selfplay-oMOic5OI.log",
+   "copy": "docs/h7r/r3/R3-S400-ACTOR-1/stage-logs/c2-selfplay-oMOic5OI.log",
+   "bytes": 18261,
+   "sha256": "03d4663fae20ca3ea7b4b67b22e811520d365b7fc5f7f6ef4d4a0ffada6a02d1"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}
