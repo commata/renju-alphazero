@@ -1,0 +1,104 @@
+{
+ "format": "h7r-s400-actor-labels-v1",
+ "log_name": "c2-labels-842ub7Yq.log",
+ "contract_id": "R3-S400-ACTOR-1",
+ "experiment_sha256": "278fa6c70d566da56aac6a6d4cf0726fb7f995e9d2e0f3f1eb4a7c3a5fd2a690",
+ "contract_file_sha256": "9cfdf032ed8443c9cb1d7bf2123f954cf43c8def27e715846302a8f9c8ce1512",
+ "git": {
+  "commit": "7931d98bcec005592e4dec37d03e5f313b34357b",
+  "dirty": false
+ },
+ "cycle": 2,
+ "selfplay_sha256": "ea726d128dfbb1bc07e6e29b9516d94378a0e1df87021fe6b9cf1a6bd8ceda76",
+ "value_rows": "runs/h7r/R3-S400-ACTOR-1/c2/value_rows.jsonl.gz",
+ "value_rows_sha256": "56b39a297b380e028deb3f5e00696beee51cbba4d1663a936055b6fd609c0851",
+ "policy_rows": "runs/h7r/R3-S400-ACTOR-1/c2/policy_rows.jsonl.gz",
+ "policy_rows_sha256": "c12b2c2845e00d646165189efc1be41be434d2375327ea08e54519d019c3b755",
+ "report_sha256": "e3bd040f4e78bfba9a2198bd4f75b283b2509c5b7dd7d02ed83b45ce1faefe7b",
+ "settings": {
+  "from_ply": 5,
+  "outcome_weight": 0.1,
+  "proof_weight": 1.0,
+  "prove_losses": false,
+  "vct1": false,
+  "probe_game_min_ply": 4,
+  "fast": "fast4"
+ },
+ "summary": {
+  "identity": {
+   "cycle": 2,
+   "engine_hash": "d0ef0da6b8b922cf3020acf6ff6090424a3f321079b658abd88833dd4ce5f85b",
+   "runtime_hash": "7c727150922dc87207e61447e26f9348cec4a19d15a61d16d00e6f209d98ad0e",
+   "model_hash": "7e1389a59d23c272563ed80ed3a7a155611609f0dc84232c90370d7faede963e",
+   "frozen_models": false
+  },
+  "games_in": 1000,
+  "games_kept": 993,
+  "dropped": {
+   "probe_game": 7
+  },
+  "results": {
+   "black": 603,
+   "white": 346,
+   "draw": 44
+  },
+  "value": {
+   "cross_split_masked": {
+    "train": 0,
+    "val": 226,
+    "test": 0
+   },
+   "rows": 38336,
+   "labelled": 38110,
+   "by_split": {
+    "train": 36598,
+    "val": 1738
+   },
+   "by_kind": {
+    "outcome": 32782,
+    "proof_vcf": 2513,
+    "proof_unstoppable_four": 929,
+    "proof_forced_loss": 943,
+    "proof_immediate_win": 943
+   },
+   "by_depth": {
+    "0": 5328
+   },
+   "sign": {
+    "-1": 14040,
+    "+1": 14393,
+    "0": 9677
+   },
+   "sign_by_side": {
+    "white": {
+     "-1": 8014,
+     "+1": 6369,
+     "0": 4838
+    },
+    "black": {
+     "+1": 8024,
+     "-1": 6026,
+     "0": 4839
+    }
+   },
+   "masked_by_flag": {
+    "cross_split_duplicate": 226
+   }
+  },
+  "policy": {
+   "rows": 24702,
+   "unmasked_by_kind": {
+    "visits": 18647,
+    "proof_one_hot": 5665
+   },
+   "unmasked_by_split": {
+    "train": 23353,
+    "val": 959
+   },
+   "masked": {
+    "probe_position": 178,
+    "cross_split_duplicate": 212
+   }
+  }
+ }
+}
