@@ -1,6 +1,6 @@
 # TB-V3-BUDGET-2: S400 배포 재확인 계약 초안 (미승인)
 
-- 작성일: 2026-12-01. 상태: **계약 고정 (전 단계 `prepare`, `suites`, `e1_build`, `confirm` 승인 완료; `e1-build` 2묶음 `READY` 확인 후 `confirm` 승인)**.
+- 작성일: 2026-12-01. 상태: **계약 고정 (전 단계 `prepare`, `suites`, `e1_build`, `confirm` 승인 완료; `e1-build` 2묶음 `READY` 확인 후 `confirm` 승인)**. **실행 완료: `PASS` (2026-12-04, §9)**.
 - 고정 계약 JSON: `docs/h7r/budget/TB-V3-BUDGET-2/budget2-contract.json` (초안 `budget2-contract.draft.json` 보존)
 - 근거: `RL-SURVEY-1` §2.3, §3, §4.3; `TB-V3-BUDGET-1` (`ae05ba1`); `TB-V3-BUDGET-DIAG-1` (`863f808`); `TB-V3-BUDGET-DIAG-FAST5-1` (`7258fa6`, `8461bdc`, `3dfa513`).
 - 원칙: **`TB-V3-BUDGET-1`의 `END` 판정은 그대로 보존**한다. 이미 결과를 본 확인 대국(`O1-confirm-main` seed 9111)이나 E1 dev 표본(`e1_manifest.json`)을 바뀐 규칙으로 다시 판정하지 않고, **새 확인 표본 + 새 E1 전술 표본 + 사전 고정 UNKNOWN 규칙**으로 처음부터 재판정한다.
@@ -323,3 +323,64 @@
   echo "__RECORDED__ $rc"
 )
 ```
+
+---
+
+## 9. 결과 (2026-12-04)
+
+### 9.1 단계 기록
+
+| 단계 | 승인 | 기록 | 실행 HEAD | 결과 |
+|---|---|---|---|---|
+| prepare | `36aa26a` | `2131ca1` | `36aa26a` | PASS |
+| suites | `36aa26a` | `e96a7eb` | `2131ca1` | `O1-confirm-b2`, `O1-dev-e`, `O1-dev-f` 생성(seed 202612011–202612013, 각 300개, class 겹침 0) |
+| e1_build | `36aa26a` | `05a3f40` | `e96a7eb` | **`READY`**. 2묶음(200판, seed 202612021–202612022, 트리 착수 1,867 + 1,503)에서 `E1-P = 5`, `E1-C = 40`, 그 밖의 손실 국면 1, 제외 0 |
+| confirm | `d46ec57` | `c95e9ed` | `d46ec57` | **`PASS`** |
+
+- 모든 기록은 experiment `b25748c0bed4`, 계약 파일 `b4ef35081bdd`로 stamp되어 있고 `dirty: false`다. confirm 로그 `confirm-562WKYhr.log`는 `__EXIT__ 0`이고 SHA가 manifest와 같다.
+- `fast5` 바인딩: `rt30.fast5.find_vcf_with_stats`(native VCF core `ace8e26e1bdd`).
+- 대국 원본(`runs/`)은 커밋되지 않으므로 bootstrap은 클라우드에서 다시 계산하지 않았다(데스크톱 `verify`가 원본으로 다시 계산해 통과).
+
+### 9.2 확인 대국 (`O1-confirm-b2` 300쌍, seed 9115)
+
+| 지표 | 값 |
+|---|---|
+| 점수 (S400 쪽) | **0.580** |
+| P = 점수 − 0.5 | **+8.00%p**, 단측 하한 **+4.92%p**, 단측 상한 +11.08%p → `STRONGER` |
+| class 단위 민감도 | 같은 구간, `STRONGER` (300쌍 모두 서로 다른 class) |
+| score_split (+ / −) / move_split | 115 (82 / 33) / 259 |
+| 흑 / 백 점수 | 0.607 / 0.553 |
+| pair SD | 0.275 |
+| 반칙 | 시험 측 0, 상대 반칙 쌍 0 |
+| 수당 시간 | S400 평균 2.209초 (p95 7.22초, 10,974수), S50 평균 0.495초 (p95 1.71초, 10,926수) |
+| 시간 비 (`ratio_exact`) | 평균 4.463, p95 4.232 (상한 5.5) |
+| 대국 시간 | 600판 85.2분 + E1 평가 2.8분 |
+
+### 9.3 E1 전술 gate (새 표본 45국면 × 3 seed = 135 run, `fast5` B2 truth)
+
+| 지표 | S400 | S50 | gate |
+|---|---|---|---|
+| `rescue_rate` | **15/15 (100%)** | 9/15 (60%) | ≥ S50 ✓ |
+| `veto_recall` | 12/12 (100%) | 15/15 (100%) | ≥ S50 ✓ |
+| `false_veto` | 0 | 0 | ≤ S50 ✓ |
+| `unsound_witness` | 0 | 0 | = 0 ✓ |
+| `rescue_pool_coverage` (보고) | 15/15 | 15/15 | — |
+| `rescue_k4_coverage` (보고) | 15/15 | 12/15 | — |
+| `conditional_escape_rate` (보고) | 12/12 | 9/15 | — |
+| `unknown_replacement_rate` (보고) | 3/12 | 6/15 | — |
+| `inconsistent_runs` (보고) | 42 | 0 | — |
+
+- `veto_recall`의 분모는 트리가 처음 고른 수가 실제로 지는 수였던 run 수다. S400은 12번, S50은 15번이었다.
+- `inconsistent_runs`는 표본을 만든 S50(VCT2 off) 대국과 다른 첫 수를 고른 run 수다. 표본은 S50으로 만들었으므로 S400 쪽에서는 구조상 생기는 값이며, gate 항목이 아니다.
+
+### 9.4 판정
+
+| gate (§5) | 결과 |
+|---|---|
+| P STRONGER (단측 하한 > 0) | +4.92%p ✓ |
+| 반칙 없음 | 시험 측 0, 상대 반칙 쌍 0 ✓ |
+| 시간 비 ≤ 5.5 (평균·p95) | 4.463 / 4.232 ✓ |
+| E1 전술 gate | PASS ✓ |
+
+- **판정: `PASS`.** `TB-V3-BUDGET-1`의 `END`(`rescue_rate` 12/15 대 15/15)는 그대로 보존하며, 이번 판정은 새 확인 표본·새 E1 표본·사전 고정 UNKNOWN 규칙으로 처음부터 내린 것이다.
+- 범위(§6): **데스크톱 GPU(`cuda`)에서 S400을 canonical 후보로 지명할 뿐이다.** `canonical`, `LATEST_CERTIFIED`, 웹(SER5)은 바뀌지 않는다. CPU에서 `fast5` + S400을 쓰려면 별도 CPU 인증(seeds `8451` / `8452`)과 대상 CPU의 수당 시간 실측·승격 계약이 필요하다.
