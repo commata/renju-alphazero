@@ -1,0 +1,45 @@
+{
+  "format": "h7r-s400-policy-gate-prepare-v1",
+  "log_name": "prepare-zpkhq3re.log",
+  "contract_id": "R3-S400-POLICY-GATE-1",
+  "experiment_sha256": "1b025ba2eb097acb21105d8e6ee51c97b813d93560efa6ac70ced857d03c957c",
+  "contract_file_sha256": "0475b6066cde0cfc6e117cfee54d18d85fbd5a59d9d07d7818db1e0a69f5a38e",
+  "git": {
+    "commit": "9bfabb90e49fafad37d991de5c222a763ac57a64",
+    "dirty": false
+  },
+  "frozen": {
+    "passed": true,
+    "lines": [
+      "PASS  tb-v3 fast5 runtime       bound, runtime 7c727150922d (cuda)",
+      "PASS  canonical runtime         fast5, evidence PASS (G0 4,587,616 calls, G1 3201 moves, SER5_CERTIFIED, CPU cert PASS 200 games low +0.000; cuda 7c727150922d, cpu 669c79992529)",
+      "Track B frozen checks PASS"
+    ]
+  },
+  "models": {
+    "H3": {
+      "checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+      "metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609"
+    },
+    "L1": {
+      "checkpoint_sha256": "d7ebb40bdb2176f9ccd4662e8ddcb93f5dce6183c4eedd5ef3265641dd77caa0",
+      "metadata_sha256": "acf2b244dd134e8cfbce7e61f143c4ce1f30ac377624989a21d601b269dd2d32"
+    },
+    "c5_value": {
+      "checkpoint_sha256": "4e28a62a4a31e462ea116a28d625a80bf2833fdcb30dccbd308b7271c2803024",
+      "metadata_sha256": "1fcb49ead057881e964c4fac81f99968ee86f7494701343c6083eb82516008f1"
+    }
+  },
+  "policy_row_counts": {
+    "visits": 55456,
+    "proof_one_hot": 16986,
+    "train": 69867,
+    "val": 2575
+  },
+  "renjunet_cache": {
+    "train": 3178091,
+    "val": 127316
+  },
+  "e1_manifest_sha256": "dc17304b2b645474956cfd1fb74bb1e6d1f9d941faa3b6164e768f0f291bf228"
+}
+__EXIT__ 0

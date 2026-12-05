@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "prepare-zpkhq3re.log",
+ "logs": [
+  {
+   "original": "runs/h7r/R3-S400-POLICY-GATE-1/logs/prepare-zpkhq3re.log",
+   "copy": "docs/h7r/r3/R3-S400-POLICY-GATE-1/stage-logs/prepare-zpkhq3re.log",
+   "bytes": 1693,
+   "sha256": "ce2a9092bdf8f37a5f79a966deeda42679ce27fa5500a4325a21c24dd20f1c1c"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}
