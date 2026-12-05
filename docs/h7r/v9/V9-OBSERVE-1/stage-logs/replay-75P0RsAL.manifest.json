@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "replay-75P0RsAL.log",
+ "logs": [
+  {
+   "original": "runs/h7r/V9-OBSERVE-1/logs/replay-75P0RsAL.log",
+   "copy": "docs/h7r/v9/V9-OBSERVE-1/stage-logs/replay-75P0RsAL.log",
+   "bytes": 10800,
+   "sha256": "8f8582fed35e74cc85fe88c44de12d18261664f96989515b7b6715cbc40d26f3"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}

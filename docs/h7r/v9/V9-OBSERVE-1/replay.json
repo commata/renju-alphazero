@@ -1,0 +1,58 @@
+{
+ "format": "v9-observe-replay-v1",
+ "log_name": "replay-75P0RsAL.log",
+ "contract_id": "V9-OBSERVE-1",
+ "experiment_sha256": "502539351b4b1bc8278686f1a944f7b89549555bce58cfa1f8aa5852fac29bc1",
+ "contract_file_sha256": "8326ebbf46566ec501d4872275990c9fbf0600a8ffb76b019ab3f5d63719d16e",
+ "git": {
+  "commit": "13a88516a7881aac1afa66d19749373fac1c1996",
+  "dirty": false
+ },
+ "status": "REPRODUCED",
+ "device": "cuda",
+ "reproduction_unit": "loser moves from the opening through m (judged in observe; bounds here)",
+ "primary_bounds": {
+  "games": 600,
+  "whole_game_reproduced": 600,
+  "upper_bound_reproduced": 600,
+  "lower_rate": 1.0,
+  "upper_rate": 1.0,
+  "status": "REPRODUCED"
+ },
+ "by_bundle": {
+  "S400-A": {
+   "games": 300,
+   "whole_game_reproduced": 300,
+   "upper_bound_reproduced": 300,
+   "lower_rate": 1.0,
+   "upper_rate": 1.0,
+   "status": "REPRODUCED"
+  },
+  "S50-A": {
+   "games": 300,
+   "whole_game_reproduced": 300,
+   "upper_bound_reproduced": 300,
+   "lower_rate": 1.0,
+   "upper_rate": 1.0,
+   "status": "REPRODUCED"
+  },
+  "S400-B": {
+   "games": 218,
+   "whole_game_reproduced": 218,
+   "upper_bound_reproduced": 218,
+   "lower_rate": 1.0,
+   "upper_rate": 1.0,
+   "status": "REPRODUCED"
+  },
+  "S50-B": {
+   "games": 267,
+   "whole_game_reproduced": 267,
+   "upper_bound_reproduced": 267,
+   "lower_rate": 1.0,
+   "upper_rate": 1.0,
+   "status": "REPRODUCED"
+  }
+ },
+ "replay_jsonl": "runs/h7r/V9-OBSERVE-1/replay.jsonl",
+ "replay_jsonl_sha256": "e685566cf568b780831abec8f0a30f27ed5a466c8e95d5098f259b1d34f59032"
+}
