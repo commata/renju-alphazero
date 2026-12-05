@@ -1,7 +1,7 @@
 # MCTS v9 개발 초안 (수치 검증 개정판)
 
 작성일: 2026-10-27 (Asia/Seoul)
-상태: 분석 기반 설계 제안 / 구현·실험 전
+상태: 분석 기반 설계 제안 / 구현·실험 전. **2026-12-05: 진입 규칙 재정의로 단계 0–1을 연다** (`docs/h7r/v9/V9-ENTRY-2.md`; 단계 0–1 계약 초안 `docs/h7r/v9/V9-OBSERVE-1-draft.md`, 전술 개념 학습 계획 `docs/h7r/v9/V9-TACTICS-1-draft.md`). 목표는 S400에서도 남는 실수를 줄이는 것이다.
 대상 기준선: TB-V3 Resolve / fast5 (engine `d0ef0da6…`, runtime `669c7999…`)
 원본: `MCTS_V9_DEVELOPMENT_DRAFT.md`(외부 대화에서 작성, 원본 DB·소스 미확인 상태). 이 개정판은 웹대국 DB 백업
 (`renju_web_full.db`, `games.csv` 252국, `moves.csv` 6,794행, `veto_positions.csv` 8행)과 이 저장소의 소스로 수치·설정·가설을 다시 확인했다.

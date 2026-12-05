@@ -1,0 +1,58 @@
+# R3-S400-POLICY-GATE-1: on-policy S400 자가대국 policy 학습 오프라인 gate 계약 초안 (미승인)
+
+- 작성일: 2026-12-05. 상태: **초안 (미승인)**. 계획상 위치: `docs/h7r/v9/V9-ENTRY-2.md` §4의 P2a.
+- 관련 결정: `R3-S400-REARENA-1`은 `INCONCLUSIVE`로 "policy 학습 보류, VALUE_ONLY 유지"를 정했다. 이 계약은 그 질문(예산 불일치)을 다시 판정하지 않는다. **학습 자료가 바뀐 새 질문**(S400이 직접 둔 대국, 3배 양)을 오프라인 지표만으로 먼저 걸러내는 것이다. 사용자가 2026-12-05 계획 범위에 포함했고, 계약 승인은 별도다.
+- 범위: 학습과 오프라인 평가만 한다. 대국 아레나(P2b)는 이 gate를 통과한 뒤 별도 계약으로 연다.
+
+---
+
+## 0. 무엇이 새로운가 (정정 포함)
+
+- 이전 policy 실험(`R2-S400-TRAIN`, `R2-S400-PRESERVE-1`, `R3-POLICY-LOOP-1`)도 S50 자가대국 국면을 **S400으로 재탐색한 방문 분포**를 목표로 썼다. 그러니 "S400 목표" 자체는 새롭지 않다.
+- 새로운 것은 두 가지다.
+  1. **on-policy 궤적**: S400 actor가 직접 둔 대국이라, S400이 실제로 가는 국면 분포에서 목표를 얻는다(이전은 S50이 간 국면).
+  2. **양**: `R3-S400-ACTOR-1` c1–c3 합계 방문 행 55,456개, 증명 one-hot 행 16,986개(이전 R3 사이클당 학습 행 약 2.1–2.5만 개의 약 3배).
+- 이전 L1은 자기 검증셋에서 S400 목표 top-1을 0.4835 → 0.4927(+0.9%p) 올렸지만 아레나에서 champion을 넘지 못했다. 따라서 이 gate는 **H3보다 나은지**뿐 아니라 **L1보다 의미 있게 더 나아졌는지**를 요구한다.
+
+## 1. 학습 (R3-POLICY-LOOP-1 §4 / R2-S400-TRAIN 설정 그대로, 자료만 다름)
+
+| 항목 | 값 |
+|---|---|
+| 초기 모델 · KL teacher · guard 기준 | 원본 H3 (`efee483284df`) |
+| 자료 | c1–c3 `policy_rows.jsonl.gz` train split 합 (방문 행: S400 방문 분포, 증명 행: one-hot). 각 cycle 기록 SHA로 확인 |
+| 설정 | batch 512, 2 epoch(step = round(2 × ceil(train 행 / 512))), lr 2e-4, wd 1e-4, min lr 0.05, kl_lambda 0.5, D4 증강, 평가 10회, BN eval |
+| 선택 | guard(RenjuNet val top-1이 H3보다 0.02 이내)를 통과한 평가 중 cycle val objective 최소. 없으면 `NO_CANDIDATE` |
+| 학습 seed | 1개. 계약 고정 때 registry 충돌 검사로 배정 |
+| 결정론 설정 | R2-S400-TRAIN gate와 같음 |
+
+## 2. 오프라인 평가
+
+- **보류 검증셋**: c1–c3 val split 합(대국 단위, 학습과 겹치지 않음). 방문 행과 증명 행을 따로 집계한다.
+- **비교 모델**: H3, L1(`R3-POLICY-LOOP-1` c1 후보 `d7ebb40bdb21`), 후보 P. 세 모델을 같은 검증셋에서 잰다.
+- **지표**: S400 목표 top-1(`top1_vs_target_mode`), S400 방문 분포와의 CE·KL, 증명 행 top-1, RenjuNet val top-1(guard).
+- **E1 전술**: `TB-V3-BUDGET-2`의 E1 표본(45국면 × 3 seed, fast5 B2 truth)에서, 후보 policy + c5 value를 S400으로 돌려 H3 + c5와 비교한다.
+- 차이의 95% 구간은 대국 단위 bootstrap으로 보고한다(seed는 계약 고정 때 배정).
+
+## 3. Gate (사전 고정, 모두 만족해야 PASS)
+
+| # | 항목 | 기준 |
+|---|---|---|
+| G1 | S400 목표 top-1 개선 | P − H3 ≥ **+2.0%p**, 그 차이의 95% 하한 > 0 |
+| G2 | L1보다 나은 개선 | (P − H3) − (L1 − H3) ≥ **+1.0%p** (같은 검증셋) |
+| G3 | 원래 실력 보존 | RenjuNet val top-1 하락 ≤ 2%p (선택 규칙이 보장, 다시 확인) |
+| G4 | 전술 비퇴보 (S400) | rescue_rate ≥ H3, veto_recall ≥ H3, false_veto ≤ H3, unsound_witness = 0 |
+
+- **PASS**: P2b 아레나 계약 초안을 연다(후보 policy + c5 value 대 champion, 양쪽 S400, `O1-dev-i`·`O1-dev-j` 1,200쌍, `R3-S400-WINDOW-1` §3과 같은 통계·판정). P2b는 따로 승인받는다.
+- **FAIL**: 이 구조(동결 TB-V3, 64ch 4-block)에서 policy 학습 트랙을 닫는다. policy가 루트 후보를 추가할 수 없다는 구조적 한계(`V9-ENTRY-2` §1.3)와 함께, v9 후보 생성(C1·C2) 방향의 근거로 기록한다.
+- 오프라인 지표가 아레나 강도를 보장하지 않는다(L1 사례). 이 gate는 **필요조건**일 뿐이다.
+
+## 4. 단계와 비용
+
+| 단계 | 내용 | 예상 시간 |
+|---|---|---|
+| prepare | 입력 기록·모델·설정 SHA, frozen 검사 | 수 분 |
+| train | 2 epoch, 평가 10회 | 약 30–60분 (GPU) |
+| eval | 세 모델 오프라인 지표 + E1 (S400) | 약 30분 |
+| gate | §3 기계 판정 | 수 분 |
+
+- 도구: `hybrid.h7r_p1_train.train_policy`를 그대로 호출하는 새 스크립트. 동결 파일과 기존 계약 도구는 건드리지 않는다.

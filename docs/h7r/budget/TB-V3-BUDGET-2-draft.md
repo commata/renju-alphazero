@@ -337,7 +337,7 @@
 | e1_build | `36aa26a` | `05a3f40` | `e96a7eb` | **`READY`**. 2묶음(200판, seed 202612021–202612022, 트리 착수 1,867 + 1,503)에서 `E1-P = 5`, `E1-C = 40`, 그 밖의 손실 국면 1, 제외 0 |
 | confirm | `d46ec57` | `c95e9ed` | `d46ec57` | **`PASS`** |
 
-- 모든 기록은 experiment `b25748c0bed4`, 계약 파일 `b4ef35081bdd`로 stamp되어 있고 `dirty: false`다. confirm 로그 `confirm-562WKYhr.log`는 `__EXIT__ 0`이고 SHA가 manifest와 같다.
+- 모든 기록은 experiment `b25748c0bed4`로 stamp되어 있고 `dirty: false`다. 계약 파일 SHA는 실행 시점의 승인 상태를 따른다: prepare·suites·e1_build는 `d43b0991ede1`(`36aa26a`, `confirm: false`), confirm은 `b4ef35081bdd`(`d46ec57`, `confirm: true`). confirm 로그 `confirm-562WKYhr.log`는 `__EXIT__ 0`이고 SHA가 manifest와 같다. (정정 2026-12-05: 처음 기록에는 네 단계 모두 `b4ef35081bdd`로 잘못 적었다.)
 - `fast5` 바인딩: `rt30.fast5.find_vcf_with_stats`(native VCF core `ace8e26e1bdd`).
 - 대국 원본(`runs/`)은 커밋되지 않으므로 bootstrap은 클라우드에서 다시 계산하지 않았다(데스크톱 `verify`가 원본으로 다시 계산해 통과).
 
@@ -383,4 +383,5 @@
 | E1 전술 gate | PASS ✓ |
 
 - **판정: `PASS`.** `TB-V3-BUDGET-1`의 `END`(`rescue_rate` 12/15 대 15/15)는 그대로 보존하며, 이번 판정은 새 확인 표본·새 E1 표본·사전 고정 UNKNOWN 규칙으로 처음부터 내린 것이다.
-- 범위(§6): **데스크톱 GPU(`cuda`)에서 S400을 canonical 후보로 지명할 뿐이다.** `canonical`, `LATEST_CERTIFIED`, 웹(SER5)은 바뀌지 않는다. CPU에서 `fast5` + S400을 쓰려면 별도 CPU 인증(seeds `8451` / `8452`)과 대상 CPU의 수당 시간 실측·승격 계약이 필요하다.
+- 범위(§6): **데스크톱 GPU(`cuda`)에서 S400을 canonical 후보로 지명할 뿐이다.** `canonical`, `LATEST_CERTIFIED`, 웹(SER5)은 바뀌지 않는다. CPU에서 `fast5` + S400을 쓰려면 별도 CPU 인증과 대상 CPU의 수당 시간 실측·승격 계약이 필요하다. S400은 `h7c_budget.make_budget_agent`의 측정 구성(engine of record가 아님)이므로, 승격하려면 먼저 새 엔진 버전 단계(새 versioned factory와 엔진 해시)가 있어야 한다.
+- 정정(2026-12-05): §6과 처음 기록은 CPU 인증 seed를 `8451` / `8452`로 적었으나, 이 두 seed는 이미 S50 `fast5` CPU 인증(`docs/h7/tb_v3_fast5_cpu_cert.json`, PASS)에 사용됐다. S400 CPU 인증은 새 seed를 registry 충돌 검사로 배정해야 한다. §6은 승인된 계약 원문이므로 고치지 않는다.
