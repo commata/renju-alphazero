@@ -121,12 +121,15 @@ V9-ENTRY-2 §2.2대로, 아래 후보 중 무엇을 v9 단계 2의 단일 변수
 | 후보 | 막는 누수 | 대응 원인 범주 (V9-OBSERVE-1) | 형태 | 근거 |
 |---|---|---|---|---|
 | A. 강제 포함 후보 집합 | 휴리스틱 20개 밖의 필수 응수 | C1 후보 누락 | 상대 5·열린 4·4-3·열린 3의 모든 합법 차단점(DF-GAP·DF-FAR 포함), 내 반격 4·VCF, 상대 VCF / VCT 증명 수순 칸을 20개와 **별도로 추가**한다. 흑은 금수 차단점을 빼고, 백은 FT-DEF 점을 더한다. **제한이 아니라 추가**가 기본값이다. | Rapfi movepick [원문]; relevance zone [요약]; Hex 과잉 가지치기 경고 [요약] |
-| B. 3값 증명 상태 | UNKNOWN을 SAFE로 통과 | C4 UNKNOWN 수용 | 노드에 PROVEN_WIN / PROVEN_LOSS / UNKNOWN 보존, PROVEN_LOSS 선택 제외, 방문이 비슷하면 증명된 SAFE 우선, UNKNOWN 루트 후보는 방문 임계값을 넘을 때만 심화 | MCTS-Solver [요약]; Rapfi bound 전파 [원문]; h6 D2 [원문] |
+| B1. 선택수 UNKNOWN 처리 | 증명된 SAFE 대안을 못 찾으면 UNKNOWN 수를 그대로 둠 (stage VCT1·root VCT1 `aggressive`는 SAFE 탐색 후 유지, VCT2 `veto`는 바로 통과) | C4-stage / C4-root / C4-vct2 (문턱을 넘은 계층 하나만) | 그 계층에서 UNKNOWN 선택수를 바로 두지 않고, 방문 임계값을 넘은 UNKNOWN 후보만 선택적으로 심화하거나 proven SAFE를 우선한다(MoHex식). PROVEN_LOSS는 선택에서 뺀다 | MCTS-Solver [요약]; h6 D2 [원문] |
+| B2. 트리 안 3값 증명 백업 | 트리 안의 증명 결과(±1)가 평균 가치에 희석됨(`puct_value_v1.backup`) | 직접 대응 범주 없음 | 노드에 PROVEN_WIN / PROVEN_LOSS / UNKNOWN을 보존하고 minimax 규칙으로 전파한다. B1이나 C가 채택된 뒤 별도 후보로만 등록한다(V9-ENTRY-2 §2.2) | MCTS-Solver [요약]; Rapfi bound 전파 [원문] |
 | C. 리프 VCF + 금수 함정 고정 | 트리 안의 즉시 전술 | C5 미검사, C2 미방문 | 리프에서 값싼 VCF와 FT-1만 terminal로 고정, VCT1 / VCT2는 게이트를 통과한 노드에만 | Rapfi Appendix A.4 [원문]; ALPHAGOMOKU 릴리스 노트 [원문] |
 | D. dependency / relevance zone 정리 | 검사 깊이 밖의 조합 위협 | C6 검사 깊이 밖 | 같은 노드 예산에서 무관한 위협을 빼 더 깊이 간다(Allis TSS dependency, DBS combination, transposition). 예산 증가가 아니라 방문 노드 감소 | Allis 1993 [요약]; h6 D2의 병목 = 노드 폭발 [원문] |
+| E. 양색 planner | AI가 흑일 때 상대(백)의 미래 setup을 보지 않음 | P 상대 planner | 상대 색 planner를 돌린다(`mcts-v9-draft` A10). 전술 개념 쪽 근거는 없고, 관측 결과로만 연다 | `mcts-v9-draft` §3 (코드상 사실) |
 
-- 각 후보는 V9-ENTRY-2 §2.3의 평가 조건(같은 모델, S400 등가 노드 예산, 시간 비 평균·p95 ≤ 1.5, 새 suite 1,200쌍, α 0.025, 불법 수 0, E1 비퇴행)을 따른다.
-- 후보 B·D는 같은 예산에서 SAFE / UNKNOWN 판정을 바꾸므로 엔진 변경이다. A·C도 후보·트리 구조를 바꾸므로 엔진 변경이다. 어느 것도 fast5의 정확한 가속으로 다루지 않는다.
+- C3(방문 열세)는 탐색 쪽 후보를 열지 않고 학습 쪽(P1·P2a) 입력으로 넘긴다. T-route는 해당 경로 이름으로 후보를 새로 등록한다(V9-ENTRY-2 §2.2).
+- 각 후보는 V9-ENTRY-2 §2.3의 평가 조건(같은 모델, S400 예산 정의(트리 시뮬레이션 400 / 800, 기존 솔버 한도 그대로, 새 솔버 계산은 별도 상한, 노드 계수 방식 유지), 아레나 본 대국의 시간 비 평균·p95 ≤ 1.5, 새 suite 1,200쌍, α 0.025, 불법 수 0, E1 비퇴행)을 따른다.
+- 후보 B1·B2·D는 같은 예산에서 SAFE / UNKNOWN 판정을 바꾸므로 엔진 변경이다. A·C·E도 후보·트리 구조를 바꾸므로 엔진 변경이다. 어느 것도 fast5의 정확한 가속으로 다루지 않는다.
 - 아레나 판정과 함께 **UNKNOWN 비율과 그 해소 결과**, §4 범주별 지표를 서술용으로 기록한다(RENJU-TACTICS-1 §결론).
 
 ### 5.2 신경망 쪽 (2차, 근거가 바둑 [원문]·체스 [요약] 수준)
