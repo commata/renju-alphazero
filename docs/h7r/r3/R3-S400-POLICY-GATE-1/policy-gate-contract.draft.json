@@ -1,0 +1,243 @@
+{
+ "format": "h7r-s400-policy-gate-contract-v1",
+ "contract_id": "R3-S400-POLICY-GATE-1",
+ "status": "fixed",
+ "approved": {
+  "prepare": false,
+  "train": false,
+  "eval": false,
+  "gate": false
+ },
+ "purpose": "P2a offline gate for on-policy S400 self-play policy training (c1-c3 union, 55,456 visits + 16,986 proof rows); filters before any P2b arena contract",
+ "draft": {
+  "path": "docs/h7r/r3/R3-S400-POLICY-GATE-1-draft.md"
+ },
+ "basis": {
+  "v9_entry": {
+   "path": "docs/h7r/v9/V9-ENTRY-2.md",
+   "sha256": "d7a1fe38d1a753a468de1027da1776a58eabb77924db3e5a5026e4f96e9969a3"
+  },
+  "s400_train_contract": {
+   "path": "docs/h7r/r2/R2-S400-TRAIN/s400-train-contract.json",
+   "sha256": "7f4a5c00a126600702d2ed661478c987f3a4870b64eb4b408a58de35bcb73cb2"
+  },
+  "s400_train_gate": {
+   "path": "docs/h7r/r2/R2-S400-TRAIN/gate.json",
+   "sha256": "5fc1746ba20e6d787bf2e4dab4132b72139c4f19bb04e921e1254a733e1d2b5e"
+  }
+ },
+ "inputs": {
+  "policy_rows": {
+   "cycles": [
+    {
+     "cycle": 1,
+     "path": "runs/h7r/R3-S400-ACTOR-1/c1/policy_rows.jsonl.gz",
+     "sha256": "8b7aa6636d0502d8c1bc2da1b16c0a7b593248c7a930210018d1e7a2efb7b340",
+     "labels_record": "docs/h7r/r3/R3-S400-ACTOR-1/c1/labels.json",
+     "labels_record_sha256": "f7552ad836fcb4c8cbc3d062636f84e4d930266b48227314e93b98e2f0c71185",
+     "unmasked_visits": 19115,
+     "unmasked_proof_one_hot": 5620,
+     "unmasked_train": 23687,
+     "unmasked_val": 1048
+    },
+    {
+     "cycle": 2,
+     "path": "runs/h7r/R3-S400-ACTOR-1/c2/policy_rows.jsonl.gz",
+     "sha256": "c12b2c2845e00d646165189efc1be41be434d2375327ea08e54519d019c3b755",
+     "labels_record": "docs/h7r/r3/R3-S400-ACTOR-1/c2/labels.json",
+     "labels_record_sha256": "8e8be437aa729430f244d30761f0e0c9adc7799cddfabafec2d175c9fc79b1db",
+     "unmasked_visits": 18647,
+     "unmasked_proof_one_hot": 5665,
+     "unmasked_train": 23353,
+     "unmasked_val": 959
+    },
+    {
+     "cycle": 3,
+     "path": "runs/h7r/R3-S400-ACTOR-1/c3/policy_rows.jsonl.gz",
+     "sha256": "3b1c2f390c245e7edbdeb4c09caac01206e7ab6c32686ec0bbb4e00cbfe1f664",
+     "labels_record": "docs/h7r/r3/R3-S400-ACTOR-1/c3/labels.json",
+     "labels_record_sha256": "f7b38ca072d9cdf679147c48d41dd253e6fc38241d1564c1bbc29b396065d3b3",
+     "unmasked_visits": 17694,
+     "unmasked_proof_one_hot": 5701,
+     "unmasked_train": 22827,
+     "unmasked_val": 568
+    }
+   ],
+   "expected_totals": {
+    "visits": 55456,
+    "proof_one_hot": 16986,
+    "train": 69867,
+    "val": 2575,
+    "steps_per_epoch": 137,
+    "total_steps": 274
+   }
+  },
+  "renjunet_cache": {
+   "path": "data/external/renjunet/h3_cache",
+   "replay_split": "train",
+   "guard_split": "val",
+   "expected": {
+    "source": "docs/mcts-v8-results/h3_cache_report.json",
+    "format": "h3-cache-v1",
+    "h2_output_sha256": "228f14b27a159109156d3780226fa4a4bdb5c1d78a311c3513b96f4378b07e74",
+    "rules_sha256": "8b5ed710aeaa986aa213a482a2ad8c5e52637aaea8ecc875657a0d9689dab910",
+    "encoder_version": "renju-relative-6p-v1",
+    "action_index_version": "row-major-15x15-v1",
+    "train": {
+     "tensor_sha256": "b48a8735bc6d1c87d7efaca52e7c8bf2838c3090b7639f5e1db2682a89430277",
+     "states": 3178091,
+     "games": 97098
+    },
+    "val": {
+     "tensor_sha256": "96f598810e46e9996317b11e13ff72d1e85a47f46666983cab719eca316bd3e7",
+     "states": 127316,
+     "games": 5354
+    }
+   },
+   "rule": "prepare compares the actual cache with these committed values (never adopts new ones); train and val game_id sets disjoint"
+  }
+ },
+ "models": {
+  "H3": {
+   "path": "runs/h3_policy_64x4/best.pt",
+   "metadata_path": "runs/h3_policy_64x4/best.json",
+   "checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+   "metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609"
+  },
+  "L1": {
+   "path": "runs/h7r/R3-POLICY-LOOP-1/c1/model/best.pt",
+   "metadata_path": "runs/h7r/R3-POLICY-LOOP-1/c1/model/best.json",
+   "checkpoint_sha256": "d7ebb40bdb2176f9ccd4662e8ddcb93f5dce6183c4eedd5ef3265641dd77caa0",
+   "metadata_sha256": "acf2b244dd134e8cfbce7e61f143c4ce1f30ac377624989a21d601b269dd2d32"
+  },
+  "c5_value": {
+   "path": "runs/h7c/c5/value/best.pt",
+   "metadata_path": "runs/h7c/c5/value/best.json",
+   "checkpoint_sha256": "4e28a62a4a31e462ea116a28d625a80bf2833fdcb30dccbd308b7271c2803024",
+   "metadata_sha256": "1fcb49ead057881e964c4fac81f99968ee86f7494701343c6083eb82516008f1"
+  }
+ },
+ "training": {
+  "trainer": "hybrid.h7r_p1_train.train_policy",
+  "batch_size": 512,
+  "epochs": 2.0,
+  "learning_rate": 0.0002,
+  "weight_decay": 0.0001,
+  "min_lr_ratio": 0.05,
+  "kl_lambda": 0.5,
+  "augment_d4": true,
+  "evaluations": 10,
+  "guard_drop": 0.02,
+  "bn_eval": true,
+  "replay": {
+   "positions": "RenjuNet train split (data/external/renjunet/h3_cache)",
+   "batch": 512,
+   "weight_mu": 0.5,
+   "seed_offset": 1000003
+  },
+  "selection": "guard (RenjuNet val top-1 within 0.02 of H3), lowest cycle val objective; none -> NO_CANDIDATE",
+  "determinism": "R2-S400-TRAIN gate numeric settings (h7r_p1a1.deterministic)",
+  "seed": 20261263,
+  "replay_generator_seed": 21261266
+ },
+ "evaluation": {
+  "val_split": "union of c1-c3 game-split val rows (disjoint from train)",
+  "models_compared": [
+   "H3",
+   "L1",
+   "P"
+  ],
+  "metrics": [
+   "top1_vs_target_mode",
+   "ce",
+   "kl",
+   "proof_top1",
+   "renjunet_val_top1"
+  ],
+  "subgroups": [
+   "all_val",
+   "visits_val",
+   "proof_val"
+  ],
+  "bootstrap_unit": "(cycle, game_id)"
+ },
+ "e1": {
+  "manifest_path": "docs/h7r/budget/TB-V3-BUDGET-2/e1_budget2_manifest.json",
+  "manifest_sha256": "dc17304b2b645474956cfd1fb74bb1e6d1f9d941faa3b6164e768f0f291bf228",
+  "e1_build_record": "docs/h7r/budget/TB-V3-BUDGET-2/e1-build.json",
+  "e1_build_record_sha256": "922b53deff70f3c072613ec78537a3ceba0dc4efe8b62fac1b20e8331988ec28",
+  "factor": 8,
+  "runtime": "fast5",
+  "truth_budget": {
+   "name": "B2",
+   "node_limit": 20000,
+   "call_limit": 1000000,
+   "node_budget": 100000000
+  },
+  "candidate_pair": "P + c5_value (S400)",
+  "baseline_pair": "H3 + c5_value (S400)"
+ },
+ "gate": {
+  "G1": {
+   "metric": "visits_val top1_vs_target_mode (P - H3)",
+   "min_improvement": 0.02,
+   "require_ci95_low_gt": 0.0
+  },
+  "G2": {
+   "metric": "visits_val top1_vs_target_mode ((P - H3) - (L1 - H3))",
+   "min_improvement": 0.01
+  },
+  "G3": {
+   "metric": "renjunet_val_top1 drop (H3 - P)",
+   "max_drop": 0.02
+  },
+  "G4": {
+   "metric": "E1 S400 tactical non-regression vs H3+c5",
+   "rules": [
+    "rescue_rate >= H3",
+    "veto_recall >= H3",
+    "false_veto <= H3",
+    "unsound_witness == 0"
+   ]
+  },
+  "on_pass": "record PASS and recommend opening P2b arena contract draft (not created here)",
+  "on_fail": "record FAIL; close policy training track under frozen TB-V3 64ch 4-block architecture"
+ },
+ "bootstrap": {
+  "samples": 20000,
+  "seed": 20261264,
+  "method": "percentile",
+  "unit": "game_id"
+ },
+ "seeds": {
+  "policy": "h7r-v9-stage1-seeds",
+  "training": 20261263,
+  "replay_generator": 21261266,
+  "bootstrap": 20261264
+ },
+ "stages": [
+  "prepare",
+  "train",
+  "eval",
+  "gate"
+ ],
+ "output": {
+  "prepare": "docs/h7r/r3/R3-S400-POLICY-GATE-1/prepare.json",
+  "train": "docs/h7r/r3/R3-S400-POLICY-GATE-1/train.json",
+  "eval": "docs/h7r/r3/R3-S400-POLICY-GATE-1/eval.json",
+  "gate": "docs/h7r/r3/R3-S400-POLICY-GATE-1/gate.json",
+  "runs_dir": "runs/h7r/R3-S400-POLICY-GATE-1"
+ },
+ "sources": {
+  "scripts/h7r_s400_policy_gate.py": "c8cb88758e9cae2d759e7222d9770e00460ad2159fd802bdc2249a6ee4724b8a",
+  "src/hybrid/h7r_v9_stage1_seeds.py": "97c8ed169114615bb2cb799fd362cb0cb34c8977a9954e75384cba8d21710a27",
+  "src/hybrid/h7r_p1_train.py": "3b4b74d4fb49277df89caf6005173386884870d89adea08c2663dfb4f80e852c",
+  "src/hybrid/h7c_train.py": "ceaea83320ef2fad92e85f0072a9a4c440e34c1b0d607255d26f3a5388c5c488",
+  "scripts/h7r_p1.py": "4796f49f7d12a402a447554abe5b5f5fbfb568569a56892a78ea71debfcd4f12",
+  "scripts/h7r_p1a1.py": "d9fe10f895bdc2ebc6cb95c67aac92f671fdda22509ab22b926b7aca8fb907c6",
+  "scripts/h7r_budget2.py": "3677646a92a6a9fba56b627e3e0c28ecce4876f2ed9482c7be858b49593220a5",
+  "scripts/h7r_budget.py": "f644f15504661fe0eb13fea0a93ba7b3e74ede0287d64358b93ac839359ae696",
+  "scripts/h7c_budget.py": "4a9adbd26379a19a097fa8c9648834ad87a9f4cec38af79d22e655fbb5f36117"
+ },
+ "scope": "offline policy training and gate G1-G4 only; no arena, no promotion, no canonical/web changes"
+}

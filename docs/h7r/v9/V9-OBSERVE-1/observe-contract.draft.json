@@ -1,0 +1,669 @@
+{
+ "format": "v9-observe-contract-v1",
+ "contract_id": "V9-OBSERVE-1",
+ "status": "fixed",
+ "approved": {
+  "prepare": false,
+  "replay": false,
+  "observe-S400": false,
+  "observe-S50": false,
+  "report": false
+ },
+ "purpose": "v9 stages 0-1 observation only: classify TB-V3 critical mistakes across S400-A and S50-A equal-budget losses (with S400-B, S50-B, WEB descriptive) and mechanically evaluate the V9-ENTRY-2 §2.2 stage-2 gate",
+ "draft": {
+  "path": "docs/h7r/v9/V9-OBSERVE-1-draft.md"
+ },
+ "basis": {
+  "v9_entry": {
+   "path": "docs/h7r/v9/V9-ENTRY-2.md",
+   "sha256": "d7a1fe38d1a753a468de1027da1776a58eabb77924db3e5a5026e4f96e9969a3"
+  },
+  "concepts_dict": {
+   "path": "docs/h7r/v9/V9-TACTICS-1/concepts-v1.json",
+   "sha256": "54245e400347fe23059fbe43d54e3471dfc297bbf03648f6c709451ef79680c7"
+  }
+ },
+ "bundles": {
+  "primary": {
+   "S400-A": [
+    {
+     "cycle": 1,
+     "suite": "O1-dev-e",
+     "factor": 8,
+     "arm": "O1-dev-e_V1_S400_vs_champion_S400",
+     "jsonl": "runs/h7r/R3-S400-ACTOR-1/c1/arena/O1-dev-e_V1_S400_vs_champion_S400.jsonl",
+     "arena_contract": "docs/h7r/contracts-v2/R3-S400-ACTOR-ARENA-1.json",
+     "judge_record": "docs/h7r/r3/R3-S400-ACTOR-1/c1/judge.json",
+     "tested_model_key": "V1",
+     "opponent_model_key": "champion",
+     "judge_record_sha256": "50f057029f4105e3cc80b28af1a0a54028f55516b8cb7b04b42258ad6977da76",
+     "arena_contract_sha256": "2626f28797a4651745ca99786d070a3cf55215b7ec7a726458ccff91e5105cb1",
+     "models": {
+      "V1": {
+       "policy": "runs/h3_policy_64x4/best.pt",
+       "value": "runs/h7r/R3-S400-ACTOR-1/c1/value/best.pt",
+       "identity": {
+        "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+        "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+        "value_checkpoint_sha256": "5fbfbf38238d7abc9eaa6331066921eef86cf1607292b1de5f9e7e196162bf63",
+        "value_metadata_sha256": "39dca73c788a81a05976f037d98ec03b93fd0411fb42ea32197b832485735c76"
+       }
+      },
+      "champion": {
+       "policy": "runs/h3_policy_64x4/best.pt",
+       "value": "runs/h7c/c5/value/best.pt",
+       "identity": {
+        "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+        "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+        "value_checkpoint_sha256": "4e28a62a4a31e462ea116a28d625a80bf2833fdcb30dccbd308b7271c2803024",
+        "value_metadata_sha256": "1fcb49ead057881e964c4fac81f99968ee86f7494701343c6083eb82516008f1"
+       }
+      }
+     }
+    },
+    {
+     "cycle": 1,
+     "suite": "O1-dev-f",
+     "factor": 8,
+     "arm": "O1-dev-f_V1_S400_vs_champion_S400",
+     "jsonl": "runs/h7r/R3-S400-ACTOR-1/c1/arena/O1-dev-f_V1_S400_vs_champion_S400.jsonl",
+     "arena_contract": "docs/h7r/contracts-v2/R3-S400-ACTOR-ARENA-1.json",
+     "judge_record": "docs/h7r/r3/R3-S400-ACTOR-1/c1/judge.json",
+     "tested_model_key": "V1",
+     "opponent_model_key": "champion",
+     "judge_record_sha256": "50f057029f4105e3cc80b28af1a0a54028f55516b8cb7b04b42258ad6977da76",
+     "arena_contract_sha256": "2626f28797a4651745ca99786d070a3cf55215b7ec7a726458ccff91e5105cb1",
+     "models": {
+      "V1": {
+       "policy": "runs/h3_policy_64x4/best.pt",
+       "value": "runs/h7r/R3-S400-ACTOR-1/c1/value/best.pt",
+       "identity": {
+        "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+        "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+        "value_checkpoint_sha256": "5fbfbf38238d7abc9eaa6331066921eef86cf1607292b1de5f9e7e196162bf63",
+        "value_metadata_sha256": "39dca73c788a81a05976f037d98ec03b93fd0411fb42ea32197b832485735c76"
+       }
+      },
+      "champion": {
+       "policy": "runs/h3_policy_64x4/best.pt",
+       "value": "runs/h7c/c5/value/best.pt",
+       "identity": {
+        "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+        "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+        "value_checkpoint_sha256": "4e28a62a4a31e462ea116a28d625a80bf2833fdcb30dccbd308b7271c2803024",
+        "value_metadata_sha256": "1fcb49ead057881e964c4fac81f99968ee86f7494701343c6083eb82516008f1"
+       }
+      }
+     }
+    },
+    {
+     "cycle": 2,
+     "suite": "O1-dev-e",
+     "factor": 8,
+     "arm": "O1-dev-e_V2_S400_vs_champion_S400",
+     "jsonl": "runs/h7r/R3-S400-ACTOR-1/c2/arena/O1-dev-e_V2_S400_vs_champion_S400.jsonl",
+     "arena_contract": "docs/h7r/contracts-v2/R3-S400-ACTOR-ARENA-2.json",
+     "judge_record": "docs/h7r/r3/R3-S400-ACTOR-1/c2/judge.json",
+     "tested_model_key": "V2",
+     "opponent_model_key": "champion",
+     "judge_record_sha256": "c7118f6573e940bbe4dd3c0d42079bfcb06e3ceaec6b066367f74aa2c90ab37d",
+     "arena_contract_sha256": "2e95ba6d1cb41fb4e18ab5b602137975ba0ffefc4fd798ddcd74520862a4de25",
+     "models": {
+      "V2": {
+       "policy": "runs/h3_policy_64x4/best.pt",
+       "value": "runs/h7r/R3-S400-ACTOR-1/c2/value/best.pt",
+       "identity": {
+        "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+        "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+        "value_checkpoint_sha256": "61c0812898cbd8c6d47e5d3f62f9d50ff6198b77866c4cb170465dbfb3c75e26",
+        "value_metadata_sha256": "8eccde9986ed141465efa9a787ae44c1d32dd4d3699bd169825ec637245f0597"
+       }
+      },
+      "champion": {
+       "policy": "runs/h3_policy_64x4/best.pt",
+       "value": "runs/h7c/c5/value/best.pt",
+       "identity": {
+        "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+        "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+        "value_checkpoint_sha256": "4e28a62a4a31e462ea116a28d625a80bf2833fdcb30dccbd308b7271c2803024",
+        "value_metadata_sha256": "1fcb49ead057881e964c4fac81f99968ee86f7494701343c6083eb82516008f1"
+       }
+      }
+     }
+    },
+    {
+     "cycle": 2,
+     "suite": "O1-dev-f",
+     "factor": 8,
+     "arm": "O1-dev-f_V2_S400_vs_champion_S400",
+     "jsonl": "runs/h7r/R3-S400-ACTOR-1/c2/arena/O1-dev-f_V2_S400_vs_champion_S400.jsonl",
+     "arena_contract": "docs/h7r/contracts-v2/R3-S400-ACTOR-ARENA-2.json",
+     "judge_record": "docs/h7r/r3/R3-S400-ACTOR-1/c2/judge.json",
+     "tested_model_key": "V2",
+     "opponent_model_key": "champion",
+     "judge_record_sha256": "c7118f6573e940bbe4dd3c0d42079bfcb06e3ceaec6b066367f74aa2c90ab37d",
+     "arena_contract_sha256": "2e95ba6d1cb41fb4e18ab5b602137975ba0ffefc4fd798ddcd74520862a4de25",
+     "models": {
+      "V2": {
+       "policy": "runs/h3_policy_64x4/best.pt",
+       "value": "runs/h7r/R3-S400-ACTOR-1/c2/value/best.pt",
+       "identity": {
+        "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+        "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+        "value_checkpoint_sha256": "61c0812898cbd8c6d47e5d3f62f9d50ff6198b77866c4cb170465dbfb3c75e26",
+        "value_metadata_sha256": "8eccde9986ed141465efa9a787ae44c1d32dd4d3699bd169825ec637245f0597"
+       }
+      },
+      "champion": {
+       "policy": "runs/h3_policy_64x4/best.pt",
+       "value": "runs/h7c/c5/value/best.pt",
+       "identity": {
+        "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+        "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+        "value_checkpoint_sha256": "4e28a62a4a31e462ea116a28d625a80bf2833fdcb30dccbd308b7271c2803024",
+        "value_metadata_sha256": "1fcb49ead057881e964c4fac81f99968ee86f7494701343c6083eb82516008f1"
+       }
+      }
+     }
+    },
+    {
+     "cycle": 3,
+     "suite": "O1-dev-e",
+     "factor": 8,
+     "arm": "O1-dev-e_V3_S400_vs_champion_S400",
+     "jsonl": "runs/h7r/R3-S400-ACTOR-1/c3/arena/O1-dev-e_V3_S400_vs_champion_S400.jsonl",
+     "arena_contract": "docs/h7r/contracts-v2/R3-S400-ACTOR-ARENA-3.json",
+     "judge_record": "docs/h7r/r3/R3-S400-ACTOR-1/c3/judge.json",
+     "tested_model_key": "V3",
+     "opponent_model_key": "champion",
+     "judge_record_sha256": "8627afb4275c97bbca9070cb81c5f61508549d47da7f76b3a5e87f8b373e3b5d",
+     "arena_contract_sha256": "737a1e3016549af237edc65ecb8fc92fa1e685c69e1015ae3d0f9e60f751f42d",
+     "models": {
+      "V3": {
+       "policy": "runs/h3_policy_64x4/best.pt",
+       "value": "runs/h7r/R3-S400-ACTOR-1/c3/value/best.pt",
+       "identity": {
+        "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+        "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+        "value_checkpoint_sha256": "36b7586dfe13ec3db28ea89f8ac4b2df6bfad9aef3a795d7805e29443dc22caf",
+        "value_metadata_sha256": "a6acd6e4b0f4f483cef57c876aa21f2e1dbf760e1fa8c498b7d3ae5f251f483c"
+       }
+      },
+      "champion": {
+       "policy": "runs/h3_policy_64x4/best.pt",
+       "value": "runs/h7c/c5/value/best.pt",
+       "identity": {
+        "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+        "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+        "value_checkpoint_sha256": "4e28a62a4a31e462ea116a28d625a80bf2833fdcb30dccbd308b7271c2803024",
+        "value_metadata_sha256": "1fcb49ead057881e964c4fac81f99968ee86f7494701343c6083eb82516008f1"
+       }
+      }
+     }
+    },
+    {
+     "cycle": 3,
+     "suite": "O1-dev-f",
+     "factor": 8,
+     "arm": "O1-dev-f_V3_S400_vs_champion_S400",
+     "jsonl": "runs/h7r/R3-S400-ACTOR-1/c3/arena/O1-dev-f_V3_S400_vs_champion_S400.jsonl",
+     "arena_contract": "docs/h7r/contracts-v2/R3-S400-ACTOR-ARENA-3.json",
+     "judge_record": "docs/h7r/r3/R3-S400-ACTOR-1/c3/judge.json",
+     "tested_model_key": "V3",
+     "opponent_model_key": "champion",
+     "judge_record_sha256": "8627afb4275c97bbca9070cb81c5f61508549d47da7f76b3a5e87f8b373e3b5d",
+     "arena_contract_sha256": "737a1e3016549af237edc65ecb8fc92fa1e685c69e1015ae3d0f9e60f751f42d",
+     "models": {
+      "V3": {
+       "policy": "runs/h3_policy_64x4/best.pt",
+       "value": "runs/h7r/R3-S400-ACTOR-1/c3/value/best.pt",
+       "identity": {
+        "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+        "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+        "value_checkpoint_sha256": "36b7586dfe13ec3db28ea89f8ac4b2df6bfad9aef3a795d7805e29443dc22caf",
+        "value_metadata_sha256": "a6acd6e4b0f4f483cef57c876aa21f2e1dbf760e1fa8c498b7d3ae5f251f483c"
+       }
+      },
+      "champion": {
+       "policy": "runs/h3_policy_64x4/best.pt",
+       "value": "runs/h7c/c5/value/best.pt",
+       "identity": {
+        "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+        "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+        "value_checkpoint_sha256": "4e28a62a4a31e462ea116a28d625a80bf2833fdcb30dccbd308b7271c2803024",
+        "value_metadata_sha256": "1fcb49ead057881e964c4fac81f99968ee86f7494701343c6083eb82516008f1"
+       }
+      }
+     }
+    }
+   ],
+   "S50-A": [
+    {
+     "cycle": 1,
+     "suite": "O1-dev-e",
+     "factor": 1,
+     "arm": "O1-dev-e_V1_S50_vs_champion_S50",
+     "jsonl": "runs/h7r/R3-S400-ACTOR-1/c1/arena/O1-dev-e_V1_S50_vs_champion_S50.jsonl",
+     "arena_contract": "docs/h7r/contracts-v2/R3-S400-ACTOR-ARENA-1.json",
+     "judge_record": "docs/h7r/r3/R3-S400-ACTOR-1/c1/judge.json",
+     "tested_model_key": "V1",
+     "opponent_model_key": "champion",
+     "judge_record_sha256": "50f057029f4105e3cc80b28af1a0a54028f55516b8cb7b04b42258ad6977da76",
+     "arena_contract_sha256": "2626f28797a4651745ca99786d070a3cf55215b7ec7a726458ccff91e5105cb1",
+     "models": {
+      "V1": {
+       "policy": "runs/h3_policy_64x4/best.pt",
+       "value": "runs/h7r/R3-S400-ACTOR-1/c1/value/best.pt",
+       "identity": {
+        "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+        "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+        "value_checkpoint_sha256": "5fbfbf38238d7abc9eaa6331066921eef86cf1607292b1de5f9e7e196162bf63",
+        "value_metadata_sha256": "39dca73c788a81a05976f037d98ec03b93fd0411fb42ea32197b832485735c76"
+       }
+      },
+      "champion": {
+       "policy": "runs/h3_policy_64x4/best.pt",
+       "value": "runs/h7c/c5/value/best.pt",
+       "identity": {
+        "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+        "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+        "value_checkpoint_sha256": "4e28a62a4a31e462ea116a28d625a80bf2833fdcb30dccbd308b7271c2803024",
+        "value_metadata_sha256": "1fcb49ead057881e964c4fac81f99968ee86f7494701343c6083eb82516008f1"
+       }
+      }
+     }
+    },
+    {
+     "cycle": 1,
+     "suite": "O1-dev-f",
+     "factor": 1,
+     "arm": "O1-dev-f_V1_S50_vs_champion_S50",
+     "jsonl": "runs/h7r/R3-S400-ACTOR-1/c1/arena/O1-dev-f_V1_S50_vs_champion_S50.jsonl",
+     "arena_contract": "docs/h7r/contracts-v2/R3-S400-ACTOR-ARENA-1.json",
+     "judge_record": "docs/h7r/r3/R3-S400-ACTOR-1/c1/judge.json",
+     "tested_model_key": "V1",
+     "opponent_model_key": "champion",
+     "judge_record_sha256": "50f057029f4105e3cc80b28af1a0a54028f55516b8cb7b04b42258ad6977da76",
+     "arena_contract_sha256": "2626f28797a4651745ca99786d070a3cf55215b7ec7a726458ccff91e5105cb1",
+     "models": {
+      "V1": {
+       "policy": "runs/h3_policy_64x4/best.pt",
+       "value": "runs/h7r/R3-S400-ACTOR-1/c1/value/best.pt",
+       "identity": {
+        "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+        "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+        "value_checkpoint_sha256": "5fbfbf38238d7abc9eaa6331066921eef86cf1607292b1de5f9e7e196162bf63",
+        "value_metadata_sha256": "39dca73c788a81a05976f037d98ec03b93fd0411fb42ea32197b832485735c76"
+       }
+      },
+      "champion": {
+       "policy": "runs/h3_policy_64x4/best.pt",
+       "value": "runs/h7c/c5/value/best.pt",
+       "identity": {
+        "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+        "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+        "value_checkpoint_sha256": "4e28a62a4a31e462ea116a28d625a80bf2833fdcb30dccbd308b7271c2803024",
+        "value_metadata_sha256": "1fcb49ead057881e964c4fac81f99968ee86f7494701343c6083eb82516008f1"
+       }
+      }
+     }
+    },
+    {
+     "cycle": 2,
+     "suite": "O1-dev-e",
+     "factor": 1,
+     "arm": "O1-dev-e_V2_S50_vs_champion_S50",
+     "jsonl": "runs/h7r/R3-S400-ACTOR-1/c2/arena/O1-dev-e_V2_S50_vs_champion_S50.jsonl",
+     "arena_contract": "docs/h7r/contracts-v2/R3-S400-ACTOR-ARENA-2.json",
+     "judge_record": "docs/h7r/r3/R3-S400-ACTOR-1/c2/judge.json",
+     "tested_model_key": "V2",
+     "opponent_model_key": "champion",
+     "judge_record_sha256": "c7118f6573e940bbe4dd3c0d42079bfcb06e3ceaec6b066367f74aa2c90ab37d",
+     "arena_contract_sha256": "2e95ba6d1cb41fb4e18ab5b602137975ba0ffefc4fd798ddcd74520862a4de25",
+     "models": {
+      "V2": {
+       "policy": "runs/h3_policy_64x4/best.pt",
+       "value": "runs/h7r/R3-S400-ACTOR-1/c2/value/best.pt",
+       "identity": {
+        "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+        "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+        "value_checkpoint_sha256": "61c0812898cbd8c6d47e5d3f62f9d50ff6198b77866c4cb170465dbfb3c75e26",
+        "value_metadata_sha256": "8eccde9986ed141465efa9a787ae44c1d32dd4d3699bd169825ec637245f0597"
+       }
+      },
+      "champion": {
+       "policy": "runs/h3_policy_64x4/best.pt",
+       "value": "runs/h7c/c5/value/best.pt",
+       "identity": {
+        "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+        "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+        "value_checkpoint_sha256": "4e28a62a4a31e462ea116a28d625a80bf2833fdcb30dccbd308b7271c2803024",
+        "value_metadata_sha256": "1fcb49ead057881e964c4fac81f99968ee86f7494701343c6083eb82516008f1"
+       }
+      }
+     }
+    },
+    {
+     "cycle": 2,
+     "suite": "O1-dev-f",
+     "factor": 1,
+     "arm": "O1-dev-f_V2_S50_vs_champion_S50",
+     "jsonl": "runs/h7r/R3-S400-ACTOR-1/c2/arena/O1-dev-f_V2_S50_vs_champion_S50.jsonl",
+     "arena_contract": "docs/h7r/contracts-v2/R3-S400-ACTOR-ARENA-2.json",
+     "judge_record": "docs/h7r/r3/R3-S400-ACTOR-1/c2/judge.json",
+     "tested_model_key": "V2",
+     "opponent_model_key": "champion",
+     "judge_record_sha256": "c7118f6573e940bbe4dd3c0d42079bfcb06e3ceaec6b066367f74aa2c90ab37d",
+     "arena_contract_sha256": "2e95ba6d1cb41fb4e18ab5b602137975ba0ffefc4fd798ddcd74520862a4de25",
+     "models": {
+      "V2": {
+       "policy": "runs/h3_policy_64x4/best.pt",
+       "value": "runs/h7r/R3-S400-ACTOR-1/c2/value/best.pt",
+       "identity": {
+        "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+        "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+        "value_checkpoint_sha256": "61c0812898cbd8c6d47e5d3f62f9d50ff6198b77866c4cb170465dbfb3c75e26",
+        "value_metadata_sha256": "8eccde9986ed141465efa9a787ae44c1d32dd4d3699bd169825ec637245f0597"
+       }
+      },
+      "champion": {
+       "policy": "runs/h3_policy_64x4/best.pt",
+       "value": "runs/h7c/c5/value/best.pt",
+       "identity": {
+        "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+        "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+        "value_checkpoint_sha256": "4e28a62a4a31e462ea116a28d625a80bf2833fdcb30dccbd308b7271c2803024",
+        "value_metadata_sha256": "1fcb49ead057881e964c4fac81f99968ee86f7494701343c6083eb82516008f1"
+       }
+      }
+     }
+    },
+    {
+     "cycle": 3,
+     "suite": "O1-dev-e",
+     "factor": 1,
+     "arm": "O1-dev-e_V3_S50_vs_champion_S50",
+     "jsonl": "runs/h7r/R3-S400-ACTOR-1/c3/arena/O1-dev-e_V3_S50_vs_champion_S50.jsonl",
+     "arena_contract": "docs/h7r/contracts-v2/R3-S400-ACTOR-ARENA-3.json",
+     "judge_record": "docs/h7r/r3/R3-S400-ACTOR-1/c3/judge.json",
+     "tested_model_key": "V3",
+     "opponent_model_key": "champion",
+     "judge_record_sha256": "8627afb4275c97bbca9070cb81c5f61508549d47da7f76b3a5e87f8b373e3b5d",
+     "arena_contract_sha256": "737a1e3016549af237edc65ecb8fc92fa1e685c69e1015ae3d0f9e60f751f42d",
+     "models": {
+      "V3": {
+       "policy": "runs/h3_policy_64x4/best.pt",
+       "value": "runs/h7r/R3-S400-ACTOR-1/c3/value/best.pt",
+       "identity": {
+        "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+        "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+        "value_checkpoint_sha256": "36b7586dfe13ec3db28ea89f8ac4b2df6bfad9aef3a795d7805e29443dc22caf",
+        "value_metadata_sha256": "a6acd6e4b0f4f483cef57c876aa21f2e1dbf760e1fa8c498b7d3ae5f251f483c"
+       }
+      },
+      "champion": {
+       "policy": "runs/h3_policy_64x4/best.pt",
+       "value": "runs/h7c/c5/value/best.pt",
+       "identity": {
+        "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+        "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+        "value_checkpoint_sha256": "4e28a62a4a31e462ea116a28d625a80bf2833fdcb30dccbd308b7271c2803024",
+        "value_metadata_sha256": "1fcb49ead057881e964c4fac81f99968ee86f7494701343c6083eb82516008f1"
+       }
+      }
+     }
+    },
+    {
+     "cycle": 3,
+     "suite": "O1-dev-f",
+     "factor": 1,
+     "arm": "O1-dev-f_V3_S50_vs_champion_S50",
+     "jsonl": "runs/h7r/R3-S400-ACTOR-1/c3/arena/O1-dev-f_V3_S50_vs_champion_S50.jsonl",
+     "arena_contract": "docs/h7r/contracts-v2/R3-S400-ACTOR-ARENA-3.json",
+     "judge_record": "docs/h7r/r3/R3-S400-ACTOR-1/c3/judge.json",
+     "tested_model_key": "V3",
+     "opponent_model_key": "champion",
+     "judge_record_sha256": "8627afb4275c97bbca9070cb81c5f61508549d47da7f76b3a5e87f8b373e3b5d",
+     "arena_contract_sha256": "737a1e3016549af237edc65ecb8fc92fa1e685c69e1015ae3d0f9e60f751f42d",
+     "models": {
+      "V3": {
+       "policy": "runs/h3_policy_64x4/best.pt",
+       "value": "runs/h7r/R3-S400-ACTOR-1/c3/value/best.pt",
+       "identity": {
+        "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+        "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+        "value_checkpoint_sha256": "36b7586dfe13ec3db28ea89f8ac4b2df6bfad9aef3a795d7805e29443dc22caf",
+        "value_metadata_sha256": "a6acd6e4b0f4f483cef57c876aa21f2e1dbf760e1fa8c498b7d3ae5f251f483c"
+       }
+      },
+      "champion": {
+       "policy": "runs/h3_policy_64x4/best.pt",
+       "value": "runs/h7c/c5/value/best.pt",
+       "identity": {
+        "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+        "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+        "value_checkpoint_sha256": "4e28a62a4a31e462ea116a28d625a80bf2833fdcb30dccbd308b7271c2803024",
+        "value_metadata_sha256": "1fcb49ead057881e964c4fac81f99968ee86f7494701343c6083eb82516008f1"
+       }
+      }
+     }
+    }
+   ]
+  },
+  "descriptive": {
+   "S400-B": {
+    "jsonl": "runs/h7r/TB-V3-BUDGET-2/confirm.jsonl",
+    "confirm_record": "docs/h7r/budget/TB-V3-BUDGET-2/confirm.json",
+    "contract": "docs/h7r/budget/TB-V3-BUDGET-2/budget2-contract.json",
+    "suite": "O1-confirm-b2",
+    "tested_factor": 8,
+    "opponent_factor": 1,
+    "confirm_record_sha256": "c8dd8b5af4da356f5c8f50ffdce61b36c27db946b22ed0eee0c0ab9e809dd475",
+    "contract_sha256": "b4ef35081bdd00b56952e96d54b08a187e3c10cac06b76ff1ee27c6743b51bd5",
+    "jsonl_expected_sha256": "1e99ccbe781c8542a05d77e9a76f7798456c94b67ddb508415b774be8d4464dc",
+    "models": {
+     "canonical": {
+      "policy": "runs/h3_policy_64x4/best.pt",
+      "value": "runs/h6_value_head_v3/best.pt",
+      "identity": {
+       "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+       "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+       "value_checkpoint_sha256": "a0fcccc401a833a08994e21cd7e963d5e7adc7a7cff715de14259bbed733ceca",
+       "value_metadata_sha256": "51fd3fa4623314d415e1c75140c048a88daf9526098bd38ef771e11929d306ea"
+      }
+     }
+    }
+   },
+   "S50-B": {
+    "jsonl": "runs/h7r/TB-V3-BUDGET-2/confirm.jsonl",
+    "confirm_record": "docs/h7r/budget/TB-V3-BUDGET-2/confirm.json",
+    "contract": "docs/h7r/budget/TB-V3-BUDGET-2/budget2-contract.json",
+    "suite": "O1-confirm-b2",
+    "tested_factor": 8,
+    "opponent_factor": 1,
+    "confirm_record_sha256": "c8dd8b5af4da356f5c8f50ffdce61b36c27db946b22ed0eee0c0ab9e809dd475",
+    "contract_sha256": "b4ef35081bdd00b56952e96d54b08a187e3c10cac06b76ff1ee27c6743b51bd5",
+    "jsonl_expected_sha256": "1e99ccbe781c8542a05d77e9a76f7798456c94b67ddb508415b774be8d4464dc",
+    "models": {
+     "canonical": {
+      "policy": "runs/h3_policy_64x4/best.pt",
+      "value": "runs/h6_value_head_v3/best.pt",
+      "identity": {
+       "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+       "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+       "value_checkpoint_sha256": "a0fcccc401a833a08994e21cd7e963d5e7adc7a7cff715de14259bbed733ceca",
+       "value_metadata_sha256": "51fd3fa4623314d415e1c75140c048a88daf9526098bd38ef771e11929d306ea"
+      }
+     }
+    }
+   },
+   "WEB": {
+    "path": "docs/h7/h7_e4_web_corpus.json",
+    "sha256": "5ea219a8c573242b9f36b23c71fbc686fe0d1df0bd0ccc676e8c9af8f3cf3673",
+    "mode": "re_search_observation",
+    "note": "descriptive only (no game seed / engine identity in web corpus)"
+   }
+  }
+ },
+ "sampling": {
+  "unit": "opening_id",
+  "max_per_opening_id": 1,
+  "exclude_draws": true,
+  "color_balance_target": "50:50",
+  "primary_target": 300,
+  "primary_reduced": 150,
+  "pilot_games_per_bundle": 20,
+  "reduce_if_cpu_seconds_gt": 172800,
+  "reduce_if_gpu_seconds_gt": 28800,
+  "sample_seed": 20261261,
+  "seed_policy": "h7r-v9-stage1-seeds"
+ },
+ "replay": {
+  "device": "cuda",
+  "runtime": "fast5",
+  "factory": "h7c_budget.make_budget_agent",
+  "seed_derivation": "derive_seed(game_seed, 'tested' | 'opponent')",
+  "mode": "full_from_opening_to_restore_e4v2_cooldown",
+  "min_reproduction_rate": 0.95,
+  "stop_status": "STOP_NOT_REPRODUCED"
+ },
+ "truth": {
+  "tail_solver": "scripts/h7_e4_truth.py::solve (depth 0..2)",
+  "default_budget": {
+   "node_limit": 100000,
+   "call_limit": 1000000,
+   "node_budget": 10000000
+  },
+  "alt_stage1_solver": "scripts/h7_web_loss_review.py::depth1_status (depth 0..1)",
+  "alt_budget": {
+   "node_limit": 100000,
+   "call_limit": 100000,
+   "node_budget": 2000000
+  },
+  "alt_stage2_solver": "scripts/h7_e4_truth.py::solve (depth 0..2 on stage-1 SAFE moves)",
+  "unknown_policy": "UNKNOWN goes to A_unknown (never A); empty A + non-empty A_unknown -> U",
+  "backtrack_from_H": false
+ },
+ "categories": {
+  "multi_label": true,
+  "denominator": "CRITICAL_MISTAKE only (H, Q, U excluded and reported separately)",
+  "list": [
+   "T-route",
+   "C1",
+   "C2",
+   "C3",
+   "C4",
+   "C4-stage",
+   "C4-root",
+   "C4-vct2",
+   "C5",
+   "C6",
+   "P"
+  ],
+  "c1_root_set": "actual root children (v8_root_visits keys, including planner injections)",
+  "c4_layers": [
+   "C4-stage",
+   "C4-root",
+   "C4-vct2"
+  ],
+  "concept_tags": "descriptive appendix from src/analysis/v9_concepts.py (never used in gating)"
+ },
+ "stage2_gate": {
+  "primary_bundle": "S400-A",
+  "auxiliary_bundle": "S50-A",
+  "min_s400_critical_mistakes": 50,
+  "rate_min": 0.2,
+  "ci95_low_min": 0.1,
+  "c3_opens_stage2": false,
+  "candidate_map": [
+   {
+    "category": "C1",
+    "candidate": "A",
+    "description": "forced inclusion candidate set"
+   },
+   {
+    "category": "C4-stage",
+    "candidate": "B1-stage",
+    "description": "chosen move UNKNOWN handling (stage VCT1 layer)"
+   },
+   {
+    "category": "C4-root",
+    "candidate": "B1-root",
+    "description": "chosen move UNKNOWN handling (root VCT1 layer)"
+   },
+   {
+    "category": "C4-vct2",
+    "candidate": "B1-vct2",
+    "description": "chosen move UNKNOWN handling (root VCT2 layer)"
+   },
+   {
+    "category": "C2",
+    "candidate": "C",
+    "description": "leaf VCF + forbidden trap terminal"
+   },
+   {
+    "category": "C5",
+    "candidate": "C",
+    "description": "leaf VCF + forbidden trap terminal"
+   },
+   {
+    "category": "C6",
+    "candidate": "D",
+    "description": "dependency / relevance zone pruning"
+   },
+   {
+    "category": "P",
+    "candidate": "E",
+    "description": "both-color planner (A10)"
+   }
+  ],
+  "tie_break": [
+   "highest ci95_low",
+   "highest point estimate",
+   "V9-ENTRY-2 §2.2 table order"
+  ]
+ },
+ "bootstrap": {
+  "samples": 20000,
+  "seed": 20261262,
+  "method": "percentile",
+  "unit": "opening_id"
+ },
+ "seeds": {
+  "policy": "h7r-v9-stage1-seeds",
+  "sample": 20261261,
+  "bootstrap": 20261262
+ },
+ "stages": [
+  "prepare",
+  "replay",
+  "observe-S400",
+  "observe-S50",
+  "report"
+ ],
+ "output": {
+  "prepare": "docs/h7r/v9/V9-OBSERVE-1/prepare.json",
+  "replay": "docs/h7r/v9/V9-OBSERVE-1/replay.json",
+  "observe-S400": "docs/h7r/v9/V9-OBSERVE-1/observe-S400.json",
+  "observe-S50": "docs/h7r/v9/V9-OBSERVE-1/observe-S50.json",
+  "report": "docs/h7r/v9/V9-OBSERVE-1/report.json",
+  "runs_dir": "runs/h7r/V9-OBSERVE-1"
+ },
+ "sources": {
+  "scripts/v9_observe.py": "ab9b278273fa3a9a64163d32a6d2cbccddd30fc9e9a1a39274a40faff70ceb25",
+  "src/analysis/v9_concepts.py": "c158d3c2370e53ba26067d27ab7b02a02e2a27f64e81c0c1aef4755d8879426f",
+  "src/hybrid/h7r_v9_stage1_seeds.py": "97c8ed169114615bb2cb799fd362cb0cb34c8977a9954e75384cba8d21710a27",
+  "scripts/h7_e4_truth.py": "100aee982fcfd9cef2dce87ca98cabcd7dfab20422b95ca25282ff4b008a198a",
+  "scripts/h7_web_loss_review.py": "018c3233c1913a8e49f8de164f27a8fc200ee4eb3fe8024550ea5e550e7faa7c",
+  "scripts/h7c_budget.py": "4a9adbd26379a19a097fa8c9648834ad87a9f4cec38af79d22e655fbb5f36117",
+  "scripts/h7c_arena.py": "f34f2207820e1e6b10f466f60157326053517dc3438e07b7ce2b8bf7914785de",
+  "scripts/h7r_p1.py": "4796f49f7d12a402a447554abe5b5f5fbfb568569a56892a78ea71debfcd4f12",
+  "src/analysis/mcts_v8.py": "9e5fa7e1f531fec48d77d6a9a762e225a811382da8f2697a1eb62b1557df1874",
+  "src/analysis/threats.py": "0bc036488a475bcbc9207dc438fc126e03920120f5d4abf8becd2e54c6377ef2",
+  "src/analysis/tb_v3.py": "b275f762a659f4ccf86454b6284d193654eb29a57c2d083d260108c84324dd3c",
+  "src/analysis/tb_v3_fast5.py": "42a378ef3b182e6c932223606a394b0b6e653c6280d2dbbd1c33bf173bddd08e",
+  "src/analysis/tb_v3_net.py": "f973597c1f4858a4f161702369dc3788cdf9a4cd4f0d84de4779354c64a5f52b",
+  "src/search/threat_planning.py": "25678c557f8357a5f593739d2cfc8c801897f0e87496590c1492bb78035c6113"
+ },
+ "scope": "observation only; no frozen engine, runtime, model, canonical, or web changes"
+}

@@ -1,0 +1,472 @@
+{
+ "format": "v9-tactics-concepts-v1",
+ "version": "1.0",
+ "status": "fixed",
+ "approved_date": "2026-12-05",
+ "source_plan": "docs/h7r/v9/V9-TACTICS-1-draft.md",
+ "research_report": "docs/h7r/research/RENJU-TACTICS-1.md",
+ "ruleset": "RIF Renju (15x15, recursive double-three per RIF 9.2/9.3)",
+ "truth_budget": {
+  "source": "scripts/h7_e4_truth.py::DEFAULT_BUDGET",
+  "node_limit": 100000,
+  "call_limit": 1000000,
+  "node_budget": 10000000,
+  "unresolved_policy": "UNRESOLVED is never treated as SAFE"
+ },
+ "concepts": [
+  {
+   "id": "SH-5",
+   "category": "shape",
+   "names": {
+    "ko": "오목",
+    "ja": "五連",
+    "zh": "连五",
+    "en": "five"
+   },
+   "definition": "정확히 5연 완성(흑 6연 이상은 장목 금수, 백 5연 이상 승리)",
+   "frozen_evaluator": [
+    "src/renju/rules.py",
+    "src/search/mcts.py::_wins_for_player"
+   ],
+   "verification_level": "[원문]",
+   "evidence": "primary",
+   "detector_status": "implemented"
+  },
+  {
+   "id": "SH-OF",
+   "category": "shape",
+   "names": {
+    "ko": "열린 4",
+    "ja": "達四(棒四)",
+    "zh": "活四",
+    "en": "straight four"
+   },
+   "definition": "한 수 착수 후 동일 축에 서로 다른 합법 5목 완성점이 2개 이상 존재",
+   "frozen_evaluator": [
+    "src/renju/rules.py",
+    "src/search/threat_patterns.py::fours_at"
+   ],
+   "verification_level": "[원문]",
+   "evidence": "primary",
+   "detector_status": "implemented"
+  },
+  {
+   "id": "SH-F",
+   "category": "shape",
+   "names": {
+    "ko": "4",
+    "ja": "四",
+    "zh": "冲四",
+    "en": "four"
+   },
+   "definition": "한 수 착수 후 합법 5목 완성점이 정확히 1개인 4연/띈4 형성",
+   "frozen_evaluator": [
+    "src/search/threat_patterns.py::fours_at",
+    "src/analysis/threats.py"
+   ],
+   "verification_level": "[원문]",
+   "evidence": "primary",
+   "detector_status": "implemented"
+  },
+  {
+   "id": "SH-O3",
+   "category": "shape",
+   "names": {
+    "ko": "열린 3·띈 3",
+    "ja": "三·飛び三",
+    "zh": "活三·跳三",
+    "en": "open three / split three"
+   },
+   "definition": "한 수를 더해 합법적인 열린 4(達四)가 될 수 있는 3연·띈3(흑은 RIF 9.3 재귀 합법성 충족)",
+   "frozen_evaluator": [
+    "src/renju/rules.py::_open_three",
+    "src/search/threat_patterns.py::threes_at"
+   ],
+   "verification_level": "[원문]",
+   "evidence": "primary",
+   "detector_status": "implemented"
+  },
+  {
+   "id": "SH-P3",
+   "category": "shape",
+   "names": {
+    "ko": "가짜 3(거짓 금수)",
+    "ja": "",
+    "zh": "",
+    "en": "pseudothree"
+   },
+   "definition": "열린 3처럼 보이나 열린 4 연장점이 흑 금수점이거나 장목이 되어 합법 열린 4가 되지 않는 3",
+   "frozen_evaluator": [
+    "src/renju/rules.py::forbidden_reason",
+    "src/search/threat_patterns.py::threes_at"
+   ],
+   "verification_level": "[원문] (RIF 9.3, 나무위키) / [요약] (Nosovsky)",
+   "evidence": "primary",
+   "detector_status": "implemented"
+  },
+  {
+   "id": "SH-C3",
+   "category": "shape",
+   "names": {
+    "ko": "닫힌 3",
+    "ja": "眠三(剣先)",
+    "zh": "眠三",
+    "en": "closed three"
+   },
+   "definition": "한 수 착수 후 열린 3이나 4는 아니지만 동일 축에 다음 한 수로 합법 4(SH-F)를 만들 수 있는 3",
+   "frozen_evaluator": [
+    "src/search/threat_patterns.py::fours_at",
+    "src/search/threat_patterns.py::threes_at"
+   ],
+   "verification_level": "[원문] (日本連珠社)",
+   "evidence": "primary",
+   "detector_status": "implemented"
+  },
+  {
+   "id": "SH-43",
+   "category": "shape",
+   "names": {
+    "ko": "4-3",
+    "ja": "四三",
+    "zh": "四三胜",
+    "en": "four-three"
+   },
+   "definition": "합법 한 수로 독립된 4와 열린 3을 동시에 형성(상대 4 차단 후에도 열린 3 유지)",
+   "frozen_evaluator": [
+    "src/search/threat_patterns.py::compound_at"
+   ],
+   "verification_level": "[원문]",
+   "evidence": "primary",
+   "detector_status": "implemented"
+  },
+  {
+   "id": "SH-FB",
+   "category": "shape",
+   "names": {
+    "ko": "4-4 / 3-3 / 장목 금수",
+    "ja": "四々 / 三々 / 長連",
+    "zh": "双四 / 双三 / 长连",
+    "en": "double four / double three / overline"
+   },
+   "definition": "RIF 9.2·9.3 기준 흑의 금수 교차점(장목, 4-4, 재귀 예외 제외 3-3)",
+   "frozen_evaluator": [
+    "src/renju/rules.py::forbidden_reason"
+   ],
+   "verification_level": "[원문]",
+   "evidence": "primary",
+   "detector_status": "implemented"
+  },
+  {
+   "id": "AT-VCF",
+   "category": "attack",
+   "names": {
+    "ko": "VCF",
+    "ja": "四追い",
+    "zh": "连续冲四",
+    "en": "victory by continuous fours"
+   },
+   "definition": "4만 연속해 5에 이르는 강제 승리 수순(길이 및 증거 수순 기록, 예산 소진 시 UNRESOLVED)",
+   "frozen_evaluator": [
+    "src/analysis/threats.py::ThreatSolver",
+    "src/analysis/mcts_v8.py::_BudgetedSolver",
+    "src/analysis/tactical_labels.py::vcf_first_moves"
+   ],
+   "verification_level": "[원문]",
+   "evidence": "primary",
+   "detector_status": "implemented"
+  },
+  {
+   "id": "AT-VCT1",
+   "category": "attack",
+   "names": {
+    "ko": "조용한 위협 (깊이 1 VCT)",
+    "ja": "含み手(フクミ手)",
+    "zh": "做杀",
+    "en": "depth-1 VCT quiet threat"
+   },
+   "definition": "4가 아닌 합법 수 하나 뒤 상대 모든 합법 응수에 내 VCF 승리가 존재(threats.py 깊이 1 UNSAFE 증거)",
+   "frozen_evaluator": [
+    "src/analysis/mcts_v8.py::_BudgetedSolver",
+    "src/analysis/tactical_labels.py::proves_threat"
+   ],
+   "verification_level": "[원문] (엔진·日本連珠社·百度百科)",
+   "evidence": "primary",
+   "detector_status": "implemented"
+  },
+  {
+   "id": "AT-MISE",
+   "category": "attack",
+   "names": {
+    "ko": "보여주기 수 (4-3 예고)",
+    "ja": "見せ手(ミセ手)",
+    "zh": "做四三",
+    "en": "mise-te (4-3 setup)"
+   },
+   "definition": "4가 아닌 수로 다음 수 합법 4-3(백은 4-4/3-3 포함) 초점을 새로 만들어 상대가 막지 않으면 승리하는 수",
+   "frozen_evaluator": [
+    "src/search/threat_patterns.py::compound_moves",
+    "src/search/threat_planning.py::future_setups"
+   ],
+   "verification_level": "[원문] (日本連珠社)",
+   "evidence": "primary",
+   "detector_status": "implemented"
+  },
+  {
+   "id": "AT-VCT2",
+   "category": "attack",
+   "names": {
+    "ko": "연쇄 위협 (깊이 2 VCT)",
+    "ja": "連鎖含み手",
+    "zh": "深度2连续威胁",
+    "en": "depth-2 VCT"
+   },
+   "definition": "깊이 0(VCF)·깊이 1(VCT1)으로는 이기지 않으나 깊이 2 VCT로 승리가 증명되는 수 또는 국면",
+   "frozen_evaluator": [
+    "src/analysis/mcts_v8.py::_BudgetedSolver"
+   ],
+   "verification_level": "[원문]",
+   "evidence": "primary",
+   "detector_status": "implemented"
+  },
+  {
+   "id": "AT-NOBI",
+   "category": "attack",
+   "names": {
+    "ko": "불필요한 4 (승리 소멸)",
+    "ja": "四ノビ",
+    "zh": "盲目冲四",
+    "en": "win-erasing four"
+   },
+   "definition": "착수 전에는 깊이 <= 1 승리 증명이 있었으나, 해당 4(SH-F) 착수와 상대 유일 차단 뒤 승리가 사라지는 수",
+   "frozen_evaluator": [
+    "src/analysis/mcts_v8.py::_BudgetedSolver",
+    "src/search/threat_patterns.py::fours_at"
+   ],
+   "verification_level": "[요약] (坂田 격언, 책 미열람)",
+   "evidence": "summary_only",
+   "detector_status": "implemented"
+  },
+  {
+   "id": "FT-1",
+   "category": "forbidden_tactic",
+   "names": {
+    "ko": "금수 함정 (기본·必落点)",
+    "ja": "禁手ハメ手",
+    "zh": "抓禁手(必落点)",
+    "en": "basic forbidden trap"
+   },
+   "definition": "백의 직접 선수(4·활삼)에 대한 흑의 필수 방어점(必落点)이 흑 금수점(3-3·4-4·6목 장목)",
+   "frozen_evaluator": [
+    "src/renju/rules.py::forbidden_reason",
+    "src/search/threat_planning.py::white_defense_profile",
+    "src/analysis/tactical_labels.py::label_position"
+   ],
+   "verification_level": "[원문] (엔진·百度百科 抓禁手) / [영상 관찰] (5CrCM_Gw960, YKHEwhFotMU)",
+   "evidence": "primary",
+   "detector_status": "implemented"
+  },
+  {
+   "id": "FT-2",
+   "category": "forbidden_tactic",
+   "names": {
+    "ko": "이중 금수 봉쇄",
+    "ja": "二重禁手追い",
+    "zh": "一子双禁",
+    "en": "double forbidden trap"
+   },
+   "definition": "백의 한 수로 흑의 필수 방어점 2개 이상이 모두 흑 금수점이 되는 수",
+   "frozen_evaluator": [
+    "src/renju/rules.py::forbidden_reason",
+    "src/search/threat_planning.py::white_defense_profile",
+    "src/search/threat_patterns.py::fours_at",
+    "src/search/threat_patterns.py::threes_at"
+   ],
+   "verification_level": "[요약] (용어 원문) / [영상 관찰] (YKHEwhFotMU 3·4국)",
+   "evidence": "summary_only",
+   "detector_status": "implemented"
+  },
+  {
+   "id": "FT-3",
+   "category": "forbidden_tactic",
+   "names": {
+    "ko": "일살일금 (공격+금수 결합)",
+    "ja": "一殺一禁",
+    "zh": "一杀一禁",
+    "en": "kill-and-forbidden fork"
+   },
+   "definition": "백의 한 수로 일반 승리 위협과 금수 함정 위협을 동시에 형성해 한쪽을 막으면 다른 쪽에서 금수 또는 승리가 강제되는 수",
+   "frozen_evaluator": [
+    "src/renju/rules.py::forbidden_reason",
+    "src/search/threat_patterns.py::fours_at",
+    "src/search/threat_patterns.py::threes_at"
+   ],
+   "verification_level": "[요약]",
+   "evidence": "summary_only",
+   "detector_status": "implemented"
+  },
+  {
+   "id": "FT-DEF",
+   "category": "forbidden_tactic",
+   "names": {
+    "ko": "금수 무력화",
+    "ja": "禁手化防御",
+    "zh": "造禁防守",
+    "en": "forbidden defuse"
+   },
+   "definition": "백의 한 수로 흑의 기존 열린 3 연장점 또는 4-3 초점을 직접 메우지 않고 흑 금수점(4-4·3-3·장목)으로 변환해 무력화",
+   "frozen_evaluator": [
+    "src/renju/rules.py::forbidden_reason",
+    "src/search/threat_patterns.py::threes_at",
+    "src/search/threat_patterns.py::compound_moves"
+   ],
+   "verification_level": "[요약] (東海連珠会) / [영상 관찰] (YKHEwhFotMU 1·2국)",
+   "evidence": "summary_only",
+   "detector_status": "implemented"
+  },
+  {
+   "id": "DF-END",
+   "category": "defence",
+   "names": {
+    "ko": "끝 막기",
+    "ja": "端止め",
+    "zh": "端堵",
+    "en": "endpoint block"
+   },
+   "definition": "상대의 4 또는 열린 3의 바깥쪽 끝 인접 빈칸을 막는 합법 응수",
+   "frozen_evaluator": [
+    "src/search/threat_patterns.py::fours_at",
+    "src/search/threat_patterns.py::threes_at"
+   ],
+   "verification_level": "[요약]",
+   "evidence": "summary_only",
+   "detector_status": "implemented"
+  },
+  {
+   "id": "DF-GAP",
+   "category": "defence",
+   "names": {
+    "ko": "가운데 막기",
+    "ja": "中止め",
+    "zh": "中堵",
+    "en": "internal gap block"
+   },
+   "definition": "상대의 띈 4 또는 띈 3 내부의 빈칸을 막는 합법 응수",
+   "frozen_evaluator": [
+    "src/search/threat_patterns.py::fours_at",
+    "src/search/threat_patterns.py::threes_at"
+   ],
+   "verification_level": "[요약]",
+   "evidence": "summary_only",
+   "detector_status": "implemented"
+  },
+  {
+   "id": "DF-FAR",
+   "category": "defence",
+   "names": {
+    "ko": "한 칸 띄워 막기",
+    "ja": "夏止め",
+    "zh": "变相阻止",
+    "en": "distant stop (natsudome)"
+   },
+   "definition": "상대의 연속 열린 3 양 끝에서 한 칸 띄운 동일 축 교차점에 두어 바깥 열린 4 연장을 막는 합법 응수",
+   "frozen_evaluator": [
+    "src/search/threat_patterns.py::threes_at"
+   ],
+   "verification_level": "[원문] (日本連珠社)",
+   "evidence": "primary",
+   "detector_status": "implemented"
+  },
+  {
+   "id": "DF-CF",
+   "category": "defence",
+   "names": {
+    "ko": "반격 4",
+    "ja": "逆四",
+    "zh": "以攻代守(反冲四)",
+    "en": "counter-four"
+   },
+   "definition": "상대에게 3/VCF/VCT 위협이 있는 국면에서 합법 4(SH-F)를 쳐 선수를 되찾는 응수",
+   "frozen_evaluator": [
+    "src/search/threat_patterns.py::fours_at"
+   ],
+   "verification_level": "[요약]",
+   "evidence": "summary_only",
+   "detector_status": "implemented"
+  },
+  {
+   "id": "DF-CVCF",
+   "category": "defence",
+   "names": {
+    "ko": "반격 VCF",
+    "ja": "逆四追い",
+    "zh": "反杀VCF",
+    "en": "counter-VCF"
+   },
+   "definition": "상대 위협이 있는 국면에서 내 VCF 강제 승리로 먼저 이기는 합법 응수",
+   "frozen_evaluator": [
+    "src/analysis/mcts_v8.py::_BudgetedSolver",
+    "src/analysis/tactical_labels.py::vcf_first_moves"
+   ],
+   "verification_level": "[원문] (Rapfi movepick)",
+   "evidence": "primary",
+   "detector_status": "implemented"
+  },
+  {
+   "id": "DF-FD",
+   "category": "defence",
+   "names": {
+    "ko": "금수 무력화 방어",
+    "ja": "禁手化防御",
+    "zh": "造禁防守",
+    "en": "forbidden-defuse defence"
+   },
+   "definition": "상대(흑)의 열린 3·4-3 위협이 있는 국면에서 백이 FT-DEF 수로 위협을 무력화하는 응수",
+   "frozen_evaluator": [
+    "src/renju/rules.py::forbidden_reason",
+    "src/search/threat_patterns.py::threes_at",
+    "src/search/threat_patterns.py::compound_moves"
+   ],
+   "verification_level": "[요약] (東海連珠会) / [영상 관찰] (YKHEwhFotMU 1·2국)",
+   "evidence": "summary_only",
+   "detector_status": "implemented"
+  }
+ ],
+ "name_only": [
+  {
+   "id": "NAME-GIYEOK",
+   "names": {
+    "ko": "기역자(ㄱ)"
+   },
+   "note": "영상 관찰 명칭(Yqs2AjPtqwg, 5CrCM_Gw960). 기계 판정 탐지기 없음.",
+   "evidence": "summary_only",
+   "detector_status": "name_only"
+  },
+  {
+   "id": "NAME-NIEUN",
+   "names": {
+    "ko": "니은자(ㄴ)"
+   },
+   "note": "영상 관찰 명칭(Yqs2AjPtqwg). 기계 판정 탐지기 없음.",
+   "evidence": "summary_only",
+   "detector_status": "name_only"
+  },
+  {
+   "id": "NAME-L",
+   "names": {
+    "ko": "L자"
+   },
+   "note": "영상 관찰 명칭(Yqs2AjPtqwg, 5CrCM_Gw960). 기계 판정 탐지기 없음.",
+   "evidence": "summary_only",
+   "detector_status": "name_only"
+  },
+  {
+   "id": "NAME-SATGAT",
+   "names": {
+    "ko": "삿갓"
+   },
+   "note": "영상 관찰 명칭(Yqs2AjPtqwg, 5CrCM_Gw960). 기계 판정 탐지기 없음.",
+   "evidence": "summary_only",
+   "detector_status": "name_only"
+  }
+ ]
+}
