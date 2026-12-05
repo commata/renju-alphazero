@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "prepare-eBZvN2Ug.log",
+ "logs": [
+  {
+   "original": "runs/h7r/V9-OBSERVE-1/logs/prepare-eBZvN2Ug.log",
+   "copy": "docs/h7r/v9/V9-OBSERVE-1/stage-logs/prepare-eBZvN2Ug.log",
+   "bytes": 986,
+   "sha256": "629220af2f9a49ada759c276516666c8bab990d27861f759314721e55a3fd43e"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}

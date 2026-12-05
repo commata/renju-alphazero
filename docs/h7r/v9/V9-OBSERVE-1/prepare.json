@@ -1,0 +1,58 @@
+{
+ "format": "v9-observe-prepare-v1",
+ "log_name": "prepare-hOJFgX2g.log",
+ "contract_id": "V9-OBSERVE-1",
+ "experiment_sha256": "502539351b4b1bc8278686f1a944f7b89549555bce58cfa1f8aa5852fac29bc1",
+ "contract_file_sha256": "8326ebbf46566ec501d4872275990c9fbf0600a8ffb76b019ab3f5d63719d16e",
+ "git": {
+  "commit": "f382e19d57d438ce2bc3c6209bf06309d8a7bf71",
+  "dirty": false
+ },
+ "frozen": {
+  "passed": true,
+  "lines": [
+   "PASS  tb-v3 fast5 runtime       bound, runtime 7c727150922d (cuda)",
+   "PASS  canonical runtime         fast5, evidence PASS (G0 4,587,616 calls, G1 3201 moves, SER5_CERTIFIED, CPU cert PASS 200 games low +0.000; cuda 7c727150922d, cpu 669c79992529)",
+   "Track B frozen checks PASS"
+  ]
+ },
+ "raw_jsonl_sha256": {
+  "runs/h7r/R3-S400-ACTOR-1/c1/arena/O1-dev-e_V1_S400_vs_champion_S400.jsonl": "ce8323ff1778a7ed2831db8e031f84693dd6ceb8e90d0f483bfdf6a6dbe5d105",
+  "runs/h7r/R3-S400-ACTOR-1/c1/arena/O1-dev-f_V1_S400_vs_champion_S400.jsonl": "f2338f386a2f0788e33b0d5a5d621e9df15d0c3eabc9eb25e186e3c84ff2b347",
+  "runs/h7r/R3-S400-ACTOR-1/c2/arena/O1-dev-e_V2_S400_vs_champion_S400.jsonl": "e2a5fc6ea6291e71674e2d89f4b5634034d8fd22284076fdb3a99135d8cfbc8d",
+  "runs/h7r/R3-S400-ACTOR-1/c2/arena/O1-dev-f_V2_S400_vs_champion_S400.jsonl": "137256a88b81959733abb5d2d48423f62c47448304ab0a0e539a904ecf038015",
+  "runs/h7r/R3-S400-ACTOR-1/c3/arena/O1-dev-e_V3_S400_vs_champion_S400.jsonl": "e88b97de857df9afbcab5c7503bc9b05a37a98546d2f1e2bb3645f179b144cf0",
+  "runs/h7r/R3-S400-ACTOR-1/c3/arena/O1-dev-f_V3_S400_vs_champion_S400.jsonl": "22c0b51f36aa9e4a2fe806c1e49758441df722a4f28c357a58515b9c467c04f9",
+  "runs/h7r/R3-S400-ACTOR-1/c1/arena/O1-dev-e_V1_S50_vs_champion_S50.jsonl": "1945ae8f4850c61b145bf757b7335a07dcf88948a1f40c87ee9aad4dd59a5d0b",
+  "runs/h7r/R3-S400-ACTOR-1/c1/arena/O1-dev-f_V1_S50_vs_champion_S50.jsonl": "52c3bfadadb02e9e91600cd7219a4b3bcb647166b6204883cad92b64c7ee5cae",
+  "runs/h7r/R3-S400-ACTOR-1/c2/arena/O1-dev-e_V2_S50_vs_champion_S50.jsonl": "0eb9b51ffa7f8fc43a6e5863934eba94e2784235ce59aef669eb97f691833288",
+  "runs/h7r/R3-S400-ACTOR-1/c2/arena/O1-dev-f_V2_S50_vs_champion_S50.jsonl": "a8463a92b0758f7531939c797eccdd21f37f92782c54dd37dcc4d112ce1bb201",
+  "runs/h7r/R3-S400-ACTOR-1/c3/arena/O1-dev-e_V3_S50_vs_champion_S50.jsonl": "d53aff7052506565c9b4ce407827c323ae2269055f1da621d9ea0beb0547492e",
+  "runs/h7r/R3-S400-ACTOR-1/c3/arena/O1-dev-f_V3_S50_vs_champion_S50.jsonl": "56b01b53bd9e209e5a9dd6fc2bef942695685e049dd890bef91b49ccb01d53c4",
+  "runs/h7r/TB-V3-BUDGET-2/confirm.jsonl": "1e99ccbe781c8542a05d77e9a76f7798456c94b67ddb508415b774be8d4464dc"
+ },
+ "samples_path": "runs/h7r/V9-OBSERVE-1/samples.json",
+ "samples_sha256": "e692b465fc57b47c9fb0e17a214efcce6bc9848945e433824eb5236347dcfbd8",
+ "sample_counts": {
+  "S400-A": 300,
+  "S50-A": 300,
+  "S400-B": 218,
+  "S50-B": 267
+ },
+ "pilot": {
+  "S400-A": {
+   "pilot_n": 20,
+   "est_cpu_seconds_at_target": 27303.8,
+   "est_gpu_seconds_at_target": 5398.3,
+   "reduced": false,
+   "selected_count": 300
+  },
+  "S50-A": {
+   "pilot_n": 20,
+   "est_cpu_seconds_at_target": 19902.8,
+   "est_gpu_seconds_at_target": 1838.7,
+   "reduced": false,
+   "selected_count": 300
+  }
+ }
+}

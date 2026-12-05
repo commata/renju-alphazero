@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "prepare-hOJFgX2g.log",
+ "logs": [
+  {
+   "original": "runs/h7r/V9-OBSERVE-1/logs/prepare-hOJFgX2g.log",
+   "copy": "docs/h7r/v9/V9-OBSERVE-1/stage-logs/prepare-hOJFgX2g.log",
+   "bytes": 5417,
+   "sha256": "73afa59b0a9e1d0a40e7c9d5e7cc479adf3b1c1c1e40c27a564e3299e52d8555"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}
