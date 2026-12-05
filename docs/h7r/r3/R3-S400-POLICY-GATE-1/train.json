@@ -1,0 +1,332 @@
+{
+ "format": "h7r-s400-policy-gate-train-v1",
+ "log_name": "train-dGKQQDuS.log",
+ "contract_id": "R3-S400-POLICY-GATE-1",
+ "experiment_sha256": "1b025ba2eb097acb21105d8e6ee51c97b813d93560efa6ac70ced857d03c957c",
+ "contract_file_sha256": "0475b6066cde0cfc6e117cfee54d18d85fbd5a59d9d07d7818db1e0a69f5a38e",
+ "git": {
+  "commit": "43f0b7ba8920e5d69e83f2d7c6dd8416cfde40f7",
+  "dirty": false
+ },
+ "seed": 20261263,
+ "config": {
+  "seed": 20261263,
+  "batch_size": 512,
+  "epochs": 2.0,
+  "learning_rate": 0.0002,
+  "weight_decay": 0.0001,
+  "min_lr_ratio": 0.05,
+  "kl_lambda": 0.5,
+  "augment_d4": true,
+  "evaluations": 10,
+  "guard_drop": 0.02,
+  "device": "cuda"
+ },
+ "settings": {
+  "torch": "2.14.0+cu130",
+  "cuda": "13.0",
+  "cudnn": 92400,
+  "device_name": "NVIDIA GeForce RTX 5070",
+  "cudnn_enabled": true,
+  "cudnn_benchmark": false,
+  "cudnn_deterministic": true,
+  "cudnn_allow_tf32": true,
+  "matmul_allow_tf32": false,
+  "float32_matmul_precision": "highest",
+  "deterministic_algorithms": true,
+  "threads": 8,
+  "environment": {
+   "CUBLAS_WORKSPACE_CONFIG": ":4096:8"
+  }
+ },
+ "verdict": "CANDIDATE",
+ "record": {
+  "total_steps": 274,
+  "steps_per_epoch": 137,
+  "warmup_steps": 14,
+  "train_rows": 69867,
+  "val_rows": 2575,
+  "teacher_guard": {
+   "states": 127316,
+   "ce": 1.5916649842000845,
+   "top1": 0.5241132300732037,
+   "top3": 0.762732099657545,
+   "top5": 0.8521631216814854,
+   "diagnostic": {
+    "raw_top1_legal_rate": 0.553504665556568,
+    "raw_illegal_mass": 0.45545746715403873
+   },
+   "top1_by_ply": {
+    "5-9": 0.47913769123783034,
+    "10-14": 0.5211739373155754,
+    "15-19": 0.5336681839585622,
+    "20-29": 0.5317754345967513,
+    "30-49": 0.5271481843907857,
+    "50-1000": 0.5039975863629507
+   },
+   "states_by_ply": {
+    "5-9": 2876,
+    "10-14": 12539,
+    "15-19": 19113,
+    "20-29": 35090,
+    "30-49": 37811,
+    "50-1000": 19887
+   }
+  },
+  "parent_guard_top1": 0.5241132300732037,
+  "parent_val": {
+   "rows": 2575,
+   "objective": 2.0446516848073424,
+   "ce": 2.0446516848073424,
+   "kl": 0.0,
+   "top1_vs_target_mode": 0.5083495145631068
+  },
+  "evaluations": [
+   {
+    "step": 27,
+    "val": {
+     "rows": 2575,
+     "objective": 1.961257419030643,
+     "ce": 1.9389158260012136,
+     "kl": 0.05831691279848759,
+     "top1_vs_target_mode": 0.5172815533980583
+    },
+    "guard_top1": 0.5155518552263659,
+    "guard_drop": 0.008561374846837722,
+    "eligible": true
+   },
+   {
+    "step": 55,
+    "val": {
+     "rows": 2575,
+     "objective": 1.9417526452518203,
+     "ce": 1.9166621947057039,
+     "kl": 0.06549227521676916,
+     "top1_vs_target_mode": 0.5184466019417475
+    },
+    "guard_top1": 0.5178767790379842,
+    "guard_drop": 0.006236451035219415,
+    "eligible": true
+   },
+   {
+    "step": 82,
+    "val": {
+     "rows": 2575,
+     "objective": 1.93859612029733,
+     "ce": 1.914480525637136,
+     "kl": 0.06294757632271505,
+     "top1_vs_target_mode": 0.5196116504854369
+    },
+    "guard_top1": 0.5181281221527537,
+    "guard_drop": 0.005985107920449928,
+    "eligible": true
+   },
+   {
+    "step": 110,
+    "val": {
+     "rows": 2575,
+     "objective": 1.93282958984375,
+     "ce": 1.904966057342233,
+     "kl": 0.07273061977566285,
+     "top1_vs_target_mode": 0.5250485436893204
+    },
+    "guard_top1": 0.516470828489742,
+    "guard_drop": 0.007642401583461633,
+    "eligible": true
+   },
+   {
+    "step": 137,
+    "val": {
+     "rows": 2575,
+     "objective": 1.9318064510012136,
+     "ce": 1.905787389070085,
+     "kl": 0.0679156191749012,
+     "top1_vs_target_mode": 0.5266019417475728
+    },
+    "guard_top1": 0.5191806214458513,
+    "guard_drop": 0.004932608627352342,
+    "eligible": true
+   },
+   {
+    "step": 164,
+    "val": {
+     "rows": 2575,
+     "objective": 1.930779590791869,
+     "ce": 1.9039412355885923,
+     "kl": 0.07005433896079742,
+     "top1_vs_target_mode": 0.5254368932038835
+    },
+    "guard_top1": 0.5193455653649188,
+    "guard_drop": 0.0047676647082848245,
+    "eligible": true
+   },
+   {
+    "step": 192,
+    "val": {
+     "rows": 2575,
+     "objective": 1.9260594755006069,
+     "ce": 1.899903054839199,
+     "kl": 0.06827444239914629,
+     "top1_vs_target_mode": 0.5227184466019418
+    },
+    "guard_top1": 0.51881931571837,
+    "guard_drop": 0.005293914354833618,
+    "eligible": true
+   },
+   {
+    "step": 219,
+    "val": {
+     "rows": 2575,
+     "objective": 1.9227472457145025,
+     "ce": 1.8939437006978155,
+     "kl": 0.07518402115076976,
+     "top1_vs_target_mode": 0.5262135922330097
+    },
+    "guard_top1": 0.5172955480850796,
+    "guard_drop": 0.006817681988124047,
+    "eligible": true
+   },
+   {
+    "step": 247,
+    "val": {
+     "rows": 2575,
+     "objective": 1.9226993183024879,
+     "ce": 1.894630328428398,
+     "kl": 0.07326687572573987,
+     "top1_vs_target_mode": 0.5254368932038835
+    },
+    "guard_top1": 0.5179553237613497,
+    "guard_drop": 0.006157906311853978,
+    "eligible": true
+   },
+   {
+    "step": 274,
+    "val": {
+     "rows": 2575,
+     "objective": 1.9222396465412621,
+     "ce": 1.894535895782767,
+     "kl": 0.07231328068079226,
+     "top1_vs_target_mode": 0.5262135922330097
+    },
+    "guard_top1": 0.5185129912972446,
+    "guard_drop": 0.005600238775959054,
+    "eligible": true
+   }
+  ],
+  "best": {
+   "step": 274,
+   "val": {
+    "rows": 2575,
+    "objective": 1.9222396465412621,
+    "ce": 1.894535895782767,
+    "kl": 0.07231328068079226,
+    "top1_vs_target_mode": 0.5262135922330097
+   },
+   "guard_top1": 0.5185129912972446,
+   "guard_drop": 0.005600238775959054,
+   "eligible": true
+  },
+  "verdict": "CANDIDATE"
+ },
+ "p1": {
+  "replay": {
+   "mu": 0.5,
+   "batch": 512,
+   "seed_offset": 1000003,
+   "generator_seed": 21261266
+  },
+  "parent_diag": {
+   "positions": 127316,
+   "kl": 0.0
+  },
+  "evaluations": [
+   {
+    "step": 27,
+    "replay_kl_train_mean": 0.03206588899074295,
+    "renjunet_val_kl": {
+     "positions": 127316,
+     "kl": 0.050160576918260806
+    }
+   },
+   {
+    "step": 55,
+    "replay_kl_train_mean": 0.03549411194398999,
+    "renjunet_val_kl": {
+     "positions": 127316,
+     "kl": 0.03797513830616456
+    }
+   },
+   {
+    "step": 82,
+    "replay_kl_train_mean": 0.03507225408598229,
+    "renjunet_val_kl": {
+     "positions": 127316,
+     "kl": 0.036654450358647554
+    }
+   },
+   {
+    "step": 110,
+    "replay_kl_train_mean": 0.034735463692673614,
+    "renjunet_val_kl": {
+     "positions": 127316,
+     "kl": 0.04491165999721419
+    }
+   },
+   {
+    "step": 137,
+    "replay_kl_train_mean": 0.03730744571873435,
+    "renjunet_val_kl": {
+     "positions": 127316,
+     "kl": 0.033267720172825394
+    }
+   },
+   {
+    "step": 164,
+    "replay_kl_train_mean": 0.036279247176867944,
+    "renjunet_val_kl": {
+     "positions": 127316,
+     "kl": 0.03610188887096746
+    }
+   },
+   {
+    "step": 192,
+    "replay_kl_train_mean": 0.03511462360620499,
+    "renjunet_val_kl": {
+     "positions": 127316,
+     "kl": 0.03730297211469027
+    }
+   },
+   {
+    "step": 219,
+    "replay_kl_train_mean": 0.03478443408729853,
+    "renjunet_val_kl": {
+     "positions": 127316,
+     "kl": 0.042188277429286276
+    }
+   },
+   {
+    "step": 247,
+    "replay_kl_train_mean": 0.03490954278303044,
+    "renjunet_val_kl": {
+     "positions": 127316,
+     "kl": 0.03969218305534855
+    }
+   },
+   {
+    "step": 274,
+    "replay_kl_train_mean": 0.035519230696890086,
+    "renjunet_val_kl": {
+     "positions": 127316,
+     "kl": 0.037297901631884754
+    }
+   }
+  ]
+ },
+ "candidate": {
+  "path": "runs/h7r/R3-S400-POLICY-GATE-1/model/best.pt",
+  "metadata_path": "runs/h7r/R3-S400-POLICY-GATE-1/model/best.json",
+  "checkpoint_sha256": "2fc0818736fab66f0ac091b66bba1f8f3fdf040a41fa6e150add66cbcf08c97f",
+  "metadata_sha256": "2daff8d12cad75b4a848789cdfe9d3175661f32ca58d59dc0c592d45d6c0f220"
+ },
+ "seconds": 151.8
+}

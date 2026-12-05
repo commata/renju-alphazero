@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "train-dGKQQDuS.log",
+ "logs": [
+  {
+   "original": "runs/h7r/R3-S400-POLICY-GATE-1/logs/train-dGKQQDuS.log",
+   "copy": "docs/h7r/r3/R3-S400-POLICY-GATE-1/stage-logs/train-dGKQQDuS.log",
+   "bytes": 9662,
+   "sha256": "892a1ce0da86df648bbc544910a9f6bef005a91d9e7af0ff9dae2334de2ba8fa"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}
