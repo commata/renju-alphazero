@@ -274,6 +274,22 @@ class CauseLayersAndStage2GateTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, msg):
                 vo.classify_causes('white', (5, 7), [(5, 8)], broken, None, [], white_planner_fn=lambda *a: False)
 
+    def test_real_white_planner_check(self):
+        # The frozen planner itself (no stub): future_setups returns {move: Setup}; prepare crashed unpacking it.
+        after_m = [(7, 7), (7, 5), (12, 14), (7, 6), (9, 0), (6, 7), (13, 12), (9, 8), (13, 5)]  # White to move
+        self.assertTrue(vo._is_white_planner_setup(after_m, (6, 5)))
+        self.assertTrue(vo._is_white_planner_setup(after_m, [8, 5]))
+        self.assertFalse(vo._is_white_planner_setup(after_m, (0, 0)))
+        self.assertFalse(vo._is_white_planner_setup(after_m, None))
+        diag = {'v8_route': 'tree', 'v8_root_visits': [[[13, 5], 300, 0.1], [[12, 5], 20, 0.0]],
+                'v8_vct_checked': [], 'v8_root_checked': [], 'v8_vct2_checked': []}
+        black = vo.classify_causes('black', (13, 5), [(12, 5)], diag, (6, 5), after_m)
+        self.assertIn('P', black['categories'])
+        not_setup = vo.classify_causes('black', (13, 5), [(12, 5)], diag, (0, 0), after_m)
+        self.assertNotIn('P', not_setup['categories'])
+        white = vo.classify_causes('white', (13, 5), [(12, 5)], diag, (6, 5), after_m)
+        self.assertNotIn('P', white['categories'])  # P only when the AI (loser) is Black
+
     def test_stage2_gate_c3_excluded_tiebreak_and_aux_rule(self):
         # 1) Only C3 passes threshold -> DO NOT open Stage 2!
         s400_c3_only = {
@@ -407,7 +423,7 @@ class CauseLayersAndStage2GateTest(unittest.TestCase):
     def test_fixed_contract_loads_and_approval_invariance(self):
         c, _, eid = vo.load_contract(None, vo.ROOT)
         self.assertEqual(c['status'], 'fixed')
-        self.assertEqual(eid, 'fe218955134d498c58751ca4db32bde3ed7676549d2c674dd0f09305cefbd771')
+        self.assertEqual(eid, '502539351b4b1bc8278686f1a944f7b89549555bce58cfa1f8aa5852fac29bc1')
         self.assertEqual(c['approved'], {s: True for s in vo.STAGES})
         # Guard expects c['sources'] to be a list of {'path', 'sha256'} dicts
         self.assertIsInstance(c['sources'], list)

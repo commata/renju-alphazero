@@ -642,8 +642,9 @@ def _is_white_planner_setup(after_m_moves: list[tuple[int, int]], witness_first_
     g = Game()
     for r, c in after_m_moves:
         g.play(r, c)
-    setups, _ = future_setups(g, WHITE)
-    return any(tuple(s.move) == tuple(witness_first_move) for s in setups)
+    # future_setups returns {setup move: Setup} (not a tuple): the witness is a planner setup when it is a key.
+    setups = future_setups(g, WHITE)
+    return (int(witness_first_move[0]), int(witness_first_move[1])) in setups
 
 
 def classify_causes(loser_color: str, m_move: tuple[int, int], safe_alts: list[tuple[int, int]],
