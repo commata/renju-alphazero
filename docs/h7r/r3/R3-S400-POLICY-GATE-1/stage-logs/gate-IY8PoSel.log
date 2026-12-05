@@ -1,0 +1,36 @@
+{
+  "format": "h7r-s400-policy-gate-gate-v1",
+  "log_name": "gate-IY8PoSel.log",
+  "contract_id": "R3-S400-POLICY-GATE-1",
+  "experiment_sha256": "1b025ba2eb097acb21105d8e6ee51c97b813d93560efa6ac70ced857d03c957c",
+  "contract_file_sha256": "0475b6066cde0cfc6e117cfee54d18d85fbd5a59d9d07d7818db1e0a69f5a38e",
+  "git": {
+    "commit": "111428bd970b7e092876dfcb5a7445b4e57d7995",
+    "dirty": false
+  },
+  "verdict": "FAIL",
+  "items": {
+    "G1": false,
+    "G2": false,
+    "G3": true,
+    "G4": true
+  },
+  "failed": [
+    "G1",
+    "G2"
+  ],
+  "details": {
+    "G1_P_minus_H3": 0.019767,
+    "G1_ci95_low": 0.01027,
+    "G2_P_minus_L1": 0.003041,
+    "G3_guard_drop": 0.0056,
+    "G4_checks": {
+      "rescue_rate >= H3": true,
+      "veto_recall >= H3": true,
+      "false_veto <= H3": true,
+      "unsound_witness == 0": true
+    }
+  },
+  "next_step": "close policy training track under frozen TB-V3 64ch 4-block architecture; feed into v9 candidate generation (C1/C2)"
+}
+__EXIT__ 0

@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "gate-IY8PoSel.log",
+ "logs": [
+  {
+   "original": "runs/h7r/R3-S400-POLICY-GATE-1/logs/gate-IY8PoSel.log",
+   "copy": "docs/h7r/r3/R3-S400-POLICY-GATE-1/stage-logs/gate-IY8PoSel.log",
+   "bytes": 986,
+   "sha256": "1de5243f047b1fd62ca6897b3ed42575eb0abd3d0b4db256ddad937653aa465d"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}
