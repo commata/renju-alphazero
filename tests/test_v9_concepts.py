@@ -803,5 +803,47 @@ class DefenceConceptsTest(unittest.TestCase):
         self._assert_df_cases('DF-FD', pos, neg)
 
 
+class CriticalMistakeTaggingTest(unittest.TestCase):
+    # Black to move; White has an open three on row 3 and wins by a straight four at (3, 8) after Black's mistake.
+    MOVES = [(7, 7), (3, 5), (10, 10), (3, 6), (10, 12), (3, 7)]
+
+    def test_parse_witness_truth_and_threats_forms(self):
+        truth = vc.parse_witness(['vcf', [7, 8]], [[7, 8], [7, 4], [6, 8]])
+        self.assertEqual((truth['kind'], truth['first_move'], truth['vcf_length']), ('vcf', (7, 8), 2))
+        point_only = vc.parse_witness(['vcf', [7, 8]])
+        self.assertEqual((point_only['first_move'], point_only['vcf_length']), ((7, 8), None))
+        threats_form = vc.parse_witness(('vcf', [(7, 8), (7, 4)]))
+        self.assertEqual((threats_form['first_move'], threats_form['vcf_length']), ((7, 8), 1))
+        self.assertEqual(vc.parse_witness(['threat', [4, 7]])['first_move'], (4, 7))
+        for bad in (None, [], ['vcf'], ['vcf', 7], ['vcf', [7]], [3, [7, 8]]):
+            self.assertIsNone(vc.parse_witness(bad))
+
+    def test_truth_vcf_witness_tags_the_refuting_move(self):
+        # The truth solver gives only the first move; before the fix it was dropped for VCF witnesses.
+        tags = vc.tag_critical_mistake(self.MOVES, BLACK, (0, 0), [(3, 8)], ['vcf', [3, 8]],
+                                       witness_line=[[3, 8], [3, 4]])
+        self.assertIn('AT-VCF', tags['refutation_concepts'])
+        self.assertEqual(tags['refutation_from_truth'], [])  # the detector saw it at the refuting move
+        self.assertEqual(tags['refutation_witness'], {'kind': 'vcf', 'first_move': [3, 8], 'vcf_length': 1})
+        # The analysis.threats form gives the same refutation tags.
+        legacy = vc.tag_critical_mistake(self.MOVES, BLACK, (0, 0), [(3, 8)], ('vcf', [(3, 8), (3, 4)]))
+        self.assertEqual(legacy['refutation_concepts'], tags['refutation_concepts'])
+
+    def test_truth_vcf_is_kept_when_the_detector_misses_it(self):
+        # A proven truth VCF whose first move the detector does not see as a VCF is still tagged, and marked.
+        tags = vc.tag_critical_mistake(self.MOVES, BLACK, (0, 0), [(3, 8)], ['vcf', [0, 2]])
+        self.assertIn('AT-VCF', tags['refutation_concepts'])
+        self.assertEqual(tags['refutation_from_truth'], ['AT-VCF'])
+        self.assertNotIn('AT-VCF', tags['refutation_unresolved'])
+
+    def test_position_level_witness_shortcut_length(self):
+        game = make_game([(0, 0), (14, 14)], [(5, 5)], WHITE)
+        st, ev = vc.detect_attacks(game, WHITE, None, witness=['vcf', [7, 8]])
+        self.assertEqual(st['AT-VCF'], 'DETECTED')
+        self.assertEqual(ev['AT-VCF'], {'source': 'witness', 'first_move': [7, 8], 'length': None})
+        st2, ev2 = vc.detect_attacks(game, WHITE, None, witness=('vcf', [(7, 8), (7, 4), (6, 8)]))
+        self.assertEqual(ev2['AT-VCF']['length'], 2)
+
+
 if __name__ == '__main__':
     unittest.main()

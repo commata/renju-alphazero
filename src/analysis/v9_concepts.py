@@ -356,6 +356,35 @@ def _after_move_vct_status(game: Game, player: int, move: Move, depth: int, budg
         return st, {'nodes': solver.nodes_used}
 
 
+def _is_point(value) -> bool:
+    return (isinstance(value, (list, tuple)) and len(value) == 2
+            and all(isinstance(v, int) and not isinstance(v, bool) for v in value))
+
+
+def parse_witness(witness, witness_line=None) -> dict | None:
+    """Normalise a refutation witness.
+
+    Accepts the truth solver's form (``scripts/h7_e4_truth.py``: ``[kind, [r, c]]``, the attacker's first move only,
+    with the VCF line given separately as ``witness_line``) and the ``analysis.threats`` form (``(kind, move)`` or
+    ``('vcf', line)``). Returns ``{'kind', 'first_move', 'line', 'vcf_length'}`` or ``None`` when it is not a witness.
+    """
+    if not isinstance(witness, (list, tuple)) or len(witness) < 2 or not isinstance(witness[0], str):
+        return None
+    kind, data = witness[0], witness[1]
+    line = None
+    if _is_point(data):
+        first = (int(data[0]), int(data[1]))
+    elif isinstance(data, (list, tuple)) and data and all(_is_point(m) for m in data):
+        line = [[int(m[0]), int(m[1])] for m in data]
+        first = (line[0][0], line[0][1])
+    else:
+        return None
+    if witness_line and all(_is_point(m) for m in witness_line):
+        line = [[int(m[0]), int(m[1])] for m in witness_line]
+    vcf_length = (len(line) + 1) // 2 if kind == 'vcf' and line else None
+    return {'kind': kind, 'first_move': first, 'line': line, 'vcf_length': vcf_length}
+
+
 def detect_attacks(game: Game, player: int, move: Move | None = None, witness=None, *,
                    budget: dict | None = None) -> tuple[dict[str, str], dict[str, dict]]:
     """Detect AT-* concepts for ``(game, player, move, witness)``."""
@@ -365,16 +394,16 @@ def detect_attacks(game: Game, player: int, move: Move | None = None, witness=No
         return status, evidence
 
     # Witness shortcut tags when witness from truth solver is supplied without candidate_move.
-    if witness is not None and move is None:
-        kind = witness[0] if isinstance(witness, (list, tuple)) and witness else None
-        if kind == 'vcf':
-            line = witness[1] if len(witness) > 1 and isinstance(witness[1], (list, tuple)) else []
+    parsed = parse_witness(witness) if witness is not None and move is None else None
+    if parsed is not None:
+        first = [parsed['first_move'][0], parsed['first_move'][1]]
+        if parsed['kind'] == 'vcf':
+            # Length in fours, as everywhere else here; unknown when the witness carries only its first move.
             status['AT-VCF'] = 'DETECTED'
-            evidence['AT-VCF'] = {'source': 'witness', 'length': len(line)}
-        elif kind == 'threat':
-            wmove = tuple(witness[1]) if len(witness) > 1 and isinstance(witness[1], (list, tuple)) else None
+            evidence['AT-VCF'] = {'source': 'witness', 'first_move': first, 'length': parsed['vcf_length']}
+        elif parsed['kind'] == 'threat':
             status['AT-VCT1'] = 'DETECTED'
-            evidence['AT-VCT1'] = {'source': 'witness', 'move': None if wmove is None else [int(wmove[0]), int(wmove[1])]}
+            evidence['AT-VCT1'] = {'source': 'witness', 'move': first}
 
     if move is None:
         # Position-level VCF / VCT1 check for ``player``
@@ -741,9 +770,14 @@ def detect_concepts(game: Game, player: int | None = None, candidate_move: Move 
 
 
 def tag_critical_mistake(moves: list[Move], loser_color: int, mistake_move: Move,
-                         safe_alternatives: list[Move], witness=None, *,
+                         safe_alternatives: list[Move], witness=None, *, witness_line=None,
                          budget: dict | None = None) -> dict:
-    """Descriptive V9-TACTICS-1 concept tags for a V9-OBSERVE-1 critical mistake (never used in gating)."""
+    """Descriptive V9-TACTICS-1 concept tags for a V9-OBSERVE-1 critical mistake (never used in gating).
+
+    ``witness`` is the truth solver's ``[kind, first_move]`` (or an ``analysis.threats`` witness) and ``witness_line``
+    its VCF line when it has one. The refutation is tagged at the opponent's first move of the witness. A truth VCF
+    witness is a proof, so AT-VCF is kept even when the detector's own budget does not see it (recorded in
+    ``refutation_from_truth``)."""
     game = Game()
     for r, c in moves:
         game.play(int(r), int(c))
@@ -751,23 +785,30 @@ def tag_critical_mistake(moves: list[Move], loser_color: int, mistake_move: Move
     after_mistake = _clone_game(game, to_play=loser_color)
     after_mistake.play(int(mistake_move[0]), int(mistake_move[1]))
 
-    witness_move = None
-    if isinstance(witness, (list, tuple)) and len(witness) >= 2:
-        if witness[0] == 'vcf' and isinstance(witness[1], (list, tuple)) and witness[1]:
-            first = witness[1][0]
-            witness_move = (int(first[0]), int(first[1])) if isinstance(first, (list, tuple)) else None
-        elif isinstance(witness[1], (list, tuple)) and len(witness[1]) == 2:
-            witness_move = (int(witness[1][0]), int(witness[1][1]))
+    parsed = parse_witness(witness, witness_line)
+    witness_move = None if parsed is None else parsed['first_move']
 
     mistake_tags = detect_concepts(game, loser_color, mistake_move, budget=budget)
     refutation_tags = detect_concepts(after_mistake, opp, witness_move, witness=witness, budget=budget)
+    refutation_concepts = list(refutation_tags['concepts'])
+    refutation_unresolved = list(refutation_tags['unresolved'])
+    from_truth: list[str] = []
+    if parsed is not None and parsed['kind'] == 'vcf' and 'AT-VCF' not in refutation_concepts:
+        refutation_concepts = sorted([*refutation_concepts, 'AT-VCF'])
+        refutation_unresolved = [c for c in refutation_unresolved if c != 'AT-VCF']
+        from_truth.append('AT-VCF')
     alt_tags: dict[str, list[str]] = {}
     for alt in safe_alternatives[:8]:
         a_res = detect_concepts(game, loser_color, alt, budget=budget)
         alt_tags[f'{int(alt[0])},{int(alt[1])}'] = a_res['concepts']
     return {
         'mistake_concepts': mistake_tags['concepts'],
-        'refutation_concepts': refutation_tags['concepts'],
-        'refutation_unresolved': refutation_tags['unresolved'],
+        'refutation_concepts': refutation_concepts,
+        'refutation_unresolved': refutation_unresolved,
+        'refutation_witness': None if parsed is None else {
+            'kind': parsed['kind'], 'first_move': [parsed['first_move'][0], parsed['first_move'][1]],
+            'vcf_length': parsed['vcf_length'],
+        },
+        'refutation_from_truth': from_truth,
         'alternative_concepts': alt_tags,
     }

@@ -827,7 +827,8 @@ def observe_game(item: dict, replay_row: dict | None, *,
         if concept_tag_fn is not None:
             from renju import BLACK, WHITE
             lcol = BLACK if item['loser_color'] == 'black' else WHITE
-            concept_tags = concept_tag_fn(before, lcol, m_move, a_safe, witness)
+            concept_tags = concept_tag_fn(before, lcol, m_move, a_safe, witness,
+                                          witness_line=first.get('witness_line'))
 
     return {
         **base,

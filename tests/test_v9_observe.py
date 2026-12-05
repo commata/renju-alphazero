@@ -122,8 +122,16 @@ class TwoStageObservationAndNoBacktrackTest(unittest.TestCase):
             'v8_root_checked': [[[5, 7], 'SAFE']],
             'v8_vct2_checked': [[[5, 7], 'UNKNOWN']],  # C4-vct2!
         }})
+        seen = {}
+
+        def fake_tags(before, color, move, safe, witness, **kw):
+            seen.update(move=move, safe=safe, witness=witness, **kw)
+            return {'refutation_concepts': []}
+
         res = vo.observe_game(item, replay_row, truth_solve_fn=fake_truth, depth1_status_fn=fake_d1,
-                              white_planner_fn=lambda *a: True)
+                              white_planner_fn=lambda *a: True, concept_tag_fn=fake_tags)
+        # The tagger gets the truth witness and its VCF line (none for a threat witness).
+        self.assertEqual(seen, {'move': (5, 7), 'safe': [(5, 8)], 'witness': ['threat', [4, 7]], 'witness_line': None})
         self.assertEqual(res['classification'], 'CRITICAL_MISTAKE')
         self.assertEqual(res['first_loss']['safe_alternatives'], [[5, 8]])
         self.assertEqual(res['first_loss']['unknown_alternatives'], [[5, 6]])
@@ -399,7 +407,7 @@ class CauseLayersAndStage2GateTest(unittest.TestCase):
     def test_fixed_contract_loads_and_approval_invariance(self):
         c, _, eid = vo.load_contract(None, vo.ROOT)
         self.assertEqual(c['status'], 'fixed')
-        self.assertEqual(eid, 'abbbd30a181e5d36580f12b55eacc8b978336d15f4babe22ec08761e2061ca52')
+        self.assertEqual(eid, 'fe218955134d498c58751ca4db32bde3ed7676549d2c674dd0f09305cefbd771')
         self.assertEqual(c['approved'], {s: True for s in vo.STAGES})
         # Guard expects c['sources'] to be a list of {'path', 'sha256'} dicts
         self.assertIsInstance(c['sources'], list)
