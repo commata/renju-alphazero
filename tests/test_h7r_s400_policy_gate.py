@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import unittest
 
+import h7r_p1 as p1
 import h7r_s400_policy_gate as pg
 
 
@@ -98,6 +99,17 @@ class PolicyGateDecisionTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'is not approved'):
                 pg.load_contract(draft_path, pg.ROOT, stage=st)
 
+    def test_guard_accepts_the_fixed_contract(self):
+        # Regression (49d1120): a dict-shaped ``sources`` made h7r_p1.Guard fail before any stage could run.
+        c, _, _ = pg.load_contract(None, pg.ROOT)
+        saved = p1.git_state
+        p1.git_state = lambda root: {'commit': 'test', 'dirty': False}
+        try:
+            guard = p1.Guard(pg.ROOT, pg.contract_path(None, pg.ROOT), c, [])
+            self.assertEqual(sorted(guard.start['sources']), sorted(r['path'] for r in c['sources']))
+            self.assertEqual(guard.check(), {'commit': 'test', 'dirty': False})
+        finally:
+            p1.git_state = saved
 
 if __name__ == '__main__':
     unittest.main()

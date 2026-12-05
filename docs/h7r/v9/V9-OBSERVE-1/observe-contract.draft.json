@@ -523,8 +523,16 @@
   "runtime": "fast5",
   "factory": "h7c_budget.make_budget_agent",
   "seed_derivation": "derive_seed(game_seed, 'tested' | 'opponent')",
-  "mode": "full_from_opening_to_restore_e4v2_cooldown",
+  "mode": "full game from the opening (restores the E4-v2 cooldown); m is known only after the truth walk",
+  "reproduced": "the loser's moves equal the record from the opening through m (a game with no loss tail, Q: through its last loser move)",
   "min_reproduction_rate": 0.95,
+  "replay_stage_status": {
+   "REPRODUCED": "whole-game rate of S400-A + S50-A (a lower bound) >= 0.95",
+   "STOP_NOT_REPRODUCED": "upper bound (a mismatch at the first loser move fails every m) < 0.95",
+   "PREFIX_CHECK_REQUIRED": "otherwise: observe judges every game through its own m"
+  },
+  "not_reproduced_games": "NOT_REPRODUCED: no alternatives or causes, excluded from every denominator, count reported per bundle",
+  "final_check": "report: S400-A + S50-A reproduced through m >= 0.95, else STOP_NOT_REPRODUCED and no stage-2 gate",
   "stop_status": "STOP_NOT_REPRODUCED"
  },
  "truth": {
@@ -566,6 +574,7 @@
    "C4-root",
    "C4-vct2"
   ],
+  "diagnostics_policy": "read from the reproduced replay at m; a missing or empty field (route, root children on the tree route, the three checked layers) is an error, never a default category",
   "concept_tags": "descriptive appendix from src/analysis/v9_concepts.py (never used in gating)"
  },
  "stage2_gate": {
@@ -575,6 +584,13 @@
   "rate_min": 0.2,
   "ci95_low_min": 0.1,
   "c3_opens_stage2": false,
+  "auxiliary_rule": {
+   "applies_when": "S400-A critical mistakes < 50",
+   "opens_when": "S400-A passes on its own, or S50-A passes (rate >= 0.20 and ci95_low >= 0.10) and S400-A is not opposite",
+   "not_opposite": "S400-A has >= 1 critical mistake, the category has >= 1 hit there and its S400-A rate >= 0.10 (half the 0.20 threshold)",
+   "zero_s400_critical_mistakes": "never opens (no S400 trend to agree with)",
+   "s400_rate_min": 0.1
+  },
   "candidate_map": [
    {
     "category": "C1",
@@ -652,7 +668,7 @@
  "sources": [
   {
    "path": "scripts/v9_observe.py",
-   "sha256": "4562a27e47d6ebc7f8e06fb5caa1a996697969855e63fe8060f82e9acdb2b4ca"
+   "sha256": "c6e36d8964b991c4abd4a1deab0ef32ffba5cc027215717096833011606b57a4"
   },
   {
    "path": "src/analysis/v9_concepts.py",

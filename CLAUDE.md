@@ -39,3 +39,8 @@
 - H7-c candidate models run only through `analysis.tb_v3_net.make_tb_v3_net_agent` (the frozen TB-V3 engine and fast5
   runtime, models recorded by SHA-256, never canonical). Only `scripts/h7c_*` tools may use it: the web, benchmarks and
   `analysis.canonical` keep the frozen H3 policy / H6 value until a separate promotion step.
+- Branches: `feat/h6-value` is frozen (H6, TB-V3, fast5 and its evidence); H7-c training is on `feat/h7-c1`; v9
+  development (stage 1 on: `V9-OBSERVE-1`, `R3-S400-POLICY-GATE-1`, later v9 engine steps) is on `feat/v9`, branched
+  from the training line at `fdb6d12`. It may take `feat/h7-c1` by merge; never merge the web line
+  (`feat/Web_SER5*`) into it or it into the web line. Contract tools keep the experiment SHA honest: a change to a
+  pinned source after approval needs a recorded re-approval for the new SHA (see `docs/h7r/v9/V9-OBSERVE-1-draft.md`).

@@ -10,12 +10,16 @@ Stages (``docs/h7r/v9/V9-OBSERVE-1-draft.md``):
                   and apply the 300 -> 150 reduction rule, check frozen integrity
     replay        (GPU, cuda + fast5) replay each sampled loss from opening to end with the exact
                   original agent factory + derived seed, restoring E4-v2 cooldown and caching
-                  per-ply diagnostics; stop with STOP_NOT_REPRODUCED if rate < 95%
-    observe-S400  (CPU truth) find loss tail (depth <= 2), two-stage safe alternatives A (depth <= 1
-                  ALT_BUDGET then depth <= 2 DEFAULT_BUDGET), UNKNOWN -> A_unknown, classify
-                  CRITICAL_MISTAKE / H / U / Q (no backtracking from H), attach cause categories
+                  per-ply diagnostics and the first mismatch; m is not known yet, so this stage only
+                  bounds the reproduction rate (REPRODUCED / STOP_NOT_REPRODUCED / PREFIX_CHECK_REQUIRED)
+    observe-S400  (CPU truth) find loss tail (depth <= 2) and m; a game is reproduced when the loser's
+                  moves match from the opening through m (else NOT_REPRODUCED, excluded and counted);
+                  two-stage safe alternatives A (depth <= 1 ALT_BUDGET then depth <= 2 DEFAULT_BUDGET),
+                  UNKNOWN -> A_unknown, classify CRITICAL_MISTAKE / H / U / Q (no backtracking from H),
+                  attach cause categories (missing diagnostics are an error, never a default)
     observe-S50   same CPU truth classification for S50 bundles (S50-A primary, S50-B descriptive)
-    report        unique opening_id bootstrap (20,000 samples), S400-A - S50-A comparison,
+    report        S400-A + S50-A reproduction through m >= 95% (else STOP_NOT_REPRODUCED, no gate),
+                  unique opening_id bootstrap (20,000 samples), S400-A - S50-A comparison,
                   descriptive B / WEB tables, mechanical V9-ENTRY-2 §2.2 stage-2 gate, and
                   descriptive V9-TACTICS-1 T1 concept tag appendix
     verify        re-verify a published stage record against its commit, approval, and raw JSONL
@@ -59,6 +63,7 @@ BOOTSTRAP_SAMPLES = 20_000
 STAGE2_RATE_MIN = 0.20
 STAGE2_CI_LOW_MIN = 0.10
 STAGE2_MIN_S400_N = 50
+STAGE2_AUX_S400_RATE_MIN = 0.10  # S50-A auxiliary: S400-A "not opposite" = >= 1 hit and rate >= half of 0.20
 
 DEFAULT_TRUTH_BUDGET = {'node_limit': 100_000, 'call_limit': 1_000_000, 'node_budget': 10_000_000}
 ALT_TRUTH_BUDGET = {'node_limit': 100_000, 'call_limit': 100_000, 'node_budget': 2_000_000}
@@ -232,8 +237,19 @@ def contract_body(root=ROOT, sources=SOURCES) -> dict:
             'runtime': 'fast5',
             'factory': 'h7c_budget.make_budget_agent',
             'seed_derivation': "derive_seed(game_seed, 'tested' | 'opponent')",
-            'mode': 'full_from_opening_to_restore_e4v2_cooldown',
+            'mode': 'full game from the opening (restores the E4-v2 cooldown); m is known only after the truth walk',
+            'reproduced': "the loser's moves equal the record from the opening through m "
+                          '(a game with no loss tail, Q: through its last loser move)',
             'min_reproduction_rate': REPRO_MIN_RATE,
+            'replay_stage_status': {
+                'REPRODUCED': 'whole-game rate of S400-A + S50-A (a lower bound) >= 0.95',
+                'STOP_NOT_REPRODUCED': 'upper bound (a mismatch at the first loser move fails every m) < 0.95',
+                'PREFIX_CHECK_REQUIRED': 'otherwise: observe judges every game through its own m',
+            },
+            'not_reproduced_games': 'NOT_REPRODUCED: no alternatives or causes, excluded from every denominator, '
+                                    'count reported per bundle',
+            'final_check': 'report: S400-A + S50-A reproduced through m >= 0.95, else STOP_NOT_REPRODUCED and '
+                           'no stage-2 gate',
             'stop_status': 'STOP_NOT_REPRODUCED',
         },
         'truth': {
@@ -251,6 +267,9 @@ def contract_body(root=ROOT, sources=SOURCES) -> dict:
             'list': list(ALL_REPORT_CATEGORIES),
             'c1_root_set': 'actual root children (v8_root_visits keys, including planner injections)',
             'c4_layers': ['C4-stage', 'C4-root', 'C4-vct2'],
+            'diagnostics_policy': 'read from the reproduced replay at m; a missing or empty field (route, root '
+                                  'children on the tree route, the three checked layers) is an error, never a '
+                                  'default category',
             'concept_tags': 'descriptive appendix from src/analysis/v9_concepts.py (never used in gating)',
         },
         'stage2_gate': {
@@ -260,6 +279,15 @@ def contract_body(root=ROOT, sources=SOURCES) -> dict:
             'rate_min': STAGE2_RATE_MIN,
             'ci95_low_min': STAGE2_CI_LOW_MIN,
             'c3_opens_stage2': False,
+            'auxiliary_rule': {
+                'applies_when': 'S400-A critical mistakes < 50',
+                'opens_when': 'S400-A passes on its own, or S50-A passes (rate >= 0.20 and ci95_low >= 0.10) '
+                              'and S400-A is not opposite',
+                'not_opposite': 'S400-A has >= 1 critical mistake, the category has >= 1 hit there and its '
+                                'S400-A rate >= 0.10 (half the 0.20 threshold)',
+                'zero_s400_critical_mistakes': 'never opens (no S400 trend to agree with)',
+                's400_rate_min': STAGE2_AUX_S400_RATE_MIN,
+            },
             'candidate_map': [{'category': cat, 'candidate': cand, 'description': desc}
                               for cat, cand, desc in STAGE2_CANDIDATE_MAP],
             'tie_break': ['highest ci95_low', 'highest point estimate', 'V9-ENTRY-2 §2.2 table order'],
@@ -492,26 +520,32 @@ def apply_pilot_reduction(pilot_cpu_seconds: float, pilot_gpu_seconds: float, pi
 # --- replay (GPU) -------------------------------------------------------------------------------------------------
 
 def _extract_diag(agent) -> dict:
+    """The diagnostics of the move just chosen. Fields are read directly: a missing one is an error, never a silent
+    default that would later read as a cause category (V9-OBSERVE-1 §3.2)."""
     d = agent.diagnostics
+    route = str(d.v8_route)
+    require(route != '', 'diagnostics carry no v8_route: the move cannot be classified')
     return {
-        'v8_route': str(getattr(d, 'v8_route', '')),
-        'v8_root_visits': [[[int(m[0]), int(m[1])], int(v), float(q)] for m, v, q in getattr(d, 'v8_root_visits', ())],
-        'v8_vct_checked': [[[int(m[0]), int(m[1])], str(s)] for m, s in getattr(d, 'v8_vct_checked', ())],
-        'v8_root_checked': [[[int(m[0]), int(m[1])], str(s)] for m, s in getattr(d, 'v8_root_checked', ())],
-        'v8_vct2_checked': [[[int(m[0]), int(m[1])], str(s)] for m, s in getattr(d, 'v8_vct2_checked', ())],
-        'v8_vct_budget_exhausted': bool(getattr(d, 'v8_vct_budget_exhausted', False)),
-        'v8_root_budget_exhausted': bool(getattr(d, 'v8_root_budget_exhausted', False)),
-        'v8_vct2_nodes': int(getattr(d, 'v8_vct2_nodes', 0)),
-        'v8_vct2_switched': bool(getattr(d, 'v8_vct2_switched', False)),
-        'planner_structural_candidates': int(getattr(d, 'planner_structural_candidates', 0)),
-        'planner_examined_setups': int(getattr(d, 'planner_examined_setups', 0)),
-        'planner_setup_cap_hits': int(getattr(d, 'planner_setup_cap_hits', 0)),
-        'planner_legal_responses': int(getattr(d, 'planner_legal_responses', 0)),
+        'v8_route': route,
+        'v8_root_visits': [[[int(m[0]), int(m[1])], int(v), float(q)] for m, v, q in d.v8_root_visits],
+        'v8_vct_checked': [[[int(m[0]), int(m[1])], str(s)] for m, s in d.v8_vct_checked],
+        'v8_root_checked': [[[int(m[0]), int(m[1])], str(s)] for m, s in d.v8_root_checked],
+        'v8_vct2_checked': [[[int(m[0]), int(m[1])], str(s)] for m, s in d.v8_vct2_checked],
+        'v8_vct_budget_exhausted': bool(d.v8_vct_budget_exhausted),
+        'v8_root_budget_exhausted': bool(d.v8_root_budget_exhausted),
+        'v8_vct2_nodes': int(d.v8_vct2_nodes),
+        'v8_vct2_switched': bool(d.v8_vct2_switched),
+        'planner_structural_candidates': int(d.planner_structural_candidates),
+        'planner_examined_setups': int(d.planner_examined_setups),
+        'planner_setup_cap_hits': int(d.planner_setup_cap_hits),
+        'planner_legal_responses': int(d.planner_legal_responses),
     }
 
 
 def replay_game_record(item: dict, make_agent) -> dict:
-    """Replay loser's every move from opening to end, restoring E4-v2 cooldown and caching diagnostics."""
+    """Replay the loser's every move from the opening to the end, restoring the E4-v2 cooldown and caching
+    diagnostics. m is not known here, so the record keeps the first mismatch; ``reproduced_through`` judges a game
+    through its m once the truth walk has found it (V9-OBSERVE-1 §2)."""
     from renju import Game
 
     loser_parity = 0 if item['loser_color'] == 'black' else 1
@@ -541,6 +575,7 @@ def replay_game_record(item: dict, make_agent) -> dict:
                 mismatches.append({'ply': ply, 'recorded': [mv[0], mv[1]], 'replayed': [chosen[0], chosen[1]]})
         game.play(*mv)
 
+    loser_plies = sorted(int(k) for k in plies_diag)
     return {
         'game_key': item['game_key'],
         'bundle': item['bundle'],
@@ -548,12 +583,41 @@ def replay_game_record(item: dict, make_agent) -> dict:
         'loser_color': item['loser_color'],
         'model_name': item['model_name'],
         'factor': item['factor'],
-        'reproduced': len(mismatches) == 0,
+        'whole_game_reproduced': len(mismatches) == 0,
         'first_mismatch_ply': mismatches[0]['ply'] if mismatches else None,
+        'first_loser_ply': loser_plies[0] if loser_plies else None,
+        'last_loser_ply': loser_plies[-1] if loser_plies else None,
         'mismatches': mismatches,
         'plies': plies_diag,
         'seconds': round(perf_counter() - started, 3),
     }
+
+
+def reproduced_through(replay_row: dict, ply: int) -> bool:
+    """V9-OBSERVE-1 §2: the loser's moves equal the record from the opening through ``ply`` (m)."""
+    require(replay_row is not None and 'first_mismatch_ply' in replay_row and 'plies' in replay_row,
+            'replay row missing: reproduction cannot be judged')
+    require(str(int(ply)) in replay_row['plies'], f'ply {ply} is not a replayed loser move')
+    first = replay_row['first_mismatch_ply']
+    return first is None or int(first) > int(ply)
+
+
+def replay_bounds(rows: list[dict]) -> dict:
+    """Bounds on the through-m reproduction rate before m is known: the whole-game rate is a lower bound; a mismatch
+    at the first loser move fails every m, so the games without one give an upper bound."""
+    n = len(rows)
+    lower = sum(1 for r in rows if r['whole_game_reproduced'])
+    upper = sum(1 for r in rows if r['first_mismatch_ply'] is None
+                or r['first_loser_ply'] is None or int(r['first_mismatch_ply']) > int(r['first_loser_ply']))
+    lo, hi = (lower / n, upper / n) if n else (0.0, 0.0)
+    if lo >= REPRO_MIN_RATE:
+        status = 'REPRODUCED'
+    elif hi < REPRO_MIN_RATE:
+        status = 'STOP_NOT_REPRODUCED'
+    else:
+        status = 'PREFIX_CHECK_REQUIRED'
+    return {'games': n, 'whole_game_reproduced': lower, 'upper_bound_reproduced': upper,
+            'lower_rate': round(lo, 6), 'upper_rate': round(hi, 6), 'status': status}
 
 
 # --- truth & cause classification (CPU) ---------------------------------------------------------------------------
@@ -587,9 +651,12 @@ def classify_causes(loser_color: str, m_move: tuple[int, int], safe_alts: list[t
                     after_m_moves: list[tuple[int, int]], *,
                     white_planner_fn=_is_white_planner_setup) -> dict:
     """Compute V9-OBSERVE-1 §3.2 multi-label cause categories from frozen diagnostics."""
+    for key in ('v8_route', 'v8_root_visits', 'v8_vct_checked', 'v8_root_checked', 'v8_vct2_checked'):
+        require(key in diag, f'diagnostics miss {key}: refusing to classify')
     m = tuple(m_move)
     alts = {tuple(a) for a in safe_alts}
-    route = diag.get('v8_route', '')
+    route = diag['v8_route']
+    require(isinstance(route, str) and route != '', 'diagnostics carry an empty v8_route: refusing to classify')
     cats: list[str] = []
 
     if route != 'tree':
@@ -597,7 +664,8 @@ def classify_causes(loser_color: str, m_move: tuple[int, int], safe_alts: list[t
         if route:
             cats.append(f'{T_ROUTE_PREFIX}{route}')
     else:
-        visits_raw = diag.get('v8_root_visits', [])
+        visits_raw = diag['v8_root_visits']
+        require(len(visits_raw) > 0, 'tree route without root children: refusing to classify (C1 would be spurious)')
         visits_map = {(int(mv[0]), int(mv[1])): int(v) for mv, v, _ in visits_raw}
         root_children = set(visits_map)
         alts_in_root = alts & root_children
@@ -614,9 +682,9 @@ def classify_causes(loser_color: str, m_move: tuple[int, int], safe_alts: list[t
 
     # C4 (layered UNKNOWN acceptance), C5 (unchecked), C6 (checked SAFE but truth found loss).
     layer_maps = {
-        'C4-stage': {(int(mv[0]), int(mv[1])): st for mv, st in diag.get('v8_vct_checked', [])},
-        'C4-root': {(int(mv[0]), int(mv[1])): st for mv, st in diag.get('v8_root_checked', [])},
-        'C4-vct2': {(int(mv[0]), int(mv[1])): st for mv, st in diag.get('v8_vct2_checked', [])},
+        'C4-stage': {(int(mv[0]), int(mv[1])): st for mv, st in diag['v8_vct_checked']},
+        'C4-root': {(int(mv[0]), int(mv[1])): st for mv, st in diag['v8_root_checked']},
+        'C4-vct2': {(int(mv[0]), int(mv[1])): st for mv, st in diag['v8_vct2_checked']},
     }
     seen_statuses = []
     for layer_cat, lmap in layer_maps.items():
@@ -648,10 +716,12 @@ def observe_game(item: dict, replay_row: dict | None, *,
                  concept_tag_fn=None,
                  default_budget: dict = DEFAULT_TRUTH_BUDGET,
                  alt_budget: dict = ALT_TRUTH_BUDGET) -> dict:
-    """Classify one game into CRITICAL_MISTAKE / H / U / Q (NO backtracking from H)."""
+    """Classify one game into CRITICAL_MISTAKE / H / U / Q (NO backtracking from H), or NOT_REPRODUCED when the
+    replay differs from the record before or at m (Q: anywhere), which skips the alternatives."""
     from analysis.threats import ordered_moves
     from renju import Game
 
+    require(replay_row is not None, f"{item['game_key']}: replay row missing")
     started = perf_counter()
     moves = [tuple(m) for m in item['moves']]
     opening_len = int(item.get('opening_len', 5))
@@ -683,15 +753,24 @@ def observe_game(item: dict, replay_row: dict | None, *,
         'factor': item['factor'],
         'walk_steps': len(walk),
         'tail_len': len(tail),
+        'first_mismatch_ply': replay_row.get('first_mismatch_ply'),
     }
 
     if not tail:
-        return {**base, 'classification': 'Q', 'first_loss': None, 'categories': [],
-                'seconds': round(perf_counter() - started, 3)}
+        # No m: the whole game is the evidence, so it must be reproduced through the last loser move.
+        need = loser_plies[-1] if loser_plies else None
+        ok = need is None or reproduced_through(replay_row, need)
+        return {**base, 'classification': 'Q' if ok else 'NOT_REPRODUCED', 'reproduced_through_ply': need,
+                'first_loss': None, 'categories': [], 'seconds': round(perf_counter() - started, 3)}
 
     first = tail[-1]
     m_ply = int(first['ply'])
     m_move = (int(first['move'][0]), int(first['move'][1]))
+    base['reproduced_through_ply'] = m_ply
+    if not reproduced_through(replay_row, m_ply):
+        return {**base, 'classification': 'NOT_REPRODUCED',
+                'first_loss': {'ply': m_ply, 'move': [m_move[0], m_move[1]], 'grade': first.get('grade')},
+                'categories': [], 'seconds': round(perf_counter() - started, 3)}
     before = moves[:m_ply - 1]
     g_before = Game()
     for mv in before:
@@ -737,8 +816,10 @@ def observe_game(item: dict, replay_row: dict | None, *,
     causes = {'categories': [], 'route': '', 'checked_statuses': []}
     concept_tags = None
     if cls == 'CRITICAL_MISTAKE':
-        ply_entry = (replay_row or {}).get('plies', {}).get(str(m_ply))
-        diag = (ply_entry or {}).get('diagnostics', {})
+        ply_entry = replay_row['plies'].get(str(m_ply))
+        require(ply_entry is not None and ply_entry.get('matched') is True and 'diagnostics' in ply_entry,
+                f"{item['game_key']}: no reproduced diagnostics at ply {m_ply}")
+        diag = ply_entry['diagnostics']
         causes = classify_causes(
             item['loser_color'], m_move, a_safe, diag, witness_first, moves[:m_ply],
             white_planner_fn=white_planner_fn,
@@ -809,12 +890,15 @@ def bootstrap_rate_ci(rows: list[dict], predicate, samples: int, seed: int) -> d
 
 def summarize_bundle(rows: list[dict], *, samples: int = BOOTSTRAP_SAMPLES,
                      seed: int = s1_seeds.OBSERVE_BOOTSTRAP_SEED) -> dict:
-    """Aggregate counts (CRITICAL_MISTAKE/H/Q/U), category rates + bootstrap CIs, and breakdowns."""
+    """Aggregate counts (CRITICAL_MISTAKE/H/Q/U), category rates + bootstrap CIs, and breakdowns. NOT_REPRODUCED
+    games leave every denominator and are only counted."""
     counts = {'CRITICAL_MISTAKE': 0, 'H': 0, 'U': 0, 'Q': 0}
-    for r in rows:
-        counts[r['classification']] = counts.get(r['classification'], 0) + 1
-    total = len(rows)
-    cm = [r for r in rows if r['classification'] == 'CRITICAL_MISTAKE']
+    judged = [r for r in rows if r['classification'] != 'NOT_REPRODUCED']
+    for r in judged:
+        require(r['classification'] in counts, f"unknown classification {r['classification']!r}")
+        counts[r['classification']] += 1
+    total = len(judged)
+    cm = [r for r in judged if r['classification'] == 'CRITICAL_MISTAKE']
 
     # Discover dynamic T-route:<route> subcategories in deterministic order.
     t_subs = sorted({c for r in cm for c in r.get('categories', []) if c.startswith(T_ROUTE_PREFIX)})
@@ -837,6 +921,9 @@ def summarize_bundle(rows: list[dict], *, samples: int = BOOTSTRAP_SAMPLES,
             plies.append(int(r['first_loss']['ply']))
 
     return {
+        'sampled_games': len(rows),
+        'not_reproduced': len(rows) - total,
+        'reproduction_rate': round(total / len(rows), 6) if rows else None,
         'total_games': total,
         'counts': counts,
         'rates_over_total': {k: round(v / total, 6) if total else None for k, v in counts.items()},
@@ -858,7 +945,8 @@ def judge_stage2_gate(s400_summary: dict, s50_summary: dict | None = None) -> di
       - Primary bundle S400-A: eligible category with rate >= 0.20 AND ci95_low >= 0.10.
       - C3 NEVER opens Stage 2 (recorded as learning_input_only).
       - If S400-A critical_mistakes < 50: may use S50-A as auxiliary when S50-A passes threshold AND
-        S400-A trend is not opposite (S400-A has rate >= 0.10 or hits > 0 when n > 0; opposite = 0 hits on S400-A).
+        S400-A trend is not opposite: S400-A has >= 1 critical mistake, the category has >= 1 hit there and its
+        S400-A rate >= 0.10 (half the 0.20 threshold). With 0 S400-A critical mistakes S50-A never opens alone.
       - Multi-category tie-break: (1) highest ci95_low, (2) highest rate, (3) V9-ENTRY-2 §2.2 table order.
     """
     n400 = int(s400_summary.get('critical_mistakes', 0))
@@ -891,7 +979,8 @@ def judge_stage2_gate(s400_summary: dict, s50_summary: dict | None = None) -> di
                            and r400 >= STAGE2_RATE_MIN and lo400 >= STAGE2_CI_LOW_MIN)
             s50_passes = (r50 is not None and lo50 is not None
                           and r50 >= STAGE2_RATE_MIN and lo50 >= STAGE2_CI_LOW_MIN)
-            s400_not_opposite = (n400 == 0) or (r400 is not None and r400 >= 0.10 and st400.get('hits', 0) > 0)
+            s400_not_opposite = (n400 > 0 and r400 is not None and st400.get('hits', 0) > 0
+                                 and r400 >= STAGE2_AUX_S400_RATE_MIN)
             if s400_passes:
                 passing.append({
                     'category': cat, 'candidate': cand, 'description': desc, 'source': 'S400-A',
@@ -1087,17 +1176,11 @@ def replay(args, root=ROOT, log=print) -> dict:
             done[row['game_key']] = row
             prog.update(1)
 
-    by_bundle: dict[str, dict] = {}
-    for b in ('S400-A', 'S50-A', 'S400-B', 'S50-B'):
-        b_rows = [done[it['game_key']] for it in samples[b]]
-        ok = sum(1 for r in b_rows if r['reproduced'])
-        rate = ok / len(b_rows) if b_rows else 1.0
-        by_bundle[b] = {'games': len(b_rows), 'reproduced': ok, 'rate': round(rate, 6)}
-
-    primary_ok = sum(by_bundle[b]['reproduced'] for b in ('S400-A', 'S50-A'))
-    primary_n = sum(by_bundle[b]['games'] for b in ('S400-A', 'S50-A'))
-    primary_rate = primary_ok / primary_n if primary_n else 0.0
-    status = 'REPRODUCED' if primary_rate >= REPRO_MIN_RATE else 'STOP_NOT_REPRODUCED'
+    # m is known only after the truth walk: bound the through-m rate here, judge it exactly in observe / report.
+    by_bundle = {b: replay_bounds([done[it['game_key']] for it in samples[b]])
+                 for b in ('S400-A', 'S50-A', 'S400-B', 'S50-B')}
+    primary = replay_bounds([done[it['game_key']] for b in ('S400-A', 'S50-A') for it in samples[b]])
+    status = primary['status']
 
     rec = {
         'format': 'v9-observe-replay-v1',
@@ -1105,7 +1188,8 @@ def replay(args, root=ROOT, log=print) -> dict:
         **stamp(sha, eid, guard.check()),
         'status': status,
         'device': args.device,
-        'primary_reproduction_rate': round(primary_rate, 6),
+        'reproduction_unit': "loser moves from the opening through m (judged in observe; bounds here)",
+        'primary_bounds': primary,
         'by_bundle': by_bundle,
         'replay_jsonl': jsonl.relative_to(root).as_posix(),
         'replay_jsonl_sha256': file_sha256(jsonl),
@@ -1130,7 +1214,8 @@ def _observe_stage(stage: str, bundles: tuple[str, ...], args, root=ROOT, log=pr
     c, sha, eid = load_contract(args.contract, root, stage)
     prep = committed_record(root, c['output']['prepare'], 'prepare record', eid)
     rep = committed_record(root, c['output']['replay'], 'replay record', eid)
-    require(rep.get('status') == 'REPRODUCED', f"replay status is {rep.get('status')}: observe refused")
+    require(rep.get('status') in ('REPRODUCED', 'PREFIX_CHECK_REQUIRED'),
+            f"replay status is {rep.get('status')}: observe refused")
     out = root / c['output'][stage]
     require(not out.exists(), f'{out} exists: never overwritten')
     guard = Guard(root, contract_path(args.contract, root), c,
@@ -1143,7 +1228,8 @@ def _observe_stage(stage: str, bundles: tuple[str, ...], args, root=ROOT, log=pr
         if line.strip()
         for r in [json.loads(line)]
     }
-    items = [it for b in bundles for it in samples[b] if replay_by_key[it['game_key']]['reproduced']]
+    # Every sampled game: reproduction through m is judged per game (NOT_REPRODUCED rows are kept and counted).
+    items = [it for b in bundles for it in samples[b]]
     jsonl = root / RUNS / f'{stage}.jsonl'
     done: dict[str, dict] = {}
     if jsonl.is_file():
@@ -1199,7 +1285,20 @@ def report(args, root=ROOT, log=print) -> dict:
         r5 = s50_a['categories'].get(cat, {}).get('rate')
         diff[cat] = None if r4 is None or r5 is None else round(r4 - r5, 6)
 
-    gate = judge_stage2_gate(s400_a, s50_a)
+    rep_n = s400_a['sampled_games'] + s50_a['sampled_games']
+    rep_ok = s400_a['total_games'] + s50_a['total_games']
+    rep_rate = rep_ok / rep_n if rep_n else 0.0
+    reproduction = {
+        'unit': 'loser moves from the opening through m (Q: through the last loser move)',
+        'bundles': ['S400-A', 'S50-A'], 'games': rep_n, 'reproduced': rep_ok, 'rate': round(rep_rate, 6),
+        'min_rate': REPRO_MIN_RATE,
+        'status': 'REPRODUCED' if rep_rate >= REPRO_MIN_RATE else 'STOP_NOT_REPRODUCED',
+    }
+    if reproduction['status'] == 'REPRODUCED':
+        gate = judge_stage2_gate(s400_a, s50_a)
+    else:
+        gate = {'verdict': 'STOP_NOT_REPRODUCED', 'open_stage2': False, 'selected': None,
+                'passing_categories': [], 'reason': f'primary reproduction {rep_rate:.4f} < {REPRO_MIN_RATE}'}
 
     # Concept tag appendix (descriptive only, never in gate).
     tag_counts: dict[str, dict[str, int]] = {'S400-A': {}, 'S50-A': {}}
@@ -1220,6 +1319,7 @@ def report(args, root=ROOT, log=print) -> dict:
         'format': 'v9-observe-report-v1',
         **log_field(args, 'report'),
         **stamp(sha, eid, guard.check()),
+        'reproduction': reproduction,
         'primary': {'S400-A': s400_a, 'S50-A': s50_a, 'diff_S400_minus_S50': diff},
         'descriptive': {
             'S400-B': obs400['summary'].get('S400-B'),
