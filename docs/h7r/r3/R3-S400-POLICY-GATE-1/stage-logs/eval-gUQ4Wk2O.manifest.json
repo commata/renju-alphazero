@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "eval-gUQ4Wk2O.log",
+ "logs": [
+  {
+   "original": "runs/h7r/R3-S400-POLICY-GATE-1/logs/eval-gUQ4Wk2O.log",
+   "copy": "docs/h7r/r3/R3-S400-POLICY-GATE-1/stage-logs/eval-gUQ4Wk2O.log",
+   "bytes": 8554,
+   "sha256": "4974798aab6b9876db0e54750e405e78cdef1330c8edcb59b2d70d7e7e001046"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}

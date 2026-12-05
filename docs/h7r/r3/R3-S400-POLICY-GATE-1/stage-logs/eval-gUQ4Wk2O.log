@@ -1,0 +1,322 @@
+[p2a-e1-P] 15/45 positions  33.3%  1.0 min  ETA 2 min  15/45 positions
+[p2a-e1-P] 34/45 positions  75.6%  2.0 min  ETA 1 min  34/45 positions
+[p2a-e1-P] 45/45 positions  100.0%  2.7 min  ETA 0 min  45/45 positions
+[p2a-e1-H3] 16/45 positions  35.6%  1.0 min  ETA 2 min  16/45 positions
+[p2a-e1-H3] 35/45 positions  77.8%  2.2 min  ETA 1 min  35/45 positions
+[p2a-e1-H3] 45/45 positions  100.0%  2.8 min  ETA 0 min  45/45 positions
+{
+  "format": "h7r-s400-policy-gate-eval-v1",
+  "log_name": "eval-gUQ4Wk2O.log",
+  "contract_id": "R3-S400-POLICY-GATE-1",
+  "experiment_sha256": "1b025ba2eb097acb21105d8e6ee51c97b813d93560efa6ac70ced857d03c957c",
+  "contract_file_sha256": "0475b6066cde0cfc6e117cfee54d18d85fbd5a59d9d07d7818db1e0a69f5a38e",
+  "git": {
+    "commit": "9c4b2271f869a018b5575f8ed8feec16b0006ae0",
+    "dirty": false
+  },
+  "status": "EVALUATED",
+  "summary": {
+    "models": {
+      "H3": {
+        "renjunet_val_top1": 0.5241132300732037,
+        "all_val": {
+          "rows": 2575,
+          "objective": 2.0446516848073424,
+          "ce": 2.0446516848073424,
+          "kl": 0.0,
+          "top1_vs_target_mode": 0.5083495145631068
+        },
+        "visits_val": {
+          "rows": 1973,
+          "objective": 2.1880687127787635,
+          "ce": 2.1880687127787635,
+          "kl": 0.0,
+          "top1_vs_target_mode": 0.49163710086163204
+        },
+        "proof_val": {
+          "rows": 602,
+          "objective": 1.5746160868394414,
+          "ce": 1.5746160868394414,
+          "kl": null,
+          "top1_vs_target_mode": 0.5631229235880398
+        }
+      },
+      "L1": {
+        "renjunet_val_top1": 0.5169499513022715,
+        "all_val": {
+          "rows": 2575,
+          "objective": 1.9437244718977549,
+          "ce": 1.9197156591322815,
+          "kl": 0.06266874380058525,
+          "top1_vs_target_mode": 0.5219417475728155
+        },
+        "visits_val": {
+          "rows": 1973,
+          "objective": 2.0812494555404206,
+          "ce": 2.049915064305626,
+          "kl": 0.06266874380058525,
+          "top1_vs_target_mode": 0.508362899138368
+        },
+        "proof_val": {
+          "rows": 602,
+          "objective": 1.4929991053584406,
+          "ce": 1.4929991053584406,
+          "kl": null,
+          "top1_vs_target_mode": 0.5664451827242525
+        }
+      },
+      "P": {
+        "renjunet_val_top1": 0.5185129912972446,
+        "all_val": {
+          "rows": 2575,
+          "objective": 1.9222396465412621,
+          "ce": 1.894535895782767,
+          "kl": 0.07231328068079226,
+          "top1_vs_target_mode": 0.5262135922330097
+        },
+        "visits_val": {
+          "rows": 1973,
+          "objective": 2.0657976926792956,
+          "ce": 2.02964087446148,
+          "kl": 0.07231327294699141,
+          "top1_vs_target_mode": 0.5114039533705018
+        },
+        "proof_val": {
+          "rows": 602,
+          "objective": 1.4517416716414036,
+          "ce": 1.4517416716414036,
+          "kl": null,
+          "top1_vs_target_mode": 0.574750830564784
+        }
+      }
+    },
+    "bootstrap": {
+      "visits_val": {
+        "P_minus_H3": {
+          "games": 111,
+          "rows": 1973,
+          "rate_a": 0.511404,
+          "rate_b": 0.491637,
+          "diff": 0.019767,
+          "ci95": [
+            0.01027,
+            0.029736
+          ],
+          "ci95_low": 0.01027,
+          "ci95_high": 0.029736
+        },
+        "P_minus_L1": {
+          "games": 111,
+          "rows": 1973,
+          "rate_a": 0.511404,
+          "rate_b": 0.508363,
+          "diff": 0.003041,
+          "ci95": [
+            -0.007172,
+            0.012733
+          ],
+          "ci95_low": -0.007172,
+          "ci95_high": 0.012733
+        },
+        "L1_minus_H3": {
+          "games": 111,
+          "rows": 1973,
+          "rate_a": 0.508363,
+          "rate_b": 0.491637,
+          "diff": 0.016726,
+          "ci95": [
+            0.005874,
+            0.029268
+          ],
+          "ci95_low": 0.005874,
+          "ci95_high": 0.029268
+        }
+      },
+      "all_val": {
+        "P_minus_H3": {
+          "games": 117,
+          "rows": 2575,
+          "rate_a": 0.526214,
+          "rate_b": 0.50835,
+          "diff": 0.017864,
+          "ci95": [
+            0.008755,
+            0.026745
+          ],
+          "ci95_low": 0.008755,
+          "ci95_high": 0.026745
+        },
+        "P_minus_L1": {
+          "games": 117,
+          "rows": 2575,
+          "rate_a": 0.526214,
+          "rate_b": 0.521942,
+          "diff": 0.004272,
+          "ci95": [
+            -0.004141,
+            0.012741
+          ],
+          "ci95_low": -0.004141,
+          "ci95_high": 0.012741
+        },
+        "L1_minus_H3": {
+          "games": 117,
+          "rows": 2575,
+          "rate_a": 0.521942,
+          "rate_b": 0.50835,
+          "diff": 0.013592,
+          "ci95": [
+            0.003879,
+            0.023726
+          ],
+          "ci95_low": 0.003879,
+          "ci95_high": 0.023726
+        }
+      },
+      "proof_val": {
+        "P_minus_H3": {
+          "games": 105,
+          "rows": 602,
+          "rate_a": 0.574751,
+          "rate_b": 0.563123,
+          "diff": 0.011628,
+          "ci95": [
+            -0.00817,
+            0.031414
+          ],
+          "ci95_low": -0.00817,
+          "ci95_high": 0.031414
+        },
+        "P_minus_L1": {
+          "games": 105,
+          "rows": 602,
+          "rate_a": 0.574751,
+          "rate_b": 0.566445,
+          "diff": 0.008306,
+          "ci95": [
+            -0.004992,
+            0.021739
+          ],
+          "ci95_low": -0.004992,
+          "ci95_high": 0.021739
+        },
+        "L1_minus_H3": {
+          "games": 105,
+          "rows": 602,
+          "rate_a": 0.566445,
+          "rate_b": 0.563123,
+          "diff": 0.003322,
+          "ci95": [
+            -0.0144,
+            0.021417
+          ],
+          "ci95_low": -0.0144,
+          "ci95_high": 0.021417
+        }
+      }
+    },
+    "e1": {
+      "candidate": {
+        "label": "P",
+        "factor": 8,
+        "manifest_sha256": "dc17304b2b645474956cfd1fb74bb1e6d1f9d941faa3b6164e768f0f291bf228",
+        "truth_budget": {
+          "node_limit": 20000,
+          "call_limit": 1000000,
+          "node_budget": 100000000
+        },
+        "vcf_binding": "rt30.fast5.find_vcf_with_stats",
+        "positions": 45,
+        "metrics": {
+          "rescue_rate": {
+            "value": 1.0,
+            "n": "15/15"
+          },
+          "veto_recall": {
+            "value": 1.0,
+            "n": "12/12"
+          },
+          "rescue_pool_coverage": {
+            "value": 1.0,
+            "n": "15/15"
+          },
+          "rescue_k4_coverage": {
+            "value": 1.0,
+            "n": "15/15"
+          },
+          "conditional_escape_rate": {
+            "value": 1.0,
+            "n": "12/12"
+          },
+          "unknown_replacement_rate": {
+            "value": 0.25,
+            "n": "3/12"
+          },
+          "false_veto": 0,
+          "unsound_witness": 0,
+          "inconsistent_runs": 45
+        },
+        "outcomes": {
+          "E1-P": {
+            "TREE_AVOIDED": 3,
+            "RESCUED": 12
+          },
+          "E1-C": {
+            "NO_VETO": 120
+          }
+        }
+      },
+      "baseline": {
+        "label": "H3",
+        "factor": 8,
+        "manifest_sha256": "dc17304b2b645474956cfd1fb74bb1e6d1f9d941faa3b6164e768f0f291bf228",
+        "truth_budget": {
+          "node_limit": 20000,
+          "call_limit": 1000000,
+          "node_budget": 100000000
+        },
+        "vcf_binding": "rt30.fast5.find_vcf_with_stats",
+        "positions": 45,
+        "metrics": {
+          "rescue_rate": {
+            "value": 1.0,
+            "n": "15/15"
+          },
+          "veto_recall": {
+            "value": 1.0,
+            "n": "12/12"
+          },
+          "rescue_pool_coverage": {
+            "value": 1.0,
+            "n": "15/15"
+          },
+          "rescue_k4_coverage": {
+            "value": 1.0,
+            "n": "15/15"
+          },
+          "conditional_escape_rate": {
+            "value": 1.0,
+            "n": "12/12"
+          },
+          "unknown_replacement_rate": {
+            "value": 0.25,
+            "n": "3/12"
+          },
+          "false_veto": 0,
+          "unsound_witness": 0,
+          "inconsistent_runs": 45
+        },
+        "outcomes": {
+          "E1-P": {
+            "TREE_AVOIDED": 3,
+            "RESCUED": 12
+          },
+          "E1-C": {
+            "NO_VETO": 120
+          }
+        }
+      }
+    }
+  }
+}
+__EXIT__ 0
