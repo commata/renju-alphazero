@@ -649,21 +649,63 @@
   "report": "docs/h7r/v9/V9-OBSERVE-1/report.json",
   "runs_dir": "runs/h7r/V9-OBSERVE-1"
  },
- "sources": {
-  "scripts/v9_observe.py": "ab9b278273fa3a9a64163d32a6d2cbccddd30fc9e9a1a39274a40faff70ceb25",
-  "src/analysis/v9_concepts.py": "c158d3c2370e53ba26067d27ab7b02a02e2a27f64e81c0c1aef4755d8879426f",
-  "src/hybrid/h7r_v9_stage1_seeds.py": "97c8ed169114615bb2cb799fd362cb0cb34c8977a9954e75384cba8d21710a27",
-  "scripts/h7_e4_truth.py": "100aee982fcfd9cef2dce87ca98cabcd7dfab20422b95ca25282ff4b008a198a",
-  "scripts/h7_web_loss_review.py": "018c3233c1913a8e49f8de164f27a8fc200ee4eb3fe8024550ea5e550e7faa7c",
-  "scripts/h7c_budget.py": "4a9adbd26379a19a097fa8c9648834ad87a9f4cec38af79d22e655fbb5f36117",
-  "scripts/h7c_arena.py": "f34f2207820e1e6b10f466f60157326053517dc3438e07b7ce2b8bf7914785de",
-  "scripts/h7r_p1.py": "4796f49f7d12a402a447554abe5b5f5fbfb568569a56892a78ea71debfcd4f12",
-  "src/analysis/mcts_v8.py": "9e5fa7e1f531fec48d77d6a9a762e225a811382da8f2697a1eb62b1557df1874",
-  "src/analysis/threats.py": "0bc036488a475bcbc9207dc438fc126e03920120f5d4abf8becd2e54c6377ef2",
-  "src/analysis/tb_v3.py": "b275f762a659f4ccf86454b6284d193654eb29a57c2d083d260108c84324dd3c",
-  "src/analysis/tb_v3_fast5.py": "42a378ef3b182e6c932223606a394b0b6e653c6280d2dbbd1c33bf173bddd08e",
-  "src/analysis/tb_v3_net.py": "f973597c1f4858a4f161702369dc3788cdf9a4cd4f0d84de4779354c64a5f52b",
-  "src/search/threat_planning.py": "25678c557f8357a5f593739d2cfc8c801897f0e87496590c1492bb78035c6113"
- },
+ "sources": [
+  {
+   "path": "scripts/v9_observe.py",
+   "sha256": "4562a27e47d6ebc7f8e06fb5caa1a996697969855e63fe8060f82e9acdb2b4ca"
+  },
+  {
+   "path": "src/analysis/v9_concepts.py",
+   "sha256": "c158d3c2370e53ba26067d27ab7b02a02e2a27f64e81c0c1aef4755d8879426f"
+  },
+  {
+   "path": "src/hybrid/h7r_v9_stage1_seeds.py",
+   "sha256": "97c8ed169114615bb2cb799fd362cb0cb34c8977a9954e75384cba8d21710a27"
+  },
+  {
+   "path": "scripts/h7_e4_truth.py",
+   "sha256": "100aee982fcfd9cef2dce87ca98cabcd7dfab20422b95ca25282ff4b008a198a"
+  },
+  {
+   "path": "scripts/h7_web_loss_review.py",
+   "sha256": "018c3233c1913a8e49f8de164f27a8fc200ee4eb3fe8024550ea5e550e7faa7c"
+  },
+  {
+   "path": "scripts/h7c_budget.py",
+   "sha256": "4a9adbd26379a19a097fa8c9648834ad87a9f4cec38af79d22e655fbb5f36117"
+  },
+  {
+   "path": "scripts/h7c_arena.py",
+   "sha256": "f34f2207820e1e6b10f466f60157326053517dc3438e07b7ce2b8bf7914785de"
+  },
+  {
+   "path": "scripts/h7r_p1.py",
+   "sha256": "4796f49f7d12a402a447554abe5b5f5fbfb568569a56892a78ea71debfcd4f12"
+  },
+  {
+   "path": "src/analysis/mcts_v8.py",
+   "sha256": "9e5fa7e1f531fec48d77d6a9a762e225a811382da8f2697a1eb62b1557df1874"
+  },
+  {
+   "path": "src/analysis/threats.py",
+   "sha256": "0bc036488a475bcbc9207dc438fc126e03920120f5d4abf8becd2e54c6377ef2"
+  },
+  {
+   "path": "src/analysis/tb_v3.py",
+   "sha256": "b275f762a659f4ccf86454b6284d193654eb29a57c2d083d260108c84324dd3c"
+  },
+  {
+   "path": "src/analysis/tb_v3_fast5.py",
+   "sha256": "42a378ef3b182e6c932223606a394b0b6e653c6280d2dbbd1c33bf173bddd08e"
+  },
+  {
+   "path": "src/analysis/tb_v3_net.py",
+   "sha256": "f973597c1f4858a4f161702369dc3788cdf9a4cd4f0d84de4779354c64a5f52b"
+  },
+  {
+   "path": "src/search/threat_planning.py",
+   "sha256": "25678c557f8357a5f593739d2cfc8c801897f0e87496590c1492bb78035c6113"
+  }
+ ],
  "scope": "observation only; no frozen engine, runtime, model, canonical, or web changes"
 }

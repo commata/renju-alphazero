@@ -293,8 +293,11 @@ class CauseLayersAndStage2GateTest(unittest.TestCase):
     def test_fixed_contract_loads_and_approval_invariance(self):
         c, _, eid = vo.load_contract(None, vo.ROOT)
         self.assertEqual(c['status'], 'fixed')
-        self.assertEqual(eid, '7cc35ed8c41d6cbc49e8efc940c996e91d5885097e05acbf12905a5166cd4250')
+        self.assertEqual(eid, '887503fce0a6a400ce01f569a6f4d13424e971a3cbec4bf32cb60006b05b048a')
         self.assertEqual(c['approved'], {s: True for s in vo.STAGES})
+        # Guard expects c['sources'] to be a list of {'path', 'sha256'} dicts
+        self.assertIsInstance(c['sources'], list)
+        self.assertEqual([r['path'] for r in c['sources']], list(vo.SOURCES))
         # Flipping approved must NEVER change experiment_sha256
         c2 = {**c, 'approved': {s: False for s in vo.STAGES}}
         self.assertEqual(vo.experiment_sha256(c2), eid)

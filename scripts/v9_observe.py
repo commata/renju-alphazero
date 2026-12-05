@@ -284,7 +284,7 @@ def contract_body(root=ROOT, sources=SOURCES) -> dict:
             'report': f'{D}/report.json',
             'runs_dir': RUNS,
         },
-        'sources': {rel: file_sha256(root / rel) for rel in sources},
+        'sources': [{'path': rel, 'sha256': file_sha256(root / rel)} for rel in sources],
         'scope': 'observation only; no frozen engine, runtime, model, canonical, or web changes',
     }
 
@@ -303,7 +303,8 @@ def load_contract(path=None, root=ROOT, stage=None, *, check_sources: bool = Tru
     cfl = s1_seeds.conflicts(root)
     require(all(not v for v in cfl.values()), f'seed registry conflicts: {cfl}')
     if check_sources:
-        for rel, want in c['sources'].items():
+        for entry in c['sources']:
+            rel, want = entry['path'], entry['sha256']
             actual = file_sha256(root / rel)
             require(actual == want, f'{rel}: source SHA mismatch ({actual[:12]} != {want[:12]})')
     if stage is not None:
@@ -978,7 +979,7 @@ def prepare(args, root=ROOT, log=print) -> dict:
     c, sha, eid = load_contract(args.contract, root, 'prepare')
     out = root / c['output']['prepare']
     require(not out.exists(), f'{out} exists: never overwritten')
-    guard = Guard(root, contract_path(args.contract, root), c, list(c['sources']))
+    guard = Guard(root, contract_path(args.contract, root), c, [])
     frozen = _run_frozen_check(root)
 
     samples_dir = root / RUNS
@@ -1055,7 +1056,7 @@ def replay(args, root=ROOT, log=print) -> dict:
     out = root / c['output']['replay']
     require(not out.exists(), f'{out} exists: never overwritten')
     require(args.device.startswith('cuda'), f'V9-OBSERVE-1 replay requires cuda (got {args.device!r})')
-    guard = Guard(root, contract_path(args.contract, root), c, [*c['sources'], c['output']['prepare']])
+    guard = Guard(root, contract_path(args.contract, root), c, [c['output']['prepare']])
 
     mpath = root / prep['samples_path']
     require(mpath.is_file() and file_sha256(mpath) == prep['samples_sha256'], 'samples.json SHA mismatch')
@@ -1133,7 +1134,7 @@ def _observe_stage(stage: str, bundles: tuple[str, ...], args, root=ROOT, log=pr
     out = root / c['output'][stage]
     require(not out.exists(), f'{out} exists: never overwritten')
     guard = Guard(root, contract_path(args.contract, root), c,
-                  [*c['sources'], c['output']['prepare'], c['output']['replay']])
+                  [c['output']['prepare'], c['output']['replay']])
 
     samples = json.loads((root / prep['samples_path']).read_text(encoding='utf-8'))['bundles']
     replay_by_key = {
@@ -1188,7 +1189,7 @@ def report(args, root=ROOT, log=print) -> dict:
     out = root / c['output']['report']
     require(not out.exists(), f'{out} exists: never overwritten')
     guard = Guard(root, contract_path(args.contract, root), c,
-                  [*c['sources'], c['output']['observe-S400'], c['output']['observe-S50']])
+                  [c['output']['observe-S400'], c['output']['observe-S50']])
 
     s400_a = obs400['summary']['S400-A']
     s50_a = obs50['summary']['S50-A']

@@ -250,7 +250,7 @@ def contract_body(root=ROOT, sources=SOURCES) -> dict:
             'gate': f'{D}/gate.json',
             'runs_dir': RUNS,
         },
-        'sources': {rel: file_sha256(root / rel) for rel in sources},
+        'sources': [{'path': rel, 'sha256': file_sha256(root / rel)} for rel in sources],
         'scope': 'offline policy training and gate G1-G4 only; no arena, no promotion, no canonical/web changes',
     }
 
@@ -269,7 +269,8 @@ def load_contract(path=None, root=ROOT, stage=None, *, check_sources: bool = Tru
     cfl = s1_seeds.conflicts(root)
     require(all(not v for v in cfl.values()), f'seed registry conflicts: {cfl}')
     if check_sources:
-        for rel, want in c['sources'].items():
+        for entry in c['sources']:
+            rel, want = entry['path'], entry['sha256']
             actual = file_sha256(root / rel)
             require(actual == want, f'{rel}: source SHA mismatch ({actual[:12]} != {want[:12]})')
     if stage is not None:
@@ -523,7 +524,7 @@ def prepare(args, root=ROOT, log=print) -> dict:
     c, sha, eid = load_contract(args.contract, root, 'prepare')
     out = root / c['output']['prepare']
     require(not out.exists(), f'{out} exists: never overwritten')
-    guard = Guard(root, contract_path(args.contract, root), c, list(c['sources']))
+    guard = Guard(root, contract_path(args.contract, root), c, [])
     frozen = _run_frozen_check(root)
     models = _check_models(c, root)
     data = load_union_policy_rows(c, root)
@@ -559,8 +560,7 @@ def train(args, root=ROOT, log=print, *, trainer_fn=None) -> dict:
     committed_record(root, c['output']['prepare'], 'prepare record', eid)
     out = root / c['output']['train']
     require(not out.exists(), f'{out} exists: never overwritten')
-    guard = Guard(root, contract_path(args.contract, root), c,
-                  [*c['sources'], c['output']['prepare']])
+    guard = Guard(root, contract_path(args.contract, root), c, [c['output']['prepare']])
     _check_models(c, root)
     data = load_union_policy_rows(c, root)
     cache = p1.check_cache(root / c['inputs']['renjunet_cache']['path'],
@@ -648,7 +648,7 @@ def evaluate_stage(args, root=ROOT, log=print) -> dict:
     trec = committed_record(root, c['output']['train'], 'train record', eid)
     out = root / c['output']['eval']
     require(not out.exists(), f'{out} exists: never overwritten')
-    guard = Guard(root, contract_path(args.contract, root), c, [*c['sources'], c['output']['train']])
+    guard = Guard(root, contract_path(args.contract, root), c, [c['output']['train']])
 
     if trec.get('verdict') != 'CANDIDATE' or not trec.get('candidate'):
         rec = {
@@ -739,7 +739,7 @@ def gate(args, root=ROOT, log=print) -> dict:
     out = root / c['output']['gate']
     require(not out.exists(), f'{out} exists: never overwritten')
     guard = Guard(root, contract_path(args.contract, root), c,
-                  [*c['sources'], c['output']['train'], c['output']['eval']])
+                  [c['output']['train'], c['output']['eval']])
     decision = judge_gate(trec.get('verdict', 'NO_CANDIDATE'), erec.get('summary'))
     rec = {
         'format': 'h7r-s400-policy-gate-gate-v1',

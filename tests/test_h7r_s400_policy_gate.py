@@ -83,8 +83,11 @@ class PolicyGateDecisionTest(unittest.TestCase):
     def test_fixed_contract_loads_and_approval_invariance(self):
         c, _, eid = pg.load_contract(None, pg.ROOT)
         self.assertEqual(c['status'], 'fixed')
-        self.assertEqual(eid, 'd205950f616c03ed16a578dc551e3d136e2fbe85961e472f19c95f5078bad87d')
+        self.assertEqual(eid, '1b025ba2eb097acb21105d8e6ee51c97b813d93560efa6ac70ced857d03c957c')
         self.assertEqual(c['approved'], {s: True for s in pg.STAGES})
+        # Guard expects c['sources'] to be a list of {'path', 'sha256'} dicts
+        self.assertIsInstance(c['sources'], list)
+        self.assertEqual([r['path'] for r in c['sources']], list(pg.SOURCES))
         c2 = {**c, 'approved': {s: False for s in pg.STAGES}}
         self.assertEqual(pg.experiment_sha256(c2), eid)
         for st in pg.STAGES:
