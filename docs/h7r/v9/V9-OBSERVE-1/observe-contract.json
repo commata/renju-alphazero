@@ -3,11 +3,11 @@
  "contract_id": "V9-OBSERVE-1",
  "status": "fixed",
  "approved": {
-  "prepare": false,
-  "replay": false,
-  "observe-S400": false,
-  "observe-S50": false,
-  "report": false
+  "prepare": true,
+  "replay": true,
+  "observe-S400": true,
+  "observe-S50": true,
+  "report": true
  },
  "purpose": "v9 stages 0-1 observation only: classify TB-V3 critical mistakes across S400-A and S50-A equal-budget losses (with S400-B, S50-B, WEB descriptive) and mechanically evaluate the V9-ENTRY-2 §2.2 stage-2 gate",
  "draft": {

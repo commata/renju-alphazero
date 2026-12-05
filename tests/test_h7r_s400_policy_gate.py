@@ -80,15 +80,20 @@ class PolicyGateDecisionTest(unittest.TestCase):
         self.assertAlmostEqual(r1['diff'], 0.1, places=5)
         self.assertGreater(r1['ci95_low'], 0.0)
 
-    def test_fixed_contract_loads_and_stages_unapproved(self):
+    def test_fixed_contract_loads_and_approval_invariance(self):
         c, _, eid = pg.load_contract(None, pg.ROOT)
         self.assertEqual(c['status'], 'fixed')
-        self.assertEqual(c['approved'], {s: False for s in pg.STAGES})
-        c2 = {**c, 'approved': {s: True for s in pg.STAGES}}
+        self.assertEqual(eid, 'd205950f616c03ed16a578dc551e3d136e2fbe85961e472f19c95f5078bad87d')
+        self.assertEqual(c['approved'], {s: True for s in pg.STAGES})
+        c2 = {**c, 'approved': {s: False for s in pg.STAGES}}
         self.assertEqual(pg.experiment_sha256(c2), eid)
         for st in pg.STAGES:
+            _, _, eid_s = pg.load_contract(None, pg.ROOT, stage=st)
+            self.assertEqual(eid_s, eid)
+        draft_path = pg.ROOT / pg.D / 'policy-gate-contract.draft.json'
+        for st in pg.STAGES:
             with self.assertRaisesRegex(ValueError, 'is not approved'):
-                pg.load_contract(None, pg.ROOT, stage=st)
+                pg.load_contract(draft_path, pg.ROOT, stage=st)
 
 
 if __name__ == '__main__':

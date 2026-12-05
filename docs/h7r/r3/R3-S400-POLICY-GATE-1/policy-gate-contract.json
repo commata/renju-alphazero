@@ -3,10 +3,10 @@
  "contract_id": "R3-S400-POLICY-GATE-1",
  "status": "fixed",
  "approved": {
-  "prepare": false,
-  "train": false,
-  "eval": false,
-  "gate": false
+  "prepare": true,
+  "train": true,
+  "eval": true,
+  "gate": true
  },
  "purpose": "P2a offline gate for on-policy S400 self-play policy training (c1-c3 union, 55,456 visits + 16,986 proof rows); filters before any P2b arena contract",
  "draft": {

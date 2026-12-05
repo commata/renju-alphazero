@@ -290,16 +290,21 @@ class CauseLayersAndStage2GateTest(unittest.TestCase):
         self.assertFalse(rec_bad['reproduced'])
         self.assertEqual(rec_bad['first_mismatch_ply'], 7)
 
-    def test_fixed_contract_loads_and_stages_unapproved(self):
+    def test_fixed_contract_loads_and_approval_invariance(self):
         c, _, eid = vo.load_contract(None, vo.ROOT)
         self.assertEqual(c['status'], 'fixed')
-        self.assertEqual(c['approved'], {s: False for s in vo.STAGES})
+        self.assertEqual(eid, '7cc35ed8c41d6cbc49e8efc940c996e91d5885097e05acbf12905a5166cd4250')
+        self.assertEqual(c['approved'], {s: True for s in vo.STAGES})
         # Flipping approved must NEVER change experiment_sha256
-        c2 = {**c, 'approved': {s: True for s in vo.STAGES}}
+        c2 = {**c, 'approved': {s: False for s in vo.STAGES}}
         self.assertEqual(vo.experiment_sha256(c2), eid)
         for st in vo.STAGES:
+            _, _, eid_s = vo.load_contract(None, vo.ROOT, stage=st)
+            self.assertEqual(eid_s, eid)
+        draft_path = vo.ROOT / vo.D / 'observe-contract.draft.json'
+        for st in vo.STAGES:
             with self.assertRaisesRegex(ValueError, 'is not approved'):
-                vo.load_contract(None, vo.ROOT, stage=st)
+                vo.load_contract(draft_path, vo.ROOT, stage=st)
 
 
 if __name__ == '__main__':
