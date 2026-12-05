@@ -3,7 +3,7 @@
 - 상태: **사용자 결정 기록.** `docs/h7-c1.md`의 "MCTS-v9 진입 조건"(E1·E2, 2026-10-24 고정)을 대체한다. 이전 규칙과 그 평가 기록은 그대로 보존한다.
 - 결정 범위: v9 **단계 0–1(관측, 엔진 변경 없음)을 지금 연다.** 단계 2(새 엔진 버전의 단일 변수 A/B)는 §2.2의 사전 고정 조건을 만족할 때만 연다.
 - 목표: **(b) S400에서도 남은 실수를 줄여 절대 기력을 올린다.** S50 결과는 서술용으로 함께 기록한다. 배포(웹·CPU)는 이 결정의 범위 밖이다.
-- 관련 문서: `docs/mcts-v9-draft.md`(설계 초안), `docs/h7r/v9/V9-OBSERVE-1-draft.md`(단계 0–1 계약 초안), `docs/h7r/v9/V9-TACTICS-1-draft.md`(전술 개념 학습 계획), `docs/h7r/research/RENJU-TACTICS-1.md`(전술 자료 조사).
+- 관련 문서: `docs/mcts-v9-draft.md`(설계 초안), `docs/h7r/v9/V9-OBSERVE-1-draft.md`(단계 0–1 계약 초안), `docs/h7r/v9/V9-TACTICS-1-draft.md`(전술 개념 학습 계획), `docs/h7r/research/RENJU-TACTICS-1.md`(전술 자료 조사), `docs/h7r/v9/V9-VS-V8.md`(v8과 v9의 개발 방식 비교).
 
 ---
 
