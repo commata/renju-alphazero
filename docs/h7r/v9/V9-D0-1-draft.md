@@ -219,5 +219,5 @@ r′ 뒤 공격 측 A 차례에서, **r′마다 한 번만** 다음 전제를 �
 - 이 결과는 기력 판정이 아니다. 같은 국면에서 m을 바꾸는 능력과 비용만 본 것이다.
 - D의 +42는 같은 50k 일반 검사(B0) 위에 얹힌 몫이다. D 꾸러미 전체의 rescued 95 가운데 53은 stage 깊이 2 검사를 붙이는 것만으로 얻는다. 아레나는 D 꾸러미 전체를 TB-V3와 비교하므로 두 몫을 가르지 않는다. 이 분해는 이 기록으로 남긴다.
 - G-C의 t_base(replay, GPU 실행 중 기록)와 추가 시간(CPU 8 worker 측정)은 같은 실행에서 잰 값이 아니다. 시간 판정은 단계 2 아레나가 한다(`V9-ENTRY-2` §2.3: 평균·p95 ≤ 1.5).
-- 다음: `D0_PASS`에 따라 D 꾸러미(§2.4: stage4/5 깊이 2 검사 + E3-S 교체 규칙, tree VCT2 veto, 모두 `RelevanceSelectiveSolver`, K = 4, 50k)의 단계 2 S400 아레나 계약 초안을 연다.
+- 다음: `D0_PASS`에 따라 D 꾸러미(§2.4: stage4/5 깊이 2 검사 + E3-S 교체 규칙, tree VCT2 veto, 모두 `RelevanceSelectiveSolver`, K = 4, 50k)의 단계 2 S400 아레나 계약 초안을 연다: `docs/h7r/v9/V9-D-ARENA-1-draft.md`.
 

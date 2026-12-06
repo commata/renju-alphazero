@@ -1,0 +1,178 @@
+# V9-D-ARENA-1: 후보 D 꾸러미의 단계 2 S400 아레나 계약 초안 (미승인)
+
+- 작성일: 2026-12-06. 상태: **초안 (미승인).** §11의 항목을 정한 뒤 계약 JSON과 도구를 만든다.
+- 근거: `V9-D0-1` §10 (`D0_PASS`, 실험 SHA `10a5cf835558…`, 기록 커밋 `cddf2e6`–`ea0ebca`). 단계 2 규칙은 `V9-ENTRY-2` §2.3(평가 원칙)·§2.4(동결 제약)를 따른다.
+- 범위: 새 엔진 버전 **V9-D1**(TB-V3 + D 꾸러미)을 새 파일과 versioned factory로만 만든다. TB-V3, fast5, `analysis.canonical`, 웹은 바꾸지 않는다. 이 계약의 결과는 승격이 아니다. `STRONGER`도 독립 확인 계약으로 넘길 뿐이다.
+
+---
+
+## 0. 질문
+
+같은 모델(canonical H3 + H6 v3)과 같은 S400 예산에서, **V9-D1이 TB-V3보다 강한가.** 아울러 전술 비퇴보(E1)와 수당 시간(평균·p95 ≤ 1.5)을 지키는가.
+
+## 1. 근거 (`V9-D0-1` §10, 요약)
+
+- V9-OBSERVE-1의 결정적 실수 179국면에서 같은 50k 예산으로 비교했다. 일반 검사(B0 꾸러미)는 53국면을 살렸고 D 꾸러미는 95국면을 살렸다(+42, S400-A +19). 2M 일반 검사의 97에 거의 닿는다.
+- 건전성 위반 0, 탐지 누락 0, 퇴보 0이었다. tree 4,676행 모두 기록된 TB-V3 veto를 재현했다.
+- m 이전 수에서 D가 처음 검사한 수를 veto한 90건은 모두 truth로 확인했다. NOT_FOUND 0, 즉 오경보가 없었다.
+- 오프라인 시간비는 S400 평균 1.098, p95 1.139였다. 다만 t_base는 GPU replay 기록이고 추가 시간은 CPU 측정이라, 같은 실행에서 잰 값이 아니다.
+- 남는 몫: D가 못 잡은 59국면 가운데 50국면은 조용한 수 반박이다. 이 계약의 범위 밖이다.
+
+## 2. 후보 엔진 V9-D1 (사전 고정)
+
+### 2.1 정의
+
+| 자리 | TB-V3 S400 | **V9-D1 S400** |
+|---|---|---|
+| 트리·모델·기존 솔버 한도 | `h7c_budget.make_budget_agent(factor=8)`: `TB_V2_VALUE` + S400(400 / 800), H3 `efee483284df` + H6 v3 `a0fcccc401a8` | 같음 |
+| stage4/5 경로 최종 수 | V8-A(깊이 1)의 수 | V8-A의 수에 **깊이 2 검사 + E3-S 교체 규칙** (`V9-D0-1` §2.4, §4) |
+| tree 경로 root VCT2 veto | `mcts_v8._vct2_veto` (`SelectiveSolver`) | 같은 규칙, 솔버만 `RelevanceSelectiveSolver` |
+| 검사 솔버·예산 | — | `analysis.v9_relevance.RelevanceSelectiveSolver`, K = 4, 검사마다 새 솔버, node_limit 20k / call_limit 20k / node_budget 50k |
+| E4-v2 공격 | base 수 뒤에 `decide` | 같음(D 처리 뒤에 `decide`) |
+
+- 교체 규칙, K, 예산, 방어 순서(`e3_arms.stage_defense_order`, `TB_V2_VALUE`의 candidate_limit 20 / radius 2)는 `V9-D0-1`이 측정한 그대로다. 결과를 본 뒤 바꾸지 않는다.
+- **새 솔버 계산의 상한 (`V9-ENTRY-2` §2.3 ③):**
+  - 한 수의 stage 검사는 (1 + 방어 순서 길이)회를 넘지 않는다. 방어 순서는 강제 방어 + 넓힌 루트 후보 20개다.
+  - 검사 한 번은 50k 노드를 넘지 않는다.
+  - tree veto는 TB-V3와 같이 최대 4회 × 50k다.
+  - 재생으로 증명한 수는 VCF 노드 0으로 센다. 노드 하나의 의미가 바뀌므로, 비용 판정은 시간비로만 하고 노드·호출 수는 서술한다(§2.3 ④).
+
+### 2.2 구현 (새 파일만, 동결 파일 무수정)
+
+- `src/analysis/v9_d1.py` (신규):
+  - `V9D1Agent(base)`: `MCTSV8Agent`와 `E4v2AttackAgent` 사이에 끼우는 래퍼다. 조립 순서는 `E4v2AttackAgent(V9D1Agent(MCTSV8Agent(...)))`.
+  - **tree:** base를 `root_vct2_check=False`로 만들고, 래퍼가 base의 최종 수(V8-C 뒤)에 `_vct2_veto`와 같은 규칙으로 D veto를 한다.
+    - 자식 순서는 `diag.v8_root_visits`로 만든 `_root_order`다(`V9-D0-1`에서 동일성 검증).
+    - V8-C UNSAFE는 `diag.v8_root_checked`에서 읽는다.
+    - 결과는 `diag.v8_vct2_checked`, `v8_vct2_check_nodes`, `v8_vct2_switched`, `v8_vct2_nodes`, `v8_vct2_seconds`, `v8_changed`에 `_vct2_veto`와 같은 형식으로 쓴다. 그래서 E1 평가(`h7r_budget2.evaluate_position_b2`)와 기록 도구가 그대로 읽는다.
+    - `_vct2_veto`는 난수를 쓰지 않으므로, 트리 탐색과 난수 흐름은 TB-V3와 같다.
+  - **stage4/5:** base 수 뒤에 E3-S 규칙으로 D 검사와 교체를 한다. `e3_arms.StageVCT2Agent`와 같은 자리이고, 솔버와 예산만 다르다. 방어 순서의 `ValueError`는 교체 없이 기록한다(`V9-D0-1`과 같음).
+  - 수마다 `d1_info`를 기록한다: 경로, 검사 목록(수·상태·노드·호출·초), 재생 시도·성공, 교체 여부와 tier.
+  - `make_v9_d1_agent(factor, policy_path, value_path, seed, device)`: `make_budget_agent`와 같은 검사(`tb_v3.check_identity`, `tb_v3_net.check_models`, runtime sources, fast5 bound)를 거친 뒤 위 조립을 한다. versioned factory이므로 의미가 바뀌지 않는다.
+- **엔진 식별:**
+  - `ENGINE_ID = 'V9-D1'`, `CANONICAL = False`.
+  - `ENGINE_HASH`는 SHA-256(TB-V3 engine hash, `v9_relevance.py`·`v9_d1.py`의 SHA-256, D 설정 {K, 예산, 교체 규칙 이름})다.
+  - 아레나와 E1 기록이 이 값을 싣는다. runtime은 fast5 그대로다(runtime hash 변화 없음).
+- 도구:
+  - `scripts/v9_d_arena.py` (신규): 계약, 단계, 기록. 대국 루프, 기록 검사, pair table은 `hybrid.h7r_eval`을 쓰고, 통계는 `h7r_p1.stratified_bounds`, 시간은 `h7r_budget.times_of`를 쓴다.
+  - `scripts/v9_d_arena_run.sh` (신규): `v9_d0_run.sh`와 같은 방식이다.
+  - 테스트: `tests/test_v9_d1.py`, `tests/test_v9_d_arena.py`.
+- 고정: 계약 JSON의 sources에 위 파일과 동결 의존 파일을 SHA-256으로 고정하고 `h7r_p1.Guard`로 실행 중 변경을 막는다. 승인 뒤 바뀌면 재승인이다.
+
+## 3. 단계 0: 등가 검사 (G0, 아레나 전)
+
+래퍼가 TB-V3 탐색을 건드리지 않는지, 그리고 `V9-D0-1`이 잰 D와 같은 수를 두는지를 대국 전에 확인한다.
+
+- **표본:** V9-OBSERVE-1의 S400-A 300판과 S400-B 218판(518판)이다. OBSERVE replay와 같은 방식으로 기록된 수를 강제로 두며 진 쪽의 모든 차례를 다시 계산한다(`v9_observe.replay_game_record`의 루프, 같은 seed 유도). D가 다른 수를 골라도 판은 기록대로 진행한다. D 처리는 난수를 쓰지 않으므로 base의 난수 흐름은 TB-V3와 같다.
+- **검사 (차례마다):**
+  - **G0-a base 불변:** base의 경로, `v8_root_visits`, `v8_vct_checked`, `v8_root_checked`, `v8_v7_move`가 replay 기록과 같아야 한다. tree 차례에서는 D veto 전의 수가 기록된 `v8_vct2_checked[0][0]`과 같아야 한다.
+  - **G0-b D 결정:** stage4/5·tree 차례의 최종 수와 검사 목록(수·상태, 순서대로)이 `V9-D0-1` normal 행(`runs/h7r/V9-D0-1/normal.jsonl`, SHA는 `normal.json`이 고정)의 D 꾸러미와 같아야 한다.
+  - **G0-c 나머지 경로:** own_vcf, own_vct, stage1–3과 E4 공격 차례의 최종 수가 기록된 수와 같아야 한다.
+- 하나라도 어긋나면 `G0_FAIL`로 멈춘다. 고치려면 새 실험 SHA와 재승인이 필요하다.
+- 같은 실행에서 차례마다 시간(GPU)도 기록한다. 기록된 TB-V3 시간과의 비는 서술용이다. 시간 판정은 아레나에서 한다.
+
+## 4. 아레나
+
+| 항목 | 고정 값 |
+|---|---|
+| 대국 | V9-D1 S400 대 TB-V3 S400, 같은 모델 쌍(H3 `efee483284df` / meta `5648b7fb…`, H6 v3 `a0fcccc401a8` / meta `51fd3fa4…`) |
+| suite | 새 suite 2개 × 600 opening: `O1-v9-a`(seed `202612061`), `O1-v9-b`(seed `202612062`). O1 규칙, 생성 순서 a → b 고정. 기존 모든 suite와 커밋된 계약의 opening 동치류, 그리고 두 suite 상호 간 `class_id` 겹침 0 |
+| 쌍 | opening마다 색을 바꿔 2판, 총 1,200쌍(2,400판) |
+| 대국 seed | `O1-v9-a` 9130, `O1-v9-b` 9131 (`hybrid.h7r_seeds.ARENA_SEEDS`, 미사용을 prepare에서 다시 확인) |
+| 장치 | 데스크톱 GPU(`cuda`), 6 worker. 두 엔진이 같은 판에서 번갈아 두므로 같은 부하를 받는다 |
+| 통계 | P = score − 0.5, opening 쌍 단위, suite 50:50 층화 percentile bootstrap 20,000회(seed `20261271`), 단측 α 0.025. class 단위 민감도를 함께 보고 |
+| 재개 | suite마다 JSONL journal에 이어서 기록한다. 같은 설정의 행만 받는다(실험 SHA·suite SHA·seed를 행에 적는다) |
+
+- seed 등록: 새 registry `src/hybrid/h7r_suite_seeds_v9.py`에 suite seed `202612061`·`202612062`, E1 원천 seed `202612071`–`202612080`, control seed `20261272`, bootstrap seed `20261271`을 등록한다. `conflicts()`로 v1/v2/dev2/s400/학습 seed와 겹침 0을 확인한다.
+- suite 생성: `scripts/h7r_s400_suites.py`와 같은 O1 생성·검증 규칙을 쓴다. 고정 registry를 바꾸지 않도록 새 도구에서 부른다.
+
+## 5. E1 전술 비퇴보 (`V9-ENTRY-2` §2.3, `TB-V3-BUDGET-2` §3.2·§5 4항 구조)
+
+- **새 표본** `docs/h7r/v9/V9-D-ARENA-1/e1_v9d1_manifest.json`:
+  - BUDGET-2 §3.2와 같은 방법이다. canonical S50 + `root_vct2_check=False`, 묶음당 100판, 최대 10묶음, seed `202612071`–`202612080`.
+  - screen, 선택 규칙, D4 중복 제외 대상은 `e1`·`e1s`·`e1h`·`e1_budget2`이다. control seed는 `20261272`이고, fast5 B2 truth로 병렬 pool을 돌린다.
+  - `E1-P ≥ 5`가 처음 되는 묶음에서 멈춘다. 10묶음에서도 `E1-P < 5`면 `INVALID_INSUFFICIENT_E1P`이고, 판정 없이 `END`다.
+  - 표본은 아레나 결과를 보기 전에 동결한다. 원천 대국은 V9-D1을 쓰지 않으므로 엿보기가 없다.
+- **평가:** 국면마다 3 seed다. V9-D1 S400과 TB-V3 S400을 `h7r_budget2.evaluate_position_b2`로 평가한다(같은 truth 함수와 예산, 양쪽 UNKNOWN·TIMEOUT은 실패).
+- **기준 (모두 만족):**
+  - `unsound_witness == 0`
+  - `rescue_rate`(V9-D1) ≥ `rescue_rate`(TB-V3)
+  - `veto_recall`(V9-D1) ≥ `veto_recall`(TB-V3)
+  - `false_veto`(V9-D1) ≤ `false_veto`(TB-V3)
+  - 비교는 정확한 분수로 한다. 양쪽 분모가 모두 0이면 퇴보 없음이고, 한쪽만 0이면 비교 불가로 실패다.
+
+## 6. 수당 시간
+
+- 아레나 1,200쌍에서 V9-D1의 수당 시간 / TB-V3의 수당 시간을 `h7r_budget.times_of`의 `ratio_exact`로 구한다(평균끼리, p95끼리, nearest-rank).
+- **기준: 평균 ≤ 1.5, p95 ≤ 1.5.**
+- 전체 수와 함께 경로별(tree, stage4, stage5, 그 밖) 평균·p95를 기록한다.
+- 넘으면 기력 판정과 별도로 `COST_EXCEEDED`로 기록한다. 채택은 사용자가 정한다(`V9-ENTRY-2` §2.3).
+
+## 7. 판정 (사전 고정, 위에서부터)
+
+1. **`G0_FAIL`:** 등가 검사 실패. 아레나를 열지 않는다.
+2. **`INVALID_INSUFFICIENT_E1P`:** E1 표본 부족. 판정 없음, `END`.
+3. 아레나와 E1을 마친 뒤 네 항목을 본다.
+   - **강도:** P의 단측 하한 > 0.
+   - **반칙:** V9-D1 반칙 0, 상대 반칙 쌍 0.
+   - **E1:** §5 기준 모두 통과.
+   - **시간:** §6 (통과 여부를 따로 기록).
+4. 결과:
+   - 강도·반칙·E1 통과 → **`STRONGER`.** 새 표본의 독립 확인 계약으로 간다. 통과하면 V9-D1을 새 엔진 버전으로 동결한다(승격은 별도 단계). 시간을 넘었다면 `STRONGER (COST_EXCEEDED)`로 적고, 독립 확인으로 갈지 사용자가 정한다.
+   - 강도는 통과했지만 E1이나 반칙이 실패 → **`END_TACTICAL`.** 실패 항목을 기록하고 끝낸다.
+   - P 상한 < 0 → **`WEAKER`**, 그 밖 → **`NOT_ESTABLISHED`.** 둘 다 `END`다.
+
+## 8. 서술 (판정과 무관)
+
+- 경로별 착수 수와 D 처리:
+  - stage 검사 수, veto 수, 교체 tier(forced / widened), 교체 수의 상태(SAFE / UNKNOWN)
+  - tree veto 수와 교체 순위
+  - E4 공격에 덮인 D 처리 수
+- 재생 시도·성공, 검사당 노드·호출·초(V9-D1과 TB-V3의 tree veto 비교).
+- 승·무·패와 반칙, 판 길이, suite별 P. class 단위 민감도.
+- 경로별 수당 시간 분포. G0에서 잰 GPU 시간과 `V9-D0-1` 오프라인 추정의 비교.
+
+## 9. 단계와 산출물 (`docs/h7r/v9/V9-D-ARENA-1/`)
+
+| 단계 | 내용 | 기록 |
+|---|---|---|
+| prepare | frozen 검사, fast5 결속, 모델 SHA, seed 충돌 0, `V9-D0-1` 기록·`normal.jsonl` SHA 대조, V9-OBSERVE-1 원본 SHA 대조 | `prepare.json` |
+| unit | `tests/test_v9_d1.py`. (1) 래퍼의 tree veto가 같은 입력에서 `_vct2_veto`와 같은 결과(솔버를 `SelectiveSolver`로 둔 경우), (2) `root_vct2_check=False` + 래퍼의 diag 형식이 `_vct2_veto`와 같음, (3) stage 처리가 `V9-D0-1`의 `evaluate_stage_package`와 같은 결과, (4) E4 조립 순서, (5) 엔진 식별값 | `unit.json` |
+| equiv | §3 G0 (GPU, 518판 강제 replay) | `equiv.json` |
+| suites | `O1-v9-a`, `O1-v9-b` 생성·검증·커밋 | `suites.json` |
+| e1-build | §5 표본 구축·동결 | `e1-build.json` |
+| arena-a / arena-b | suite마다 600쌍 | `arena-a.json`, `arena-b.json` |
+| e1-eval | §5 평가 (V9-D1, TB-V3) | `e1-eval.json` |
+| judge | §7 판정, §6 시간, §8 서술 | `judge.json` |
+
+- 각 단계는 앞 단계 기록(커밋된 것)을 확인한 뒤에만 돈다. `G0_FAIL`이나 `INVALID_INSUFFICIENT_E1P`이면 실행 스크립트가 그 자리에서 멈춘다.
+- 진행 출력은 `hybrid.progress`로 약 1분마다 done / total, 퍼센트, 경과, ETA를 낸다. process pool은 `run_chunks`로 완료 순서대로 받는다. 원본(JSONL, 대국 기록)은 `runs/h7r/V9-D-ARENA-1/`에 두고, 커밋하는 것은 집계와 로그뿐이다.
+
+## 10. 비용 추정
+
+| 단계 | 예상 | 근거 |
+|---|---|---|
+| equiv | 약 1–2시간 (GPU, 6 worker) | 518판 × 진 쪽 약 17수, S400 수당 약 1.5–2.3초 + D 처리 |
+| e1-build | 약 1–2시간 | `TB-V3-BUDGET-2` e1-build 실측 범위 |
+| arena 1,200쌍 | 약 9.5–11.5시간 | `R3-S400-ACTOR-1` S400 대 S400 실측 300쌍당 127–158분 → 8.5–10.5시간, D 처리로 약 10% 추가(`V9-D0-1` S400 시간비 1.098) |
+| e1-eval | 약 0.5시간 | 표본 국면 × 3 seed × 2 엔진(`TB-V3-BUDGET-2`는 45국면, B0 실측 3.8분 + B2 추가 탐색) |
+| 합계 | 약 12–16시간 | arena는 suite 단위로 나눠 돌릴 수 있다 |
+
+## 11. 해석 규칙 (사전 고정)
+
+- 이 계약은 D 꾸러미 전체(stage 깊이 2 검사 신설 + relevance zone)를 TB-V3와 비교한다. 두 몫을 가르지 않는다. 분해는 `V9-D0-1` §10.4의 오프라인 기록으로 남긴다.
+- `STRONGER`는 승격이 아니다. 독립 확인 계약 전에는 V9-D1을 동결하지 않고, canonical·웹·self-play도 바꾸지 않는다.
+- 결과를 본 suite로 표본을 늘리거나 규칙을 다시 해석하지 않는다(`V9-ENTRY-2` §2.3).
+- `WEAKER` / `NOT_ESTABLISHED`이면 D 꾸러미를 닫는다. 이때 다음 후보를 무엇으로 할지는 사용자가 정한다.
+  - `V9-ENTRY-2` §2.2의 다음 순위는 T-route:stage4다.
+  - 다만 D 꾸러미는 같은 국면에서 B0 꾸러미(stage4 검사 포함)가 살린 수를 모두 살렸다(퇴보 0). 그래서 D가 실패하면 T-route:stage4의 사전 기대도 낮다. 이 점을 함께 기록한다.
+- S50은 이 계약에서 재지 않는다. `V9-D0-1`의 S50 오프라인 시간비(평균 1.341)는 서술로만 남긴다.
+
+## 12. 승인 때 정할 것
+
+1. **비교 구성:** V9-D1 대 TB-V3 두 쪽만 둘지. B0 꾸러미를 세 번째로 넣지 않는다(권장). 대국 비용이 두 배가 되고, 분해는 오프라인 기록이 있다.
+2. **구현 방식:** `root_vct2_check=False` base + 래퍼 veto(§2.2)로 갈지. 동결 `_vct2_veto`는 솔버를 바꿀 수 없어서, 바꾸지 않고 D를 넣는 방법은 이것뿐이다. G0가 TB-V3 탐색 불변과 D0 동일성을 확인한다.
+3. **G0 범위:** S400-A·S400-B 518판 강제 replay, 그리고 세 검사(base 불변, D0 결정 동일, 나머지 경로 동일).
+4. **S50 서술 아레나 생략:** 약 2.3시간이 더 든다. 생략을 권장한다.
+5. **seed:** suite `202612061`·`202612062`, 대국 9130·9131, E1 원천 `202612071`–`202612080`, control `20261272`, bootstrap `20261271`.
+6. **실패 시 처리:** §11에 따라 사용자가 다음 후보를 정한다(자동으로 T-route:stage4 계약을 열지 않는다).
