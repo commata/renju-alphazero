@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "mistakes-lo1E78kv.log",
+ "logs": [
+  {
+   "original": "runs/h7r/V9-D0-1/logs/mistakes-lo1E78kv.log",
+   "copy": "docs/h7r/v9/V9-D0-1/stage-logs/mistakes-lo1E78kv.log",
+   "bytes": 1171,
+   "sha256": "05c73fb9b72590c257566eae0f2f491bb04c0949fbe09cf96047a2c15d6b8468"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}

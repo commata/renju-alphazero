@@ -1,0 +1,41 @@
+{
+ "format": "v9-d0-mistakes-v1",
+ "log_name": "mistakes-lo1E78kv.log",
+ "contract_id": "V9-D0-1",
+ "experiment_sha256": "10a5cf835558e48f1c7c8f418db916d4e3320f259735e0cf13c2f85fac0c6f10",
+ "contract_file_sha256": "13171562c5f4ab2011147441ef84613f64b07ed0d384f2819ff61b5ca7c30eb9",
+ "git": {
+  "commit": "31589afe5b4164f59c63418e73ef398ae5039a91",
+  "dirty": false
+ },
+ "workers": 8,
+ "positions": 179,
+ "jsonl": "runs/h7r/V9-D0-1/mistakes.jsonl",
+ "jsonl_sha256": "9851762741b13ac30902126351c7c3677f0ac977c07876b6e3fef31fcf2add1d",
+ "b0_outcomes": {
+  "not_detected": 114,
+  "rescued": 53,
+  "lost": 4,
+  "unresolved": 7,
+  "kept_m": 1
+ },
+ "d_outcomes": {
+  "not_detected": 59,
+  "kept_m": 6,
+  "rescued": 95,
+  "unresolved": 15,
+  "lost": 4
+ },
+ "ref_2m_outcomes": {
+  "not_detected": 53,
+  "kept_m": 8,
+  "rescued": 97,
+  "unresolved": 16,
+  "lost": 5
+ },
+ "gr_misses": 0,
+ "gs_unsound": 0,
+ "b0_tree_mismatch": 0,
+ "order_errors": 0,
+ "seconds": 58.013
+}
