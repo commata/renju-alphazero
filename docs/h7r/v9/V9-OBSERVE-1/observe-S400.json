@@ -1,0 +1,406 @@
+{
+ "format": "v9-observe-observe-S400-v1",
+ "log_name": "observe-S400-LjFYiajj.log",
+ "contract_id": "V9-OBSERVE-1",
+ "experiment_sha256": "502539351b4b1bc8278686f1a944f7b89549555bce58cfa1f8aa5852fac29bc1",
+ "contract_file_sha256": "8326ebbf46566ec501d4872275990c9fbf0600a8ffb76b019ab3f5d63719d16e",
+ "git": {
+  "commit": "ef7b9e16d18563fafd9e4ce5a8dee61afcd16507",
+  "dirty": false
+ },
+ "bundles": [
+  "S400-A",
+  "S400-B"
+ ],
+ "jsonl": "runs/h7r/V9-OBSERVE-1/observe-S400.jsonl",
+ "jsonl_sha256": "c3d335064c98ae4cce2fa7edb4d52850f5c27e27dcd9ff0274d2e5b73f8cbfae",
+ "summary": {
+  "S400-A": {
+   "sampled_games": 300,
+   "not_reproduced": 0,
+   "reproduction_rate": 1.0,
+   "total_games": 300,
+   "counts": {
+    "CRITICAL_MISTAKE": 86,
+    "H": 169,
+    "U": 45,
+    "Q": 0
+   },
+   "rates_over_total": {
+    "CRITICAL_MISTAKE": 0.286667,
+    "H": 0.563333,
+    "U": 0.15,
+    "Q": 0.0
+   },
+   "critical_mistakes": 86,
+   "categories": {
+    "T-route": {
+     "hits": 58,
+     "n": 86,
+     "unique_openings": 86,
+     "rate": 0.674419,
+     "ci95": [
+      0.569767,
+      0.767442
+     ],
+     "ci95_low": 0.569767,
+     "ci95_high": 0.767442
+    },
+    "C1": {
+     "hits": 5,
+     "n": 86,
+     "unique_openings": 86,
+     "rate": 0.05814,
+     "ci95": [
+      0.011628,
+      0.116279
+     ],
+     "ci95_low": 0.011628,
+     "ci95_high": 0.116279
+    },
+    "C2": {
+     "hits": 0,
+     "n": 86,
+     "unique_openings": 86,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "ci95_low": 0.0,
+     "ci95_high": 0.0
+    },
+    "C3": {
+     "hits": 23,
+     "n": 86,
+     "unique_openings": 86,
+     "rate": 0.267442,
+     "ci95": [
+      0.174419,
+      0.360465
+     ],
+     "ci95_low": 0.174419,
+     "ci95_high": 0.360465
+    },
+    "C4": {
+     "hits": 28,
+     "n": 86,
+     "unique_openings": 86,
+     "rate": 0.325581,
+     "ci95": [
+      0.232558,
+      0.430233
+     ],
+     "ci95_low": 0.232558,
+     "ci95_high": 0.430233
+    },
+    "C4-stage": {
+     "hits": 5,
+     "n": 86,
+     "unique_openings": 86,
+     "rate": 0.05814,
+     "ci95": [
+      0.011628,
+      0.116279
+     ],
+     "ci95_low": 0.011628,
+     "ci95_high": 0.116279
+    },
+    "C4-root": {
+     "hits": 0,
+     "n": 86,
+     "unique_openings": 86,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "ci95_low": 0.0,
+     "ci95_high": 0.0
+    },
+    "C4-vct2": {
+     "hits": 23,
+     "n": 86,
+     "unique_openings": 86,
+     "rate": 0.267442,
+     "ci95": [
+      0.174419,
+      0.360465
+     ],
+     "ci95_low": 0.174419,
+     "ci95_high": 0.360465
+    },
+    "C5": {
+     "hits": 0,
+     "n": 86,
+     "unique_openings": 86,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "ci95_low": 0.0,
+     "ci95_high": 0.0
+    },
+    "C6": {
+     "hits": 57,
+     "n": 86,
+     "unique_openings": 86,
+     "rate": 0.662791,
+     "ci95": [
+      0.55814,
+      0.755814
+     ],
+     "ci95_low": 0.55814,
+     "ci95_high": 0.755814
+    },
+    "P": {
+     "hits": 2,
+     "n": 86,
+     "unique_openings": 86,
+     "rate": 0.023256,
+     "ci95": [
+      0.0,
+      0.05814
+     ],
+     "ci95_low": 0.0,
+     "ci95_high": 0.05814
+    },
+    "T-route:stage4": {
+     "hits": 43,
+     "n": 86,
+     "unique_openings": 86,
+     "rate": 0.5,
+     "ci95": [
+      0.395349,
+      0.604651
+     ],
+     "ci95_low": 0.395349,
+     "ci95_high": 0.604651
+    },
+    "T-route:stage5": {
+     "hits": 15,
+     "n": 86,
+     "unique_openings": 86,
+     "rate": 0.174419,
+     "ci95": [
+      0.093023,
+      0.255814
+     ],
+     "ci95_low": 0.093023,
+     "ci95_high": 0.255814
+    }
+   },
+   "breakdowns": {
+    "by_loser_color": {
+     "black": 44,
+     "white": 42
+    },
+    "by_model": {
+     "champion": 37,
+     "V1": 19,
+     "V2": 19,
+     "V3": 11
+    },
+    "by_route": {
+     "stage5": 15,
+     "stage4": 43,
+     "tree": 28
+    },
+    "ply_mean": 15.72
+   }
+  },
+  "S400-B": {
+   "sampled_games": 218,
+   "not_reproduced": 0,
+   "reproduction_rate": 1.0,
+   "total_games": 218,
+   "counts": {
+    "CRITICAL_MISTAKE": 55,
+    "H": 113,
+    "U": 50,
+    "Q": 0
+   },
+   "rates_over_total": {
+    "CRITICAL_MISTAKE": 0.252294,
+    "H": 0.518349,
+    "U": 0.229358,
+    "Q": 0.0
+   },
+   "critical_mistakes": 55,
+   "categories": {
+    "T-route": {
+     "hits": 42,
+     "n": 55,
+     "unique_openings": 55,
+     "rate": 0.763636,
+     "ci95": [
+      0.654545,
+      0.872727
+     ],
+     "ci95_low": 0.654545,
+     "ci95_high": 0.872727
+    },
+    "C1": {
+     "hits": 1,
+     "n": 55,
+     "unique_openings": 55,
+     "rate": 0.018182,
+     "ci95": [
+      0.0,
+      0.054545
+     ],
+     "ci95_low": 0.0,
+     "ci95_high": 0.054545
+    },
+    "C2": {
+     "hits": 0,
+     "n": 55,
+     "unique_openings": 55,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "ci95_low": 0.0,
+     "ci95_high": 0.0
+    },
+    "C3": {
+     "hits": 12,
+     "n": 55,
+     "unique_openings": 55,
+     "rate": 0.218182,
+     "ci95": [
+      0.109091,
+      0.327273
+     ],
+     "ci95_low": 0.109091,
+     "ci95_high": 0.327273
+    },
+    "C4": {
+     "hits": 16,
+     "n": 55,
+     "unique_openings": 55,
+     "rate": 0.290909,
+     "ci95": [
+      0.181818,
+      0.418182
+     ],
+     "ci95_low": 0.181818,
+     "ci95_high": 0.418182
+    },
+    "C4-stage": {
+     "hits": 3,
+     "n": 55,
+     "unique_openings": 55,
+     "rate": 0.054545,
+     "ci95": [
+      0.0,
+      0.127273
+     ],
+     "ci95_low": 0.0,
+     "ci95_high": 0.127273
+    },
+    "C4-root": {
+     "hits": 0,
+     "n": 55,
+     "unique_openings": 55,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "ci95_low": 0.0,
+     "ci95_high": 0.0
+    },
+    "C4-vct2": {
+     "hits": 13,
+     "n": 55,
+     "unique_openings": 55,
+     "rate": 0.236364,
+     "ci95": [
+      0.127273,
+      0.345455
+     ],
+     "ci95_low": 0.127273,
+     "ci95_high": 0.345455
+    },
+    "C5": {
+     "hits": 0,
+     "n": 55,
+     "unique_openings": 55,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "ci95_low": 0.0,
+     "ci95_high": 0.0
+    },
+    "C6": {
+     "hits": 39,
+     "n": 55,
+     "unique_openings": 55,
+     "rate": 0.709091,
+     "ci95": [
+      0.581818,
+      0.818182
+     ],
+     "ci95_low": 0.581818,
+     "ci95_high": 0.818182
+    },
+    "P": {
+     "hits": 1,
+     "n": 55,
+     "unique_openings": 55,
+     "rate": 0.018182,
+     "ci95": [
+      0.0,
+      0.054545
+     ],
+     "ci95_low": 0.0,
+     "ci95_high": 0.054545
+    },
+    "T-route:stage4": {
+     "hits": 34,
+     "n": 55,
+     "unique_openings": 55,
+     "rate": 0.618182,
+     "ci95": [
+      0.490909,
+      0.745455
+     ],
+     "ci95_low": 0.490909,
+     "ci95_high": 0.745455
+    },
+    "T-route:stage5": {
+     "hits": 8,
+     "n": 55,
+     "unique_openings": 55,
+     "rate": 0.145455,
+     "ci95": [
+      0.054545,
+      0.236364
+     ],
+     "ci95_low": 0.054545,
+     "ci95_high": 0.236364
+    }
+   },
+   "breakdowns": {
+    "by_loser_color": {
+     "black": 36,
+     "white": 19
+    },
+    "by_model": {
+     "canonical": 55
+    },
+    "by_route": {
+     "stage4": 34,
+     "stage5": 8,
+     "tree": 13
+    },
+    "ply_mean": 16.62
+   }
+  }
+ }
+}
