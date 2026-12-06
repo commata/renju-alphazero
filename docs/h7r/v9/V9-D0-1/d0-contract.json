@@ -1,0 +1,215 @@
+{
+ "format": "v9-d0-contract-v1",
+ "contract_id": "V9-D0-1",
+ "status": "fixed",
+ "approved": {
+  "prepare": true,
+  "unit": true,
+  "mistakes": true,
+  "normal": true,
+  "report": true
+ },
+ "purpose": "Offline CPU pre-screen of Candidate D (sibling-VCF line replay in RelevanceSelectiveSolver) versus plain SelectiveSolver (B0) at fixed TB-V3 50k budget across V9-OBSERVE-1 mistakes M and normal moves N before opening a Stage-2 S400 arena",
+ "draft": {
+  "path": "docs/h7r/v9/V9-D0-1-draft.md",
+  "approved_date": "2026-12-06",
+  "decisions": {
+   "offline_prescreen_before_arena": true,
+   "stage5_included_in_d_package": true,
+   "pause_p1_and_tactics_t2_t6_until_d_verdict": true,
+   "p2b_closed": true
+  }
+ },
+ "basis": {
+  "v9_entry": {
+   "path": "docs/h7r/v9/V9-ENTRY-2.md",
+   "sha256": "d7a1fe38d1a753a468de1027da1776a58eabb77924db3e5a5026e4f96e9969a3"
+  },
+  "observe_report": {
+   "path": "docs/h7r/v9/V9-OBSERVE-1/report.json",
+   "sha256": "20d99b5213af4872e096f53f50b00518fa71ea1d8192f77511ee65f46bdb9b0e"
+  }
+ },
+ "inputs": {
+  "observe_experiment_sha256": "502539351b4b1bc8278686f1a944f7b89549555bce58cfa1f8aa5852fac29bc1",
+  "records": {
+   "prepare": {
+    "path": "docs/h7r/v9/V9-OBSERVE-1/prepare.json",
+    "sha256": "ca3e311cbfccaf30d0276458b9f001735db9a38f61929cee41fe0782694139d6"
+   },
+   "replay": {
+    "path": "docs/h7r/v9/V9-OBSERVE-1/replay.json",
+    "sha256": "10be77e2eaf789fcc25727bd5b19fa77997b60fbd506a062b21b0c3c7e9830a6"
+   },
+   "observe-S400": {
+    "path": "docs/h7r/v9/V9-OBSERVE-1/observe-S400.json",
+    "sha256": "6af1de09747dc12a445eebf98b05930f92693546d1859fe0995f18cfde4876e7"
+   },
+   "observe-S50": {
+    "path": "docs/h7r/v9/V9-OBSERVE-1/observe-S50.json",
+    "sha256": "29e0063fc6227a8f4f938ae6258c259c73e83ca89bd30c799ac134028543bd74"
+   },
+   "report": {
+    "path": "docs/h7r/v9/V9-OBSERVE-1/report.json",
+    "sha256": "20d99b5213af4872e096f53f50b00518fa71ea1d8192f77511ee65f46bdb9b0e"
+   }
+  },
+  "raw": {
+   "samples": {
+    "path": "runs/h7r/V9-OBSERVE-1/samples.json",
+    "expected_sha256": "e692b465fc57b47c9fb0e17a214efcce6bc9848945e433824eb5236347dcfbd8"
+   },
+   "replay": {
+    "path": "runs/h7r/V9-OBSERVE-1/replay.jsonl",
+    "expected_sha256": "e685566cf568b780831abec8f0a30f27ed5a466c8e95d5098f259b1d34f59032"
+   },
+   "observe_S400": {
+    "path": "runs/h7r/V9-OBSERVE-1/observe-S400.jsonl",
+    "expected_sha256": "c3d335064c98ae4cce2fa7edb4d52850f5c27e27dcd9ff0274d2e5b73f8cbfae"
+   },
+   "observe_S50": {
+    "path": "runs/h7r/V9-OBSERVE-1/observe-S50.jsonl",
+    "expected_sha256": "3a85ea69efacfdd4ab5ba0f3422cb1e0347ce41a993c867d06a1c78773936c12"
+   }
+  }
+ },
+ "candidate": {
+  "id": "D",
+  "solver": "analysis.v9_relevance.RelevanceSelectiveSolver",
+  "baseline_solver": "analysis.selective_vct.SelectiveSolver",
+  "replay_k": 4,
+  "stage_routes": [
+   "stage4",
+   "stage5"
+  ],
+  "tree_max_children": 4,
+  "replacement_rule": "E3-S on stage4/stage5, S3/TB-V3 _vct2_veto on tree (unchanged)"
+ },
+ "budgets": {
+  "vct2_50k": {
+   "node_limit": 20000,
+   "call_limit": 20000,
+   "node_budget": 50000
+  },
+  "ref_2m": {
+   "node_limit": 100000,
+   "call_limit": 100000,
+   "node_budget": 2000000
+  },
+  "truth": {
+   "node_limit": 100000,
+   "call_limit": 1000000,
+   "node_budget": 10000000
+  }
+ },
+ "gates": {
+  "G_S": {
+   "max_unsound": 0
+  },
+  "G_R": {
+   "max_missed_vs_b0": 0
+  },
+  "G_E": {
+   "min_rescued_delta_total": 10,
+   "min_rescued_delta_s400_a": 5,
+   "max_b0_rescued_regression": 0
+  },
+  "G_C": {
+   "scope": "S400",
+   "bundles": [
+    "S400-A",
+    "S400-B"
+   ],
+   "formula": "mean(t_new)/mean(t_base) and p95(t_new)/p95(t_base) over all S400 matched loser moves",
+   "percentile_rule": "h7r_budget.percentile (nearest-rank)",
+   "max_mean_ratio": 1.3,
+   "max_p95_ratio": 1.5
+  }
+ },
+ "stages": [
+  "prepare",
+  "unit",
+  "mistakes",
+  "normal",
+  "report"
+ ],
+ "output": {
+  "prepare": "docs/h7r/v9/V9-D0-1/prepare.json",
+  "unit": "docs/h7r/v9/V9-D0-1/unit.json",
+  "mistakes": "docs/h7r/v9/V9-D0-1/mistakes.json",
+  "normal": "docs/h7r/v9/V9-D0-1/normal.json",
+  "report": "docs/h7r/v9/V9-D0-1/report.json",
+  "runs_dir": "runs/h7r/V9-D0-1"
+ },
+ "sources": [
+  {
+   "path": "scripts/v9_d0.py",
+   "sha256": "fe1a4a922bb847ab25878dc0d1da5fe0da0ce59859c3d1c8601eb7a6dd924a1d"
+  },
+  {
+   "path": "src/analysis/v9_relevance.py",
+   "sha256": "e93b494ad5493dbfc51c29bd1cb0e5b4a810e2e983c4382d672b339f3345dee6"
+  },
+  {
+   "path": "tests/test_v9_relevance.py",
+   "sha256": "a80048ff10f37522f59844c072cf202df8f4d5c477087df95d6f8494a63c94bc"
+  },
+  {
+   "path": "tests/test_v9_d0.py",
+   "sha256": "d4a2849cca4b17c0190f26cc9d35f051ad066e4e7e2052d4f0457717ace72a14"
+  },
+  {
+   "path": "scripts/h7r_p1.py",
+   "sha256": "4796f49f7d12a402a447554abe5b5f5fbfb568569a56892a78ea71debfcd4f12"
+  },
+  {
+   "path": "scripts/h7r_budget.py",
+   "sha256": "f644f15504661fe0eb13fea0a93ba7b3e74ede0287d64358b93ac839359ae696"
+  },
+  {
+   "path": "scripts/h7r_budget2.py",
+   "sha256": "3677646a92a6a9fba56b627e3e0c28ecce4876f2ed9482c7be858b49593220a5"
+  },
+  {
+   "path": "scripts/h7_e4_truth.py",
+   "sha256": "100aee982fcfd9cef2dce87ca98cabcd7dfab20422b95ca25282ff4b008a198a"
+  },
+  {
+   "path": "src/analysis/selective_vct.py",
+   "sha256": "b0b3a0637ea91a6808a60521dfdda447958020f52cf2ec17ac29c10be369889b"
+  },
+  {
+   "path": "src/analysis/e3_arms.py",
+   "sha256": "54a204a70576c822552884458e6769bff638b29e5a7ba7d8ba34ffa13cf6ec18"
+  },
+  {
+   "path": "src/analysis/mcts_v8.py",
+   "sha256": "9e5fa7e1f531fec48d77d6a9a762e225a811382da8f2697a1eb62b1557df1874"
+  },
+  {
+   "path": "src/analysis/threats.py",
+   "sha256": "0bc036488a475bcbc9207dc438fc126e03920120f5d4abf8becd2e54c6377ef2"
+  },
+  {
+   "path": "src/analysis/tb_v2_value.py",
+   "sha256": "9426ef88c780afc60ed7c96fbf5b40cd55795d0923205807f7ee1d12c9da3c91"
+  },
+  {
+   "path": "src/analysis/tb_v3_fast5.py",
+   "sha256": "42a378ef3b182e6c932223606a394b0b6e653c6280d2dbbd1c33bf173bddd08e"
+  },
+  {
+   "path": "src/search/mcts.py",
+   "sha256": "5e1b14de7bc9f9e944a0905c7753b46cf7ff9e29698c6df893a5a3df912d7dfa"
+  },
+  {
+   "path": "src/search/mcts_v5.py",
+   "sha256": "a3619de6f21b9b8ce52ebe3d9ca2feb9fb55e0d5771362b0c7b711a33fade98e"
+  },
+  {
+   "path": "src/search/mcts_v7.py",
+   "sha256": "e290e0fd807e1dd62c2744255948ecbf5e2d7ac2ff3209b833e29da5f550f93a"
+  }
+ ],
+ "scope": "offline CPU screen only; no arena games, no frozen engine/runtime/model/canonical/web changes"
+}
