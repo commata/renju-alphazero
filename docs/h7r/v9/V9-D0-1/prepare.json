@@ -1,0 +1,129 @@
+{
+ "format": "v9-d0-prepare-v1",
+ "log_name": "prepare-PXdcy3fv.log",
+ "contract_id": "V9-D0-1",
+ "experiment_sha256": "10a5cf835558e48f1c7c8f418db916d4e3320f259735e0cf13c2f85fac0c6f10",
+ "contract_file_sha256": "13171562c5f4ab2011147441ef84613f64b07ed0d384f2819ff61b5ca7c30eb9",
+ "git": {
+  "commit": "64dd5e841de4bc19418eefa67c2d10bc4c2f8a84",
+  "dirty": false
+ },
+ "frozen": {
+  "passed": true,
+  "lines": [
+   "PASS  tb-v3 fast5 runtime       bound, runtime 7c727150922d (cuda)",
+   "PASS  canonical runtime         fast5, evidence PASS (G0 4,587,616 calls, G1 3201 moves, SER5_CERTIFIED, CPU cert PASS 200 games low +0.000; cuda 7c727150922d, cpu 669c79992529)",
+   "Track B frozen checks PASS"
+  ]
+ },
+ "fast5": {
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "vcf_binding": "rt30.fast5.find_vcf_with_stats",
+  "native_build": {
+   "python": "3.12.3",
+   "soabi": "cpython-312-x86_64-linux-gnu",
+   "ext_suffix": ".cpython-312-x86_64-linux-gnu.so",
+   "flags": [
+    "-O2",
+    "-shared",
+    "-fPIC"
+   ],
+   "sources": {
+    "threat_windows.c": "2a1e309ca5d34b2d313cd86d3adc412613fc8b5ae671181a055315f8400fefe5",
+    "forbidden.c": "211fd89d65db9963b8d1c31f09c4d235f927ad6744010672b0ae6c70d3435822"
+   },
+   "executable": "/home/tack/renju-h6/.venv/bin/python",
+   "platform": "Linux-6.18.54.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+   "compiler": "x86_64-linux-gnu-gcc",
+   "compiler_version": "x86_64-linux-gnu-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+   "modules": {
+    "_threat_windows.cpython-312-x86_64-linux-gnu.so": "2c855e2ac4f15b729bc8c1088da73acaecd8e283da67938cab1421de73b3942b",
+    "_forbidden.cpython-312-x86_64-linux-gnu.so": "5e0112d8f4f063075841ab2e3d186ff38c34f67a60a16536e150318e84536adc"
+   }
+  },
+  "vcf_build": {
+   "python": "3.12.3",
+   "soabi": "cpython-312-x86_64-linux-gnu",
+   "ext_suffix": ".cpython-312-x86_64-linux-gnu.so",
+   "flags": [
+    "-O2",
+    "-shared",
+    "-fPIC"
+   ],
+   "sources": {
+    "vcf_core.c": "c9fcfec0751b6f3b8286d694f925a854b6c5e307e2ab47d4ea1149ac46d474d5",
+    "forbidden.c": "211fd89d65db9963b8d1c31f09c4d235f927ad6744010672b0ae6c70d3435822"
+   },
+   "executable": "/home/tack/renju-h6/.venv/bin/python",
+   "platform": "Linux-6.18.54.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+   "compiler": "gcc",
+   "compiler_version": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+   "modules": {
+    "_vcf_core.cpython-312-x86_64-linux-gnu.so": "ace8e26e1bdddb3d5c21703143dd08b49cc0405c9259f65095c371a4506e950e"
+   }
+  }
+ },
+ "manifest_path": "runs/h7r/V9-D0-1/manifest.json",
+ "manifest_sha256": "a222e5da432880e2756334858587b135f36e4e93cfbf90897f70ab45ca722cb1",
+ "summary": {
+  "verified_raw": {
+   "samples": {
+    "path": "runs/h7r/V9-OBSERVE-1/samples.json",
+    "sha256": "e692b465fc57b47c9fb0e17a214efcce6bc9848945e433824eb5236347dcfbd8"
+   },
+   "replay": {
+    "path": "runs/h7r/V9-OBSERVE-1/replay.jsonl",
+    "sha256": "e685566cf568b780831abec8f0a30f27ed5a466c8e95d5098f259b1d34f59032"
+   },
+   "observe_S400": {
+    "path": "runs/h7r/V9-OBSERVE-1/observe-S400.jsonl",
+    "sha256": "c3d335064c98ae4cce2fa7edb4d52850f5c27e27dcd9ff0274d2e5b73f8cbfae"
+   },
+   "observe_S50": {
+    "path": "runs/h7r/V9-OBSERVE-1/observe-S50.jsonl",
+    "sha256": "3a85ea69efacfdd4ab5ba0f3422cb1e0347ce41a993c867d06a1c78773936c12"
+   }
+  },
+  "m_total": 179,
+  "m_by_bundle_route": {
+   "S400-A:stage4": 43,
+   "S400-A:tree": 28,
+   "S400-A:stage5": 15,
+   "S50-A:stage5": 16,
+   "S50-A:stage4": 57,
+   "S50-A:tree": 20
+  },
+  "n_total_matched": 15014,
+  "n_checked": 10090,
+  "n_passthrough": 4924,
+  "n_by_bundle_route": {
+   "S400-A": {
+    "tree": 1146,
+    "stage4": 1347,
+    "stage2": 1321,
+    "stage5": 132
+   },
+   "S400-B": {
+    "tree": 1141,
+    "stage4": 1036,
+    "stage2": 1063,
+    "stage5": 102
+   },
+   "S50-A": {
+    "tree": 1319,
+    "stage4": 1384,
+    "stage5": 148,
+    "stage2": 1355
+   },
+   "S50-B": {
+    "tree": 1022,
+    "stage4": 1190,
+    "stage2": 1185,
+    "stage5": 123
+   }
+  },
+  "s400_total_matched": 7288,
+  "s400_checked": 4904
+ }
+}

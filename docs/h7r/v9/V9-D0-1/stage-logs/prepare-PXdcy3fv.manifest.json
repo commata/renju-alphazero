@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "prepare-PXdcy3fv.log",
+ "logs": [
+  {
+   "original": "runs/h7r/V9-D0-1/logs/prepare-PXdcy3fv.log",
+   "copy": "docs/h7r/v9/V9-D0-1/stage-logs/prepare-PXdcy3fv.log",
+   "bytes": 4478,
+   "sha256": "ddae1e14bc0721a6514bb54bcb39e93ab7a83590f4e4d35f8f0cb8fcebaf8296"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}
