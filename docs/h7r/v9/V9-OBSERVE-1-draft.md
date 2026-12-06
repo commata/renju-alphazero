@@ -182,7 +182,7 @@
 
 | S400-A | 건수 | m 뒤 truth 등급 | 안전한 대안 수 |
 |---|---|---|---|
-| stage4 · C6 | 43 (stage4 전부) | WIN_VCT2_ONLY 43 | 1개가 대부분 |
+| stage4 · C6 | 43 (stage4 전부) | WIN_VCT2_ONLY 43 | stage C6 53건 중 1개 33 |
 | stage5 · C6 | 10 | WIN_VCT2_ONLY 10 | |
 | stage5 · C4-stage | 5 | WIN_VCT1 3, VCT2 2 | |
 | tree · C4-vct2 | 23 (C3 겹침 19, C1 겹침 4) | WIN_VCT2_ONLY 23 | 4개 이상 13 |
