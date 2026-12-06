@@ -36,6 +36,7 @@ is a second, independent model family: review from the code and the records, not
 
 - Edit a PINNED file or Claude's experiment code directly: write the finding and the failing test instead.
 - Approve contracts, run contract stages or merge into a base branch.
+- Do deep research (multi-source literature or web surveys): ask for an Antigravity task on Gemini 4 Neon high.
 - Use the GPU or run long jobs while a run is active (AGENTS.md 2.2).
 
 ## Working habits

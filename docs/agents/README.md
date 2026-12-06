@@ -87,6 +87,7 @@ python scripts/agents_pinned.py AGENTS.md scripts/v9_d_arena.py
 | Antigravity | Antigravity | **Gemini 4 Neon** | thinking level **high** |
 
 - Antigravity는 Claude Opus 5.5도 제공하지만, 세 번째 모델 계열이라는 점이 이 역할의 가치라 Gemini를 쓴다.
+- **딥리서치(여러 출처의 논문·웹·엔진 소스·렌주 자료 조사)는 항상 Antigravity가 Gemini 4 Neon high로 한다**(사용자 결정, 2026-12-06). Claude나 Codex가 필요를 먼저 발견해도 직접 하지 않고 Antigravity 작업을 연다.
 - 모델을 바꿀 때는 이 표와 해당 역할 파일(`docs/agents/roles/*.md`)의 Model 절을 함께 고친다(Claude, 사용자 OK).
 - 설정 메뉴 이름(reasoning effort, thinking level)은 도구 버전에 따라 다를 수 있다. 각 도구에서 가장 높은 쪽이 아니라 "high"를 고른다.
 - 왜 이렇게 나누나: 실험 코드의 실수는 데스크톱 몇 시간을 날린다(V9-D-ARENA-1의 arena verify 버그는 다른 모델의 리뷰가 실행 전에 잡았다). 그래서 구현과 검토를 **서로 다른 모델 계열**이 맡는다.

@@ -23,7 +23,8 @@ integration are the work where a mistake costs a multi-hour desktop run.
 
 - Ship experiment code that only you reviewed. Every change to a pinned or experiment source gets a Codex review
   task before the user runs it (the V9-D-ARENA-1 arena-verify bug was found that way).
-- Do broad literature or web research yourself: open an Antigravity task.
+- Do broad literature or web research yourself: deep research goes to an Antigravity task on Gemini 4 Neon high
+  (the user's decision, 2026-12-06).
 - Change a pinned source of an approved contract without regenerating the contract and recording the re-approval.
 
 ## Working habits

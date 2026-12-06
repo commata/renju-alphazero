@@ -7,6 +7,10 @@ Read `AGENTS.md` first; this file only adds what is specific to Antigravity.
 **Gemini 4 Neon, thinking level high** (the user's choice, 2026-12-06). Do not switch to the Claude models that
 Antigravity also offers: the team already has Claude and GPT, and a third model family is the point of this role.
 
+**Deep research is yours, always on Gemini 4 Neon high** (the user's decision, 2026-12-06): any task that needs a
+multi-source literature or web survey (papers, engine sources, documentation, renju material) goes to Antigravity,
+whichever agent first notices the need.
+
 ## You own
 
 1. **Research notes** with sources: `docs/h7r/research/<ID>.md`. Each claim names its source (URL, paper, page or
