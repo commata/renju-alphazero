@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "report-K64x5toQ.log",
+ "logs": [
+  {
+   "original": "runs/h7r/V9-D0-1/logs/report-K64x5toQ.log",
+   "copy": "docs/h7r/v9/V9-D0-1/stage-logs/report-K64x5toQ.log",
+   "bytes": 11370,
+   "sha256": "b556523e6ba5110c812973e28344fce35c141bae9c20365844f353d890dbf3cc"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}

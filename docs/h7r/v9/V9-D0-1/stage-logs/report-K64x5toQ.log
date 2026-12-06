@@ -1,0 +1,470 @@
+{
+  "format": "v9-d0-report-v1",
+  "log_name": "report-K64x5toQ.log",
+  "contract_id": "V9-D0-1",
+  "experiment_sha256": "10a5cf835558e48f1c7c8f418db916d4e3320f259735e0cf13c2f85fac0c6f10",
+  "contract_file_sha256": "13171562c5f4ab2011147441ef84613f64b07ed0d384f2819ff61b5ca7c30eb9",
+  "git": {
+    "commit": "b72aeebcd1dda7efb4131b639b89e88a5668a3a2",
+    "dirty": false
+  },
+  "normal_workers": 8,
+  "verdict": "D0_PASS",
+  "next_step": "Open Stage-2 S400 arena contract draft for Candidate D package (V9-ENTRY-2 §2.3)",
+  "gates": {
+    "G_V": {
+      "passed": true,
+      "tree_rows": 4676,
+      "mismatch_total": 0,
+      "examples": []
+    },
+    "G_S": {
+      "passed": true,
+      "unsound_total": 0,
+      "unsound_m": 0,
+      "unsound_n": 0,
+      "examples": []
+    },
+    "G_R": {
+      "passed": true,
+      "missed_total": 0,
+      "missed_m": 0,
+      "missed_n": 0,
+      "examples": []
+    },
+    "G_E": {
+      "passed": true,
+      "b0_rescued_total": 53,
+      "d_rescued_total": 95,
+      "delta_total": 42,
+      "b0_rescued_s400_a": 24,
+      "d_rescued_s400_a": 43,
+      "delta_s400_a": 19,
+      "b0_rescued_regressions": 0,
+      "regression_examples": []
+    },
+    "G_C": {
+      "passed": true,
+      "s400": {
+        "moves": 7288,
+        "base": {
+          "mean_seconds": 1.5563,
+          "p95_seconds": 5.6606
+        },
+        "d": {
+          "mean_seconds": 1.7082,
+          "p95_seconds": 6.4469,
+          "ratio": {
+            "mean": 1.0976,
+            "p95": 1.1389
+          },
+          "ratio_exact": {
+            "mean": 1.0976416292511286,
+            "p95": 1.138907359643854
+          }
+        },
+        "b0": {
+          "mean_seconds": 1.6127,
+          "p95_seconds": 5.6606,
+          "ratio": {
+            "mean": 1.0362,
+            "p95": 1.0
+          },
+          "ratio_exact": {
+            "mean": 1.0362407488445862,
+            "p95": 1.0
+          }
+        }
+      },
+      "max_mean_ratio": 1.3,
+      "max_p95_ratio": 1.5
+    }
+  },
+  "descriptive": {
+    "mistakes_by_group": {
+      "ALL": {
+        "n": 179,
+        "b0": {
+          "not_detected": 114,
+          "rescued": 53,
+          "lost": 4,
+          "unresolved": 7,
+          "kept_m": 1
+        },
+        "d": {
+          "not_detected": 59,
+          "kept_m": 6,
+          "rescued": 95,
+          "unresolved": 15,
+          "lost": 4
+        },
+        "ref_2m": {
+          "not_detected": 53,
+          "kept_m": 8,
+          "rescued": 97,
+          "unresolved": 16,
+          "lost": 5
+        },
+        "transitions": {
+          "not_detected->not_detected": 59,
+          "not_detected->kept_m": 5,
+          "rescued->rescued": 53,
+          "not_detected->rescued": 40,
+          "lost->unresolved": 2,
+          "not_detected->lost": 4,
+          "unresolved->unresolved": 7,
+          "lost->rescued": 2,
+          "not_detected->unresolved": 6,
+          "kept_m->kept_m": 1
+        },
+        "quiet_ref_safe": 50,
+        "b0_unknown_lost": 4,
+        "d_unknown_lost": 0
+      },
+      "S400-A:all": {
+        "n": 86,
+        "b0": {
+          "not_detected": 55,
+          "rescued": 24,
+          "lost": 3,
+          "unresolved": 3,
+          "kept_m": 1
+        },
+        "d": {
+          "not_detected": 26,
+          "kept_m": 6,
+          "rescued": 43,
+          "unresolved": 8,
+          "lost": 3
+        },
+        "ref_2m": {
+          "not_detected": 22,
+          "kept_m": 8,
+          "rescued": 43,
+          "unresolved": 9,
+          "lost": 4
+        },
+        "transitions": {
+          "not_detected->not_detected": 26,
+          "not_detected->kept_m": 5,
+          "rescued->rescued": 24,
+          "not_detected->rescued": 18,
+          "lost->unresolved": 2,
+          "not_detected->lost": 3,
+          "unresolved->unresolved": 3,
+          "lost->rescued": 1,
+          "not_detected->unresolved": 3,
+          "kept_m->kept_m": 1
+        },
+        "quiet_ref_safe": 21,
+        "b0_unknown_lost": 3,
+        "d_unknown_lost": 0
+      },
+      "S400-A:stage4": {
+        "n": 43,
+        "b0": {
+          "not_detected": 24,
+          "rescued": 17,
+          "lost": 1,
+          "unresolved": 1
+        },
+        "d": {
+          "not_detected": 13,
+          "rescued": 29,
+          "unresolved": 1
+        },
+        "ref_2m": {
+          "not_detected": 13,
+          "rescued": 29,
+          "unresolved": 1
+        },
+        "transitions": {
+          "not_detected->not_detected": 13,
+          "rescued->rescued": 17,
+          "not_detected->rescued": 11,
+          "lost->rescued": 1,
+          "unresolved->unresolved": 1
+        },
+        "quiet_ref_safe": 12,
+        "b0_unknown_lost": 1,
+        "d_unknown_lost": 0
+      },
+      "S400-A:stage5": {
+        "n": 15,
+        "b0": {
+          "lost": 2,
+          "rescued": 7,
+          "not_detected": 4,
+          "unresolved": 2
+        },
+        "d": {
+          "unresolved": 5,
+          "rescued": 9,
+          "not_detected": 1
+        },
+        "ref_2m": {
+          "unresolved": 5,
+          "rescued": 9,
+          "not_detected": 1
+        },
+        "transitions": {
+          "lost->unresolved": 2,
+          "rescued->rescued": 7,
+          "not_detected->rescued": 2,
+          "not_detected->not_detected": 1,
+          "unresolved->unresolved": 2,
+          "not_detected->unresolved": 1
+        },
+        "quiet_ref_safe": 1,
+        "b0_unknown_lost": 2,
+        "d_unknown_lost": 0
+      },
+      "S400-A:tree": {
+        "n": 28,
+        "b0": {
+          "not_detected": 27,
+          "kept_m": 1
+        },
+        "d": {
+          "kept_m": 6,
+          "not_detected": 12,
+          "rescued": 5,
+          "lost": 3,
+          "unresolved": 2
+        },
+        "ref_2m": {
+          "kept_m": 8,
+          "not_detected": 8,
+          "rescued": 5,
+          "lost": 4,
+          "unresolved": 3
+        },
+        "transitions": {
+          "not_detected->kept_m": 5,
+          "not_detected->not_detected": 12,
+          "not_detected->rescued": 5,
+          "not_detected->lost": 3,
+          "not_detected->unresolved": 2,
+          "kept_m->kept_m": 1
+        },
+        "quiet_ref_safe": 8,
+        "b0_unknown_lost": 0,
+        "d_unknown_lost": 0
+      },
+      "S50-A:all": {
+        "n": 93,
+        "b0": {
+          "unresolved": 4,
+          "not_detected": 59,
+          "rescued": 29,
+          "lost": 1
+        },
+        "d": {
+          "unresolved": 7,
+          "not_detected": 33,
+          "rescued": 52,
+          "lost": 1
+        },
+        "ref_2m": {
+          "unresolved": 7,
+          "not_detected": 31,
+          "rescued": 54,
+          "lost": 1
+        },
+        "transitions": {
+          "unresolved->unresolved": 4,
+          "not_detected->not_detected": 33,
+          "not_detected->unresolved": 3,
+          "not_detected->rescued": 22,
+          "rescued->rescued": 29,
+          "lost->rescued": 1,
+          "not_detected->lost": 1
+        },
+        "quiet_ref_safe": 29,
+        "b0_unknown_lost": 1,
+        "d_unknown_lost": 0
+      },
+      "S50-A:stage4": {
+        "n": 57,
+        "b0": {
+          "not_detected": 32,
+          "rescued": 23,
+          "unresolved": 2
+        },
+        "d": {
+          "not_detected": 20,
+          "unresolved": 4,
+          "rescued": 33
+        },
+        "ref_2m": {
+          "not_detected": 19,
+          "unresolved": 4,
+          "rescued": 34
+        },
+        "transitions": {
+          "not_detected->not_detected": 20,
+          "not_detected->unresolved": 2,
+          "not_detected->rescued": 10,
+          "rescued->rescued": 23,
+          "unresolved->unresolved": 2
+        },
+        "quiet_ref_safe": 18,
+        "b0_unknown_lost": 0,
+        "d_unknown_lost": 0
+      },
+      "S50-A:stage5": {
+        "n": 16,
+        "b0": {
+          "unresolved": 2,
+          "rescued": 6,
+          "lost": 1,
+          "not_detected": 7
+        },
+        "d": {
+          "unresolved": 2,
+          "rescued": 11,
+          "not_detected": 3
+        },
+        "ref_2m": {
+          "unresolved": 2,
+          "rescued": 12,
+          "not_detected": 2
+        },
+        "transitions": {
+          "unresolved->unresolved": 2,
+          "rescued->rescued": 6,
+          "lost->rescued": 1,
+          "not_detected->not_detected": 3,
+          "not_detected->rescued": 4
+        },
+        "quiet_ref_safe": 2,
+        "b0_unknown_lost": 1,
+        "d_unknown_lost": 0
+      },
+      "S50-A:tree": {
+        "n": 20,
+        "b0": {
+          "not_detected": 20
+        },
+        "d": {
+          "not_detected": 10,
+          "rescued": 8,
+          "lost": 1,
+          "unresolved": 1
+        },
+        "ref_2m": {
+          "not_detected": 10,
+          "rescued": 8,
+          "lost": 1,
+          "unresolved": 1
+        },
+        "transitions": {
+          "not_detected->not_detected": 10,
+          "not_detected->rescued": 8,
+          "not_detected->lost": 1,
+          "not_detected->unresolved": 1
+        },
+        "quiet_ref_safe": 9,
+        "b0_unknown_lost": 0,
+        "d_unknown_lost": 0
+      }
+    },
+    "efficiency_m": {
+      "positions": 179,
+      "b0_nodes": 6638529,
+      "d_nodes": 2869064,
+      "node_ratio_d_over_b0": 0.4322,
+      "b0_calls": 338031,
+      "d_calls": 50460,
+      "call_ratio_d_over_b0": 0.1493,
+      "replay_attempts": 1243915,
+      "replay_hits": 1159294,
+      "replay_hit_rate": 0.932,
+      "b0_seconds": 56.322,
+      "d_seconds": 142.61,
+      "replay_seconds": 45.839
+    },
+    "efficiency_n": {
+      "positions": 10090,
+      "b0_nodes": 176122726,
+      "d_nodes": 113657043,
+      "node_ratio_d_over_b0": 0.6453,
+      "b0_calls": 5346227,
+      "d_calls": 922328,
+      "call_ratio_d_over_b0": 0.1725,
+      "replay_attempts": 18342861,
+      "replay_hits": 16819467,
+      "replay_hit_rate": 0.9169,
+      "b0_seconds": 1576.242,
+      "d_seconds": 2900.073,
+      "replay_seconds": 759.119
+    },
+    "n_veto_by_route": {
+      "tree": {
+        "n": 4628,
+        "b0_veto": 148,
+        "d_veto": 233,
+        "pre_m_n": 4377,
+        "pre_m_d_veto": 53
+      },
+      "stage4": {
+        "n": 4957,
+        "b0_veto": 1996,
+        "d_veto": 2504,
+        "pre_m_n": 2109,
+        "pre_m_d_veto": 35
+      },
+      "stage5": {
+        "n": 505,
+        "b0_veto": 141,
+        "d_veto": 187,
+        "pre_m_n": 289,
+        "pre_m_d_veto": 2
+      }
+    },
+    "pre_m_veto_truth_counts": {
+      "PROVEN_WIN": 78,
+      "UNKNOWN": 12
+    },
+    "n_gs_truth_runs": 1584,
+    "order_errors": {
+      "m_b0": 0,
+      "m_d": 0,
+      "n_b0": 0,
+      "n_d": 0,
+      "examples": []
+    },
+    "s50_time": {
+      "moves": 7726,
+      "base": {
+        "mean_seconds": 0.405,
+        "p95_seconds": 1.4782
+      },
+      "d": {
+        "mean_seconds": 0.5429,
+        "p95_seconds": 1.8481,
+        "ratio": {
+          "mean": 1.3405,
+          "p95": 1.2502
+        },
+        "ratio_exact": {
+          "mean": 1.340502193117575,
+          "p95": 1.2502158030036532
+        }
+      },
+      "b0": {
+        "mean_seconds": 0.4617,
+        "p95_seconds": 1.4965,
+        "ratio": {
+          "mean": 1.14,
+          "p95": 1.0124
+        },
+        "ratio_exact": {
+          "mean": 1.139995745174221,
+          "p95": 1.0123799215261804
+        }
+      }
+    }
+  }
+}
+__EXIT__ 0
