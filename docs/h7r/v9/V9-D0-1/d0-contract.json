@@ -13,6 +13,9 @@
  "draft": {
   "path": "docs/h7r/v9/V9-D0-1-draft.md",
   "approved_date": "2026-12-06",
+  "reapprovals": [
+   "2026-12-06: review of 1499f16 (G-V tree reproduction, stage order_error, resume rows pinned to experiment and manifest SHA, N G-S scope stated)"
+  ],
   "decisions": {
    "offline_prescreen_before_arena": true,
    "stage5_included_in_d_package": true,
@@ -103,6 +106,10 @@
   }
  },
  "gates": {
+  "G_V": {
+   "max_b0_tree_mismatch": 0,
+   "rule": "B0-50k tree walk reproduces the recorded v8_vct2_checked and played move on M and N"
+  },
   "G_S": {
    "max_unsound": 0
   },
@@ -144,7 +151,7 @@
  "sources": [
   {
    "path": "scripts/v9_d0.py",
-   "sha256": "fe1a4a922bb847ab25878dc0d1da5fe0da0ce59859c3d1c8601eb7a6dd924a1d"
+   "sha256": "5fe8a130b8488174680c3e6e93801a4c88b42ab921f79ba654c135ceaff2c7aa"
   },
   {
    "path": "src/analysis/v9_relevance.py",
@@ -156,7 +163,7 @@
   },
   {
    "path": "tests/test_v9_d0.py",
-   "sha256": "d4a2849cca4b17c0190f26cc9d35f051ad066e4e7e2052d4f0457717ace72a14"
+   "sha256": "0eb6663664a16db0d3cabe0074bd42fb22d0ab9f2c45078456b2f0d03f9715c9"
   },
   {
    "path": "scripts/h7r_p1.py",

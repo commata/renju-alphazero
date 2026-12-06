@@ -23,6 +23,7 @@ from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 import hashlib
 import json
 from multiprocessing import get_context
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -36,7 +37,7 @@ for _p in (ROOT, ROOT / 'src', ROOT / 'scripts'):
 
 import h7r_budget as hb_time  # noqa: E402
 import h7r_p1 as p1  # noqa: E402
-from h7r_p1 import Guard, committed, digest, file_sha256, require  # noqa: E402
+from h7r_p1 import Guard, digest, file_sha256, require  # noqa: E402
 
 FORMAT = 'v9-d0-contract-v1'
 CONTRACT_ID = 'V9-D0-1'
@@ -144,6 +145,10 @@ def contract_body(root=ROOT, *, approved_all: bool = True) -> dict:
         'draft': {
             'path': 'docs/h7r/v9/V9-D0-1-draft.md',
             'approved_date': '2026-12-06',
+            'reapprovals': [
+                '2026-12-06: review of 1499f16 (G-V tree reproduction, stage order_error, '
+                'resume rows pinned to experiment and manifest SHA, N G-S scope stated)',
+            ],
             'decisions': {
                 'offline_prescreen_before_arena': True,
                 'stage5_included_in_d_package': True,
@@ -177,6 +182,8 @@ def contract_body(root=ROOT, *, approved_all: bool = True) -> dict:
             'truth': dict(TRUTH_DEFAULT_BUDGET),
         },
         'gates': {
+            'G_V': {'max_b0_tree_mismatch': 0,
+                    'rule': 'B0-50k tree walk reproduces the recorded v8_vct2_checked and played move on M and N'},
             'G_S': {'max_unsound': 0},
             'G_R': {'max_missed_vs_b0': 0},
             'G_E': {
@@ -314,12 +321,17 @@ def evaluate_stage_package(game, route: str, played: Move, v8_vct_checked, *, so
     first['tier'] = 'played'
     checks = [first]
     final, tier, final_status = played, 'played', first['status']
+    order_error = None
     if first['status'] == UNSAFE:
-        order = stage_defense_order(
-            game, route, v7_move,
-            candidate_limit=TB_V2_VALUE['candidate_limit'],
-            neighborhood_radius=TB_V2_VALUE['neighborhood_radius'],
-        )
+        try:
+            order = stage_defense_order(
+                game, route, v7_move,
+                candidate_limit=TB_V2_VALUE['candidate_limit'],
+                neighborhood_radius=TB_V2_VALUE['neighborhood_radius'],
+            )
+        except ValueError as exc:  # route / position mismatch: no replacement, recorded (never crashes the stage)
+            order_error = str(exc)
+            order = []
         for mv, mv_tier in order:
             if mv == played or v8a.get(mv) == UNSAFE or not _not_immediately_lost(game, mv):
                 continue
@@ -330,8 +342,10 @@ def evaluate_stage_package(game, route: str, played: Move, v8_vct_checked, *, so
                 final, tier, final_status = mv, mv_tier, c['status']
                 break
     total_seconds = perf_counter() - started
-    return _aggregate_checks(checks, final=final, final_tier=tier, final_status=final_status,
-                             switched=(final != played), total_seconds=total_seconds)
+    out = _aggregate_checks(checks, final=final, final_tier=tier, final_status=final_status,
+                            switched=(final != played), total_seconds=total_seconds)
+    out['order_error'] = order_error
+    return out
 
 
 def tree_root_order(chosen: Move, v8_root_visits) -> list[Move]:
@@ -407,6 +421,20 @@ def find_gr_misses(b0_pkg: dict, d_pkg: dict) -> list[dict]:
     return misses
 
 
+def tree_reproduction(b0_pkg: dict, played: Move, v8_vct2_checked) -> dict:
+    """Does the B0-50k tree walk reproduce the recorded TB-V3 veto (same checks, statuses and final move)?
+
+    TB-V3 already ran ``_vct2_veto`` at this budget with this solver, so B0 must match the replay diagnostics
+    exactly; any mismatch is a harness defect (V9-D0-1 §5 G-V), not an effect of D.
+    """
+    recorded = [[[int(mv[0]), int(mv[1])], st] for mv, st in v8_vct2_checked]
+    measured = [[[int(c['move'][0]), int(c['move'][1])], c['status']] for c in b0_pkg['checked']]
+    final_ok = tuple(b0_pkg['final']) == tuple(played)
+    checks_ok = measured == recorded
+    return {'reproduced': bool(final_ok and checks_ok), 'final_ok': final_ok, 'checks_ok': checks_ok,
+            'recorded': recorded, 'measured': measured}
+
+
 # --- workers ------------------------------------------------------------------------------------------------------
 
 def _build_game(prefix_moves: list[list[int]]):
@@ -453,6 +481,7 @@ def evaluate_mistake_task(task: dict, *, fast5: bool = True, replay_k: int = REP
         ref = evaluate_tree_package(g, chosen, task['v8_root_visits'], task['v8_root_checked'],
                                     solver_cls=SelectiveSolver, budget=budget_2m)
 
+    b0_tree = tree_reproduction(b0, m_move, task['v8_vct2_checked']) if route not in STAGE_ROUTES else None
     b0_outcome = classify_mistake_outcome(b0, m_move, a_safe, a_unknown)
     d_outcome = classify_mistake_outcome(d, m_move, a_safe, a_unknown)
     ref_outcome = classify_mistake_outcome(ref, m_move, a_safe, a_unknown)
@@ -517,6 +546,7 @@ def evaluate_mistake_task(task: dict, *, fast5: bool = True, replay_k: int = REP
         'd_outcome': d_outcome,
         'ref_2m_outcome': ref_outcome,
         'ref_m_status': ref_m_status,
+        'b0_tree_reproduction': b0_tree,
         'gr_misses': gr_misses,
         'gs_checks': gs_checks,
     }
@@ -551,10 +581,11 @@ def evaluate_normal_task(task: dict, *, fast5: bool = True, replay_k: int = REPL
         d = evaluate_tree_package(g, chosen, task['v8_root_visits'], task['v8_root_checked'],
                                   solver_cls=RelevanceSelectiveSolver, budget=budget_50k, replay_k=replay_k)
 
+    b0_tree = tree_reproduction(b0, played, task['v8_vct2_checked']) if route not in STAGE_ROUTES else None
     gr_misses = find_gr_misses(b0, d)
     b0_map = {tuple(c['move']): c['status'] for c in b0['checked']}
 
-    # G-S verification on N:
+    # G-S verification on N (V9-D0-1 §5 G-S, scope on N):
     #   - Every move D proved UNSAFE where B0-50k did NOT prove UNSAFE -> run both R (B0-2M) and truth.
     #   - Every pre-m vetoed first move (before m, outside loss tail) -> also run truth (false-veto audit).
     is_pre_m = bool(task['is_pre_m'])
@@ -590,6 +621,7 @@ def evaluate_normal_task(task: dict, *, fast5: bool = True, replay_k: int = REPL
         't_base': task['t_base'],
         'b0': b0,
         'd': d,
+        'b0_tree_reproduction': b0_tree,
         'gr_misses': gr_misses,
         'gs_checks': gs_checks,
         'pre_m_veto_truth': pre_m_veto_truth,
@@ -775,8 +807,23 @@ def _time_ratio_block(normal_rows: list[dict], passthrough_rows: list[dict], bun
 
 def judge_d0(mistake_rows: list[dict], normal_rows: list[dict], passthrough_rows: list[dict],
              gates_cfg: dict) -> dict:
-    """Mechanical V9-D0-1 §5 judgment (top-down: G-S -> G-R -> G-E -> G-C) + all descriptive metrics."""
+    """Mechanical V9-D0-1 §5 judgment (top-down: G-V -> G-S -> G-R -> G-E -> G-C) + all descriptive metrics."""
     from analysis.threats import SAFE, UNKNOWN, UNSAFE
+
+    # G-V: harness validity. Every tree row must carry a B0 reproduction record, and all must reproduce.
+    gv_rows = []
+    for r in (*mistake_rows, *normal_rows):
+        if r['route'] in STAGE_ROUTES:
+            continue
+        rec = r.get('b0_tree_reproduction')
+        require(rec is not None, f"{r.get('row_id') or r['game_key']}: tree row without b0_tree_reproduction")
+        gv_rows.append((r, rec))
+    gv_mismatch = [
+        {'id': r.get('row_id') or f"{r['game_key']}@{r['ply']}", 'final_ok': rec['final_ok'],
+         'checks_ok': rec['checks_ok'], 'recorded': rec['recorded'], 'measured': rec['measured']}
+        for r, rec in gv_rows if not rec['reproduced']
+    ]
+    gv_pass = (len(gv_mismatch) <= gates_cfg['G_V']['max_b0_tree_mismatch'])
 
     # G-S: soundness across M and N
     gs_unsound_m = [
@@ -831,7 +878,10 @@ def judge_d0(mistake_rows: list[dict], normal_rows: list[dict], passthrough_rows
     )
 
     # Top-down verdict (V9-D0-1 §5)
-    if not gs_pass:
+    if not gv_pass:
+        verdict = 'D0_INVALID'
+        next_step = 'STOP: B0 does not reproduce the recorded tree veto (harness defect); fix and re-approve'
+    elif not gs_pass:
         verdict = 'D0_UNSOUND'
         next_step = 'STOP: implementation soundness failure; fix and re-approve with new experiment SHA'
     elif not gr_pass or not ge_pass:
@@ -918,6 +968,10 @@ def judge_d0(mistake_rows: list[dict], normal_rows: list[dict], passthrough_rows
         'verdict': verdict,
         'next_step': next_step,
         'gates': {
+            'G_V': {
+                'passed': gv_pass, 'tree_rows': len(gv_rows), 'mismatch_total': len(gv_mismatch),
+                'examples': gv_mismatch[:10],
+            },
             'G_S': {
                 'passed': gs_pass, 'unsound_total': gs_total,
                 'unsound_m': len(gs_unsound_m), 'unsound_n': len(gs_unsound_n),
@@ -950,6 +1004,19 @@ def judge_d0(mistake_rows: list[dict], normal_rows: list[dict], passthrough_rows
             'efficiency_n': _eff(normal_rows),
             'n_veto_by_route': n_veto_by_route,
             'pre_m_veto_truth_counts': dict(Counter(t['truth_class'] for t in pre_m_veto_truths)),
+            'n_gs_truth_runs': sum(len(r['gs_checks']) for r in normal_rows),
+            'order_errors': {
+                'm_b0': sum(1 for r in mistake_rows if r['b0'].get('order_error')),
+                'm_d': sum(1 for r in mistake_rows if r['d'].get('order_error')),
+                'n_b0': sum(1 for r in normal_rows if r['b0'].get('order_error')),
+                'n_d': sum(1 for r in normal_rows if r['d'].get('order_error')),
+                'examples': [
+                    {'id': r.get('row_id') or r['game_key'], 'error': (r['d'].get('order_error')
+                                                                       or r['b0'].get('order_error'))}
+                    for r in (*mistake_rows, *normal_rows)
+                    if r['b0'].get('order_error') or r['d'].get('order_error')
+                ][:10],
+            },
             's50_time': s50_time,
         },
     }
@@ -1043,9 +1110,92 @@ def _load_manifest(root: Path, prep: dict) -> dict:
     return json.loads(mpath.read_text(encoding='utf-8'))
 
 
-def mistakes_stage(args, root=ROOT) -> dict:
+def load_partial_rows(path: Path, key: str, valid_keys: set, eid: str, manifest_sha: str) -> dict[str, dict]:
+    """Rows already computed by an interrupted run of this experiment (resume).
+
+    A torn last line (the process died mid-write) is cut off the file; any other unreadable line, a row of
+    another experiment or manifest, or a row for a task outside the manifest stops the stage (fail closed).
+    """
+    done: dict[str, dict] = {}
+    if not path.is_file():
+        return done
+    raw = path.read_bytes()
+    lines = raw.split(b'\n')
+    good_end = 0
+    offset = 0
+    for i, line in enumerate(lines):
+        end = offset + len(line) + (1 if i < len(lines) - 1 else 0)
+        if line.strip():
+            try:
+                row = json.loads(line)
+            except json.JSONDecodeError:
+                require(i == len(lines) - 1, f'{path}: unreadable line {i + 1} (not the last): refused')
+                print(f'[v9-d0] {path.name}: torn last line dropped ({len(line)} bytes)', flush=True)
+                break
+            require(row.get('experiment_sha256') == eid and row.get('manifest_sha256') == manifest_sha,
+                    f'{path}: line {i + 1} belongs to another experiment or manifest: move the file away')
+            require(row[key] in valid_keys, f'{path}: line {i + 1} has {key}={row[key]!r} outside the manifest')
+            require(row[key] not in done, f'{path}: duplicate {key}={row[key]!r}')
+            done[row[key]] = row
+        good_end = end
+        offset = end
+    if good_end < len(raw):
+        with path.open('r+b') as handle:
+            handle.truncate(good_end)
+    return done
+
+
+def write_final_rows(path: Path, rows: list[dict]) -> None:
+    """Write the ordered rows of a finished stage in one piece (the record pins this file's SHA)."""
+    tmp = path.with_suffix(path.suffix + '.tmp')
+    with tmp.open('w', encoding='utf-8') as handle:
+        for row in rows:
+            handle.write(json.dumps(row, separators=(',', ':')) + '\n')
+    os.replace(tmp, path)
+
+
+def _run_rows(args, root: Path, c: dict, eid: str, prep: dict, name: str, key: str, tasks: list[dict],
+              worker, unit: str) -> tuple[list[dict], Path, int]:
+    """Compute one row per task (resumable, progress via ``run_chunks``) and write ``<name>.jsonl`` in task order."""
     from hybrid.progress import Progress, run_chunks
 
+    runs_dir = root / c['output']['runs_dir']
+    partial = runs_dir / f'{name}.partial.jsonl'
+    final = runs_dir / f'{name}.jsonl'
+    msha = prep['manifest_sha256']
+    done = load_partial_rows(partial, key, {t[key] for t in tasks}, eid, msha)
+    fast5 = not getattr(args, 'skip_runtime_for_tests', False)
+    replay_k = int(c['candidate']['replay_k'])
+    b50, b2m, btruth = c['budgets']['vct2_50k'], c['budgets']['ref_2m'], c['budgets']['truth']
+    todo = [(t, fast5, replay_k, b50, b2m, btruth) for t in tasks if t[key] not in done]
+    workers = int(getattr(args, 'workers', 8))
+    print(f'[v9-d0] {name}: {len(tasks)} tasks, {len(done)} resumed, {len(todo)} to run, {workers} workers',
+          flush=True)
+    if todo:
+        pool_of = (lambda: ThreadPoolExecutor(max_workers=1)) if getattr(args, 'threads_for_tests', False) else (
+            lambda: ProcessPoolExecutor(max_workers=workers, mp_context=get_context('spawn')))
+        with partial.open('a', encoding='utf-8') as handle, pool_of() as pool:
+            def keep(_, row):
+                row = {**row, 'experiment_sha256': eid, 'manifest_sha256': msha}
+                handle.write(json.dumps(row, separators=(',', ':')) + '\n')
+                handle.flush()
+                done[row[key]] = row
+            run_chunks(pool, worker, todo, Progress(f'v9-d0-{name}', len(todo), unit),
+                       lambda _: 1, unit_name=unit, on_result=keep)
+    ordered = [done[t[key]] for t in tasks]
+    write_final_rows(final, ordered)
+    return ordered, final, workers
+
+
+def read_final_rows(path: Path, key: str, tasks: list[dict], eid: str, manifest_sha: str) -> list[dict]:
+    rows = [json.loads(line) for line in path.read_text(encoding='utf-8').splitlines() if line.strip()]
+    require([r[key] for r in rows] == [t[key] for t in tasks], f'{path}: rows do not match the manifest tasks')
+    require(all(r.get('experiment_sha256') == eid and r.get('manifest_sha256') == manifest_sha for r in rows),
+            f'{path}: rows of another experiment or manifest')
+    return rows
+
+
+def mistakes_stage(args, root=ROOT) -> dict:
     root = Path(root)
     c, sha, eid = load_contract(args.contract, root, 'mistakes')
     prep = committed_record(root, c['output']['prepare'], 'prepare record', eid)
@@ -1058,33 +1208,9 @@ def mistakes_stage(args, root=ROOT) -> dict:
 
     manifest = _load_manifest(root, prep)
     tasks = manifest['m_tasks']
-    runs_dir = root / c['output']['runs_dir']
-    jsonl = runs_dir / 'mistakes.jsonl'
-    done: dict[str, dict] = {}
-    if jsonl.is_file():
-        for line in jsonl.read_text(encoding='utf-8').splitlines():
-            if line.strip():
-                row = json.loads(line)
-                done[row['game_key']] = row
-
-    fast5 = not getattr(args, 'skip_runtime_for_tests', False)
-    replay_k = int(c['candidate']['replay_k'])
-    b50, b2m, btruth = c['budgets']['vct2_50k'], c['budgets']['ref_2m'], c['budgets']['truth']
-    todo = [(t, fast5, replay_k, b50, b2m, btruth) for t in tasks if t['game_key'] not in done]
-    workers = int(getattr(args, 'workers', 8))
     started = perf_counter()
-    if todo:
-        pool_of = (lambda: ThreadPoolExecutor(max_workers=1)) if getattr(args, 'threads_for_tests', False) else (
-            lambda: ProcessPoolExecutor(max_workers=workers, mp_context=get_context('spawn')))
-        with jsonl.open('a', encoding='utf-8') as handle, pool_of() as pool:
-            def keep(_, row):
-                handle.write(json.dumps(row, separators=(',', ':')) + '\n')
-                handle.flush()
-                done[row['game_key']] = row
-            run_chunks(pool, _mistake_worker, todo, Progress('v9-d0-mistakes', len(todo), 'positions'),
-                       lambda _: 1, unit_name='positions', on_result=keep)
-
-    ordered = [done[t['game_key']] for t in tasks]
+    ordered, jsonl, workers = _run_rows(args, root, c, eid, prep, 'mistakes', 'game_key', tasks,
+                                        _mistake_worker, 'positions')
     rec = {
         'format': 'v9-d0-mistakes-v1',
         **log_field(args, 'mistakes'),
@@ -1100,6 +1226,10 @@ def mistakes_stage(args, root=ROOT) -> dict:
         'gs_unsound': sum(
             1 for r in ordered for g in r['gs_checks'] if g['unsound_truth'] or g['unsound_ref_2m']
         ),
+        'b0_tree_mismatch': sum(
+            1 for r in ordered if r['b0_tree_reproduction'] is not None and not r['b0_tree_reproduction']['reproduced']
+        ),
+        'order_errors': sum(1 for r in ordered if r['b0'].get('order_error') or r['d'].get('order_error')),
         'seconds': round(perf_counter() - started, 3),
     }
     p1.publish(out, rec)
@@ -1107,8 +1237,6 @@ def mistakes_stage(args, root=ROOT) -> dict:
 
 
 def normal_stage(args, root=ROOT) -> dict:
-    from hybrid.progress import Progress, run_chunks
-
     root = Path(root)
     c, sha, eid = load_contract(args.contract, root, 'normal')
     prep = committed_record(root, c['output']['prepare'], 'prepare record', eid)
@@ -1121,33 +1249,9 @@ def normal_stage(args, root=ROOT) -> dict:
 
     manifest = _load_manifest(root, prep)
     tasks = manifest['n_checked_tasks']
-    runs_dir = root / c['output']['runs_dir']
-    jsonl = runs_dir / 'normal.jsonl'
-    done: dict[str, dict] = {}
-    if jsonl.is_file():
-        for line in jsonl.read_text(encoding='utf-8').splitlines():
-            if line.strip():
-                row = json.loads(line)
-                done[row['row_id']] = row
-
-    fast5 = not getattr(args, 'skip_runtime_for_tests', False)
-    replay_k = int(c['candidate']['replay_k'])
-    b50, b2m, btruth = c['budgets']['vct2_50k'], c['budgets']['ref_2m'], c['budgets']['truth']
-    todo = [(t, fast5, replay_k, b50, b2m, btruth) for t in tasks if t['row_id'] not in done]
-    workers = int(getattr(args, 'workers', 8))
     started = perf_counter()
-    if todo:
-        pool_of = (lambda: ThreadPoolExecutor(max_workers=1)) if getattr(args, 'threads_for_tests', False) else (
-            lambda: ProcessPoolExecutor(max_workers=workers, mp_context=get_context('spawn')))
-        with jsonl.open('a', encoding='utf-8') as handle, pool_of() as pool:
-            def keep(_, row):
-                handle.write(json.dumps(row, separators=(',', ':')) + '\n')
-                handle.flush()
-                done[row['row_id']] = row
-            run_chunks(pool, _normal_worker, todo, Progress('v9-d0-normal', len(todo), 'moves'),
-                       lambda _: 1, unit_name='moves', on_result=keep)
-
-    ordered = [done[t['row_id']] for t in tasks]
+    ordered, jsonl, workers = _run_rows(args, root, c, eid, prep, 'normal', 'row_id', tasks,
+                                        _normal_worker, 'moves')
     rec = {
         'format': 'v9-d0-normal-v1',
         **log_field(args, 'normal'),
@@ -1161,6 +1265,11 @@ def normal_stage(args, root=ROOT) -> dict:
         'gs_unsound': sum(
             1 for r in ordered for g in r['gs_checks'] if g['unsound_truth'] or g['unsound_ref_2m']
         ),
+        'gs_truth_runs': sum(len(r['gs_checks']) for r in ordered),
+        'b0_tree_mismatch': sum(
+            1 for r in ordered if r['b0_tree_reproduction'] is not None and not r['b0_tree_reproduction']['reproduced']
+        ),
+        'order_errors': sum(1 for r in ordered if r['b0'].get('order_error') or r['d'].get('order_error')),
         'seconds': round(perf_counter() - started, 3),
     }
     p1.publish(out, rec)
@@ -1186,8 +1295,8 @@ def report_stage(args, root=ROOT) -> dict:
     require(file_sha256(m_path) == m_rec['jsonl_sha256'], 'mistakes.jsonl SHA mismatch')
     require(file_sha256(n_path) == n_rec['jsonl_sha256'], 'normal.jsonl SHA mismatch')
 
-    m_rows = [json.loads(line) for line in m_path.read_text(encoding='utf-8').splitlines() if line.strip()]
-    n_rows = [json.loads(line) for line in n_path.read_text(encoding='utf-8').splitlines() if line.strip()]
+    m_rows = read_final_rows(m_path, 'game_key', manifest['m_tasks'], eid, prep['manifest_sha256'])
+    n_rows = read_final_rows(n_path, 'row_id', manifest['n_checked_tasks'], eid, prep['manifest_sha256'])
     judged = judge_d0(m_rows, n_rows, manifest['n_passthrough'], c['gates'])
 
     rec = {

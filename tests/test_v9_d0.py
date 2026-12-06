@@ -8,6 +8,7 @@ import sys
 import tempfile
 from types import SimpleNamespace
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 for _p in (ROOT / 'src', ROOT / 'scripts'):
@@ -18,6 +19,11 @@ import h7r_p1 as p1  # noqa: E402
 import v9_d0 as d0  # noqa: E402
 from analysis.mcts_v8 import _root_order  # noqa: E402
 from analysis.threats import SAFE, UNKNOWN, UNSAFE  # noqa: E402
+
+
+def _repro(ok: bool) -> dict:
+    return {'reproduced': ok, 'final_ok': ok, 'checks_ok': True,
+            'recorded': [[[7, 7], SAFE]], 'measured': [[[7, 7], SAFE if ok else UNKNOWN]]}
 
 
 def _make_m_row(gk: str, bundle: str, route: str, b0_out: str, d_out: str, *,
@@ -35,6 +41,7 @@ def _make_m_row(gk: str, bundle: str, route: str, b0_out: str, d_out: str, *,
                    'replay_attempts': 0, 'replay_hits': 0, 'replay_moves': 0, 'replay_seconds': 0.0},
         'b0_outcome': b0_out, 'd_outcome': d_out, 'ref_2m_outcome': 'rescued',
         'ref_m_status': ref_m_status,
+        'b0_tree_reproduction': None if route != 'tree' else _repro(True),
         'gr_misses': gr_misses or [], 'gs_checks': gs_checks or [],
     }
 
@@ -50,6 +57,7 @@ def _make_n_row(row_id: str, bundle: str, route: str, t_base: float, b0_sec: flo
         'd': {'checked': [{'move': [7, 7], 'status': SAFE}], 'final': [7, 7], 'final_tier': 'played',
               'final_status': SAFE, 'switched': False, 'nodes': 200, 'calls': 10, 'seconds': d_sec,
               'replay_attempts': 50, 'replay_hits': 45, 'replay_moves': 60, 'replay_seconds': 0.002},
+        'b0_tree_reproduction': None if route != 'tree' else _repro(True),
         'gr_misses': gr_misses or [], 'gs_checks': gs_checks or [], 'pre_m_veto_truth': None,
     }
 
@@ -158,6 +166,86 @@ class TestV9D0(unittest.TestCase):
         )
         self.assertEqual(d0.judge_d0(m_rows, n_slow, passthrough, gates_cfg)['verdict'], 'D0_COST')
 
+    def test_stage_order_error_is_recorded_not_raised(self):
+        from renju import Game
+
+        def unsafe_check(solver_cls, game, move, budget, *, replay_k=None):
+            return {'move': [int(move[0]), int(move[1])], 'status': UNSAFE, 'nodes': 1, 'calls': 1,
+                    'seconds': 0.0, 'replay_attempts': 0, 'replay_hits': 0, 'replay_moves': 0,
+                    'replay_seconds': 0.0}
+
+        g = Game()
+        g.play(7, 7)
+        with mock.patch.object(d0, '_run_single_check', unsafe_check), \
+                mock.patch('analysis.e3_arms.stage_defense_order', side_effect=ValueError('route mismatch')):
+            pkg = d0.evaluate_stage_package(g, 'stage4', (7, 8), [[[7, 8], SAFE]], solver_cls=object,
+                                            budget=d0.VCT2_50K_BUDGET)
+        self.assertEqual(pkg['order_error'], 'route mismatch')
+        self.assertEqual(pkg['final'], [7, 8])
+        self.assertFalse(pkg['switched'])
+        self.assertEqual(len(pkg['checked']), 1)
+
+    def test_tree_reproduction_and_g_v_verdict(self):
+        b0 = {'checked': [{'move': [5, 5], 'status': UNSAFE}, {'move': [7, 7], 'status': UNKNOWN}],
+              'final': [7, 7]}
+        ok = d0.tree_reproduction(b0, (7, 7), [[[5, 5], UNSAFE], [[7, 7], UNKNOWN]])
+        self.assertTrue(ok['reproduced'])
+        bad_status = d0.tree_reproduction(b0, (7, 7), [[[5, 5], UNSAFE], [[7, 7], SAFE]])
+        self.assertFalse(bad_status['reproduced'])
+        self.assertTrue(bad_status['final_ok'])
+        self.assertFalse(bad_status['checks_ok'])
+        bad_final = d0.tree_reproduction(b0, (5, 5), [[[5, 5], UNSAFE], [[7, 7], UNKNOWN]])
+        self.assertFalse(bad_final['reproduced'])
+
+        gates_cfg = d0.contract_body(ROOT)['gates']
+        m_rows = [_make_m_row(f's4_{i}', 'S400-A', 'stage4', 'not_detected', 'rescued') for i in range(11)]
+        n_rows = [_make_n_row('g@7', 'S400-A', 'tree', 4.0, 0.2, 0.2)]
+        self.assertEqual(d0.judge_d0(m_rows, n_rows, [], gates_cfg)['verdict'], 'D0_PASS')
+        n_bad = [dict(n_rows[0], b0_tree_reproduction=_repro(False))]
+        # G-V comes first: even a G-S failure reads as D0_INVALID when B0 does not reproduce.
+        m_unsound = [*m_rows, _make_m_row('bad_gs', 'S400-A', 'stage4', 'not_detected', 'rescued',
+                                          gs_checks=[{'move': [7, 7], 'unsound_truth': True,
+                                                      'unsound_ref_2m': False}])]
+        res = d0.judge_d0(m_unsound, n_bad, [], gates_cfg)
+        self.assertEqual(res['verdict'], 'D0_INVALID')
+        self.assertEqual(res['gates']['G_V']['mismatch_total'], 1)
+        with self.assertRaises(ValueError):
+            d0.judge_d0(m_rows, [dict(n_rows[0], b0_tree_reproduction=None)], [], gates_cfg)
+
+    def test_resume_rows_torn_line_and_foreign_experiment(self):
+        eid, msha = 'e' * 64, 'm' * 64
+        keys = {'a', 'b', 'c'}
+
+        def line(k, e=eid):
+            return json.dumps({'row_id': k, 'experiment_sha256': e, 'manifest_sha256': msha}) + '\n'
+
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / 'normal.partial.jsonl'
+            self.assertEqual(d0.load_partial_rows(path, 'row_id', keys, eid, msha), {})
+            path.write_text(line('a') + line('b') + '{"row_id": "c", "exper', encoding='utf-8')
+            done = d0.load_partial_rows(path, 'row_id', keys, eid, msha)
+            self.assertEqual(sorted(done), ['a', 'b'])
+            self.assertEqual(path.read_text(encoding='utf-8'), line('a') + line('b'))  # torn tail cut off
+            path.write_text(line('a') + '{bad\n' + line('b'), encoding='utf-8')
+            with self.assertRaises(ValueError):
+                d0.load_partial_rows(path, 'row_id', keys, eid, msha)
+            path.write_text(line('a') + line('b', e='f' * 64), encoding='utf-8')
+            with self.assertRaises(ValueError):
+                d0.load_partial_rows(path, 'row_id', keys, eid, msha)
+            path.write_text(line('z'), encoding='utf-8')
+            with self.assertRaises(ValueError):
+                d0.load_partial_rows(path, 'row_id', keys, eid, msha)
+
+            final = Path(td) / 'normal.jsonl'
+            rows = [json.loads(line(k)) for k in ('a', 'b')]
+            d0.write_final_rows(final, rows)
+            tasks = [{'row_id': 'a'}, {'row_id': 'b'}]
+            self.assertEqual(d0.read_final_rows(final, 'row_id', tasks, eid, msha), rows)
+            with self.assertRaises(ValueError):
+                d0.read_final_rows(final, 'row_id', tasks[:1], eid, msha)
+            with self.assertRaises(ValueError):
+                d0.read_final_rows(final, 'row_id', tasks, 'f' * 64, msha)
+
     def test_guard_and_prepare_unit_verify_in_temp_git_repo(self):
         # Verify h7r_p1.Guard accepts the contract sources list and prepare + verify work cleanly.
         with tempfile.TemporaryDirectory() as td:
@@ -254,7 +342,10 @@ class TestV9D0(unittest.TestCase):
             self.assertEqual(n['passthrough_moves'], 1)
 
             rep = d0.report_stage(args, root=tr)
-            self.assertIn(rep['verdict'], ('D0_PASS', 'D0_REJECT', 'D0_COST', 'D0_UNSOUND'))
+            self.assertIn(rep['verdict'], ('D0_PASS', 'D0_REJECT', 'D0_COST', 'D0_UNSOUND', 'D0_INVALID'))
+            self.assertIn('G_V', rep['gates'])
+            final_rows = (tr / d0.RUNS / 'mistakes.jsonl').read_text(encoding='utf-8').splitlines()
+            self.assertEqual(json.loads(final_rows[0])['experiment_sha256'], prep['experiment_sha256'])
             self.assertEqual(d0.verify(SimpleNamespace(contract=None, stage='report'), root=tr)['exit_code'], 0)
 
 

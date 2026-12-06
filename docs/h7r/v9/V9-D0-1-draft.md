@@ -1,6 +1,7 @@
 # V9-D0-1: 후보 D(relevance zone) 오프라인 선별 계약 (승인)
 
 - 작성일: 2026-12-06. 상태: **승인 (2026-12-06, §9 4개 항목 전체 승인: 오프라인 선별 절차 추가, G-E +10/+5/퇴보 0 · G-C S400 1.3/1.5 · K=4, stage5 포함, P1 및 V9-TACTICS-1 T2–T6 보류·P2b 종료).**
+- **재승인 (2026-12-06, `feat/v9`)**: 승인 커밋 `1499f16`의 실험 SHA는 `0a08c94538d8…`였다. 구현 검토를 반영해 `scripts/v9_d0.py`와 `tests/test_v9_d0.py`가 바뀌어(이 초안도 함께 고침) 실험 SHA가 **`10a5cf835558e48f1c7c8f418db916d4e3320f259735e0cf13c2f85fac0c6f10`**로 바뀌었다. 반영 내용: (1) tree 경로의 B0-50k가 기록된 TB-V3 veto를 그대로 재현하는지 보는 하네스 유효성 검사 G-V와 판정 `D0_INVALID`(§4, §5), (2) stage 방어 순서 계산의 `ValueError`를 기록하고 교체 없이 진행(§4), (3) 재개 행에 실험·manifest SHA를 적고 다른 실험의 행은 거부, 끊긴 마지막 줄은 버림(§6), (4) N에서 G-S가 검사하는 범위를 구현대로 명시(§5). 문턱, K, 예산, 교체 규칙은 바뀌지 않는다. 사용자 지시로 다섯 단계(prepare·unit·mistakes·normal·report) 승인을 **이 실험 SHA에 대해 다시 확인**한다. 이전 SHA로 만든 단계 기록은 없다.
 - 개정(2026-12-06, 외부 검토 반영):
   - G-C를 아레나와 같은 식(S400, 평균끼리·p95끼리)으로 바꿨다. 수마다의 비율은 기록 시간이 짧은 stage 수에서 저절로 커진다.
   - G-E의 "lost 증가 ≤ 2"를 "B0 구조 국면의 퇴보 0"으로 바꿨다.
@@ -97,6 +98,8 @@ r′ 뒤 공격 측 A 차례에서, **r′마다 한 번만** 다음 전제를 �
 
 - **stage 국면:** 실제 수 x에 대해 B0-50k와 D-50k로 깊이 2 검사를 한다. UNSAFE면 같은 솔버·예산으로 E3-S 교체 규칙을 돈다. 방어 순서는 `e3_arms.stage_defense_order`, v7 수는 V8-A가 처음 검사한 수, V8-A UNSAFE 수와 즉시 지는 수는 건너뛴다.
 - **tree 국면:** root VCT2 veto를 B0-50k와 D-50k로 다시 계산한다. 자식 순서는 replay diagnostics의 `v8_root_visits`로 만든 `mcts_v8._root_order`, 최대 4자식이다. V8-C UNSAFE 수와 즉시 지는 수는 건너뛴다. `mcts_v8._vct2_veto`와 같은 규칙이다.
+  - **재현 검사:** TB-V3는 같은 솔버·예산으로 이 veto를 이미 돌렸다. 그래서 B0-50k의 검사 목록(수와 상태, 순서대로)은 diagnostics의 `v8_vct2_checked`와 같아야 하고, 최종 수는 실제로 둔 수(M에서는 m)와 같아야 한다. 국면마다 `b0_tree_reproduction`으로 기록한다(§5 G-V).
+- **stage 방어 순서 오류:** `e3_arms.stage_defense_order`가 `ValueError`를 내면 교체 없이 실제 수를 유지하고 `order_error`로 기록한다. 판정에는 쓰지 않고 건수를 서술로 보고한다.
 - **기록:** 상태, 노드, VCF 호출, 재생 시도·성공, 초(CPU), 교체 수와 그 상태.
 - **M의 교체 결과:** 고른 수가 A에 있으면 `rescued`, A_unknown에 있으면 `unresolved`, 그 밖이면 `lost`. m을 증명하지 못하면 `not_detected`, 증명했지만 교체 후보가 없으면 `kept_m`.
 - **참조 R:** M에서는 B0-2M(node_limit 100k, call_limit 100k, node_budget 2M)을 함께 돌린다. D의 UNSAFE마다 truth(`h7_e4_truth.solve`, DEFAULT 예산)를 돌린다. 이미 V9-OBSERVE-1이 판정한 국면은 그 결과를 쓴다.
@@ -105,15 +108,17 @@ r′ 뒤 공격 측 A 차례에서, **r′마다 한 번만** 다음 전제를 �
 
 | # | 항목 | 기준 |
 |---|---|---|
-| **G-S** | 건전성 | D가 UNSAFE라고 한 수 가운데 (a) truth가 끝까지 돌아 NOT_FOUND이거나 (b) R(B0-2M)이 끝까지 돌아 SAFE인 것이 **0건**. M과 N 모두에 적용. D의 재생 증명은 B0의 VCF 클래스와 같은 공간(§2.2)에 있으므로, (b)가 나오면 구현 오류다 |
+| **G-V** | 하네스 유효성 | M과 N의 tree 국면 전부에서 B0-50k가 기록된 veto를 재현한다(§4 재현 검사). 불일치 **0건**. 재현 기록이 없는 tree 행이 있으면 report가 멈춘다 |
+| **G-S** | 건전성 | D가 UNSAFE라고 한 수 가운데 (a) truth가 끝까지 돌아 NOT_FOUND이거나 (b) R(B0-2M)이 끝까지 돌아 SAFE인 것이 **0건**. D의 재생 증명은 B0의 VCF 클래스와 같은 공간(§2.2)에 있으므로, (b)가 나오면 구현 오류다. **검사 범위:** M에서는 D가 UNSAFE라고 한 수 전부. N에서는 D만 UNSAFE라고 한 수(B0-50k도 UNSAFE면 그 판정은 동결 B0의 것이라 D의 건전성과 무관하다)와, m보다 앞선 수에서 D가 처음 검사한 수를 veto한 경우(오경보 점검). N의 truth 실행 수는 normal 기록과 report에 적는다 |
 | **G-R** | 탐지 보존 | B0-50k가 UNSAFE로 증명했는데 D-50k가 못 한 검사가 **0건**. M의 m과 교체 후보, N의 검사 모두에 적용 |
 | **G-E** | 효과 | M에서 D 꾸러미의 `rescued` − B0 꾸러미의 `rescued`가 S400-A·S50-A 합계 **+10 이상**이고 S400-A만으로 **+5 이상**. 그리고 B0가 `rescued`한 국면을 D가 잃는 퇴보가 **0건**. 퇴보는 G-S·G-R이 지켜지면 원리상 생기지 않으므로 일관성 검사다: D는 B0가 UNSAFE로 본 수를 모두 UNSAFE로 보고, B0가 고른 안전한 수는 증명할 수 없다 |
 | **G-C** | 비용 | **S400 전체(S400-A·S400-B 묶음의 재현된 진 쪽 수 전부, 검사가 없는 경로 포함)**에서 `mean(t_new) / mean(t_base) ≤ 1.3`, `p95(t_new) / p95(t_base) ≤ 1.5`. 아레나 시간 규칙(`V9-ENTRY-2` §2.3, `h7r_budget.times_of`의 `ratio_exact`: 평균끼리, p95끼리 나눔, p95는 `h7r_budget.percentile`의 nearest-rank)과 같은 식이고, 숫자만 여유를 둔다. t_base는 replay에 기록된 수 시간이다. t_new = t_base + D 꾸러미의 추가 시간. 추가 시간은 stage 국면에서는 검사와 교체 시간 전부, tree 국면에서는 D veto 시간 − B0 veto 시간, 그 밖의 경로에서는 0이다. S50의 같은 비율은 서술용 |
 
 판정:
-- **G-S 실패 → `D0_UNSOUND`.** 즉시 멈추고 보고한다. D의 판정이 아니라 구현 실패다. 고치려면 새 실험 SHA와 재승인이 필요하다.
-- **G-S 통과, G-R이나 G-E 실패 → `D0_REJECT`.** 아레나 없이 D를 닫는다. 다음은 T-route:stage4 계약(B0 꾸러미에서 stage4만, `V9-ENTRY-2` §2.2 2순위)이다.
-- **G-S·G-R·G-E 통과, G-C 실패 → `D0_COST`.** 사용자가 정한다. 예산을 줄인 D 꾸러미로 다시 선별하거나, 그대로 아레나로 가거나, 닫는다.
+- **G-V 실패 → `D0_INVALID`.** 측정 하네스가 기록된 실행을 재현하지 못한 것이다. D에 대해 아무것도 말하지 않는다. 즉시 멈추고 보고하며, 고치려면 새 실험 SHA와 재승인이 필요하다.
+- **G-V 통과, G-S 실패 → `D0_UNSOUND`.** 즉시 멈추고 보고한다. D의 판정이 아니라 구현 실패다. 고치려면 새 실험 SHA와 재승인이 필요하다.
+- **G-V·G-S 통과, G-R이나 G-E 실패 → `D0_REJECT`.** 아레나 없이 D를 닫는다. 다음은 T-route:stage4 계약(B0 꾸러미에서 stage4만, `V9-ENTRY-2` §2.2 2순위)이다.
+- **G-V·G-S·G-R·G-E 통과, G-C 실패 → `D0_COST`.** 사용자가 정한다. 예산을 줄인 D 꾸러미로 다시 선별하거나, 그대로 아레나로 가거나, 닫는다.
 - **모두 통과 → `D0_PASS`.** D 꾸러미(§2.4)의 단계 2 S400 아레나 계약 초안을 연다(`V9-ENTRY-2` §2.3: 새 suite 1,200쌍, 같은 모델, 시간 비 평균·p95 ≤ 1.5, E1 비퇴보). B0 꾸러미의 같은 지표를 서술용 대조로 함께 적는다.
 
 **서술(판정과 무관):** 다음을 보고한다.
@@ -122,6 +127,7 @@ r′ 뒤 공격 측 A 차례에서, **r′마다 한 번만** 다음 전제를 �
 - 노드·호출 감소 비율
 - UNKNOWN 교체 오선택의 변화
 - N의 veto 비율과, m보다 앞선 수에서의 veto. 오경보 후보는 truth로 확인한다.
+- stage 방어 순서 오류(`order_error`) 건수와 예.
 - 조용한 수 한계로 남는 몫(selective 2M SAFE인데 truth가 지는 수). 이것은 D 범위 밖이며, D 판정 뒤 별도 후보(`future_setups` 한정 공격 수 등)로 기록한다.
 
 ## 6. 단계와 산출물 (`docs/h7r/v9/V9-D0-1/`)
@@ -135,7 +141,8 @@ r′ 뒤 공격 측 A 차례에서, **r′마다 한 번만** 다음 전제를 �
 | report | §5 기계 판정과 서술 | `report.json` |
 
 - 도구: 새 파일 `src/analysis/v9_relevance.py`(D 솔버, 동결 모듈은 import만)와 `scripts/v9_d0.py`, 테스트 `tests/test_v9_relevance.py`, `tests/test_v9_d0.py`. 계약 JSON의 sources에 SHA-256으로 고정하고, `h7r_p1.Guard`로 실행 중 변경을 막는다. 승인 뒤 바뀌면 재승인이다.
-- 진행 출력: `hybrid.progress`(약 1분마다 done / total, 퍼센트, 경과, ETA), process pool은 `run_chunks`. 결과는 JSONL로 이어서 기록하고 재개할 수 있다.
+- 진행 출력: `hybrid.progress`(약 1분마다 done / total, 퍼센트, 경과, ETA), process pool은 `run_chunks`. 결과는 `runs/h7r/V9-D0-1/<단계>.partial.jsonl`에 이어서 기록하고 재개할 수 있다. 행마다 실험 SHA와 manifest SHA를 적고, 재개할 때 다른 실험·manifest의 행, manifest 밖의 행, 중간의 깨진 줄이 있으면 멈춘다. 프로세스가 쓰는 도중 죽어 끊긴 마지막 줄 하나만 잘라 낸다. 단계가 끝나면 작업 순서대로 `<단계>.jsonl`을 한 번에 쓰고 그 SHA를 기록에 고정한다. report는 이 파일의 행이 manifest의 작업과 순서까지 같은지 확인한다.
+- 실행 스크립트: `bash scripts/v9_d0_run.sh`. 단계마다 log를 남기고, verify, stage-logs 복사, 기록만 커밋·push한다. 이미 기록된 단계는 건너뛴다. mistakes에서 G-V 불일치나 G-S 위반이 나오면 판정이 이미 `D0_INVALID` / `D0_UNSOUND`로 정해지므로 normal 전에 멈춘다.
 - 실행: 데스크톱 CPU(fast5 runtime, `h7r_budget2.install_and_verify_fast5`). GPU는 쓰지 않는다. 원본과 국면 단위 결과는 `runs/h7r/V9-D0-1/`에 두고, 커밋하는 것은 집계뿐이다.
 
 ## 7. 비용 추정
