@@ -4,7 +4,7 @@ Read `AGENTS.md` first; this file only adds what is specific to Antigravity.
 
 ## Model
 
-The strongest Gemini model in the Antigravity model picker. Prefer a Gemini model over the Claude models that
+**Gemini 4 Neon, thinking level high** (the user's choice, 2026-12-06). Do not switch to the Claude models that
 Antigravity also offers: the team already has Claude and GPT, and a third model family is the point of this role.
 
 ## You own

@@ -78,15 +78,17 @@ python scripts/agents_pinned.py AGENTS.md scripts/v9_d_arena.py
 
 ## 2. 에이전트별 권장 모델
 
-| 에이전트 | 도구 | 권장 모델 | 설정 |
-|---|---|---|---|
-| Claude | Claude Code (WSL) | Claude Opus 5.5 | 계약·실험 코드·통합은 effort high |
-| Codex | Codex CLI (WSL) | `/model`에 나오는 가장 강한 코딩 모델 | 리뷰는 reasoning high, 단순 도구 작업은 한 단계 가벼운 모델 |
-| Antigravity | Antigravity | 모델 선택기의 가장 강한 **Gemini** 모델 | Antigravity가 Claude Opus 5.5도 제공하지만, 세 번째 모델 계열이라는 점이 이 역할의 가치라 Gemini를 권한다 |
+**결정 (사용자, 2026-12-06):**
 
-- 모델 이름은 빠르게 바뀌고, 이 문서 작성 시점에 OpenAI·Google 공식 페이지로 확인하지 못했다. 2026년 11월 외부 보도 기준으로는 다음과 같다. 실제 선택은 각 도구의 모델 목록에서 한다.
-  - Codex: GPT-6.2 Astra(어려운 작업), GPT-6.2 Sol(일상 작업)이 권장 모델이라는 보도가 있다.
-  - Antigravity: Gemini 4 계열(Neon / Carbon / Hydrogen)과 Claude Opus·Sonnet 5.5가 제공된다는 보도가 있다.
+| 에이전트 | 도구 | 모델 | 설정 |
+|---|---|---|---|
+| Claude | Claude Code (WSL) | Claude Opus 5.5 | effort high |
+| Codex | Codex CLI (WSL) | **GPT-6.2 Sol** | reasoning effort **high** (리뷰·도구 작업 모두) |
+| Antigravity | Antigravity | **Gemini 4 Neon** | thinking level **high** |
+
+- Antigravity는 Claude Opus 5.5도 제공하지만, 세 번째 모델 계열이라는 점이 이 역할의 가치라 Gemini를 쓴다.
+- 모델을 바꿀 때는 이 표와 해당 역할 파일(`docs/agents/roles/*.md`)의 Model 절을 함께 고친다(Claude, 사용자 OK).
+- 설정 메뉴 이름(reasoning effort, thinking level)은 도구 버전에 따라 다를 수 있다. 각 도구에서 가장 높은 쪽이 아니라 "high"를 고른다.
 - 왜 이렇게 나누나: 실험 코드의 실수는 데스크톱 몇 시간을 날린다(V9-D-ARENA-1의 arena verify 버그는 다른 모델의 리뷰가 실행 전에 잡았다). 그래서 구현과 검토를 **서로 다른 모델 계열**이 맡는다.
 
 ## 3. 역할과 지금 배정된 작업

@@ -4,9 +4,8 @@ Read `AGENTS.md` first; this file only adds what is specific to Codex.
 
 ## Model
 
-The strongest coding model offered in Codex (`/model`), with high reasoning effort for reviews. A lighter tier is
-fine for routine test or tooling work. Your value is a second, independent model family: review from the code and
-the records, not from Claude's description.
+**GPT-6.2 Sol, reasoning effort high** (the user's choice, 2026-12-06), for reviews and tooling alike. Your value
+is a second, independent model family: review from the code and the records, not from Claude's description.
 
 ## You own
 
