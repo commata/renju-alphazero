@@ -1,0 +1,159 @@
+# AGENTS.md: shared rules for every coding agent in this repository
+
+This file is the single source of truth for Claude Code, OpenAI Codex and Google Antigravity. Claude Code reads it
+through `CLAUDE.md`; Codex and Antigravity read `AGENTS.md` directly. Never copy these rules into another file:
+change them here (Claude only, with the user's approval, section 2.12).
+
+## 0. Who you are and what to read first
+
+| Agent | Role | Role file |
+|---|---|---|
+| Claude Code | lead: contracts, experiment tools, integration | `docs/agents/roles/claude.md` |
+| OpenAI Codex | independent reviewer, tests, tooling | `docs/agents/roles/codex.md` |
+| Google Antigravity | research, result analysis, Korean documents | `docs/agents/roles/antigravity.md` |
+
+Before any work: read this file, your role file, `docs/agents/README.md` section 4 (the protocol in short) and the
+task file you were given (`docs/agents/tasks/T-*.md`). No task file, or you cannot tell which agent you are:
+stop and ask the user.
+
+## 1. Project rules
+
+- Docs and replies are in Korean (the user's language); code, comments and commit messages in English.
+- Long offline jobs: any script whose expected run time is an hour or more must print progress to stdout
+  (`flush=True`, not stderr: Windows PowerShell `2>&1 | Tee-Object` turns stderr into error records):
+  done / total, percent, elapsed and an ETA, about once a minute (`src/hybrid/progress.py`).
+  With a process pool, collect results as they complete (`run_chunks`) or wait with a timeout and call
+  `Progress.heartbeat`, so one slow task never silences the log; never rely on ordered `pool.map` alone.
+- RenjuNet-derived data (rows, caches, models trained on it) stays under `data/` or `runs/` and is never committed.
+- Do not edit frozen engine files (`src/analysis/tb_engine_v1.py`, `tb_engine_v2.py`, `tb_v2_value.py`, `vcf_tt_v1.py`,
+  `mcts_v8.py`, `e3_arms.py`, `s3_vct2_v1.py`, `puct_v8.py`, `puct_value_v1.py`, `threats.py`;
+  `src/hybrid/h6_value_leaf.py`) outside an explicit engine-version step.
+- The frozen runtime profile `src/analysis/tb_v2_runtime.py` (TB-V2-Value + fast4) also locks `src/rt30/native/*.c`
+  and `src/rt30/fast*.py` by SHA-256: change them only as a new runtime step (same-move equivalence gate first).
+- The H7-E4 candidate `src/analysis/tb_v2_value_e4.py` locks `src/analysis/e4_attack.py`, `vct2_attack.py` and
+  `selective_vct.py` by SHA-256 (`ATTACK_SOURCES`), and `src/analysis/e4_reference.py` is the arena's frozen event
+  detector once its DEV check passes: do not edit them until the seed 8441 / 8442 arena has given ADOPT / REJECT.
+  For E4-v2 the detector is frozen at its `'4m'` budget (`docs/h7/h7_e4v2_reference_4m.json`).
+- `scripts/check_track_b_frozen.py` checks the frozen engines (code manifests, engine hashes, runtime sources and
+  binding, policy / value checkpoints, TB-V3 identity and promotion): run it before benchmark, web or self-play work.
+  Canonical runs go through `analysis.canonical.make_canonical_agent` (the E4 tools keep `track_b_guard`'s TB-V2 factory).
+- The H7-E4-v2 candidate `src/analysis/tb_v2_value_e4v2.py` locks `src/analysis/e4v2_attack.py` (with the E4 attack
+  files above) and the code manifest by SHA-256. Its arena verdict is ADOPT: it is frozen for good as part of TB-V3.
+- TB-V3 Resolve (`src/analysis/tb_v3.py`, `tb_v3_runtime.py`) puts the SHA-256 of its code manifest
+  `tests/tb_v3_frozen.sha256` (every file of its factory's import closure, including `track_b_guard.py`) in its engine
+  hash, and `tb_v3.py` in its runtime hash: do not edit any of them, or `tests/track_b_frozen.sha256`, outside a new
+  engine-version step (`check_track_b_frozen.py --write-manifest tb-v3` only there). `src/analysis/canonical.py` is the
+  one place that says which engine is the canonical; TB-V3 becomes it only after its promotion replay
+  (`docs/h7/tb_v3_promotion.json`, PROMOTION_PASS). Versioned factories (`make_tb_v2_agent`, `make_tb_v3_agent`) never
+  change meaning.
+- Exact runtime speed-ups of TB-V3 keep its engine hash and get their own runtime identity: fast5
+  (`src/analysis/tb_v3_fast5.py`, `src/rt30/fast5.py`, `src/rt30/vcfcore/`) locks its sources by SHA-256
+  (`FAST5_SOURCES`; the native VCF core includes the frozen `rt30/native/forbidden.c`). It passed G0 / G1 / G2
+  (`docs/h7/tb_v3_fast5_*.json`) and is the canonical runtime (`canonical.CANONICAL_RUNTIME = 'fast5'`;
+  `canonical.check_fast5_evidence`, run by the checker, re-checks those records against the checkout). Never edit the
+  fast5 files or `tb_v3.py`: their SHA-256 is in the runtime hash the evidence was measured on. fast4 stays the
+  rollback. CPU use of fast5 needs its own certification (seeds 8451 / 8452); a fast4 one does not carry over.
+  Build it with `python -m rt30.vcfcore.build --if-stale` (in `src/`); `rt30/native/build.py` stays untouched.
+- H7-c candidate models run only through `analysis.tb_v3_net.make_tb_v3_net_agent` (the frozen TB-V3 engine and fast5
+  runtime, models recorded by SHA-256, never canonical). Only `scripts/h7c_*` tools may use it: the web, benchmarks and
+  `analysis.canonical` keep the frozen H3 policy / H6 value until a separate promotion step.
+- Branches: `feat/h6-value` is frozen (H6, TB-V3, fast5 and its evidence); H7-c training is on `feat/h7-c1`; v9
+  development (stage 1 on: `V9-OBSERVE-1`, `R3-S400-POLICY-GATE-1`, later v9 engine steps) is on `feat/v9`, branched
+  from the training line at `fdb6d12`. It may take `feat/h7-c1` by merge; never merge the web line
+  (`feat/Web_SER5*`) into it or it into the web line. Contract tools keep the experiment SHA honest: a change to a
+  pinned source after approval needs a recorded re-approval for the new SHA (see `docs/h7r/v9/V9-OBSERVE-1-draft.md`).
+
+## 2. Multi-agent protocol
+
+### 2.1 Workspaces (WSL)
+
+- `~/renju-h6` (WSL Ubuntu, user `tack`) is the **main checkout**: the user and the experiment runners use it, and
+  it holds `runs/` (data, models, experiment outputs) and `.venv`. Agents never edit, check out or commit there.
+- Each agent works in its own git worktree (Orca creates one per agent) **on the WSL ext4 file system**
+  (e.g. `~/renju-wt/<agent>`), never under `/mnt/c` or through `\\wsl$`, and runs git, Python and its CLI inside
+  WSL. Never use a Windows-side git or editor on these files.
+- Line endings are LF (`.gitattributes`): the frozen SHA-256 locks hash raw bytes, so one CRLF file breaks them.
+  `git config core.autocrlf` must be unset, `false` or `input`.
+- Shared read-only: `~/renju-h6/runs` (read by absolute path; never write into it) and `~/renju-h6/.venv`
+  (`source ~/renju-h6/.venv/bin/activate`). Your own outputs go to `<your worktree>/runs/agents/<agent>/`
+  (git-ignored). Build the native core in your worktree: `(cd src && python -m rt30.vcfcore.build --if-stale)`.
+
+### 2.2 Active runs come first
+
+Before any push to a shared branch, any GPU use, or any CPU job longer than a few minutes (a full test suite, a
+benchmark), check on the desktop:
+
+```bash
+pgrep -af 'v9_d_arena|_run\.sh|v9_observe|v9_d0|h7r_|h7c_|run_mcts_v8_benchmark' || echo idle
+```
+
+If anything runs: no push to `feat/*` branches (the runner pushes its records and stops when the branch moved),
+no GPU, and keep CPU use light (one test file at a time). Wait, or work on files only.
+
+### 2.3 Branches
+
+- Each task names a **base branch**. Work on `agent/<claude|codex|antigravity>/<task-id>-<slug>` created from it,
+  and push only that branch.
+- Never push to `feat/v9`, `feat/h7-c1`, `feat/h6-value` or `feat/Web_SER5*`. Only Claude merges an agent branch
+  into its base, after a Codex review PASS and the user's OK, and never while a run is active (2.2).
+- Never merge the web line (`feat/Web_SER5*`) with `feat/v9`, either way (section 1).
+
+### 2.4 Tasks
+
+- One file per task: `docs/agents/tasks/T-<NNN>-<slug>.md` (template `TEMPLATE.md`). It names the owner, base
+  branch, write scope (the files the owner may change), forbidden files, done criteria and reviewer.
+- Change only files inside your task's write scope. If something outside it must change, write it under "Log" and
+  stop; the user or Claude opens a new task.
+- The owner edits the task body. Others only append to "Log" or "Review" (date, agent, text).
+- Tasks are created by the user or Claude. A task changes its owner only with the user's OK.
+
+### 2.5 Pinned and frozen files
+
+- Before editing any file run `python scripts/agents_pinned.py <paths>` (or `--changed <base>` before a commit).
+- `PINNED` (frozen manifests, experiment contracts, engine SHA tables, the frozen-file rules of section 1): do not
+  edit unless the task file says so with the user's recorded approval (an engine-version step or a contract
+  re-approval). This includes contracts of finished experiments: their records must stay re-verifiable.
+- Contracts (`*contract*.json`), approval and re-approval records, `src/analysis/canonical.py` and frozen manifests
+  are changed by Claude only, with the user's approval.
+
+### 2.6 Experiments
+
+- Only the user approves a contract. No agent runs a contract stage, writes stage records
+  (`docs/h7r/**/<stage>.json`) or edits `stage-logs/`. The user runs the runners in the main checkout.
+- A source pinned by an approved contract changes only with a new experiment SHA and a recorded re-approval.
+
+### 2.7 Data
+
+RenjuNet-derived data (rows, caches, models trained on it) stays under `data/` or `runs/` and is never committed.
+Commit aggregates only (counts, rates, SHA-256 of inputs).
+
+### 2.8 Commits
+
+- English, imperative subject, a body that says why. One logical change per commit.
+- Add the trailer `Agent: <claude|codex|antigravity>`. No model identifiers, secrets or personal data.
+- Run `python scripts/agents_pinned.py --changed <base>` before committing; a PINNED line outside your task's
+  approval means: do not commit.
+
+### 2.9 Language
+
+Documents and replies to the user in Korean; code, comments, commit messages and these agent files in English.
+
+### 2.10 Verification
+
+- Run the tests of what you touched (`python -m pytest -q tests/test_<module>.py`) and
+  `ruff check --select E,F --line-length 120 <files>`. Report the command and its result; never claim a pass you
+  did not run.
+- Tests that need models or the GPU run only on the desktop with no active run (2.2).
+
+### 2.11 Handoff and review
+
+- When you stop, update your task file: status, files and commits, how you verified, open questions.
+- Review findings use: severity (`blocker` / `major` / `minor` / `nit`), `file:line`, the failure scenario
+  (concrete input or state, wrong result), and a suggested fix or failing test.
+- Never revert or rewrite another agent's commit. Disagreements go into the task file with both positions; the user
+  decides.
+
+### 2.12 Changing these rules
+
+Only Claude edits `AGENTS.md`, `CLAUDE.md`, `.agents/rules/*` and `docs/agents/roles/*`, and only with the user's
+OK. Other agents propose changes in their task file.
