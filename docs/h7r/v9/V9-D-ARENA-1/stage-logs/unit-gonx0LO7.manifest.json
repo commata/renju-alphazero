@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "unit-gonx0LO7.log",
+ "logs": [
+  {
+   "original": "runs/h7r/V9-D-ARENA-1/logs/unit-gonx0LO7.log",
+   "copy": "docs/h7r/v9/V9-D-ARENA-1/stage-logs/unit-gonx0LO7.log",
+   "bytes": 2483,
+   "sha256": "8c1aefc4bc01be98ffc555de87a64f6a9444ee3cd463789a4bd2a22c7cb75feb"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}
