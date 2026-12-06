@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "observe-S50-hsVzOufw.log",
+ "logs": [
+  {
+   "original": "runs/h7r/V9-OBSERVE-1/logs/observe-S50-hsVzOufw.log",
+   "copy": "docs/h7r/v9/V9-OBSERVE-1/stage-logs/observe-S50-hsVzOufw.log",
+   "bytes": 22017,
+   "sha256": "78778732801d4c8451a19012935624ec51a7aba40da83c14942b527472bfc6d5"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}
