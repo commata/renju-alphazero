@@ -1,0 +1,17 @@
+{
+ "format": "v9-d0-unit-v1",
+ "log_name": "unit-Y23WHRG9.log",
+ "contract_id": "V9-D0-1",
+ "experiment_sha256": "10a5cf835558e48f1c7c8f418db916d4e3320f259735e0cf13c2f85fac0c6f10",
+ "contract_file_sha256": "13171562c5f4ab2011147441ef84613f64b07ed0d384f2819ff61b5ca7c30eb9",
+ "git": {
+  "commit": "cddf2e62e32a19a5d15778cf2b65d87234928847",
+  "dirty": false
+ },
+ "prepare_manifest_sha256": "a222e5da432880e2756334858587b135f36e4e93cfbf90897f70ab45ca722cb1",
+ "tests_run": 9,
+ "failures": 0,
+ "errors": 0,
+ "passed": true,
+ "seconds": 0.109
+}

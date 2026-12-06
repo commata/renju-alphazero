@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "unit-Y23WHRG9.log",
+ "logs": [
+  {
+   "original": "runs/h7r/V9-D0-1/logs/unit-Y23WHRG9.log",
+   "copy": "docs/h7r/v9/V9-D0-1/stage-logs/unit-Y23WHRG9.log",
+   "bytes": 569,
+   "sha256": "0eafe780dbe3d1e4ae2fab1a06b1c537f38e4341be4a10fd124d42057e079924"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}
