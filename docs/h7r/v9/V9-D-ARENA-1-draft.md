@@ -1,6 +1,7 @@
-# V9-D-ARENA-1: 후보 D 꾸러미의 단계 2 S400 아레나 계약 초안 (미승인)
+# V9-D-ARENA-1: 후보 D 꾸러미의 단계 2 S400 아레나 계약 (승인, 구현 완료)
 
-- 작성일: 2026-12-06. 상태: **초안 (미승인).** §12의 항목을 정한 뒤 계약 JSON과 도구를 만든다.
+- 작성일: 2026-12-06. 상태: **승인 (2026-12-06, 사용자), 구현 완료.** §12의 여섯 항목을 모두 권장안대로 승인했다. 구현과 계약 JSON은 §13에 적는다.
+- 승인 기록(2026-12-06): 사용자가 §12 항목 1–6을 승인했다("승인할게 구현해줘"). 외부 검토(G0-a 필드 한정, 양쪽 S400 시간 집계, diag 범위, canonical 모델 강제)를 반영한 개정본(`720ecf9`)이 승인 대상이다.
 - 개정(2026-12-06, 외부 검토 반영): G0-a 비교 필드를 replay에 실제로 기록된 것으로 한정(`v8_v7_move` 제외), 시간 집계를 양쪽 S400 전용으로 구현(`h7r_budget.times_of`·`check_game`은 상대 S50 고정), `diag.v8_vct2_*`는 tree veto만 채우고 stage 처리는 `d1_info`에만 기록, 아레나·E1에서 canonical 모델 강제.
 - 근거: `V9-D0-1` §10 (`D0_PASS`, 실험 SHA `10a5cf835558…`, 기록 커밋 `cddf2e6`–`ea0ebca`). 단계 2 규칙은 `V9-ENTRY-2` §2.3(평가 원칙)·§2.4(동결 제약)를 따른다.
 - 범위: 새 엔진 버전 **V9-D1**(TB-V3 + D 꾸러미)을 새 파일과 versioned factory로만 만든다. TB-V3, fast5, `analysis.canonical`, 웹은 바꾸지 않는다. 이 계약의 결과는 승격이 아니다. `STRONGER`도 독립 확인 계약으로 넘길 뿐이다.
@@ -184,3 +185,52 @@
 4. **S50 서술 아레나 생략:** 약 2.3시간이 더 든다. 생략을 권장한다.
 5. **seed:** suite `202612061`·`202612062`, 대국 9130·9131, E1 원천 `202612071`–`202612080`, control `20261272`, bootstrap `20261271`.
 6. **실패 시 처리:** §11에 따라 사용자가 다음 후보를 정한다(자동으로 T-route:stage4 계약을 열지 않는다).
+
+## 13. 구현 기록 (승인 뒤, 2026-12-06)
+
+### 13.1 파일
+
+| 파일 | 내용 |
+|---|---|
+| `src/analysis/v9_d1.py` | `V9D1Agent`, `tree_d_veto`, `stage_d_check`, `make_v9_d1_agent`, `assemble`, `engine_hash()` / `identity()`, `compact_info` |
+| `src/hybrid/h7r_suite_seeds_v9.py` | §4·§12-5의 seed 등록. `conflicts(root)`는 기존 registry 전부(v1, v2 arena·suite·학습, dev2, s400, v9 stage 1)와 커밋된 기록의 seed를 함께 본다. 대국 seed 9130·9131은 v2 arena 블록 안에 있어야 한다 |
+| `scripts/v9_d_arena.py` | 계약 작성(`write-contract`), 9단계, `verify` |
+| `scripts/v9_d_arena_run.sh` | 데스크톱 실행. `bash scripts/v9_d_arena_run.sh [마지막 단계]`로 중간에 멈출 수 있다(예: `equiv`까지 먼저) |
+| `tests/test_v9_d1.py` | §9 unit 1–8 (unit 단계가 이 모듈을 fast5로 돌린다) |
+| `tests/test_v9_d_arena.py` | 계약 형식, G0 비교, 대국 기록·시간 검사, 판정 순서, E1 기준, 임시 git 저장소에서 prepare → unit → equiv → suites → verify |
+| `docs/h7r/v9/V9-D-ARENA-1/arena-contract.json` | 계약 (모든 단계 승인). 실험 SHA는 §13.3 |
+
+### 13.2 구현에서 정한 세부 (초안의 뜻을 바꾸지 않는 범위)
+
+- **tree veto:** 래퍼는 `diag.v8_root_visits`로 자식 목록을 다시 만들어 동결 `mcts_v8._root_order`를 그대로 부른다. 결과는 `_vct2_veto`와 같은 필드·형식으로 쓰고, `diag.v8_changed`는 최종 수 ≠ `v8_v7_move`로 다시 쓴다.
+  - unit 1·2가 이를 확인한다. 솔버를 `SelectiveSolver`로 두면 래퍼가 동결 `_vct2_veto`와 같은 결과를 낸다. 전체 에이전트(`root_vct2_check=False` base + 래퍼)도 동결 엔진과 같은 수와 같은 진단(veto 기록, `v8_changed`, `v8_root_visits`, `v8_root_checked`)을 낸다.
+  - `diag.v6_selected_reasons`는 base 수의 이유로 남는다. 이유 목록이 탐색 안의 지역 값이라 다시 계산할 수 없다. 진단 전용 값이고 수 선택에 쓰이지 않는다.
+- **stage4/5:** 방어 순서의 머리는 V8-A가 기록한 `diag.v8_v7_move`다(`e3_arms.StageVCT2Agent`와 같음).
+  - `V9-D0-1`은 replay에 이 값이 없어 `v8_vct_checked[0][0]`을 썼다. V8-A는 `_stage4_order`(V7 수가 맨 앞)를 순서대로 검사하므로 두 값은 같다.
+  - 이 동일성은 G0-b가 실제 대국에서 확인한다.
+- **상대 TB-V3 S400:** `v9_d_arena.make_opponent`가 네 모델 SHA를 `tb_v3.MODELS`와 대조한 뒤 `h7c_budget.make_budget_agent(8, …)`를 부른다. V9-D1은 `make_v9_d1_agent(…, require_canonical_models=True)`로 만든다.
+- **G0 비교:**
+  - 경로는 E4 처리 뒤의 값끼리 비교한다. replay 기록과 V9-D1 모두 E4가 공격하면 `own_vct2`다.
+  - E4가 공격한 차례는 기록된 경로가 stage4/5·tree가 아니어서 D0 행이 없다. 그래서 G0-c(최종 수 = 기록된 수)로 본다.
+  - base가 tree였다면 E4 차례에서도 veto 전 수를 `v8_vct2_checked[0][0]`과 비교한다.
+  - 대국마다 V9-D1의 모델 SHA가 기록된 대국의 모델 SHA와 같은지도 본다(`models` 항목).
+- **아레나 opening:** suite 600개 전체를 생성 순서대로 쓰고, opening마다 색을 바꾼 2판을 둔다. 대국 seed는 `h7r_eval.build_tasks`의 규칙이다.
+- **판 기록:**
+  - 수마다 쪽, factor(양쪽 8), 엔진 ID, 경로, 초를 남긴다.
+  - V9-D1 수에는 D 기록(`d1`)을 붙인다: 종류, 검사 목록, 교체, tier, 재생 시도·성공, E4에 덮였는지.
+  - TB-V3의 tree 수에는 veto 기록(`vct2`)을 붙인다.
+  - §8 서술은 이 기록에서 계산한다.
+- **E1:**
+  - 표본 구축은 `h7r_budget2`의 원천 대국, screen, pool, 선택 함수를 그대로 쓴다. seed는 `202612071`–`202612080`, control seed는 `20261272`다. D4 제외 대상은 `e1`·`e1s`·`e1h`에 `e1_budget2_manifest.json`을 더한 네 개다. manifest의 `split`은 `v9-d-arena-fresh-e1`이다.
+  - 평가는 `h7r_budget2.evaluate_position_b2`를 쓴다. 기준은 `v9_d_arena.e1_gate`(키 `v9_d1` / `tb_v3`)로 판정하며, 규칙은 `h7r_budget.tactical_gate`와 같다.
+- **판정:** `judge`는 두 suite의 대국 JSONL을 다시 읽어 계산하고, `verify --stage judge`가 같은 값을 다시 만든다.
+  - `G0_FAIL`은 `equiv.json`의 `verdict`에, `INVALID_INSUFFICIENT_E1P`는 `e1-build.json`의 `verdict`에 남는다. 실행 스크립트는 그 자리에서 멈춘다.
+
+### 13.3 계약
+
+- `docs/h7r/v9/V9-D-ARENA-1/arena-contract.json`. 실험 SHA는 `c92888671382634ad56adeefc2dfa21522b454811bde521ba193ed0db45eb776`이고, V9-D1 engine hash는 `e0d5cb2ce39f4192d244cd5dcafba3eccb851f9e4233e8dad0687b0a88559a68`다.
+- sources에 31개 파일(위의 새 파일, 실행 스크립트·테스트, 동결 의존 파일)을 SHA-256으로 고정했다. 승인 뒤 하나라도 바뀌면 계약을 다시 만들고 재승인을 기록한다.
+- 데스크톱 실행 순서:
+  1. `git pull`
+  2. `bash scripts/v9_d_arena_run.sh equiv`: prepare, unit, G0(약 1–2시간). 결과를 먼저 확인한다.
+  3. `bash scripts/v9_d_arena_run.sh`: 나머지(약 11–14시간). suite 단위로 나누려면 `arena-a` 등 마지막 단계를 지정한다.

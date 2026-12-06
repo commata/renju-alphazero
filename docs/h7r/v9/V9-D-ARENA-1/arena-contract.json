@@ -1,0 +1,468 @@
+{
+ "format": "v9-d-arena-contract-v1",
+ "contract_id": "V9-D-ARENA-1",
+ "status": "fixed",
+ "approved": {
+  "prepare": true,
+  "unit": true,
+  "equiv": true,
+  "suites": true,
+  "e1-build": true,
+  "arena-a": true,
+  "arena-b": true,
+  "e1-eval": true,
+  "judge": true
+ },
+ "purpose": "Stage-2 S400 arena: with the canonical models and the same S400 budget, is V9-D1 (TB-V3 + the candidate D package) stronger than TB-V3, without tactical regression (E1) and within 1.5x the per-move time? A STRONGER verdict goes to an independent confirmation contract, never promotion",
+ "draft": {
+  "path": "docs/h7r/v9/V9-D-ARENA-1-draft.md",
+  "approved_date": "2026-12-06",
+  "decisions": {
+   "1_two_arms_only_v9_d1_vs_tb_v3": true,
+   "2_base_without_vct2_plus_wrapper_veto": true,
+   "3_g0_518_s400_games_three_checks_recorded_fields_only": true,
+   "4_no_s50_descriptive_arena": true,
+   "5_seeds": {
+    "suites": [
+     202612061,
+     202612062
+    ],
+    "arena": [
+     9130,
+     9131
+    ],
+    "e1_sources": [
+     202612071,
+     202612080
+    ],
+    "e1_control": 20261272,
+    "bootstrap": 20261271
+   },
+   "6_on_failure_user_chooses_next_candidate": true
+  }
+ },
+ "basis": {
+  "v9_entry": {
+   "path": "docs/h7r/v9/V9-ENTRY-2.md",
+   "sha256": "d7a1fe38d1a753a468de1027da1776a58eabb77924db3e5a5026e4f96e9969a3"
+  },
+  "d0_draft": {
+   "path": "docs/h7r/v9/V9-D0-1-draft.md",
+   "sha256": "1d58259be012b71e9ef6919f38c352da421dfb42689e4cb082e8eec7ae9a2bed"
+  }
+ },
+ "inputs": {
+  "d0": {
+   "experiment_sha256": "10a5cf835558e48f1c7c8f418db916d4e3320f259735e0cf13c2f85fac0c6f10",
+   "verdict": "D0_PASS",
+   "records": {
+    "prepare": {
+     "path": "docs/h7r/v9/V9-D0-1/prepare.json",
+     "sha256": "f780477ede019060aa35731e8f50806debbf55dd570fe0db8a6b3e0e359f7c56"
+    },
+    "unit": {
+     "path": "docs/h7r/v9/V9-D0-1/unit.json",
+     "sha256": "75912ebc48edf33af4f11981a5be65e3fac75c2f8dae91590ca5e4e30ca75264"
+    },
+    "mistakes": {
+     "path": "docs/h7r/v9/V9-D0-1/mistakes.json",
+     "sha256": "e7c1dc375d16b96a45ec4cb8c4409b36ff04459081eead5b2eca66614be0f26a"
+    },
+    "normal": {
+     "path": "docs/h7r/v9/V9-D0-1/normal.json",
+     "sha256": "4044830226e59eb824a77e4364e6e37c4c5a745ca64dc76efc65a6b6ae83f246"
+    },
+    "report": {
+     "path": "docs/h7r/v9/V9-D0-1/report.json",
+     "sha256": "513d8b88d4b3687377491744c0fc99976a5254e2be26ab889284f4eeae0e105d"
+    }
+   },
+   "normal_jsonl": {
+    "path": "runs/h7r/V9-D0-1/normal.jsonl",
+    "expected_sha256": "c0f4e67aee0237d6918479b7ac1a761919f4ce50b034b9baa7afb268ff84350d"
+   }
+  },
+  "observe": {
+   "experiment_sha256": "502539351b4b1bc8278686f1a944f7b89549555bce58cfa1f8aa5852fac29bc1",
+   "records": {
+    "prepare": {
+     "path": "docs/h7r/v9/V9-OBSERVE-1/prepare.json",
+     "sha256": "ca3e311cbfccaf30d0276458b9f001735db9a38f61929cee41fe0782694139d6"
+    },
+    "replay": {
+     "path": "docs/h7r/v9/V9-OBSERVE-1/replay.json",
+     "sha256": "10be77e2eaf789fcc25727bd5b19fa77997b60fbd506a062b21b0c3c7e9830a6"
+    }
+   },
+   "samples": {
+    "path": "runs/h7r/V9-OBSERVE-1/samples.json",
+    "expected_sha256": "e692b465fc57b47c9fb0e17a214efcce6bc9848945e433824eb5236347dcfbd8"
+   },
+   "replay": {
+    "path": "runs/h7r/V9-OBSERVE-1/replay.jsonl",
+    "expected_sha256": "e685566cf568b780831abec8f0a30f27ed5a466c8e95d5098f259b1d34f59032"
+   }
+  },
+  "e1_exclude": [
+   {
+    "path": "docs/mcts-v8-results/e1/e1_manifest.json",
+    "sha256": "da6c9dbe0fe4eac6809efba7dc86f668ba13b7aa52db9070f47d593c1f378dc4"
+   },
+   {
+    "path": "docs/mcts-v8-results/e1s/e1s_manifest.json",
+    "sha256": "bb4666dfb39bf8a1444a26474688c465c06f87eb20fcada4cf27adf0d31a8fca"
+   },
+   {
+    "path": "docs/mcts-v8-results/e1h/e1h_manifest.json",
+    "sha256": "77dd7eec2f31336ac5cbc46477c29e91412783ee14971d66d118499f129868f2"
+   },
+   {
+    "path": "docs/h7r/budget/TB-V3-BUDGET-2/e1_budget2_manifest.json",
+    "sha256": "dc17304b2b645474956cfd1fb74bb1e6d1f9d941faa3b6164e768f0f291bf228"
+   }
+  ]
+ },
+ "engines": {
+  "tested": {
+   "engine_id": "V9-D1",
+   "canonical": false,
+   "engine_hash": "e0d5cb2ce39f4192d244cd5dcafba3eccb851f9e4233e8dad0687b0a88559a68",
+   "tb_v3_engine_hash": "d0ef0da6b8b922cf3020acf6ff6090424a3f321079b658abd88833dd4ce5f85b",
+   "sources": {
+    "src/analysis/v9_relevance.py": "e93b494ad5493dbfc51c29bd1cb0e5b4a810e2e983c4382d672b339f3345dee6",
+    "src/analysis/v9_d1.py": "a3eb032fdf04976c8bf1ed2be86367662cb415d6bc2fd7fdb2ebd06b54a422d4"
+   },
+   "d_config": {
+    "solver": "analysis.v9_relevance.RelevanceSelectiveSolver",
+    "replay_k": 4,
+    "budget": {
+     "node_limit": 20000,
+     "call_limit": 20000,
+     "node_budget": 50000
+    },
+    "tree_max_children": 4,
+    "stage_routes": [
+     "stage4",
+     "stage5"
+    ],
+    "tree_rule": "analysis.mcts_v8._vct2_veto (fresh solver per check)",
+    "stage_rule": "E3-S: analysis.e3_arms.stage_defense_order with the base candidate_limit / neighborhood_radius",
+    "base": "TB-V3 (tb_v2_value.TB_V2_VALUE, ENGINE_OPTIONS, tb_v3.ATTACK) with root_vct2_check=False"
+   },
+   "factor": 8,
+   "factory": "analysis.v9_d1.make_v9_d1_agent"
+  },
+  "opponent": {
+   "engine_id": "TB-V3",
+   "engine_hash": "d0ef0da6b8b922cf3020acf6ff6090424a3f321079b658abd88833dd4ce5f85b",
+   "factor": 8,
+   "factory": "h7c_budget.make_budget_agent after the canonical model check"
+  },
+  "runtime": "fast5 (tb_v3_fast5.runtime_hash recorded per stage)"
+ },
+ "models": {
+  "policy": "runs/h3_policy_64x4/best.pt",
+  "value": "runs/h6_value_head_v3/best.pt",
+  "identity": {
+   "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+   "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+   "value_checkpoint_sha256": "a0fcccc401a833a08994e21cd7e963d5e7adc7a7cff715de14259bbed733ceca",
+   "value_metadata_sha256": "51fd3fa4623314d415e1c75140c048a88daf9526098bd38ef771e11929d306ea"
+  },
+  "rule": "arena and E1: both sides require the canonical pair (four SHA-256 = tb_v3.MODELS); G0: each recorded game with its own models (tb_v3_net.check_models, identity matched)"
+ },
+ "g0": {
+  "bundles": [
+   "S400-A",
+   "S400-B"
+  ],
+  "device": "cuda",
+  "workers": 6,
+  "seed_rule": "run_mcts_v8_benchmark.derive_seed(game seed, loser side) (v9_observe replay)",
+  "checks": {
+   "G0-a": "base snapshot route (after E4) / v8_root_visits / v8_vct_checked / v8_root_checked equal the replay diagnostics; on a tree base the pre-veto move equals v8_vct2_checked[0][0]",
+   "G0-b": "recorded stage4 / stage5 / tree plies: D checks (move, status, in order) and D final equal the V9-D0-1 normal row d",
+   "G0-c": "every other recorded route (stage1-3, own_vcf, own_vct, E4): final move = recorded move",
+   "models": "agent model identity = the recorded game model identity"
+  },
+  "max_mismatches": 0
+ },
+ "suites": {
+  "order": [
+   "v9-a",
+   "v9-b"
+  ],
+  "seeds": {
+   "v9-a": 202612061,
+   "v9-b": 202612062
+  },
+  "count": 600,
+  "rule": "O1",
+  "distinct_classes": true,
+  "exclude": {
+   "suites": [
+    "O0",
+    "O1",
+    "O2",
+    "O1-confirm-main",
+    "O1-confirm-anchor",
+    "O1-dev-a",
+    "O1-dev-b",
+    "O1-dev-c",
+    "O1-dev-d",
+    "O1-confirm-b2",
+    "O1-dev-e",
+    "O1-dev-f"
+   ],
+   "contract_dirs": [
+    "docs/h7r/contracts",
+    "docs/h7r/contracts-v2"
+   ]
+  },
+  "paths": {
+   "v9-a": "docs/h7r/suites/O1-v9-a.json",
+   "v9-b": "docs/h7r/suites/O1-v9-b.json"
+  }
+ },
+ "arena": {
+  "stages": {
+   "arena-a": {
+    "suite": "v9-a",
+    "seed": 9130
+   },
+   "arena-b": {
+    "suite": "v9-b",
+    "seed": 9131
+   }
+  },
+  "pairs_per_suite": 600,
+  "openings": "the whole suite in its order, colours swapped",
+  "device": "cuda",
+  "workers": 6,
+  "stats": {
+   "alpha_one_sided": 0.025,
+   "bootstrap": {
+    "samples": 20000,
+    "seed": 20261271,
+    "method": "percentile",
+    "unit": "opening pair",
+    "strata": "suite (O1-v9-a, O1-v9-b), equal weight"
+   }
+  },
+  "strength": "one-sided lower bound of P = score - 0.5 above 0 (opening unit, suites 50:50); class-unit bounds reported"
+ },
+ "e1": {
+  "sources": {
+   "seeds": [
+    202612071,
+    202612072,
+    202612073,
+    202612074,
+    202612075,
+    202612076,
+    202612077,
+    202612078,
+    202612079,
+    202612080
+   ],
+   "games_per_batch": 100,
+   "max_batches": 10,
+   "engine": "canonical S50, root_vct2_check=False"
+  },
+  "min_e1_p": 5,
+  "control_count": 40,
+  "control_seed": 20261272,
+  "runs_per_position": 3,
+  "exclude_d4": [
+   "docs/mcts-v8-results/e1/e1_manifest.json",
+   "docs/mcts-v8-results/e1s/e1s_manifest.json",
+   "docs/mcts-v8-results/e1h/e1h_manifest.json",
+   "docs/h7r/budget/TB-V3-BUDGET-2/e1_budget2_manifest.json"
+  ],
+  "truth": "h7r_budget2.truth_b2 (fast5, TRUTH_BUDGET, per-move timeout)",
+  "arms": {
+   "tested": "V9-D1 S400",
+   "opponent": "TB-V3 S400"
+  },
+  "gate": {
+   "unsound_witness": "V9-D1: exactly 0",
+   "rescue_rate": "V9-D1 >= TB-V3",
+   "veto_recall": "V9-D1 >= TB-V3",
+   "false_veto": "V9-D1 <= TB-V3",
+   "fractions": "exact; no denominator on both sides = no regression, on one side = FAIL"
+  }
+ },
+ "time": {
+  "cap": 1.5,
+  "formula": "mean(V9-D1)/mean(TB-V3) and p95/p95 over every arena move (h7r_budget.percentile nearest-rank), cap on ratio_exact",
+  "keys": [
+   "tested_v9_d1",
+   "opponent_tb_v3_s400"
+  ],
+  "over_cap": "COST_EXCEEDED, recorded apart"
+ },
+ "verdicts": [
+  "G0_FAIL",
+  "INVALID_INSUFFICIENT_E1P",
+  "STRONGER",
+  "STRONGER (COST_EXCEEDED)",
+  "END_TACTICAL",
+  "WEAKER",
+  "NOT_ESTABLISHED"
+ ],
+ "seeds": {
+  "policy": "h7r-suite-seeds-v9",
+  "registered": "2026-12-06"
+ },
+ "stages": [
+  "prepare",
+  "unit",
+  "equiv",
+  "suites",
+  "e1-build",
+  "arena-a",
+  "arena-b",
+  "e1-eval",
+  "judge"
+ ],
+ "output": {
+  "prepare": "docs/h7r/v9/V9-D-ARENA-1/prepare.json",
+  "unit": "docs/h7r/v9/V9-D-ARENA-1/unit.json",
+  "equiv": "docs/h7r/v9/V9-D-ARENA-1/equiv.json",
+  "suites": "docs/h7r/v9/V9-D-ARENA-1/suites.json",
+  "e1-build": "docs/h7r/v9/V9-D-ARENA-1/e1-build.json",
+  "arena-a": "docs/h7r/v9/V9-D-ARENA-1/arena-a.json",
+  "arena-b": "docs/h7r/v9/V9-D-ARENA-1/arena-b.json",
+  "e1-eval": "docs/h7r/v9/V9-D-ARENA-1/e1-eval.json",
+  "judge": "docs/h7r/v9/V9-D-ARENA-1/judge.json",
+  "e1_manifest": "docs/h7r/v9/V9-D-ARENA-1/e1_v9d1_manifest.json",
+  "runs_dir": "runs/h7r/V9-D-ARENA-1"
+ },
+ "sources": [
+  {
+   "path": "scripts/v9_d_arena.py",
+   "sha256": "e45c51e29fafdf0d31d597941ad952d29c8d12ac9d9d28171b7ae22159924ec2"
+  },
+  {
+   "path": "scripts/v9_d_arena_run.sh",
+   "sha256": "7252e0b54c40916762324716e99273f7cabe628068aa7ef766a1433dd55b6703"
+  },
+  {
+   "path": "src/analysis/v9_d1.py",
+   "sha256": "a3eb032fdf04976c8bf1ed2be86367662cb415d6bc2fd7fdb2ebd06b54a422d4"
+  },
+  {
+   "path": "src/analysis/v9_relevance.py",
+   "sha256": "e93b494ad5493dbfc51c29bd1cb0e5b4a810e2e983c4382d672b339f3345dee6"
+  },
+  {
+   "path": "src/hybrid/h7r_suite_seeds_v9.py",
+   "sha256": "f6373a1bb3d3e9ba43cfddd31709a1b7ca0e0f5fc7cbbbb71bb1f99eb4ee1177"
+  },
+  {
+   "path": "tests/test_v9_d1.py",
+   "sha256": "913c2b9f2c3a40c30dc3bdc252142bd266d5a9af274b75f9c25edfd74f503929"
+  },
+  {
+   "path": "tests/test_v9_d_arena.py",
+   "sha256": "6501593a0624c4aa15d69ff67b8d7873514082db0878177046231dfc6f641dfc"
+  },
+  {
+   "path": "scripts/v9_d0.py",
+   "sha256": "5fe8a130b8488174680c3e6e93801a4c88b42ab921f79ba654c135ceaff2c7aa"
+  },
+  {
+   "path": "scripts/h7r_p1.py",
+   "sha256": "4796f49f7d12a402a447554abe5b5f5fbfb568569a56892a78ea71debfcd4f12"
+  },
+  {
+   "path": "scripts/h7r_budget.py",
+   "sha256": "f644f15504661fe0eb13fea0a93ba7b3e74ede0287d64358b93ac839359ae696"
+  },
+  {
+   "path": "scripts/h7r_budget2.py",
+   "sha256": "3677646a92a6a9fba56b627e3e0c28ecce4876f2ed9482c7be858b49593220a5"
+  },
+  {
+   "path": "scripts/h7c_budget.py",
+   "sha256": "4a9adbd26379a19a097fa8c9648834ad87a9f4cec38af79d22e655fbb5f36117"
+  },
+  {
+   "path": "scripts/h7c_arena.py",
+   "sha256": "f34f2207820e1e6b10f466f60157326053517dc3438e07b7ce2b8bf7914785de"
+  },
+  {
+   "path": "scripts/h7r_eval.py",
+   "sha256": "2a59def2413ff4ab87bfe85c09c24e8d0aeaddd920310ed1f2b61822bfcab19c"
+  },
+  {
+   "path": "scripts/h7r_dev_suites.py",
+   "sha256": "2c05710a1417c6b5da3735ac3b37a6616fa8e62cd9e5584bd0bb49a5202d9573"
+  },
+  {
+   "path": "scripts/e1_build_suite.py",
+   "sha256": "a11ec7f5e1cfc4f895c16a194a9d409dad3d0bc5be19800822ac3998579eb86b"
+  },
+  {
+   "path": "scripts/e1_evaluate.py",
+   "sha256": "cc1b53cb21ac5912846bacc23dd93a2f09208f590ae72e0ea4e64ed348c387de"
+  },
+  {
+   "path": "scripts/s1_loss_analysis.py",
+   "sha256": "931131b7d96a195230000d3ea1794ef2995615e04fdaf03b76627c69a1c6e8e0"
+  },
+  {
+   "path": "src/hybrid/h7r_eval.py",
+   "sha256": "6b7b197babdff170a27948d697c60728693681429627127d258f5d002ff27d1e"
+  },
+  {
+   "path": "src/hybrid/h7r_openings.py",
+   "sha256": "d97eba732ded4fb58422e63317147f213c8724b22d4469da4cfd828626cfd09e"
+  },
+  {
+   "path": "src/hybrid/progress.py",
+   "sha256": "6529dba76210cc68c0feafe8ca20f179daa9a28b684d2e8ed1a11b5fa9c34d02"
+  },
+  {
+   "path": "src/analysis/e3_arms.py",
+   "sha256": "54a204a70576c822552884458e6769bff638b29e5a7ba7d8ba34ffa13cf6ec18"
+  },
+  {
+   "path": "src/analysis/mcts_v8.py",
+   "sha256": "9e5fa7e1f531fec48d77d6a9a762e225a811382da8f2697a1eb62b1557df1874"
+  },
+  {
+   "path": "src/analysis/mcts_v8_agent.py",
+   "sha256": "7b1cf06653f1c1cefaac62588b7163e9e8933a4081b199a71e44922101a1a8a7"
+  },
+  {
+   "path": "src/analysis/selective_vct.py",
+   "sha256": "b0b3a0637ea91a6808a60521dfdda447958020f52cf2ec17ac29c10be369889b"
+  },
+  {
+   "path": "src/analysis/threats.py",
+   "sha256": "0bc036488a475bcbc9207dc438fc126e03920120f5d4abf8becd2e54c6377ef2"
+  },
+  {
+   "path": "src/analysis/tb_v2_value.py",
+   "sha256": "9426ef88c780afc60ed7c96fbf5b40cd55795d0923205807f7ee1d12c9da3c91"
+  },
+  {
+   "path": "src/analysis/tb_v2_value_e4v2.py",
+   "sha256": "557e84f7db9b703b76f3014b18f65d16adff92ac282104ddda2fcbda9dc63e93"
+  },
+  {
+   "path": "src/analysis/tb_v3.py",
+   "sha256": "b275f762a659f4ccf86454b6284d193654eb29a57c2d083d260108c84324dd3c"
+  },
+  {
+   "path": "src/analysis/tb_v3_fast5.py",
+   "sha256": "42a378ef3b182e6c932223606a394b0b6e653c6280d2dbbd1c33bf173bddd08e"
+  },
+  {
+   "path": "src/analysis/tb_v3_net.py",
+   "sha256": "f973597c1f4858a4f161702369dc3788cdf9a4cd4f0d84de4779354c64a5f52b"
+  }
+ ],
+ "scope": "S400 vs S400 on the desktop GPU, canonical models; V9-D1 is never canonical; no frozen engine, runtime, model, canonical, web or self-play change; STRONGER is not promotion"
+}
