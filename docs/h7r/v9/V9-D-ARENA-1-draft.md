@@ -235,3 +235,21 @@
   1. `git pull`
   2. `bash scripts/v9_d_arena_run.sh equiv`: prepare, unit, G0(약 1–2시간). 결과를 먼저 확인한다.
   3. `bash scripts/v9_d_arena_run.sh`: 나머지(약 11–14시간). suite 단위로 나누려면 `arena-a` 등 마지막 단계를 지정한다.
+
+## 14. 실행 기록
+
+### 14.1 prepare · unit · equiv (2026-12-06, 데스크톱, 실험 SHA `0cf01c86…`)
+
+| 단계 | 기록 커밋 | 결과 |
+|---|---|---|
+| prepare | `c03d99e` | G0 manifest `bf6ee1f1bc34…`: 518판(S400-A 300, S400-B 218), 진 쪽 7,288수, 검사 대상 4,904수 |
+| unit | `80143db` | exit 0 |
+| equiv | `7106cc5` | **`G0_PASS`**: 518판 / 7,288수 모두 완료, G0-a·G0-b·G0-c·models 불일치 0. wall 3,116초(6 worker) |
+
+- 경로: tree 2,287, stage4 2,383, stage5 234, stage2 2,384. 검사 대상(tree + stage4 + stage5) 4,904는 prepare의 수와 같다. 진 쪽 수라 자기 승리 경로와 E4 경로는 없다(`e4_over_d` 0).
+- D가 수를 바꾼 곳: 209수(검사 대상의 4.3%). G0-b가 모든 검사 대상 수에서 `V9-D0-1` normal 행과 같음을 확인했으므로, 이 수는 D0가 잰 D 결정 그대로다.
+- **시간 서술값(판정 아님) 해석:** `times_descriptive`의 평균 비 1.626은 아레나의 시간 게이트(`ratio_exact` ≤ 1.5)와 다른 값이다.
+  - 분모는 V9-OBSERVE-1 replay의 기록 시간이다. 그 replay는 프로세스 하나로 차례로 두었고(`scripts/v9_observe.py` `replay`, pool 없음), equiv는 6 worker 병렬이라 CPU 경합으로 수당 시간이 늘어난다.
+  - 그래서 이 비에는 D의 추가 계산(오프라인 추정 1.098)과 실행 부하 차이가 섞여 있다. D 비용만의 값이 아니다.
+  - 판정에 쓰는 비는 아레나에서 두 엔진이 같은 판에서 번갈아 두어 같은 부하를 받는 `ratio_exact`다(§6).
+- **운영 메모 (worker 수):** 계약 JSON은 `workers: 6`이다. 사용자 결정(2026-12-06)으로 suites 이후 단계는 `V9_D_ARENA_WORKERS=10`으로 실행한다. 실험 SHA와 판정 규칙은 그대로이고(worker 수는 실험 SHA·재개 키·대국 식별자에 들어가지 않는다), 각 단계 기록의 `workers` 필드에 실제 값이 남는다. worker 수가 대국 내용을 바꾸지 않음은 `docs/h7c/h7c1_repro.json`(`REPRO_PASS`)과 `h7c1_throughput.json`(6–14 `SWEEP_PASS`)이 보였다. 경합으로 수당 시간은 늘지만 `ratio_exact`는 같은 부하에서 잰다. E1 truth의 수당 timeout 360초는 B2 실측(54–66초)보다 충분히 크다.
