@@ -1,0 +1,128 @@
+[v9-d-arena] prepare: 518 G0 games, 7288 loser plies
+{
+  "format": "v9-d-arena-prepare-v1",
+  "log_name": "prepare-4apgFEog.log",
+  "contract_id": "V9-D-ARENA-1",
+  "experiment_sha256": "0cf01c8621453497cc686a194cc47d6e09ab4ed6aca5aa51c178f6be22269288",
+  "contract_file_sha256": "98b53fd3de7839b2961b3db39af46830d1b9f3b826132c60971b4eac050370d5",
+  "git": {
+    "commit": "b56c78a3ca48fe6f20c635f50e81e861913893b8",
+    "dirty": false
+  },
+  "frozen": {
+    "passed": true,
+    "lines": [
+      "PASS  tb-v3 fast5 runtime       bound, runtime 7c727150922d (cuda)",
+      "PASS  canonical runtime         fast5, evidence PASS (G0 4,587,616 calls, G1 3201 moves, SER5_CERTIFIED, CPU cert PASS 200 games low +0.000; cuda 7c727150922d, cpu 669c79992529)",
+      "Track B frozen checks PASS"
+    ]
+  },
+  "fast5": {
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "python": "3.12.3",
+    "vcf_binding": "rt30.fast5.find_vcf_with_stats",
+    "native_build": {
+      "python": "3.12.3",
+      "soabi": "cpython-312-x86_64-linux-gnu",
+      "ext_suffix": ".cpython-312-x86_64-linux-gnu.so",
+      "flags": [
+        "-O2",
+        "-shared",
+        "-fPIC"
+      ],
+      "sources": {
+        "threat_windows.c": "2a1e309ca5d34b2d313cd86d3adc412613fc8b5ae671181a055315f8400fefe5",
+        "forbidden.c": "211fd89d65db9963b8d1c31f09c4d235f927ad6744010672b0ae6c70d3435822"
+      },
+      "executable": "/home/tack/renju-h6/.venv/bin/python",
+      "platform": "Linux-6.18.54.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+      "compiler": "x86_64-linux-gnu-gcc",
+      "compiler_version": "x86_64-linux-gnu-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "modules": {
+        "_threat_windows.cpython-312-x86_64-linux-gnu.so": "2c855e2ac4f15b729bc8c1088da73acaecd8e283da67938cab1421de73b3942b",
+        "_forbidden.cpython-312-x86_64-linux-gnu.so": "5e0112d8f4f063075841ab2e3d186ff38c34f67a60a16536e150318e84536adc"
+      }
+    },
+    "vcf_build": {
+      "python": "3.12.3",
+      "soabi": "cpython-312-x86_64-linux-gnu",
+      "ext_suffix": ".cpython-312-x86_64-linux-gnu.so",
+      "flags": [
+        "-O2",
+        "-shared",
+        "-fPIC"
+      ],
+      "sources": {
+        "vcf_core.c": "c9fcfec0751b6f3b8286d694f925a854b6c5e307e2ab47d4ea1149ac46d474d5",
+        "forbidden.c": "211fd89d65db9963b8d1c31f09c4d235f927ad6744010672b0ae6c70d3435822"
+      },
+      "executable": "/home/tack/renju-h6/.venv/bin/python",
+      "platform": "Linux-6.18.54.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+      "compiler": "gcc",
+      "compiler_version": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "modules": {
+        "_vcf_core.cpython-312-x86_64-linux-gnu.so": "ace8e26e1bdddb3d5c21703143dd08b49cc0405c9259f65095c371a4506e950e"
+      }
+    }
+  },
+  "models": {
+    "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+    "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+    "value_checkpoint_sha256": "a0fcccc401a833a08994e21cd7e963d5e7adc7a7cff715de14259bbed733ceca",
+    "value_metadata_sha256": "51fd3fa4623314d415e1c75140c048a88daf9526098bd38ef771e11929d306ea"
+  },
+  "seed_conflicts": {
+    "duplicate_internal": [],
+    "arena_seed_not_v2_arena": [],
+    "v1_reserved": [],
+    "v2_arena_seeds": [],
+    "v2_suite_seeds": [],
+    "dev2_suite_seeds": [],
+    "s400_suite_seeds": [],
+    "s400_e1_source_seeds": [],
+    "v9_stage1_seeds": [],
+    "training_run_seeds": [],
+    "measure_seed": [],
+    "s1_probe_base_seed": [],
+    "committed_docs": []
+  },
+  "engine": {
+    "engine_id": "V9-D1",
+    "canonical": false,
+    "engine_hash": "e0d5cb2ce39f4192d244cd5dcafba3eccb851f9e4233e8dad0687b0a88559a68",
+    "tb_v3_engine_hash": "d0ef0da6b8b922cf3020acf6ff6090424a3f321079b658abd88833dd4ce5f85b",
+    "sources": {
+      "src/analysis/v9_relevance.py": "e93b494ad5493dbfc51c29bd1cb0e5b4a810e2e983c4382d672b339f3345dee6",
+      "src/analysis/v9_d1.py": "a3eb032fdf04976c8bf1ed2be86367662cb415d6bc2fd7fdb2ebd06b54a422d4"
+    },
+    "d_config": {
+      "solver": "analysis.v9_relevance.RelevanceSelectiveSolver",
+      "replay_k": 4,
+      "budget": {
+        "node_limit": 20000,
+        "call_limit": 20000,
+        "node_budget": 50000
+      },
+      "tree_max_children": 4,
+      "stage_routes": [
+        "stage4",
+        "stage5"
+      ],
+      "tree_rule": "analysis.mcts_v8._vct2_veto (fresh solver per check)",
+      "stage_rule": "E3-S: analysis.e3_arms.stage_defense_order with the base candidate_limit / neighborhood_radius",
+      "base": "TB-V3 (tb_v2_value.TB_V2_VALUE, ENGINE_OPTIONS, tb_v3.ATTACK) with root_vct2_check=False"
+    }
+  },
+  "g0_manifest": {
+    "path": "runs/h7r/V9-D-ARENA-1/g0-manifest.json",
+    "sha256": "bf6ee1f1bc3479b36ac72b0882c88c8ae74e447c0829b92107dc48a4b92cf3eb",
+    "games": 518,
+    "loser_plies": 7288,
+    "checked_plies": 4904,
+    "by_bundle": {
+      "S400-A": 300,
+      "S400-B": 218
+    }
+  }
+}
+__EXIT__ 0
