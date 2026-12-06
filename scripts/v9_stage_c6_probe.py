@@ -7,9 +7,12 @@ the candidate-D contract: at each stage-route critical mistake m (S400-A and S50
 
   1. tier: is a truth-safe alternative in V8-A's forced defenses, in the widened root (E3-S's fallback), or outside
      both (``e3_arms.stage_defense_order``, v7 move = the first move V8-A checked);
-  2. detection: at which selective depth-2 budget (``e3_arms.selective_status``) is m proven lost:
-     L1 = STAGE_VCT2_BUDGET (E3-A, 50k), L2 = 500k, L3 = 2M;
-  3. rescue: with E3-S's replacement rule at the first budget that proves m lost (walk the defense order, skip m,
+  2. detection: at which selective depth-2 budget (the check of ``e3_arms.selective_status``) is m proven lost:
+     L0 = ``e3_arms.STAGE_VCT2_BUDGET`` (the S3 / E3-S default, node_budget 10k), L1 = TB-V3's own VCT2 veto
+     budget (``tb_v2_value.TB_V2_VALUE`` vct2_*, E3-A, node_budget 50k), L2 = 500k, L3 = 2M. Nodes and VCF calls of
+     every check are recorded;
+  3. rescue: for each budget as a whole policy (prove m lost at it, then E3-S's replacement rule at the same
+     budget: walk the defense order, skip m,
      V8-A UNSAFE moves and moves lost at once, play the first move not proven lost), is the move played one of the
      truth-safe alternatives.
 
@@ -26,6 +29,7 @@ from concurrent.futures import ProcessPoolExecutor
 import json
 from multiprocessing import get_context
 from pathlib import Path
+from statistics import median
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -35,7 +39,8 @@ for p in (ROOT / 'src', ROOT / 'scripts'):
 
 RUNS = ROOT / 'runs/h7r/V9-OBSERVE-1'
 LADDER = (
-    ('L1', None),  # e3_arms.STAGE_VCT2_BUDGET (filled in the worker)
+    ('L0', 'stage_vct2'),  # e3_arms.STAGE_VCT2_BUDGET: S3 / E3-S, node_budget 10k
+    ('L1', 'tb_v3_vct2'),  # TB-V3's root VCT2 veto budget (TB_V2_VALUE vct2_*): E3-A, node_budget 50k
     ('L2', {'node_limit': 20_000, 'call_limit': 100_000, 'node_budget': 500_000}),
     ('L3', {'node_limit': 100_000, 'call_limit': 100_000, 'node_budget': 2_000_000}),
 )
@@ -78,17 +83,35 @@ def load_tasks(runs: Path) -> list[dict]:
     return sorted(tasks, key=lambda t: t['game_key'])
 
 
+def _selective(game, move, budget: dict) -> tuple[str, int, int]:
+    """``e3_arms.selective_status``'s check (the same solver and call), plus the VCF call count it used."""
+    from analysis.selective_vct import SelectiveSolver
+
+    solver = SelectiveSolver(node_limit=budget['node_limit'], call_limit=budget['call_limit'],
+                             node_budget=budget['node_budget'])
+    status = solver._bounded(game, tuple(move), None, None, lambda g: solver.after_move(g, 2)[0])
+    return status, solver.nodes_used, solver.vcf_calls
+
+
 def probe(task: dict, *, fast5: bool = True, ladder=LADDER) -> dict:
     from renju import Game
-    from analysis.e3_arms import STAGE_VCT2_BUDGET, selective_status, stage_defense_order
+    from analysis.e3_arms import STAGE_VCT2_BUDGET, stage_defense_order
     from analysis.mcts_v8 import _not_immediately_lost
     from analysis.s3_vct2_v1 import S3_VCT2_V1
+    from analysis.tb_v2_value import TB_V2_VALUE
     from analysis.threats import UNSAFE
 
     if fast5:
         import h7r_budget2 as b2
         b2.install_and_verify_fast5()
-    ladder = [(n, b or STAGE_VCT2_BUDGET) for n, b in ladder]
+    named = {'stage_vct2': dict(STAGE_VCT2_BUDGET),
+             'tb_v3_vct2': {'node_limit': TB_V2_VALUE['vct2_node_limit'], 'call_limit': TB_V2_VALUE['vct2_call_limit'],
+                            'node_budget': TB_V2_VALUE['vct2_node_budget']}}
+    ladder = [(n, named[b] if isinstance(b, str) else b) for n, b in ladder]
+
+    def check(move, budget):
+        return _selective(game, move, budget)
+
     moves = [tuple(m) for m in task['moves']]
     ply = task['ply']
     game = Game()
@@ -113,34 +136,37 @@ def probe(task: dict, *, fast5: bool = True, ladder=LADDER) -> dict:
     out['best_alt_tier'] = next((t for t in ('forced', 'widened', 'outside') if t in alt_tiers), 'none')
     out['order_sizes'] = dict(Counter(t for _, t in order))
 
-    detect, budget = [], None
+    # Each budget is a whole policy: prove m lost at that budget, then E3-S's replacement walk at the same budget.
+    out['detection'], out['rescue_by_budget'], out['replacement_checks'] = [], {}, {}
+    out['detected_at'] = None
     for name, b in ladder:
-        status, nodes = selective_status(game, m, b)
-        detect.append([name, status, nodes])
-        if status == UNSAFE:
-            budget = (name, b)
-            break
-    out['detection'] = detect
-    out['detected_at'] = budget[0] if budget else None
-    if budget is None:
-        out['rescue'] = 'not_detected'
-        return out
-    picked, checks = None, []
-    for mv, tier in order:
-        if mv == m or checked.get(mv) == UNSAFE or not _not_immediately_lost(game, mv):
-            continue
-        status, nodes = selective_status(game, mv, budget[1])
-        checks.append([list(mv), tier, status, nodes])
+        status, nodes, calls = check(m, b)
+        out['detection'].append([name, status, nodes, calls])
         if status != UNSAFE:
-            picked = (mv, tier)
-            break
-    out['replacement_checks'] = checks
-    if picked is None:
-        out['rescue'] = 'kept_m'
-    else:
-        out['picked_tier'] = picked[1]
-        out['rescue'] = 'picked_safe' if picked[0] in alts else 'picked_not_safe'
+            out['rescue_by_budget'][name] = 'not_detected'
+            continue
+        if out['detected_at'] is None:
+            out['detected_at'] = name
+        picked, checks = None, []
+        for mv, tier in order:
+            if mv == m or checked.get(mv) == UNSAFE or not _not_immediately_lost(game, mv):
+                continue
+            st, n, c = check(mv, b)
+            checks.append([list(mv), tier, st, n, c])
+            if st != UNSAFE:
+                picked = (mv, tier, st)
+                break
+        out['replacement_checks'][name] = checks
+        if picked is None:
+            out['rescue_by_budget'][name] = 'kept_m'
+        else:
+            safe = 'picked_safe' if picked[0] in alts else 'picked_not_safe'
+            out['rescue_by_budget'][name] = f'{safe}({picked[1]},{picked[2]})'
     return out
+
+
+def _median(values):
+    return median(values) if values else None
 
 
 def summarize(rows: list[dict]) -> dict:
@@ -148,13 +174,30 @@ def summarize(rows: list[dict]) -> dict:
     for r in rows:
         for key in (f"{r['bundle']} {r['route']} {r['cause']}", f"{r['bundle']} all"):
             g = groups.setdefault(key, {'n': 0, 'best_alt_tier': Counter(), 'detected_at': Counter(),
-                                        'rescue': Counter(), 'order_error': 0})
+                                        'final_statuses': Counter(), 'rescue_by_budget': {}, 'order_error': 0,
+                                        '_nodes': [], '_calls': []})
             g['n'] += 1
             g['best_alt_tier'][r['best_alt_tier']] += 1
             g['detected_at'][r['detected_at'] or 'none'] += 1
-            g['rescue'][r['rescue'] + (f"({r['picked_tier']})" if 'picked_tier' in r else '')] += 1
             g['order_error'] += 'order_error' in r
-    return {k: {f: dict(v) if isinstance(v, Counter) else v for f, v in g.items()} for k, g in sorted(groups.items())}
+            if r['detected_at'] is None:
+                g['final_statuses']['/'.join(d[1] for d in r['detection'])] += 1
+            else:
+                first = next(d for d in r['detection'] if d[0] == r['detected_at'])
+                g['_nodes'].append(first[2])
+                g['_calls'].append(first[3])
+            for name, outcome in r['rescue_by_budget'].items():
+                g['rescue_by_budget'].setdefault(name, Counter())[outcome] += 1
+    out = {}
+    for key, g in sorted(groups.items()):
+        out[key] = {
+            'n': g['n'], 'best_alt_tier': dict(g['best_alt_tier']), 'detected_at': dict(g['detected_at']),
+            'undetected_statuses': dict(g['final_statuses']),
+            'rescue_by_budget': {k: dict(v) for k, v in g['rescue_by_budget'].items()},
+            'proof_nodes_median': _median(g['_nodes']), 'proof_calls_median': _median([c for c in g['_calls'] if c is not None]),
+            'order_error': g['order_error'],
+        }
+    return out
 
 
 def main(argv=None) -> int:

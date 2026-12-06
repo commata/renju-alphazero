@@ -25,7 +25,8 @@ class StageC6ProbeTest(unittest.TestCase):
         self.assertEqual(r['m_tier'], 'forced')
         self.assertEqual(r['best_alt_tier'], 'forced')
         self.assertIsNone(r['detected_at'])
-        self.assertEqual(r['rescue'], 'not_detected')
+        self.assertEqual(r['rescue_by_budget'], {'L1': 'not_detected', 'L2': 'not_detected'})
+        self.assertTrue(all(isinstance(d[3], int) for d in r['detection']))  # VCF calls recorded
 
     def test_replacement_uses_the_detecting_budget(self):
         calls = []
@@ -33,16 +34,32 @@ class StageC6ProbeTest(unittest.TestCase):
         def fake(game, move, budget):
             calls.append((tuple(move), budget['node_budget']))
             lost = tuple(move) == (7, 10) and budget['node_budget'] >= 20000
-            return ('UNSAFE', 10) if lost else ('SAFE', 3)
+            return ('UNSAFE', 10, 7) if lost else ('UNKNOWN', 3, 2)
 
-        with mock.patch('analysis.e3_arms.selective_status', fake):
+        with mock.patch.object(probe, '_selective', fake):
             r = probe.probe(TASK, fast5=False, ladder=SMALL)
         self.assertEqual(r['detected_at'], 'L2')
-        self.assertEqual(r['rescue'], 'picked_safe')
-        self.assertEqual(r['picked_tier'], 'forced')
+        self.assertEqual(r['rescue_by_budget'], {'L1': 'not_detected', 'L2': 'picked_safe(forced,UNKNOWN)'})
         self.assertEqual(calls, [((7, 10), 5000), ((7, 10), 20000), ((7, 6), 20000)])
-        s = probe.summarize([r])
-        self.assertEqual(s['S400-A stage4 C6']['rescue'], {'picked_safe(forced)': 1})
+        s = probe.summarize([r])['S400-A stage4 C6']
+        self.assertEqual(s['rescue_by_budget']['L2'], {'picked_safe(forced,UNKNOWN)': 1})
+        self.assertEqual((s['proof_nodes_median'], s['proof_calls_median']), (10, 7))
+
+    def test_default_ladder_reads_the_frozen_budgets(self):
+        seen = []
+
+        def fake(game, move, budget):
+            seen.append(budget['node_budget'])
+            return ('SAFE', 1, 1)
+
+        with mock.patch.object(probe, '_selective', fake):
+            probe.probe(TASK, fast5=False)
+        self.assertEqual(seen, [10_000, 50_000, 500_000, 2_000_000])
+
+    def test_median_is_the_true_median(self):
+        rows = [dict(probe.probe(TASK, fast5=False, ladder=SMALL), detected_at='L1',
+                     detection=[['L1', 'UNSAFE', n, 1]]) for n in (1, 2, 3, 10)]
+        self.assertEqual(probe.summarize(rows)['S400-A all']['proof_nodes_median'], 2.5)
 
 
 if __name__ == '__main__':
