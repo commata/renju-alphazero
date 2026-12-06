@@ -1,0 +1,884 @@
+{
+  "format": "v9-observe-report-v1",
+  "log_name": "report-GbiBOQEL.log",
+  "contract_id": "V9-OBSERVE-1",
+  "experiment_sha256": "502539351b4b1bc8278686f1a944f7b89549555bce58cfa1f8aa5852fac29bc1",
+  "contract_file_sha256": "8326ebbf46566ec501d4872275990c9fbf0600a8ffb76b019ab3f5d63719d16e",
+  "git": {
+    "commit": "15cdd2163f9cfd9b06fa981ed3c01f6a529026ae",
+    "dirty": false
+  },
+  "reproduction": {
+    "unit": "loser moves from the opening through m (Q: through the last loser move)",
+    "bundles": [
+      "S400-A",
+      "S50-A"
+    ],
+    "games": 600,
+    "reproduced": 600,
+    "rate": 1.0,
+    "min_rate": 0.95,
+    "status": "REPRODUCED"
+  },
+  "primary": {
+    "S400-A": {
+      "sampled_games": 300,
+      "not_reproduced": 0,
+      "reproduction_rate": 1.0,
+      "total_games": 300,
+      "counts": {
+        "CRITICAL_MISTAKE": 86,
+        "H": 169,
+        "U": 45,
+        "Q": 0
+      },
+      "rates_over_total": {
+        "CRITICAL_MISTAKE": 0.286667,
+        "H": 0.563333,
+        "U": 0.15,
+        "Q": 0.0
+      },
+      "critical_mistakes": 86,
+      "categories": {
+        "T-route": {
+          "hits": 58,
+          "n": 86,
+          "unique_openings": 86,
+          "rate": 0.674419,
+          "ci95": [
+            0.569767,
+            0.767442
+          ],
+          "ci95_low": 0.569767,
+          "ci95_high": 0.767442
+        },
+        "C1": {
+          "hits": 5,
+          "n": 86,
+          "unique_openings": 86,
+          "rate": 0.05814,
+          "ci95": [
+            0.011628,
+            0.116279
+          ],
+          "ci95_low": 0.011628,
+          "ci95_high": 0.116279
+        },
+        "C2": {
+          "hits": 0,
+          "n": 86,
+          "unique_openings": 86,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "ci95_low": 0.0,
+          "ci95_high": 0.0
+        },
+        "C3": {
+          "hits": 23,
+          "n": 86,
+          "unique_openings": 86,
+          "rate": 0.267442,
+          "ci95": [
+            0.174419,
+            0.360465
+          ],
+          "ci95_low": 0.174419,
+          "ci95_high": 0.360465
+        },
+        "C4": {
+          "hits": 28,
+          "n": 86,
+          "unique_openings": 86,
+          "rate": 0.325581,
+          "ci95": [
+            0.232558,
+            0.430233
+          ],
+          "ci95_low": 0.232558,
+          "ci95_high": 0.430233
+        },
+        "C4-stage": {
+          "hits": 5,
+          "n": 86,
+          "unique_openings": 86,
+          "rate": 0.05814,
+          "ci95": [
+            0.011628,
+            0.116279
+          ],
+          "ci95_low": 0.011628,
+          "ci95_high": 0.116279
+        },
+        "C4-root": {
+          "hits": 0,
+          "n": 86,
+          "unique_openings": 86,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "ci95_low": 0.0,
+          "ci95_high": 0.0
+        },
+        "C4-vct2": {
+          "hits": 23,
+          "n": 86,
+          "unique_openings": 86,
+          "rate": 0.267442,
+          "ci95": [
+            0.174419,
+            0.360465
+          ],
+          "ci95_low": 0.174419,
+          "ci95_high": 0.360465
+        },
+        "C5": {
+          "hits": 0,
+          "n": 86,
+          "unique_openings": 86,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "ci95_low": 0.0,
+          "ci95_high": 0.0
+        },
+        "C6": {
+          "hits": 57,
+          "n": 86,
+          "unique_openings": 86,
+          "rate": 0.662791,
+          "ci95": [
+            0.55814,
+            0.755814
+          ],
+          "ci95_low": 0.55814,
+          "ci95_high": 0.755814
+        },
+        "P": {
+          "hits": 2,
+          "n": 86,
+          "unique_openings": 86,
+          "rate": 0.023256,
+          "ci95": [
+            0.0,
+            0.05814
+          ],
+          "ci95_low": 0.0,
+          "ci95_high": 0.05814
+        },
+        "T-route:stage4": {
+          "hits": 43,
+          "n": 86,
+          "unique_openings": 86,
+          "rate": 0.5,
+          "ci95": [
+            0.395349,
+            0.604651
+          ],
+          "ci95_low": 0.395349,
+          "ci95_high": 0.604651
+        },
+        "T-route:stage5": {
+          "hits": 15,
+          "n": 86,
+          "unique_openings": 86,
+          "rate": 0.174419,
+          "ci95": [
+            0.093023,
+            0.255814
+          ],
+          "ci95_low": 0.093023,
+          "ci95_high": 0.255814
+        }
+      },
+      "breakdowns": {
+        "by_loser_color": {
+          "black": 44,
+          "white": 42
+        },
+        "by_model": {
+          "champion": 37,
+          "V1": 19,
+          "V2": 19,
+          "V3": 11
+        },
+        "by_route": {
+          "stage5": 15,
+          "stage4": 43,
+          "tree": 28
+        },
+        "ply_mean": 15.72
+      }
+    },
+    "S50-A": {
+      "sampled_games": 300,
+      "not_reproduced": 0,
+      "reproduction_rate": 1.0,
+      "total_games": 300,
+      "counts": {
+        "CRITICAL_MISTAKE": 93,
+        "H": 151,
+        "U": 56,
+        "Q": 0
+      },
+      "rates_over_total": {
+        "CRITICAL_MISTAKE": 0.31,
+        "H": 0.503333,
+        "U": 0.186667,
+        "Q": 0.0
+      },
+      "critical_mistakes": 93,
+      "categories": {
+        "T-route": {
+          "hits": 73,
+          "n": 93,
+          "unique_openings": 93,
+          "rate": 0.784946,
+          "ci95": [
+            0.698925,
+            0.860215
+          ],
+          "ci95_low": 0.698925,
+          "ci95_high": 0.860215
+        },
+        "C1": {
+          "hits": 0,
+          "n": 93,
+          "unique_openings": 93,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "ci95_low": 0.0,
+          "ci95_high": 0.0
+        },
+        "C2": {
+          "hits": 0,
+          "n": 93,
+          "unique_openings": 93,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "ci95_low": 0.0,
+          "ci95_high": 0.0
+        },
+        "C3": {
+          "hits": 20,
+          "n": 93,
+          "unique_openings": 93,
+          "rate": 0.215054,
+          "ci95": [
+            0.139785,
+            0.301075
+          ],
+          "ci95_low": 0.139785,
+          "ci95_high": 0.301075
+        },
+        "C4": {
+          "hits": 19,
+          "n": 93,
+          "unique_openings": 93,
+          "rate": 0.204301,
+          "ci95": [
+            0.129032,
+            0.290323
+          ],
+          "ci95_low": 0.129032,
+          "ci95_high": 0.290323
+        },
+        "C4-stage": {
+          "hits": 5,
+          "n": 93,
+          "unique_openings": 93,
+          "rate": 0.053763,
+          "ci95": [
+            0.010753,
+            0.107527
+          ],
+          "ci95_low": 0.010753,
+          "ci95_high": 0.107527
+        },
+        "C4-root": {
+          "hits": 1,
+          "n": 93,
+          "unique_openings": 93,
+          "rate": 0.010753,
+          "ci95": [
+            0.0,
+            0.032258
+          ],
+          "ci95_low": 0.0,
+          "ci95_high": 0.032258
+        },
+        "C4-vct2": {
+          "hits": 14,
+          "n": 93,
+          "unique_openings": 93,
+          "rate": 0.150538,
+          "ci95": [
+            0.086022,
+            0.225806
+          ],
+          "ci95_low": 0.086022,
+          "ci95_high": 0.225806
+        },
+        "C5": {
+          "hits": 0,
+          "n": 93,
+          "unique_openings": 93,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "ci95_low": 0.0,
+          "ci95_high": 0.0
+        },
+        "C6": {
+          "hits": 74,
+          "n": 93,
+          "unique_openings": 93,
+          "rate": 0.795699,
+          "ci95": [
+            0.709677,
+            0.870968
+          ],
+          "ci95_low": 0.709677,
+          "ci95_high": 0.870968
+        },
+        "P": {
+          "hits": 1,
+          "n": 93,
+          "unique_openings": 93,
+          "rate": 0.010753,
+          "ci95": [
+            0.0,
+            0.032258
+          ],
+          "ci95_low": 0.0,
+          "ci95_high": 0.032258
+        },
+        "T-route:stage4": {
+          "hits": 57,
+          "n": 93,
+          "unique_openings": 93,
+          "rate": 0.612903,
+          "ci95": [
+            0.516129,
+            0.709677
+          ],
+          "ci95_low": 0.516129,
+          "ci95_high": 0.709677
+        },
+        "T-route:stage5": {
+          "hits": 16,
+          "n": 93,
+          "unique_openings": 93,
+          "rate": 0.172043,
+          "ci95": [
+            0.096774,
+            0.247312
+          ],
+          "ci95_low": 0.096774,
+          "ci95_high": 0.247312
+        }
+      },
+      "breakdowns": {
+        "by_loser_color": {
+          "black": 54,
+          "white": 39
+        },
+        "by_model": {
+          "V1": 13,
+          "champion": 48,
+          "V3": 21,
+          "V2": 11
+        },
+        "by_route": {
+          "stage5": 16,
+          "stage4": 57,
+          "tree": 20
+        },
+        "ply_mean": 14.32
+      }
+    },
+    "diff_S400_minus_S50": {
+      "T-route": -0.110527,
+      "C1": 0.05814,
+      "C2": 0.0,
+      "C3": 0.052388,
+      "C4": 0.12128,
+      "C4-stage": 0.004377,
+      "C4-root": -0.010753,
+      "C4-vct2": 0.116904,
+      "C5": 0.0,
+      "C6": -0.132908,
+      "P": 0.012503
+    }
+  },
+  "descriptive": {
+    "S400-B": {
+      "sampled_games": 218,
+      "not_reproduced": 0,
+      "reproduction_rate": 1.0,
+      "total_games": 218,
+      "counts": {
+        "CRITICAL_MISTAKE": 55,
+        "H": 113,
+        "U": 50,
+        "Q": 0
+      },
+      "rates_over_total": {
+        "CRITICAL_MISTAKE": 0.252294,
+        "H": 0.518349,
+        "U": 0.229358,
+        "Q": 0.0
+      },
+      "critical_mistakes": 55,
+      "categories": {
+        "T-route": {
+          "hits": 42,
+          "n": 55,
+          "unique_openings": 55,
+          "rate": 0.763636,
+          "ci95": [
+            0.654545,
+            0.872727
+          ],
+          "ci95_low": 0.654545,
+          "ci95_high": 0.872727
+        },
+        "C1": {
+          "hits": 1,
+          "n": 55,
+          "unique_openings": 55,
+          "rate": 0.018182,
+          "ci95": [
+            0.0,
+            0.054545
+          ],
+          "ci95_low": 0.0,
+          "ci95_high": 0.054545
+        },
+        "C2": {
+          "hits": 0,
+          "n": 55,
+          "unique_openings": 55,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "ci95_low": 0.0,
+          "ci95_high": 0.0
+        },
+        "C3": {
+          "hits": 12,
+          "n": 55,
+          "unique_openings": 55,
+          "rate": 0.218182,
+          "ci95": [
+            0.109091,
+            0.327273
+          ],
+          "ci95_low": 0.109091,
+          "ci95_high": 0.327273
+        },
+        "C4": {
+          "hits": 16,
+          "n": 55,
+          "unique_openings": 55,
+          "rate": 0.290909,
+          "ci95": [
+            0.181818,
+            0.418182
+          ],
+          "ci95_low": 0.181818,
+          "ci95_high": 0.418182
+        },
+        "C4-stage": {
+          "hits": 3,
+          "n": 55,
+          "unique_openings": 55,
+          "rate": 0.054545,
+          "ci95": [
+            0.0,
+            0.127273
+          ],
+          "ci95_low": 0.0,
+          "ci95_high": 0.127273
+        },
+        "C4-root": {
+          "hits": 0,
+          "n": 55,
+          "unique_openings": 55,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "ci95_low": 0.0,
+          "ci95_high": 0.0
+        },
+        "C4-vct2": {
+          "hits": 13,
+          "n": 55,
+          "unique_openings": 55,
+          "rate": 0.236364,
+          "ci95": [
+            0.127273,
+            0.345455
+          ],
+          "ci95_low": 0.127273,
+          "ci95_high": 0.345455
+        },
+        "C5": {
+          "hits": 0,
+          "n": 55,
+          "unique_openings": 55,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "ci95_low": 0.0,
+          "ci95_high": 0.0
+        },
+        "C6": {
+          "hits": 39,
+          "n": 55,
+          "unique_openings": 55,
+          "rate": 0.709091,
+          "ci95": [
+            0.581818,
+            0.818182
+          ],
+          "ci95_low": 0.581818,
+          "ci95_high": 0.818182
+        },
+        "P": {
+          "hits": 1,
+          "n": 55,
+          "unique_openings": 55,
+          "rate": 0.018182,
+          "ci95": [
+            0.0,
+            0.054545
+          ],
+          "ci95_low": 0.0,
+          "ci95_high": 0.054545
+        },
+        "T-route:stage4": {
+          "hits": 34,
+          "n": 55,
+          "unique_openings": 55,
+          "rate": 0.618182,
+          "ci95": [
+            0.490909,
+            0.745455
+          ],
+          "ci95_low": 0.490909,
+          "ci95_high": 0.745455
+        },
+        "T-route:stage5": {
+          "hits": 8,
+          "n": 55,
+          "unique_openings": 55,
+          "rate": 0.145455,
+          "ci95": [
+            0.054545,
+            0.236364
+          ],
+          "ci95_low": 0.054545,
+          "ci95_high": 0.236364
+        }
+      },
+      "breakdowns": {
+        "by_loser_color": {
+          "black": 36,
+          "white": 19
+        },
+        "by_model": {
+          "canonical": 55
+        },
+        "by_route": {
+          "stage4": 34,
+          "stage5": 8,
+          "tree": 13
+        },
+        "ply_mean": 16.62
+      }
+    },
+    "S50-B": {
+      "sampled_games": 267,
+      "not_reproduced": 0,
+      "reproduction_rate": 1.0,
+      "total_games": 267,
+      "counts": {
+        "CRITICAL_MISTAKE": 84,
+        "H": 143,
+        "U": 40,
+        "Q": 0
+      },
+      "rates_over_total": {
+        "CRITICAL_MISTAKE": 0.314607,
+        "H": 0.535581,
+        "U": 0.149813,
+        "Q": 0.0
+      },
+      "critical_mistakes": 84,
+      "categories": {
+        "T-route": {
+          "hits": 68,
+          "n": 84,
+          "unique_openings": 84,
+          "rate": 0.809524,
+          "ci95": [
+            0.72619,
+            0.892857
+          ],
+          "ci95_low": 0.72619,
+          "ci95_high": 0.892857
+        },
+        "C1": {
+          "hits": 1,
+          "n": 84,
+          "unique_openings": 84,
+          "rate": 0.011905,
+          "ci95": [
+            0.0,
+            0.035714
+          ],
+          "ci95_low": 0.0,
+          "ci95_high": 0.035714
+        },
+        "C2": {
+          "hits": 2,
+          "n": 84,
+          "unique_openings": 84,
+          "rate": 0.02381,
+          "ci95": [
+            0.0,
+            0.059524
+          ],
+          "ci95_low": 0.0,
+          "ci95_high": 0.059524
+        },
+        "C3": {
+          "hits": 13,
+          "n": 84,
+          "unique_openings": 84,
+          "rate": 0.154762,
+          "ci95": [
+            0.083333,
+            0.238095
+          ],
+          "ci95_low": 0.083333,
+          "ci95_high": 0.238095
+        },
+        "C4": {
+          "hits": 16,
+          "n": 84,
+          "unique_openings": 84,
+          "rate": 0.190476,
+          "ci95": [
+            0.107143,
+            0.27381
+          ],
+          "ci95_low": 0.107143,
+          "ci95_high": 0.27381
+        },
+        "C4-stage": {
+          "hits": 4,
+          "n": 84,
+          "unique_openings": 84,
+          "rate": 0.047619,
+          "ci95": [
+            0.011905,
+            0.095238
+          ],
+          "ci95_low": 0.011905,
+          "ci95_high": 0.095238
+        },
+        "C4-root": {
+          "hits": 0,
+          "n": 84,
+          "unique_openings": 84,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "ci95_low": 0.0,
+          "ci95_high": 0.0
+        },
+        "C4-vct2": {
+          "hits": 12,
+          "n": 84,
+          "unique_openings": 84,
+          "rate": 0.142857,
+          "ci95": [
+            0.071429,
+            0.22619
+          ],
+          "ci95_low": 0.071429,
+          "ci95_high": 0.22619
+        },
+        "C5": {
+          "hits": 0,
+          "n": 84,
+          "unique_openings": 84,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "ci95_low": 0.0,
+          "ci95_high": 0.0
+        },
+        "C6": {
+          "hits": 68,
+          "n": 84,
+          "unique_openings": 84,
+          "rate": 0.809524,
+          "ci95": [
+            0.72619,
+            0.892857
+          ],
+          "ci95_low": 0.72619,
+          "ci95_high": 0.892857
+        },
+        "P": {
+          "hits": 1,
+          "n": 84,
+          "unique_openings": 84,
+          "rate": 0.011905,
+          "ci95": [
+            0.0,
+            0.035714
+          ],
+          "ci95_low": 0.0,
+          "ci95_high": 0.035714
+        },
+        "T-route:stage4": {
+          "hits": 58,
+          "n": 84,
+          "unique_openings": 84,
+          "rate": 0.690476,
+          "ci95": [
+            0.595238,
+            0.785714
+          ],
+          "ci95_low": 0.595238,
+          "ci95_high": 0.785714
+        },
+        "T-route:stage5": {
+          "hits": 10,
+          "n": 84,
+          "unique_openings": 84,
+          "rate": 0.119048,
+          "ci95": [
+            0.059524,
+            0.190476
+          ],
+          "ci95_low": 0.059524,
+          "ci95_high": 0.190476
+        }
+      },
+      "breakdowns": {
+        "by_loser_color": {
+          "black": 47,
+          "white": 37
+        },
+        "by_model": {
+          "canonical": 84
+        },
+        "by_route": {
+          "stage4": 58,
+          "stage5": 10,
+          "tree": 16
+        },
+        "ply_mean": 16.73
+      }
+    },
+    "WEB": {
+      "mode": "re_search_observation",
+      "path": "docs/h7/h7_e4_web_corpus.json"
+    }
+  },
+  "stage2_gate": {
+    "verdict": "OPEN_STAGE2",
+    "open_stage2": true,
+    "selected": {
+      "category": "C6",
+      "candidate": "D",
+      "description": "dependency / relevance zone pruning",
+      "source": "S400-A",
+      "rate": 0.662791,
+      "ci95_low": 0.55814
+    },
+    "passing_categories": [
+      {
+        "category": "C6",
+        "candidate": "D",
+        "description": "dependency / relevance zone pruning",
+        "source": "S400-A",
+        "rate": 0.662791,
+        "ci95_low": 0.55814
+      },
+      {
+        "category": "T-route:stage4",
+        "candidate": "T-route:stage4",
+        "description": "route-specific candidate for T-route:stage4",
+        "source": "S400-A",
+        "rate": 0.5,
+        "ci95_low": 0.395349
+      },
+      {
+        "category": "C4-vct2",
+        "candidate": "B1-vct2",
+        "description": "chosen move UNKNOWN handling (root VCT2 layer)",
+        "source": "S400-A",
+        "rate": 0.267442,
+        "ci95_low": 0.174419
+      }
+    ],
+    "used_s50_auxiliary": false,
+    "c3_exceeded_threshold": true,
+    "c3_note": "C3 excluded from Stage 2 gate per V9-ENTRY-2 §2.2"
+  },
+  "concept_tag_appendix": {
+    "S400-A": {
+      "SH-C3": 11,
+      "SH-O3": 67,
+      "AT-MISE": 10,
+      "AT-VCT1": 3,
+      "AT-VCT2": 55,
+      "DF-CF": 2,
+      "SH-F": 10,
+      "DF-END": 9,
+      "DF-GAP": 1
+    },
+    "S50-A": {
+      "AT-MISE": 12,
+      "AT-VCT1": 5,
+      "SH-O3": 65,
+      "AT-VCT2": 68,
+      "SH-C3": 16,
+      "DF-END": 9,
+      "DF-GAP": 2,
+      "SH-F": 8,
+      "FT-1": 1
+    }
+  }
+}
+__EXIT__ 0

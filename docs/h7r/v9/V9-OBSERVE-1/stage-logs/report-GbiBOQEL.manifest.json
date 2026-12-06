@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "report-GbiBOQEL.log",
+ "logs": [
+  {
+   "original": "runs/h7r/V9-OBSERVE-1/logs/report-GbiBOQEL.log",
+   "copy": "docs/h7r/v9/V9-OBSERVE-1/stage-logs/report-GbiBOQEL.log",
+   "bytes": 19517,
+   "sha256": "8bd80b5ff211ac68229d1123333151209bb2e1981dc98d780272983db6a8e369"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}
