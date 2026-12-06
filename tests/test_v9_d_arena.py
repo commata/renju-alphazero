@@ -259,7 +259,10 @@ class VerdictTest(unittest.TestCase):
 
 
 class StagesInTempRepoTest(unittest.TestCase):
-    """prepare -> unit -> equiv -> suites (+ verify) in a temporary git repository with synthetic inputs."""
+    """prepare -> unit -> equiv -> suites -> arena-a in a temporary git repository with synthetic inputs.
+
+    Every ``verify`` runs where ``scripts/v9_d_arena_run.sh`` runs it: after the stage, before its record is
+    committed (and again after the commit)."""
 
     def _git(self, tr, *cmd):
         subprocess.run(['git', *cmd], cwd=tr, check=True, capture_output=True)
@@ -332,6 +335,7 @@ class StagesInTempRepoTest(unittest.TestCase):
             self.assertEqual((prep['g0_manifest']['games'], prep['g0_manifest']['checked_plies']), (1, 1))
             with self.assertRaises(ValueError):  # the previous record is not committed yet
                 va.unit_stage(args(cmd='unit', test_module='tests.test_h7r_v9_stage1_seeds'), root=tr, log=quiet)
+            self.assertEqual(verify('prepare')['exit_code'], 0)
             self._commit(tr, 'prepare')
             self.assertEqual(verify('prepare')['exit_code'], 0)
 
@@ -344,16 +348,38 @@ class StagesInTempRepoTest(unittest.TestCase):
                 return va.equiv_game(task_, lambda it: FakeG0Agent(task_, it['model_identity']))
             eq = va.equiv(args(cmd='equiv', equiv_worker_for_tests=worker), root=tr, log=quiet)
             self.assertEqual((eq['verdict'], eq['games'], eq['plies']), ('G0_PASS', 1, 2))
+            self.assertEqual(verify('equiv')['verdict'], 'G0_PASS')
             self._commit(tr, 'equiv')
             self.assertEqual(verify('equiv')['verdict'], 'G0_PASS')
 
             su = va.suites_stage(args(cmd='suites'), root=tr, log=quiet)
             self.assertEqual({k: v['count'] for k, v in su['suites'].items()}, {'v9-a': 600, 'v9-b': 600})
             self.assertEqual(su['overlaps']['v9-a_vs_v9-b'], {'class_id': 0, 'history_id': 0})
+            self.assertEqual(verify('suites')['exit_code'], 0)
             self._commit(tr, 'suites')
             self.assertEqual(verify('suites')['exit_code'], 0)
             with self.assertRaises(ValueError):  # never overwritten
                 va.suites_stage(args(cmd='suites'), root=tr, log=quiet)
+
+            # e1-build stands in as a READY record (its own tool is tested elsewhere); then arena-a with fast agents
+            eid = su['experiment_sha256']
+            e1 = tr / va.D / 'e1-build.json'
+            e1.write_text(json.dumps({'contract_id': va.CONTRACT_ID, 'experiment_sha256': eid, 'status': 'READY'}),
+                          encoding='utf-8')
+            self._commit(tr, 'e1-build')
+
+            def play(tasks):
+                return [va.play_game(t, lambda s: first_legal_agent(), lambda s: first_legal_agent()) for t in tasks]
+            ar = va.arena_stage(args(cmd='arena-a', chunk_for_tests=play), root=tr, log=quiet)
+            self.assertEqual(ar['games']['games'], 1200)
+            c_now, _, eid_now = va.load_contract(None, tr)
+            with self.assertRaises(ValueError):  # judge reads committed arena records only
+                va.load_arena_games(tr, c_now, eid_now, 'arena-a')
+            self.assertEqual(verify('arena-a')['exit_code'], 0)  # the runner's order: before the commit
+            self._commit(tr, 'arena-a')
+            self.assertEqual(verify('arena-a')['exit_code'], 0)
+            games, _, rec = va.load_arena_games(tr, c_now, eid_now, 'arena-a')
+            self.assertEqual((len(games), rec['games']['sha256']), (1200, ar['games']['sha256']))
 
 
 if __name__ == '__main__':

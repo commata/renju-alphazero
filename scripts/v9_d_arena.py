@@ -290,9 +290,12 @@ def record_format(stage: str) -> str:
     return f'v9-d-arena-{stage}-v1'
 
 
-def committed_record(root: Path, rel: str, what: str, eid: str) -> dict:
+def committed_record(root: Path, rel: str, what: str, eid: str, *, require_committed: bool = True) -> dict:
+    """A stage record of this experiment; committed unless ``require_committed`` is False (``verify`` runs before
+    the runner commits the record it checks)."""
     path = Path(root) / rel
-    require(path.is_file() and committed(path, root), f'{rel}: the {what} is not committed')
+    require(path.is_file(), f'{rel}: the {what} is missing')
+    require(not require_committed or committed(path, root), f'{rel}: the {what} is not committed')
     rec = json.loads(path.read_text(encoding='utf-8'))
     require(rec.get('contract_id') == CONTRACT_ID and rec.get('experiment_sha256') == eid,
             f'{rel}: the {what} is of another experiment')
@@ -1201,10 +1204,14 @@ def arena_stage(args, root=ROOT, log=print) -> dict:
     return rec
 
 
-def load_arena_games(root: Path, c: dict, eid: str, stage: str) -> tuple[list[dict], list[dict], dict]:
+def load_arena_games(root: Path, c: dict, eid: str, stage: str, *,
+                     require_committed: bool = True) -> tuple[list[dict], list[dict], dict]:
+    """An arena stage's games, checked against its record. The record must be committed (judge) unless
+    ``require_committed`` is False (``verify`` of the arena stage itself, run before the runner commits it); the suites
+    record is always committed by then."""
     import h7r_eval as cli
 
-    rec = committed_record(root, c['output'][stage], f'{stage} record', eid)
+    rec = committed_record(root, c['output'][stage], f'{stage} record', eid, require_committed=require_committed)
     srec = committed_record(root, c['output']['suites'], 'suites record', eid)
     _, openings = stage_openings(root, srec, ARENA[stage][0])
     gpath = root / rec['games']['jsonl']
@@ -1347,7 +1354,7 @@ def verify(args, root=ROOT) -> dict:
         mpath = root / rec['manifest_path']
         require(mpath.is_file() and file_sha256(mpath) == rec['manifest_sha256'], 'E1 manifest missing or changed')
     elif stage in ARENA:
-        games, openings, _ = load_arena_games(root, c, eid, stage)
+        games, openings, _ = load_arena_games(root, c, eid, stage, require_committed=False)
         again = {**games_summary(games, openings), 'times': times_summary(games), 'd_descriptive': d_descriptive(games)}
         require(all(_same(rec[k], v) for k, v in again.items()), f'{stage} record does not match its games')
     elif stage == 'e1-eval':

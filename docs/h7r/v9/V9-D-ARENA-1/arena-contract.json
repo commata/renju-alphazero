@@ -341,7 +341,7 @@
  "sources": [
   {
    "path": "scripts/v9_d_arena.py",
-   "sha256": "e45c51e29fafdf0d31d597941ad952d29c8d12ac9d9d28171b7ae22159924ec2"
+   "sha256": "c8d1104d5f0e56ab5a20040a7df69f4469fd45efc03d4f1d012de235a212533b"
   },
   {
    "path": "scripts/v9_d_arena_run.sh",
@@ -365,7 +365,7 @@
   },
   {
    "path": "tests/test_v9_d_arena.py",
-   "sha256": "6501593a0624c4aa15d69ff67b8d7873514082db0878177046231dfc6f641dfc"
+   "sha256": "c9bcf0003e8b329f0706139e34532e416521f4064e2a8846bbd30e20f12fd0c3"
   },
   {
    "path": "scripts/v9_d0.py",

@@ -2,6 +2,7 @@
 
 - 작성일: 2026-12-06. 상태: **승인 (2026-12-06, 사용자), 구현 완료.** §12의 여섯 항목을 모두 권장안대로 승인했다. 구현과 계약 JSON은 §13에 적는다.
 - 승인 기록(2026-12-06): 사용자가 §12 항목 1–6을 승인했다("승인할게 구현해줘"). 외부 검토(G0-a 필드 한정, 양쪽 S400 시간 집계, diag 범위, canonical 모델 강제)를 반영한 개정본(`720ecf9`)이 승인 대상이다.
+- **재승인 (2026-12-06, `feat/v9`)**: 구현 커밋 `69abd8b`의 실험 SHA는 `c92888671382…`였다. 구현 검토에서 러너(`v9_d_arena_run.sh`)가 기록을 커밋하기 **전에** `verify --stage arena-a / arena-b`를 부르는데, 그 검사가 커밋된 아레나 기록만 읽어서 600쌍 대국이 끝난 직후 반드시 멈추는 버그가 나왔다(테스트는 suites까지만, 늘 커밋 뒤에 verify를 불러 놓쳤다). `load_arena_games`에 `require_committed`를 두어 아레나 단계 자신의 `verify`는 디스크의 기록을 읽고(실험 SHA는 그대로 확인), judge는 계속 커밋된 기록만 읽게 고쳤다. 단계 테스트는 러너 순서(단계 → verify → 커밋 → verify)로 바꾸고 arena-a까지 늘렸다. `scripts/v9_d_arena.py`와 `tests/test_v9_d_arena.py`가 바뀌어 실험 SHA가 **`0cf01c8621453497cc686a194cc47d6e09ab4ed6aca5aa51c178f6be22269288`**로 바뀌었다. V9-D1 engine hash, 판정 규칙, seed, 예산은 바뀌지 않는다. 사용자 지시("피드백은 반영해서 수정해줘")로 아홉 단계 승인을 **이 실험 SHA에 대해 다시 확인**한다. 이전 SHA로 만든 단계 기록은 없다.
 - 개정(2026-12-06, 외부 검토 반영): G0-a 비교 필드를 replay에 실제로 기록된 것으로 한정(`v8_v7_move` 제외), 시간 집계를 양쪽 S400 전용으로 구현(`h7r_budget.times_of`·`check_game`은 상대 S50 고정), `diag.v8_vct2_*`는 tree veto만 채우고 stage 처리는 `d1_info`에만 기록, 아레나·E1에서 canonical 모델 강제.
 - 근거: `V9-D0-1` §10 (`D0_PASS`, 실험 SHA `10a5cf835558…`, 기록 커밋 `cddf2e6`–`ea0ebca`). 단계 2 규칙은 `V9-ENTRY-2` §2.3(평가 원칙)·§2.4(동결 제약)를 따른다.
 - 범위: 새 엔진 버전 **V9-D1**(TB-V3 + D 꾸러미)을 새 파일과 versioned factory로만 만든다. TB-V3, fast5, `analysis.canonical`, 웹은 바꾸지 않는다. 이 계약의 결과는 승격이 아니다. `STRONGER`도 독립 확인 계약으로 넘길 뿐이다.
@@ -228,7 +229,7 @@
 
 ### 13.3 계약
 
-- `docs/h7r/v9/V9-D-ARENA-1/arena-contract.json`. 실험 SHA는 `c92888671382634ad56adeefc2dfa21522b454811bde521ba193ed0db45eb776`이고, V9-D1 engine hash는 `e0d5cb2ce39f4192d244cd5dcafba3eccb851f9e4233e8dad0687b0a88559a68`다.
+- `docs/h7r/v9/V9-D-ARENA-1/arena-contract.json`. 실험 SHA는 `0cf01c8621453497cc686a194cc47d6e09ab4ed6aca5aa51c178f6be22269288`(재승인, 머리말; 처음 구현의 `c92888671382…`를 대체)이고, V9-D1 engine hash는 `e0d5cb2ce39f4192d244cd5dcafba3eccb851f9e4233e8dad0687b0a88559a68`다.
 - sources에 31개 파일(위의 새 파일, 실행 스크립트·테스트, 동결 의존 파일)을 SHA-256으로 고정했다. 승인 뒤 하나라도 바뀌면 계약을 다시 만들고 재승인을 기록한다.
 - 데스크톱 실행 순서:
   1. `git pull`

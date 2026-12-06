@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / 'src') not in sys.path:
     sys.path.insert(0, str(ROOT / 'src'))
 
-from hybrid.h7c_targets import PROVEN_WIN_ROUTES
+from hybrid.h7c_targets import PROVEN_WIN_ROUTES  # noqa: E402
 
 FORMAT = 'selfplay-time-profile-v1'
 STRICT_ROUTES = frozenset({'own_vcf'})
