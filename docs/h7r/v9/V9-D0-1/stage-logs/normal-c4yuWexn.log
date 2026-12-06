@@ -1,0 +1,39 @@
+[v9-d0] normal: 10090 tasks, 0 resumed, 10090 to run, 8 workers
+[v9-d0-normal] 639/10,090 moves  6.3%  1.0 min  ETA 15 min  639/10,090 moves
+[v9-d0-normal] 1,387/10,090 moves  13.7%  2.0 min  ETA 13 min  1,387/10,090 moves
+[v9-d0-normal] 2,139/10,090 moves  21.2%  3.0 min  ETA 11 min  2,139/10,090 moves
+[v9-d0-normal] 2,734/10,090 moves  27.1%  4.0 min  ETA 11 min  2,734/10,090 moves
+[v9-d0-normal] 3,420/10,090 moves  33.9%  5.0 min  ETA 10 min  3,420/10,090 moves
+[v9-d0-normal] 4,094/10,090 moves  40.6%  6.0 min  ETA 9 min  4,094/10,090 moves
+[v9-d0-normal] 4,772/10,090 moves  47.3%  7.0 min  ETA 8 min  4,772/10,090 moves
+[v9-d0-normal] 5,413/10,090 moves  53.6%  8.0 min  ETA 7 min  5,413/10,090 moves
+[v9-d0-normal] 6,100/10,090 moves  60.5%  9.0 min  ETA 6 min  6,100/10,090 moves
+[v9-d0-normal] 6,805/10,090 moves  67.4%  10.0 min  ETA 5 min  6,805/10,090 moves
+[v9-d0-normal] 7,623/10,090 moves  75.6%  11.0 min  ETA 4 min  7,623/10,090 moves
+[v9-d0-normal] 8,395/10,090 moves  83.2%  12.0 min  ETA 2 min  8,395/10,090 moves
+[v9-d0-normal] 9,068/10,090 moves  89.9%  13.0 min  ETA 1 min  9,068/10,090 moves
+[v9-d0-normal] 9,878/10,090 moves  97.9%  14.0 min  ETA 0 min  9,878/10,090 moves
+[v9-d0-normal] 10,090/10,090 moves  100.0%  14.4 min  ETA 0 min  10,090/10,090 moves
+{
+  "format": "v9-d0-normal-v1",
+  "log_name": "normal-c4yuWexn.log",
+  "contract_id": "V9-D0-1",
+  "experiment_sha256": "10a5cf835558e48f1c7c8f418db916d4e3320f259735e0cf13c2f85fac0c6f10",
+  "contract_file_sha256": "13171562c5f4ab2011147441ef84613f64b07ed0d384f2819ff61b5ca7c30eb9",
+  "git": {
+    "commit": "a92bf76e0fb3f68ce29eeb83093d25808c028b41",
+    "dirty": false
+  },
+  "workers": 8,
+  "checked_moves": 10090,
+  "passthrough_moves": 4924,
+  "jsonl": "runs/h7r/V9-D0-1/normal.jsonl",
+  "jsonl_sha256": "c0f4e67aee0237d6918479b7ac1a761919f4ce50b034b9baa7afb268ff84350d",
+  "gr_misses": 0,
+  "gs_unsound": 0,
+  "gs_truth_runs": 1584,
+  "b0_tree_mismatch": 0,
+  "order_errors": 0,
+  "seconds": 865.48
+}
+__EXIT__ 0

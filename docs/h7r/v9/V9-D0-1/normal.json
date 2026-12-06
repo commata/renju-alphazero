@@ -1,0 +1,22 @@
+{
+ "format": "v9-d0-normal-v1",
+ "log_name": "normal-c4yuWexn.log",
+ "contract_id": "V9-D0-1",
+ "experiment_sha256": "10a5cf835558e48f1c7c8f418db916d4e3320f259735e0cf13c2f85fac0c6f10",
+ "contract_file_sha256": "13171562c5f4ab2011147441ef84613f64b07ed0d384f2819ff61b5ca7c30eb9",
+ "git": {
+  "commit": "a92bf76e0fb3f68ce29eeb83093d25808c028b41",
+  "dirty": false
+ },
+ "workers": 8,
+ "checked_moves": 10090,
+ "passthrough_moves": 4924,
+ "jsonl": "runs/h7r/V9-D0-1/normal.jsonl",
+ "jsonl_sha256": "c0f4e67aee0237d6918479b7ac1a761919f4ce50b034b9baa7afb268ff84350d",
+ "gr_misses": 0,
+ "gs_unsound": 0,
+ "gs_truth_runs": 1584,
+ "b0_tree_mismatch": 0,
+ "order_errors": 0,
+ "seconds": 865.48
+}

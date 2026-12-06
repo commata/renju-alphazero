@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "normal-c4yuWexn.log",
+ "logs": [
+  {
+   "original": "runs/h7r/V9-D0-1/logs/normal-c4yuWexn.log",
+   "copy": "docs/h7r/v9/V9-D0-1/stage-logs/normal-c4yuWexn.log",
+   "bytes": 2006,
+   "sha256": "ab21872650ffe31fe19716b4e5f30ca8bf9212292b23bcd11cf286084cea3ef9"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}
