@@ -305,7 +305,9 @@ def e1_row(pos, arm, *, seconds=0.1):
     runs = [{'seed': s, 'outcome': 'NO_VETO', 'pre': [1, 1], 'played': [1, 1], 'checked': [], 'switched': False,
              'children': [], 'unsound': [], 'consistent': True, 'vct2_seconds': 0.0, 'seconds': seconds}
             for s in pos['e1_seeds']]
-    return {'key': pos['key'], 'class': pos['class'], 'arm': arm, 'runs': runs, 'truths_added': {}}
+    # As the evaluator does: the played move's truth is added when the manifest does not hold it.
+    added = {} if '1,1' in pos['truths'] else {'1,1': {'status': 'VCT2_CLEAR', 'computed_in_eval': True}}
+    return {'key': pos['key'], 'class': pos['class'], 'arm': arm, 'runs': runs, 'truths_added': added}
 
 
 class E1Test(unittest.TestCase):
@@ -347,6 +349,132 @@ class E1Test(unittest.TestCase):
             rec['files']['v9_d1']['sha256'] = p1.file_sha256(tr / 'v9_d1.jsonl')
             with self.assertRaises(ValueError):
                 vc.recompute_e1(tr, c, rec)
+
+
+def e1_evidence(root: Path, position: dict, evaluate) -> tuple[dict, dict]:
+    """A one-position e1-eval record and its two arm files, rows from ``evaluate(position, arm)``."""
+    (root / 'm.json').write_text(json.dumps({'positions': [position]}), encoding='utf-8')
+    c = {'output': {'e1_manifest': 'm.json'}, 'engines': {
+        'tested': {'engine_id': 'V9-D1', 'engine_hash': 'h1'}, 'opponent': {'engine_id': 'TB-V3', 'engine_hash': 'h2'}}}
+    msha = p1.file_sha256(root / 'm.json')
+    rec = {'experiment_sha256': 'a' * 64, 'manifest_sha256': msha, 'workers': 6, 'env_digest': ENV,
+           'files': {}, 'bindings': {}}
+    for arm in ('v9_d1', 'tb_v3'):
+        b = vc.e1_eval_binding('a' * 64, msha, arm, c, 6, ENV)
+        (root / f'{arm}.jsonl').write_text(json.dumps({**evaluate(position, arm), 'binding': b, 'env_digest': ENV})
+                                           + '\n', encoding='utf-8')
+        rec['files'][arm] = {'path': f'{arm}.jsonl', 'sha256': p1.file_sha256(root / f'{arm}.jsonl')}
+        rec['bindings'][arm] = b
+    return c, rec
+
+
+class E1TruthOrderTest(unittest.TestCase):
+    """Implementation re-review 93343f1, majors 1 and 2: verify replays the evaluator's seed-ordered truths."""
+
+    def test_a_later_seeds_truth_does_not_reach_an_earlier_run(self):
+        import h7r_budget2 as budget
+
+        a, b, c = (6, 6), (6, 7), (6, 8)
+        position = {**e1_position('p1', 'E1-P'), 'truths': {'8,8': {'status': 'VCT2_CLEAR'}},
+                    'runs': [{'played': list(a)}] * 3}
+
+        def make_agent(seed):
+            first = seed == 11
+            diag = SimpleNamespace(v8_route='tree', v8_vct2_checked=((a, 'UNSAFE'), (c, 'UNKNOWN')) if first else (),
+                                   v8_vct2_switched=first, v8_root_visits=((a, 10, 0.0), (c, 9, 0.0), (b, 8, 0.0)),
+                                   v8_vct2_seconds=0, v8_vct2_nodes=0)
+            return SimpleNamespace(diagnostics=diag, select_move=lambda _: c if first else b)
+
+        def evaluate(pos, arm):  # the real evaluator: seed 11 is a POOL_MISS, seed 12 later proves b CLEAR
+            return budget.evaluate_position_b2(pos, make_agent, arm, truth_fn=lambda _, m: {
+                'status': 'VCT2_CLEAR' if m == b else 'PROVEN_LOSS'})
+
+        with tempfile.TemporaryDirectory() as td:
+            c_, rec = e1_evidence(Path(td), position, evaluate)
+            again = vc.recompute_e1(Path(td), c_, rec)
+        self.assertEqual(again['arms']['v9_d1']['outcomes']['E1-P']['POOL_MISS'], 1)
+
+    def _refused(self, change):
+        position = {**e1_position('p1'), 'truths': {'1,1': {'status': 'VCT2_CLEAR'}}}
+
+        def evaluate(pos, arm):
+            row = e1_row(pos, arm)
+            if arm == 'v9_d1':
+                change(row)
+            return row
+
+        with tempfile.TemporaryDirectory() as td:
+            c, rec = e1_evidence(Path(td), position, evaluate)
+            with self.assertRaises(ValueError):
+                vc.recompute_e1(Path(td), c, rec)
+
+    def test_truths_added_may_not_overwrite_a_manifest_truth(self):
+        def overwrite(row):
+            row['truths_added']['1,1'] = {'status': 'PROVEN_LOSS', 'computed_in_eval': True}
+            row['runs'][0].update(checked=[[[1, 1], 'UNSAFE']], outcome='VETO_ON_LOSS')
+        self._refused(overwrite)
+
+    def test_truths_added_may_hold_only_keys_a_run_needed(self):
+        self._refused(lambda row: row['truths_added'].update({'2,2': {'status': 'PROVEN_LOSS',
+                                                                       'computed_in_eval': True}}))
+
+    def test_pre_must_be_the_first_checked_move(self):
+        self._refused(lambda row: row['runs'][0].update(checked=[[[2, 2], 'CLEAR']]))
+
+
+class RunnerRetryTest(unittest.TestCase):
+    """Implementation re-review 93343f1, major 3: the start-up push publishes local stage record commits only."""
+
+    def _run(self, commits) -> tuple[str, str, str]:
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            local, remote, bindir = tmp / 'checkout', tmp / 'remote.git', tmp / 'bin'
+            local.mkdir()
+            bindir.mkdir()
+
+            def git(*args):
+                return subprocess.check_output(['git', *args], cwd=local, text=True).strip()
+
+            git('init', '-q', '-b', 'feat/v9')
+            git('init', '-q', '--bare', str(remote))
+            git('config', 'user.name', 'Test')
+            git('config', 'user.email', 'test@example.invalid')
+            git('remote', 'add', 'origin', str(remote))
+            (local / 'src').mkdir()
+            (local / 'src' / 'keep.py').write_text('x = 0\n', encoding='utf-8')
+            git('add', '-A')
+            git('commit', '-qm', 'baseline')
+            git('push', '-qu', 'origin', 'feat/v9')
+            base = git('rev-parse', 'HEAD')
+            for files in commits:
+                for rel, text in files.items():
+                    (local / rel).parent.mkdir(parents=True, exist_ok=True)
+                    (local / rel).write_text(text, encoding='utf-8')
+                git('add', '-A')
+                git('commit', '-qm', 'local commit')
+            shim = bindir / 'python'
+            shim.write_text('#!/bin/sh\ncase "$1" in\n-m|scripts/check_track_b_frozen.py) exit 0 ;;\n'
+                            f'-c) exec "{sys.executable}" "$@" ;;\n*) exit 99 ;;\nesac\n', encoding='utf-8')
+            shim.chmod(0o755)
+            env = {**os.environ, 'PATH': f'{bindir}:{os.environ["PATH"]}'}
+            subprocess.run(['bash', str(ROOT / 'scripts/v9_d_confirm_run.sh'), 'prepare'], cwd=local, env=env,
+                           check=False, capture_output=True)
+            return base, git('rev-parse', 'HEAD'), git('--git-dir', str(remote), 'rev-parse', 'refs/heads/feat/v9')
+
+    PREP = {f'{vc.D}/prepare.json': json.dumps({'verdict': 'IDENTITY_FAIL', 'workers': 6, 'g0_manifest': None,
+                                                'environment': {'digest': ENV}})}
+
+    def test_a_local_record_commit_is_pushed(self):
+        _, head, published = self._run([self.PREP])
+        self.assertEqual(published, head)
+
+    def test_an_unrelated_commit_below_a_record_is_not_pushed(self):
+        base, _, published = self._run([{'src/other.py': 'y = 1\n'}, self.PREP])
+        self.assertEqual(published, base)
+
+    def test_a_record_commit_that_also_changes_a_source_is_not_pushed(self):
+        base, _, published = self._run([{**self.PREP, 'src/keep.py': 'x = 1\n'}])
+        self.assertEqual(published, base)
 
 
 class StagesInTempRepoTest(unittest.TestCase):

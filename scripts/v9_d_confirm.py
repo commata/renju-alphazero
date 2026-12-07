@@ -1482,15 +1482,33 @@ def e1_eval(args, root=ROOT, log=print) -> dict:
     return rec
 
 
-def recompute_run(position: dict, row: dict, run: dict) -> dict:
-    """A run's outcome and unsound witnesses computed again from the manifest truths and the run's own decisions
-    (``h7r_budget2.evaluate_position_b2``'s rule)."""
+def recompute_row(position: dict, row: dict) -> list[dict]:
+    """Every run's outcome and unsound witnesses computed again the way ``h7r_budget2.evaluate_position_b2`` does:
+    start from the manifest truths and, seed by seed, add the truths of that run's ``pre`` and ``played`` moves just
+    before judging it (a later seed's truth never reaches an earlier run). ``truths_added`` must not touch a manifest
+    truth and must hold exactly the keys the runs first needed (re-review 93343f1, majors 1 and 2)."""
     from e1_evaluate import _key, outcome
     from scripts.e1_build_suite import CLEAR
 
-    truths = {**position['truths'], **row['truths_added']}
-    unsound = [m for m, s in run['checked'] if s == 'UNSAFE' and truths.get(_key(m), {}).get('status') == CLEAR]
-    return {'outcome': outcome(position['class'], truths, run), 'unsound': unsound}
+    key = position['key']
+    added = row['truths_added']
+    require(not set(added) & set(position['truths']), f'{key}: truths_added overwrites a manifest truth')
+    truths, needed, results = dict(position['truths']), set(), []
+    for run in row['runs']:
+        checked = run['checked']
+        require(run['pre'] == (checked[0][0] if checked else run['played']),
+                f"{key} seed {run['seed']}: pre is not the first checked move (or the played move)")
+        for move in {tuple(run['pre']), tuple(run['played'])}:
+            k = _key(move)
+            if k not in truths:
+                require(k in added and added[k].get('computed_in_eval') is True,
+                        f"{key} seed {run['seed']}: no evaluation truth for {k}")
+                truths[k] = added[k]
+                needed.add(k)
+        unsound = [m for m, s in checked if s == 'UNSAFE' and truths.get(_key(m), {}).get('status') == CLEAR]
+        results.append({'outcome': outcome(position['class'], truths, run), 'unsound': unsound})
+    require(needed == set(added), f'{key}: truths_added holds keys no run needed: {sorted(set(added) - needed)}')
+    return results
 
 
 def recompute_e1(root: Path, c: dict, rec: dict) -> dict:
@@ -1516,8 +1534,7 @@ def recompute_e1(root: Path, c: dict, rec: dict) -> dict:
         ordered = check_e1_rows({r['key']: r for r in rows}, positions, arm)
         for p, row in zip(positions, ordered):
             require(row['class'] == p['class'], f"{arm}: {p['key']} has class {row['class']}, manifest {p['class']}")
-            for run in row['runs']:
-                again = recompute_run(p, row, run)
+            for run, again in zip(row['runs'], recompute_row(p, row)):
                 require(run['outcome'] == again['outcome'] and _same(run['unsound'], again['unsound']),
                         f"{arm}: {p['key']} seed {run['seed']}: outcome / unsound witnesses differ from the truths")
         arms[arm] = summarize_arm(ordered, positions)
