@@ -41,8 +41,12 @@ BOUNDARIES = {
 _worker_factory = None
 
 
-def profile_cost(stats):
+def profile_cost(stats, root):
     """Partition elapsed time using inclusive call costs and count the selected calls."""
+    root_stats = stats.stats.get(root)
+    if root_stats is None:
+        raise RuntimeError(f'cProfile did not record the root select_move call: {root}')
+    move_seconds = root_stats[3]
     src_prefix = str(ROOT / 'src') + '/'
     seconds = dict.fromkeys(GROUPS, 0.0)
     boundary_calls, selected = {}, {}
@@ -72,25 +76,30 @@ def profile_cost(stats):
             parent_label, _ = selected[source]
             if parent_label != label:
                 raise RuntimeError(f'overlapping cProfile boundaries: {parent_label} called {label}')
-    residual = stats.total_tt - sum(seconds.values())
-    if residual < -1e-6:
+    residual = move_seconds - sum(seconds.values())
+    if residual < -max(1e-6, 1e-3 * move_seconds):
         raise RuntimeError('overlapping cProfile boundaries exceeded move time')
     seconds['rest'] = max(0.0, residual)
-    return seconds, boundary_calls
+    return {'seconds': seconds, 'boundary_calls': boundary_calls,
+            'move_seconds': move_seconds, 'total_tt': stats.total_tt}
 
 
-def _add_route(routes, route, moves, seconds, boundary_calls):
+def _add_route(routes, route, moves, cost):
     if route not in routes:
         routes[route] = {
             'moves': 0,
+            'move_seconds': 0.0,
+            'total_tt': 0.0,
             'seconds': dict.fromkeys(GROUPS, 0.0),
             'boundary_calls': dict.fromkeys((':'.join(key) for key in BOUNDARIES), 0),
         }
     row = routes[route]
     row['moves'] += moves
-    for group, duration in seconds.items():
+    row['move_seconds'] += cost['move_seconds']
+    row['total_tt'] += cost['total_tt']
+    for group, duration in cost['seconds'].items():
         row['seconds'][group] += duration
-    for label, calls in boundary_calls.items():
+    for label, calls in cost['boundary_calls'].items():
         row['boundary_calls'][label] += calls
 
 
@@ -103,13 +112,19 @@ class _ProfiledAgent:
         return getattr(self.agent, name)
 
     def select_move(self, game):
-        profiler = cProfile.Profile()
-        move = profiler.runcall(self.agent.select_move, game)
+        select_move = self.agent.select_move
+        code = getattr(select_move, '__code__', None)
+        if code is None:
+            raise RuntimeError('cProfile requires a Python root select_move call')
+        root = (code.co_filename, code.co_firstlineno, code.co_name)
+        # Native call events can leave Python entries missing on the desktop runtime.
+        # Their elapsed time is still included in the enclosing Python calls.
+        profiler = cProfile.Profile(builtins=False)
+        move = profiler.runcall(select_move, game)
         route = self.agent.diagnostics.v8_route
         if not route:
             raise RuntimeError('the engine did not report a route for the profiled move')
-        seconds, boundary_calls = profile_cost(Stats(profiler))
-        _add_route(self.routes, route, 1, seconds, boundary_calls)
+        _add_route(self.routes, route, 1, profile_cost(Stats(profiler), root))
         return move
 
 
@@ -135,14 +150,14 @@ def summarize(game_profiles):
     routes = {}
     for game in game_profiles:
         for route, row in game.items():
-            _add_route(routes, route, row['moves'], row['seconds'], row['boundary_calls'])
+            _add_route(routes, route, row['moves'], row)
     if 'tree' in routes:
         boundary_calls = routes['tree']['boundary_calls']
         for required in REQUIRED_TREE_GROUPS:
             if not any(boundary_calls[':'.join(key)] for key, (group, _) in BOUNDARIES.items() if group == required):
                 raise RuntimeError(f'tree route had no calls to the {required} profile boundary')
     for row in routes.values():
-        total = sum(row['seconds'].values())
+        total = row['move_seconds']
         row['total_seconds'] = total
         row['shares'] = {group: duration / total if total else 0.0 for group, duration in row['seconds'].items()}
     return routes
@@ -159,8 +174,11 @@ def run(args, log=print):
                               lambda _: 1, unit_name='games')
     return {'format': FORMAT, 'identity': identity, 'games': args.games, 'by_route': summarize(profiles),
             'scope': 'select_move elapsed time under cProfile, grouped by the final route',
-            'method': 'Cumulative, disjoint value, policy and solver/safety call boundaries. Rest includes all '
-                      'other profiled work, including tree bookkeeping and calls outside those boundaries. '
+            'method': 'Shares use move_seconds, the sum of root select_move cumulative times. total_tt sums '
+                      'cProfile self times, which can differ from root cumulative times. Native calls retain '
+                      'their elapsed time in their Python callers. Rest is the remaining '
+                      'time outside the value, policy and solver/safety boundaries. Small negative residuals '
+                      'are clamped to zero, so shares can sum slightly above one. '
                       'cProfile overhead inflates Python-heavy work more than native or GPU work, biasing the shares.'}
 
 

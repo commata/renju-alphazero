@@ -112,6 +112,38 @@ All checks passed!
 - 2026-12-07 claude: merged into `feat/v9` with the user's OK (merge `85bc159`). The desktop GPU run waits for the
   user's decision.
 
+- 2026-12-07 codex — 데스크톱 프로파일 중단을 수정했다. 구현 커밋 `cb005daa178f9f60db833bacbd208504eecaf898`.
+  `select_move` 루트 누적 시간으로 분모를 계산하고, route별 `move_seconds`와 `total_tt`를 모두 남긴다.
+  루트 누락, 경계 간 직접 호출, 허용 오차를 넘은 음수 잔차에는 예외를 낸다. CPU 시험에서는 기본 cProfile 설정으로
+  첫 수의 루트가 누락되는 현상도 확인했다. 네이티브 호출의 개별 계측을 꺼서 그 시간을 감싸는 Python 호출에 포함했다.
+  기존 8번째 수의 pstats 덤프에서 `move_seconds=2.377084`, `total_tt=2.373067`, `rest=0.000448`초를 확인했다.
+  아래 CPU 시험에서도 같은 seed와 game index의 8번째 수를 통과했다. GPU 재실행과 검토가 남았다.
+
+```text
+$ python -m pytest -q tests/test_selfplay_cprofile.py tests/test_selfplay_throughput_s400.py
+..............                                                           [100%]
+14 passed in 1.58s
+$ ruff check --select E,F --line-length 120 scripts/selfplay_cprofile.py tests/test_selfplay_cprofile.py
+All checks passed!
+$ CUDA_VISIBLE_DEVICES='' python -u runs/agents/codex/t001_cpu_smoke.py
+profiled move 1/8: tree
+profiled move 2/8: tree
+profiled move 3/8: tree
+profiled move 4/8: stage4
+profiled move 5/8: tree
+profiled move 6/8: tree
+profiled move 7/8: stage4
+profiled move 8/8: own_vct2
+{"device": "cpu", "cpu_count": 1, "run_seed": 8800, "cycle": 1, "game_index": 0, "profiled_moves": 8, "move_8_route": "own_vct2", "move_seconds": 2.063388, "total_tt": 2.058874, "rest_seconds": 0.000451, "elapsed_seconds": 63.95}
+```
+
+```text
+$ python scripts/agents_pinned.py --changed origin/feat/v9
+free    docs/agents/tasks/T-001-selfplay-profiling.md
+free    scripts/selfplay_cprofile.py
+free    tests/test_selfplay_cprofile.py
+```
+
 ## Review
 
 ### 2026-12-07 · claude · PASS with minors (reviewed `8549ccc`, `ee90495`)
