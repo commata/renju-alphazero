@@ -222,3 +222,35 @@ $ PYTHONPATH=src:scripts python -c "import v9_d_confirm as vc; print(vc.load_con
 - `python -m pytest -q tests/test_v9_d_confirm_rereview.py --tb=short` — 신규 세 문제 재현, `3 failed in 0.26s`. 해당 파일의 `ruff check --select E,F --line-length 120`은 통과했다.
 - `bash -n`은 출력 없이 종료 코드 0이었다. 원문 로그는 작업 트리의 `runs/agents/codex/t004-rereview/`에 있다.
 - `python scripts/agents_pinned.py --changed origin/feat/v9` — 상속한 고정 파일 다섯 개로 종료 코드 1. 이번 리뷰 변경 파일 두 개는 `free`다.
+
+### 2026-12-07 · codex · BLOCK (3차 리뷰, 원격 구현 93343f1)
+
+`git fetch origin`과 `git ls-remote --heads origin refs/heads/agent/claude/T-004-v9-d-confirm`으로 확인한 원격 HEAD는
+`93343f1b59736934245a28ff7a4a88fc9e6a3450`이다. `git merge --no-edit`는 `Already up to date.`로 종료했다.
+기록 직전 다시 fetch했을 때도 원격은 2차 리뷰 대상 `93343f1`이었다. 수정본이 원격에 게시되면 새 커밋의 계약 SHA와
+회귀를 검증할 수 있다. 현재 구현에서 아래 세 건을 다시 재현했다.
+
+- **major** `scripts/v9_d_confirm.py:1491`, `:1520` — 첫 seed를 확인할 때 뒤 seed의 CLEAR truth까지 반영해,
+  평가기가 정상적으로 기록한 `POOL_MISS`를 거부한다. manifest truth에서 시작하고 각 seed의 `pre`와
+  `played`에 필요한 truth를 그 seed를 판정하기 직전에 추가할 것.
+  `test_e1_verification_uses_the_truths_available_at_each_seed`에서 첫 seed 검증이 실패했다.
+- **major** `scripts/v9_d_confirm.py:1491` — `truths_added`가 manifest의 CLEAR를 `PROVEN_LOSS`로 덮어쓰면
+  E1-C의 UNSAFE 판정이 `VETO_ON_LOSS`로 통과한다. 추가 키와 manifest 키의 교집합을 거부하고, 추가 키가
+  실제 `pre`·`played`에서 처음 필요한 키 집합과 일치하는지 확인할 것.
+  `test_e1_verification_rejects_overwriting_a_manifest_truth`에서 검증이 예외를 내지 않았다.
+- **major** `scripts/v9_d_confirm_run.sh:108` — 로컬 단계 기록보다 먼저 쌓인 미공개 소스 변경도 재시도 push로
+  함께 게시된다. 원격 이후의 모든 커밋이 현재 확인 계약의 검증 가능한 단계 기록만 담는지 검사한 뒤 push할 것.
+  `test_runner_does_not_publish_unrelated_local_commits`에서 임시 원격이 변경됐다.
+
+#### 검증
+
+- `python -m rt30.vcfcore.build --if-stale` (`src/`, 공유 venv) — `native VCF core up to date`.
+- `python -m pytest -q tests/test_v9_d_confirm.py tests/test_v9_d_confirm_review.py tests/test_v9_d_confirm_rereview.py --tb=short`
+  — 30 passed, 3 failed (48.53초). 실패는 위의 세 재현 테스트다.
+- `ruff check --select E,F --line-length 120 scripts/v9_d_confirm.py tests/test_v9_d_confirm.py tests/test_v9_d_confirm_review.py tests/test_v9_d_confirm_rereview.py src/hybrid/h7r_suite_seeds_v9c.py`
+  — 통과. `bash -n scripts/v9_d_confirm_run.sh` — 종료 코드 0.
+- 데스크톱에 실행 중인 실험이 없음을 `pgrep`으로 확인했다. `python -m pytest -q tests/test_v9_d1.py`
+  — 11 passed (107.66초). `python scripts/check_track_b_frozen.py` — PASS.
+- `load_contract()`가 계산한 현재 실험 SHA는 `8a8dd2d1c087377fc955dd0f62aac21e823adb0f9580730c8087a06df91eb9a1`이다.
+  소스 38개와 커밋된 제외 파일 28개의 SHA가 일치하고, 단계 승인 9개는 모두 `false`다.
+- 리뷰 문서만 편집했다. pytest와 Ruff는 작업 트리의 설치본을 사용했다. GPU 사용과 실제 계약 단계 실행은 없었다.
