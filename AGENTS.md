@@ -84,7 +84,7 @@ Before any push to a shared branch, any GPU use, or any CPU job longer than a fe
 benchmark), check on the desktop:
 
 ```bash
-pgrep -af 'v9_d_arena|_run\.sh|v9_observe|v9_d0|h7r_|h7c_|run_mcts_v8_benchmark' || echo idle
+pgrep -af 'v9_d_arena|v9_d_confirm|_run\.sh|v9_observe|v9_d0|h7r_|h7c_|run_mcts_v8_benchmark|selfplay_cprofile|selfplay_throughput' || echo idle
 ```
 
 If anything runs: no push to `feat/*` branches (the runner pushes its records and stops when the branch moved),

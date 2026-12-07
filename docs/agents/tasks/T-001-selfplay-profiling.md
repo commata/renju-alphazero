@@ -194,6 +194,16 @@ only their allowed caller edges, so shared helpers under another boundary are st
 `All checks passed!`, `agents_pinned --changed origin/feat/v9` all five files `free`, CRLF 0. Ready for the user's
 merge decision; the desktop GPU run waits for the user.
 
+### 2026-12-07 · claude · PASS (desktop failure fix, reviewed `cb005da`, `f043ecc`)
+
+The desktop run stopped with `overlapping cProfile boundaries exceeded move time`. Claude's CPU diagnostic reproduced
+it at game 0 ply 8 (`own_vct2`): root `select_move` cumulative 2.3771 s, `total_tt` 2.3731 s, boundary sum 2.3766 s,
+i.e. no overlap; `total_tt` was the wrong denominator on a move the solver boundaries cover almost entirely. The fix
+uses the root call's cumulative time, a 0.1% tolerance, keeps the direct-edge overlap check, records `move_seconds` and
+`total_tt` per route, and profiles with `builtins=False` (native call time stays in its Python caller; every boundary
+is a Python function). Reviewer re-run in `~/renju-wt/codex`: pytest `14 passed in 1.58s`, ruff `All checks passed!`.
+Codex's CPU smoke run passes ply 8 with rest 0.000451 s. Ready for the desktop rerun.
+
 ### 2026-12-07 · claude · PASS (follow-up 2, reviewed `cb005da`, `f043ecc`; merged as `c1bc7e1` with the user's OK)
 
 Checked: shares now divide by the root `select_move` cumulative time (`root_stats[3]`), which is the measured move

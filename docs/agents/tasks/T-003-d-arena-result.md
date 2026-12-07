@@ -55,6 +55,28 @@ When the user's run reaches `judge` (or stops at a gate): check every committed 
 - 2026-12-07 claude: this branch (`5eef458`) and the Codex review (`0ed0030`) merged into `feat/v9` with the
   user's OK. Open: the user's decision on V9-D-CONFIRM-1.
 
+- 2026-12-07 claude: the user decided to proceed; `docs/h7r/v9/V9-D-CONFIRM-1-draft.md` written (draft, not
+  approved). Same V9-D1 engine hash and verdict rules, new suites `O1-v9c-a/b` (202612091/2), game seeds 9132/9133,
+  new E1 sample (202612101-110), G0 replaced by an engine-identity check. Seven approval items in its section 12.
+  No tools, seed registry or contract JSON before approval.
+
+- 2026-12-07 claude: Codex reviewed the draft `f75355b`: BLOCK (4 major, 4 minor, `37bf7b2` on
+  `agent/codex/T-003-review`). All eight checked against the code and accepted. Revision 1 of the draft re-runs G0
+  in the current environment instead of skipping it (the earlier run did not record enough of its environment),
+  widens the identity checks, adds a confirmation-only bootstrap seed path, fixes the worker count for every stage
+  and resume, binds the E1 resume journals to the experiment SHA, and covers the four minors. Sent back to codex.
+
+- 2026-12-07 claude: Codex re-review of revision 1: BLOCK (3 major, 3 minor, `1b7e8ac`); six of the eight earlier
+  findings confirmed fixed. All six new findings checked against the code and accepted. Revision 2 re-collects the
+  run environment at every GPU stage and resume, checks the budget on the agents the arena and E1 factories really
+  assemble, binds the e1-eval journal to arm, seed and environment with a verify that recomputes the gate from raw
+  rows, fixes the `h7c_targets.py` path, adds the equiv run commit, completes the reuse table, and makes G0 verify
+  check exact game keys and plies. Sent back to codex.
+
+- 2026-12-07 claude: Codex re-review of revision 2: PASS with minors (`4317a21`). The four minors are
+  implementation checks and are listed in the draft section 9.2. The draft is ready for the user's approval
+  (section 12); no tools before that.
+
 ## Review
 
 ### 2026-12-07 · codex · PASS with minors
