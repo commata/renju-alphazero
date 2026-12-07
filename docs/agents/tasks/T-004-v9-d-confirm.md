@@ -275,3 +275,74 @@ $ PYTHONPATH=src:scripts python -c "import v9_d_confirm as vc; print(vc.load_con
 - `load_contract()`가 계산한 현재 실험 SHA는 `8a8dd2d1c087377fc955dd0f62aac21e823adb0f9580730c8087a06df91eb9a1`이다.
   소스 38개와 커밋된 제외 파일 28개의 SHA가 일치하고, 단계 승인 9개는 모두 `false`다.
 - 리뷰 문서만 편집했다. pytest와 Ruff는 작업 트리의 설치본을 사용했다. GPU 사용과 실제 계약 단계 실행은 없었다.
+
+### 2026-12-07 · codex · BLOCK (4차 리뷰, 구현 9848347)
+
+fetch 및 ls-remote에서 Claude 브랜치의 HEAD `98483476ba98d2e211cab8fd33917b3e33582ccf`를 확인했다.
+리뷰 브랜치의 병합 커밋은 `df2399a`다. E1 관련 두 건은 해결됐다. 러너는 무관한 소스 커밋을 차단하지만
+단계 기록과 무관한 로그 및 별도 출력 커밋을 여전히 게시한다.
+
+- **major** `scripts/v9_d_confirm_run.sh:39`, `:43`, `:57`, `:135` — `record_path`는
+  `stage-logs/` 밑의 임의 `.log` 및 `.manifest.json`을 허용한다. Bash의 `case`에서 `*`는 `/`도
+  포함하므로 `stage-logs/notes/draft.log`만 추가한 로컬 커밋도 다음 prepare 재시도 때 원격에 올라간다.
+  실제로 prepare 커밋에 끼어든 arena-a 로그와, `suites.json` 또는 `e1-build.json`을 동반하지 않은
+  suite·E1 manifest 단독 커밋도 게시됐다. 각 커밋에서 새 단계 JSON 하나를 식별하고 해당 단계의 정규
+  파일 경로만 허용할 것. suite 두 개는 suites에서, E1 manifest는 READY e1-build에서만 허용하고,
+  로그는 `stage-logs/` 직하에 같은 단계 접두사가 있는 로그와 대응 manifest 쌍으로 제한할 것.
+  단계 기록의 실험 SHA와 승인 커밋을 대조하고, Git에서 변경 목록을 읽지 못하면 push 전에 중단할 것.
+
+#### 이전 지적 대조
+
+- `scripts/v9_d_confirm.py:1485`의 `recompute_row`는 manifest truth에서 시작하고 각 seed의 `pre`와
+  `played`에 필요한 truth만 해당 seed의 판정 직전에 추가한다. `check_e1_rows`가 seed 순서를 manifest와
+  대조한다. `pre`는 첫 검사 수 또는 검사가 없을 때의 착수이며, manifest와 겹치는 키, 사용되지 않는
+  키, 빠진 키, `computed_in_eval=True` 표시가 없는 truth는 거부한다. 집계는 평가기와 같은 최종 truth
+  합집합으로 계산한다. 합성 평가기의 후속 seed CLEAR와 보관된 V9-D-ARENA-1 양쪽 47행(282회 run,
+  추가 truth 20개)에서 재계산 결과가 원본과 일치했다.
+- `scripts/v9_d_confirm_run.sh:52`는 원격 이후 커밋의 부모 수와 변경 유형을 검사한다. 소스가 섞인
+  커밋은 이전 회귀 테스트에서 차단됐다. prepare, suites(두 suite 파일), READY e1-build(E1 manifest)의
+  파일 구성과 단계별 로그·manifest 쌍을 모사한 커밋 열은 임시 원격에 게시됐다. 새 실패는 위 허용 경로 검사에서 확인했다.
+
+#### 재현 테스트
+
+아래 테스트는 기존 `RunnerRetryTest`의 임시 체크아웃·원격과 Python 대역을 사용한다. `9848347`에서는
+네 입력 모두 원격 HEAD가 바뀌어 실패한다. 같은 경로의 정상 기록 묶음을 넣은 대조 테스트 1개는 통과했다.
+
+```python
+import pytest
+
+import tests.test_v9_d_confirm as fixtures
+
+docs = fixtures.vc.D
+prepare = fixtures.RunnerRetryTest.PREP
+
+
+@pytest.mark.parametrize("commits", [
+    [{f"{docs}/stage-logs/notes/draft.log": "local notes\n"}, prepare],
+    [{**prepare, f"{docs}/stage-logs/arena-a-Ab12Cd34.log": "local arena log\n"}],
+    [{"docs/h7r/suites/O1-v9c-a.json": "{}\n"}, prepare],
+    [{f"{docs}/e1_v9d1c_manifest.json": "{}\n"}, prepare],
+])
+def test_retry_leaves_unrelated_local_files_unpublished(commits):
+    base, _, published = fixtures.RunnerRetryTest()._run(commits)
+    assert published == base
+```
+
+#### 검증
+
+- 공유 venv에서 `python -m rt30.vcfcore.build --if-stale` (`src/`) — `native VCF core up to date`.
+- 데스크톱 실험 프로세스가 없음을 확인하고 pytest를 파일별로 실행했다.
+  `python -m pytest -q tests/test_v9_d_confirm.py` — 27 passed,
+  `python -m pytest -q tests/test_v9_d_confirm_review.py` — 10 passed,
+  `python -m pytest -q tests/test_v9_d_confirm_rereview.py` — 3 passed,
+  `python -m pytest -q tests/test_v9_d1.py` — 11 passed (106.74초).
+  처음 두 파일에서 공유 venv의 NumPy 부재에 대한 PyTorch 경고가 한 건씩 발생했다.
+- `python scripts/check_track_b_frozen.py` — PASS.
+- `ruff check --select E,F --line-length 120 scripts/v9_d_confirm.py tests/test_v9_d_confirm.py tests/test_v9_d_confirm_review.py tests/test_v9_d_confirm_rereview.py src/hybrid/h7r_suite_seeds_v9c.py`
+  — 통과. `bash -n scripts/v9_d_confirm_run.sh` — 종료 코드 0.
+- `load_contract()`가 계산한 실험 SHA는
+  `b01570ef063a1f58c4abbaa51d23074eb1be6e8b3008b9dba64d108bd52ddcbc`다.
+  현재 소스 38개와 커밋된 제외 파일 28개의 SHA가 일치하고, 단계 승인 9개는 모두 `false`다.
+- `python -m pytest -q runs/agents/codex/t004-review4/test_retry_records.py --tb=short` — 1 passed, 4 failed.
+  위 재현 테스트와 정상 게시 대조 테스트다. pytest와 Ruff는 작업 트리의 설치본을 사용했다.
+- 리뷰 변경은 이 문서의 Review 절이다. GPU와 실제 계약 단계는 실행하지 않았다.
