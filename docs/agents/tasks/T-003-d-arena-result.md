@@ -312,3 +312,55 @@ T-001 GPU 측정이 진행 중임을 확인해 검토 범위는 읽기와 짧은
 `pgrep -af`로 T-001 GPU 프로파일링을 확인했다. `git fetch origin`, `git show a4186b3:…`,
 `git diff f75355b a4186b3`, `git ls-tree`, `jq`, `rg`, 실행 커밋별 `git diff --exit-code`와
 짧은 `python -c` 메모리 fixture를 사용했다. 대국·G0·실험 단계는 실행하지 않았다.
+
+### 2026-12-07 · codex · PASS with minors (V9-D-CONFIRM-1 draft revision 2 3f69bb1)
+
+개정 `3f69bb1`과 이전 `a4186b3`의 차이, 동결 코드의 호출 경로를 검토했다. 설계 단계의
+BLOCK은 해소됐다. 아래 항목은 계약 JSON을 작성하고 구현을 리뷰할 때 확인한다.
+
+| 개정 1 발견 | 개정 2 대조 |
+|---|---|
+| 환경과 G0 결속 | §1-8에서 다섯 GPU 단계의 시작·재개마다 현재 환경을 수집하고 prepare와 대조하며 CUBLAS 검사도 다시 한다. §3은 G0 증거를 보관된 518판의 V9-D1 쪽으로 한정한다. |
+| 실제 factory 예산 | §1-3과 §9.2에서 실제 아레나·E1 경로의 조립 결과를 첫 수 전에 비교하고 판마다 검사한다. factor 7 주입과 실제 예산 기록이 명시됐다. 후보 쪽 의도적 override 표기는 아래에 남긴다. |
+| E1 평가 partial 및 verify | §5는 두 arm의 ID·hash·seed·worker·환경 등으로 행을 구별하고 manifest와 원본 행에서 gate를 다시 계산한다. 실제 결과의 완결성 확인은 아래에 구체화했다. |
+| 선행 소스 경로와 커밋 | `src/hybrid/h7c_targets.py`와 equiv 실행 커밋 `80143db`가 들어갔다. equiv·e1-build·arena-a/b의 네 실행 커밋 모두 세 소스 파일이 `79a1e7c`와 일치했다. |
+| 재사용 함수 결합 | §9.2 표에 suites seed 순서, 계약 ID·형식, G0 입력·경로, 실제 worker factory 결합이 들어갔다. (가)의 상수는 이번 양쪽 계약의 공통값이며, 함수별 책임 표기를 아래에 보완했다. |
+| G0 완결성 | §3에서 manifest 대비 중복 없는 게임 키, 게임별 ply 목록과 518판·7,288수를 대조한다. 이전 개정의 중복 키·빈 ply 반례를 fixture 목록에 추가했다. |
+
+#### 경미한 수정과 구현 확인
+
+- **minor** `docs/h7r/v9/V9-D-CONFIRM-1-draft.md:47`–`:53` — 두 base agent에
+  `솔버 설정 = TB_V2_VALUE`를 문자 그대로 적용하면 올바른 V9-D1이 거부된다.
+  `src/analysis/tb_v2_value.py:43`의 `root_vct2_check` 기본값은 `True`지만
+  `src/analysis/v9_d1.py:373`–`:376`은 후보 base의 값을 `False`로 덮고 D veto를
+  조립한다. 추론 없는 CPU 조립에서 후보 base의 400/800, 루트 veto `False`, VCF table
+  `True`를 확인했다. 양쪽 모두 S400 및 공통 solver 한도·옵션을 확인하되, 상대 base의
+  veto `True`와 후보 base의 `False` 및 D 검사 설정을 각자의 기대 설정으로 명시한다.
+- **minor** `docs/h7r/v9/V9-D-CONFIRM-1-draft.md:229`–`:248` — (가)의 `e1_gate`는
+  경로 분류 대신 비교 지표의 이름·방향(`scripts/v9_d_arena.py:89`–`:90`, `:779`–`:792`)을
+  쓴다. `d_descriptive`와 `times_summary`는 공통 `CHECKED_ROUTES`를,
+  `times_summary`는 `TIME_CAP=1.5`도 쓴다. `check_times`는 특히 고정 factor 8과
+  엔진 라벨을 검사한다(`:614`–`:618`). 합성 입력에서 factor 태그가 8이면 별도 예산
+  필드의 350/700은 기존 `check_times`를 통과했다. 재사용 표에 factor를 적고, 재작성하는
+  `check_game`이 실제 예산 필드를 별도로 필수 대조하도록 명시한다. E1 구축에서도
+  `scripts/h7r_budget2.py:585`–`:598`의 기본 control seed 대신 확인값 `20261274`를
+  명시적으로 전달한다(기존 호출은 `v9_d_arena.py:1114`–`:1116`).
+- **minor** `docs/h7r/v9/V9-D-CONFIRM-1-draft.md:62`–`:68` — 환경 변경 때 새 실험
+  SHA를 발급하는 계약 필드를 정한다. 기존 `scripts/v9_d_arena.py:138`은 승인 플래그를
+  제외한 계약 본문만 해시하므로, prepare 기록과 승인 플래그만 바꾸면 SHA가 같다.
+  환경 digest 또는 승인된 실행 개정 값을 해시 대상 계약 본문에 넣고, 이전 equiv partial을
+  포함해 예전 환경의 행이 거부되는지 확인한다. 환경 수집 시 버전과 바이너리 외에 수치·
+  시간에 영향을 주는 실행 플래그의 포함 범위도 명시한다(`scripts/h7r_p1_diag.py:42`의
+  TF32·CUDA 실행 플래그 등 참조).
+- **minor** `docs/h7r/v9/V9-D-CONFIRM-1-draft.md:146`–`:150`, `:256` — E1 verify
+  전에 각 arm의 정확한 manifest 국면 집합, 중복 없는 행, 각 행의 실제 `runs[].seed`
+  세 개가 기대 목록과 일치하는지 확인한다. 예를 들어 첫 seed 결과만 있고 행 헤더에는 정상
+  seed 목록을 적은 입력을 그대로 요약하면 `scripts/e1_evaluate.py:148`–`:165`는
+  분모 1을 받아들인다. 합성 입력에서 양쪽이 같은 한 실행만 있으면 gate는 `PASS`였다.
+  `scripts/h7r_budget2.py:791`의 `zip`도 입력 길이가 다르면 짧은 쪽에서 끝난다. 세 seed와
+  두 arm이 모두 완전한지 검증하고, 한 seed가 빠진 fixture를 거부한다.
+
+`pgrep -af`에서 T-001 GPU 프로파일링을 확인했다. `git fetch origin`, `git diff a4186b3
+3f69bb1`, `git show 3f69bb1:…`, `rg`, `git ls-tree`, `jq`, 네 실행 커밋 상대
+`git diff --exit-code`와 짧은 CPU `python -c` 조립·메모리 검사를 사용했다. 실험 단계와
+GPU 추론은 실행하지 않았다.
