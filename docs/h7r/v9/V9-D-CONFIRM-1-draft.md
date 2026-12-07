@@ -1,6 +1,7 @@
-# V9-D-CONFIRM-1: V9-D1의 새 표본 독립 확인 계약 (초안)
+# V9-D-CONFIRM-1: V9-D1의 새 표본 독립 확인 계약 (승인, 구현 완료)
 
-- 작성일: 2026-12-07. 상태: **초안, 승인 전.** 사용자가 초안 작성을 결정했다(2026-12-07, T-003). 승인 항목은 §12에 있다. 승인 전에는 도구, seed registry, 계약 JSON을 만들지 않는다.
+- 작성일: 2026-12-07. 상태: **승인 (2026-12-07, 사용자), 구현 완료, 실행 전 Codex 구현 리뷰 대기.** 사용자가 초안 작성을 결정했고(T-003), 개정 2를 승인했다.
+- 승인 기록(2026-12-07): 사용자가 §12 항목 1–7을 모두 권장안대로 승인했다("V9-D-CONFIRM-1 권장안대로 승인할게 구현해줘"). 승인 대상은 Codex `PASS with minors`(`4317a21`)를 받은 개정 2(`3f69bb1`, 구현 확인 항목 기록 `102c80e`)다. 항목 7에 따라 AGENTS.md 2.2의 점검 패턴에 `v9_d_confirm`과 T-001 측정 도구 두 개(`selfplay_cprofile`, `selfplay_throughput`)를 더했다. 구현과 계약 JSON은 §13에 적는다.
 - 개정 1 (2026-12-07): Codex 초안 리뷰 `BLOCK`(T-003 Review, `37bf7b2`, 검토 대상 `f75355b`)을 반영했다.
   - major 1: G0 생략안을 버리고 G0를 현재 환경에서 다시 한다. 엔진 식별 검사는 상대 factory·예산, seed 파생 파일, `CUBLAS_WORKSPACE_CONFIG`까지 넓혔다(§1, §3).
   - major 2: 확인 계약 전용 bootstrap 설정을 받는 judge·suite 요약을 둔다(§9).
@@ -331,3 +332,28 @@ prepare는 아래를 모두 확인하고, 하나라도 다르면 `IDENTITY_FAIL`
    - 지금 패턴(`v9_d_arena|_run\.sh|…`)은 러너 스크립트(`v9_d_confirm_run.sh`)는 잡지만, `v9_d_confirm.py`를 따로 실행하면 잡지 못한다.
    - 권장: 패턴에 `v9_d_confirm`을 더한다. AGENTS.md 변경이라 사용자 OK가 필요하다.
    - 같은 이유로 T-001 측정 도구(`selfplay_cprofile`, `selfplay_throughput_s400`)도 더할지 함께 정한다.
+
+## 13. 구현 기록 (승인 뒤, 2026-12-07)
+
+### 13.1 파일
+
+| 파일 | 내용 |
+|---|---|
+| `scripts/v9_d_confirm.py` | 계약 작성(`write-contract`), 9단계, `verify`. `v9_d_arena.py`는 import만 한다 |
+| `scripts/v9_d_confirm_run.sh` | 데스크톱 실행. `v9_d_arena_run.sh`와 같은 방식이고, prepare 뒤 `IDENTITY_FAIL`에서도 멈춘다 |
+| `src/hybrid/h7r_suite_seeds_v9c.py` | §2의 seed 등록. `conflicts(root)`는 고정 registry 다섯 개와, 커밋된 JSON의 seed 키 아래 정수 전부(스칼라·배열·map)를 본다 |
+| `tests/test_v9_d_confirm.py` | 계약 형식, 조립 검사(factor 7 거부, 정상 factory 경로 주입 포함), bootstrap seed, bound journal, G0 완결성, E1 원본 재계산, 판정, 임시 git 저장소 단계 |
+| `docs/h7r/v9/V9-D-CONFIRM-1/confirm-contract.json` | 계약(모든 단계 승인). 실험 SHA는 §13.3 |
+
+### 13.2 구현에서 정한 세부 (초안의 뜻을 바꾸지 않는 범위)
+
+- **조립 검사(§1-3):** `assembly_of`가 agent 객체에서 V8 설정 전부(`V8_DEFAULTS`의 키와 `root_vcf_table`), E4 설정, V9-D1 층(K, 예산, 자식 수, 솔버 클래스)을 읽어 digest로 만든다. 기대값은 `TB_V2_VALUE` + `h7c_budget.budget(8)` + `ENGINE_OPTIONS`이고, 후보 쪽만 `root_vct2_check=False`다. 계약 `identity.assembly`에 양쪽 기대값을 적고, 대국 행마다 실제 조립값을 기록한다.
+- **선행 집합(§2):** `V9-D-ARENA-1/` 폴더는 원천 폴더로 넣지 않았다. 그 폴더의 opening은 `O1-v9-a`, `O1-v9-b`가 전부이고 둘은 이미 제외 suite다. 폴더의 단계 기록(예: `e1-eval.json`의 `arms` map)을 `h7r_dev_suites.source`가 평가 계약의 arm 표본으로 잘못 읽기 때문이다. 원천 목록은 `SOURCE_SUITES` + `O1-v9-a/b` + `docs/h7r/contracts`, `docs/h7r/contracts-v2`이며 계약에 적었다.
+- **seed 등록의 자기 충돌 방지:** 이 계약의 suite 두 파일(`docs/h7r/suites/O1-v9c-a/b.json`)도 자기 출력으로 보고 충돌 검사에서 뺀다. `V9-D-ARENA-1`의 registry는 자기 폴더만 빼서, suites 단계 뒤로는 `tests/test_v9_d_arena.py`의 seed 검사가 자기 suite(202612061/2)와 충돌해 실패한다. 이 파일은 끝난 계약의 고정 파일이라 고치지 않았다(T-004 Log).
+- **환경(§1-8):** 각 프로세스가 모델을 불러오기 전에 한 번 환경을 모은다(`environment`). 부모 프로세스는 단계 시작·재개 때, worker는 첫 작업 때 잰다. 모든 결과 행에 worker의 환경 digest가 붙고, 부모가 prepare 값과 다르면 쓰기 전에 거부한다.
+- **G0 manifest:** `da.build_g0_manifest`에 이 계약의 `inputs.g0`(이전 계약의 SHA 고정 입력 그대로)를 넣어 만들고, 합계가 이전 prepare의 518 / 7,288 / 4,904와 같은지 확인한다.
+- **이전 판정 재현:** `judge_body`에 이전 계약의 `STATS`를 넣으면 `V9-D-ARENA-1` judge의 P를 정확히 재현한다(데스크톱 데이터가 있을 때만 도는 테스트, 2026-12-07 이 checkout에서 통과).
+
+### 13.3 계약
+
+- 실험 SHA와 sources 수는 `write-contract` 출력과 T-004 Log에 적는다. 구현 리뷰에서 고칠 점이 나오면 계약을 다시 만들고 재승인을 기록한다.
