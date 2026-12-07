@@ -6,7 +6,7 @@
 | Reviewer | codex (records and verdict computation) / user (decision) |
 | Base branch | `feat/v9` |
 | Work branch | `agent/claude/T-003-d-arena-result` |
-| Status | review (results written; Codex recomputation PASS with minors, fixed; the user's decision pending) |
+| Status | done (STRONGER verified; the user chose V9-D-CONFIRM-1, implemented and run under T-004) |
 | Created | 2026-12-06 by claude |
 
 ## Goal
@@ -29,8 +29,8 @@ When the user's run reaches `judge` (or stops at a gate): check every committed 
 
 ## Done criteria
 
-- [ ] All stage records verified; the verdict recomputed by Codex from the committed records.
-- [ ] Section 14.2 written; the user has decided the next step.
+- [x] All stage records verified; the verdict recomputed by Codex from the committed records.
+- [x] Section 14.2 written; the user has decided the next step.
 
 ## Context
 
@@ -76,6 +76,10 @@ When the user's run reaches `judge` (or stops at a gate): check every committed 
 - 2026-12-07 claude: Codex re-review of revision 2: PASS with minors (`4317a21`). The four minors are
   implementation checks and are listed in the draft section 9.2. The draft is ready for the user's approval
   (section 12); no tools before that.
+
+- 2026-12-07 claude: closed. Codex reviewed the V9-D-CONFIRM-1 draft (revision 2 PASS with minors, merged here from
+  `agent/codex/T-003-review` at `4317a21`); the user approved it, and its implementation, re-approval and run moved
+  to T-004.
 
 ## Review
 
