@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Owner | claude |
-| Reviewer | codex (implementation, before the user runs it) / user (decision) |
+| Reviewer | antigravity with Claude Opus 5.5 in place of codex (user decision 2026-12-07) / user (decision) |
 | Base branch | `feat/v9` |
 | Work branch | `agent/claude/T-004-v9-d-confirm` (branched from `agent/claude/T-003-d-arena-result` at `102c80e`, which carries the approved draft) |
 | Status | review (implemented; Codex implementation review pending) |
@@ -83,5 +83,10 @@ registry, tests and the contract JSON, so the user can run the confirmation on t
   3. e1-build resume: the three journals are bound, but `build_e1_manifest_from_batches` itself is reused unchanged.
   4. Reuse boundary: which `v9_d_arena` functions are still called (§9.2 classes (a)–(c)), and whether any of them
      still reads a V9-D-ARENA-1-bound constant.
+
+- 2026-12-07 claude: the Codex review worker hit its usage limit before starting (no work done; dispatch stopped).
+  The user decided to have Antigravity review instead, with the Claude Opus 5.5 model (high), in place of Codex
+  (branch `agent/antigravity/T-004-review`). Note: the reviewer and the implementer are then the same model family,
+  so this review is not the cross-family check AGENTS.md / README section 2 intend; recorded as the user's decision.
 
 ## Review
