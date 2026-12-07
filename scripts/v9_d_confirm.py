@@ -1598,7 +1598,8 @@ def check_e1_build_record(root: Path, c: dict, rec: dict) -> None:
     if status == 'READY':
         require(rec.get('manifest_path') == mrel, f"e1-build: manifest_path {rec.get('manifest_path')!r} is not {mrel}")
     used, found = rec.get('batches_used'), rec.get('e1_p_found')
-    require(isinstance(used, int) and isinstance(found, int), 'e1-build: batches_used / e1_p_found missing')
+    require(type(used) is int and type(found) is int and used >= 0 and found >= 0,
+            'e1-build: batches_used / e1_p_found missing or negative')
     prep = json.loads((root / c['output']['prepare']).read_text(encoding='utf-8'))
     require(rec.get('workers') == prep['workers'] and rec.get('env_digest') == prep['environment']['digest'],
             'e1-build ran with another worker count or environment than prepare')
