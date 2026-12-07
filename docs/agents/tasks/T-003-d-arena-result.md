@@ -55,6 +55,11 @@ When the user's run reaches `judge` (or stops at a gate): check every committed 
 - 2026-12-07 claude: this branch (`5eef458`) and the Codex review (`0ed0030`) merged into `feat/v9` with the
   user's OK. Open: the user's decision on V9-D-CONFIRM-1.
 
+- 2026-12-07 claude: the user decided to proceed; `docs/h7r/v9/V9-D-CONFIRM-1-draft.md` written (draft, not
+  approved). Same V9-D1 engine hash and verdict rules, new suites `O1-v9c-a/b` (202612091/2), game seeds 9132/9133,
+  new E1 sample (202612101-110), G0 replaced by an engine-identity check. Seven approval items in its section 12.
+  No tools, seed registry or contract JSON before approval.
+
 ## Review
 
 ### 2026-12-07 · codex · PASS with minors
