@@ -53,15 +53,15 @@ def test_shared_value_cache_contaminates_second_play():
     _relocate(FakeValueLeaf.__call__, 'hybrid/h6_value_leaf.py', '__call__')
     _relocate(FakeRootPolicy.__call__, 'hybrid/h4_policy.py', '__call__')
 
-    shared_leaf = FakeValueLeaf()
     shared_policy = FakeRootPolicy()
+    leaves = []
     codes = {
         k: v for k, v in perf.boundary_codes().items()
         if k in {id(FakeValueLeaf.__call__.__code__), id(FakeRootPolicy.__call__.__code__)}
     }
 
     class CachingAgent:
-        def __init__(self, seed):
+        def __init__(self, seed, shared_leaf):
             self.diagnostics = SearchDiagnostics()
             self.base = SimpleNamespace(leaf_value=shared_leaf, root_policy=shared_policy)
 
@@ -73,14 +73,20 @@ def test_shared_value_cache_contaminates_second_play():
                 self.base.root_policy(game)
             return game.legal_moves()[0]
 
-    # game_index=0 plays ('baseline', 'timed'): both plays should pay the same leaf cache misses.
+    # Updated by claude for the fix: the two plays run as separate passes, each from a fresh factory (a fresh worker
+    # process in `run`), sharing one ValueLeaf only within a pass.
+    def load():
+        leaf = FakeValueLeaf()
+        leaves.append(leaf)
+        return lambda seed: CachingAgent(seed, leaf)
+
     task = perf.s400.measurement_tasks(1, {})[0]
-    game = perf.profile_game(task, CachingAgent, codes, max_plies=6)
+    game = perf.profile_passes([task], load, codes, max_plies=6)[0]
     tree = game['routes']['tree']
     assert tree['boundary_calls']['hybrid/h6_value_leaf.py:__call__'] == 1
     assert tree['boundary_calls']['hybrid/h4_policy.py:__call__'] == 1
     # Both plays hit 1 tree move; with cache isolation, total misses would be 2 and timed value time >= 4 ms.
-    assert shared_leaf.misses == 2
+    assert sum(leaf.misses for leaf in leaves) == 2
     assert tree['seconds']['h6_value_leaf'] >= 0.004
 
 

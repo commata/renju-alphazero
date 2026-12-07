@@ -3,14 +3,18 @@
 The cProfile tool (`selfplay_cprofile.py`) pays a hook on every Python call, which inflates Python-heavy work and
 biases the shares. This tool keeps the same boundaries and groups but times them with `sys.monitoring` events
 enabled only on the boundary functions' own code objects, so ordinary Python calls run unhooked. Every game is played
-twice by the same worker, once timed this way and once with no events, and the two game records must be identical;
-the report gives the per-route time overhead of the timed play against that baseline.
+twice, in two passes: a baseline pass with no events and a timed pass, each in a fresh worker process that plays
+the games in the same order, so every cache of the engine and its models (the ValueLeaf position cache, the
+per-agent VCF cache, any module cache) is in the same state for the same game in both passes. The two game records
+must be identical; the report gives the per-route time overhead of the timed pass against the baseline.
 """
 from __future__ import annotations
 
 from concurrent.futures import ProcessPoolExecutor
 from contextlib import contextmanager
 import gc
+import hashlib
+import json
 from multiprocessing import get_context
 from pathlib import Path
 import sys
@@ -98,45 +102,55 @@ class BoundaryTimer:
     def _selected(self, code, caller):
         if caller is None:
             return True
+        # Frames: 0 _selected, 1 start (the monitoring callback), 2 the boundary call that is starting.
         frame = sys._getframe(2)
-        while frame is not None and frame.f_code is not code:
-            frame = frame.f_back
-        parent = frame.f_back if frame is not None else None
+        if frame.f_code is not code:
+            raise RuntimeError('the starting boundary frame is not where sys.monitoring puts it')
+        parent = frame.f_back
         return parent is not None and parent.f_code.co_name == caller and parent.f_code.co_filename == self.caller_file
 
     def start(self, code, offset):
-        info = self.codes.get(id(code))
-        if info is None or info[0] is not code:
-            return
-        _, label, group, caller = info
-        if threading.get_ident() != self.thread:
-            self.errors.append(f'boundary {label} ran on another thread')
-            return
         try:
-            selected = self._selected(code, caller)
-        except Exception as exc:  # pragma: no cover - a frame walk failure must not break the engine
-            self.errors.append(f'caller check failed for {label}: {exc!r}')
-            selected = False
-        timed = selected and not self.timing
-        if timed:
-            self.calls[label] += 1
-            self.timing = True
-        elif selected:
-            self.nested[label] += 1
-        self.stack.append((code, timed, group, self.clock() if timed else 0))
+            info = self.codes.get(id(code))
+            if info is None or info[0] is not code:
+                return
+            _, label, group, caller = info
+            if threading.get_ident() != self.thread:
+                self.errors.append(f'boundary {label} entered on another thread')
+                return
+            try:
+                selected = self._selected(code, caller)
+            except Exception as exc:
+                self.errors.append(f'caller check failed for {label}: {exc!r}')
+                selected = False
+            timed = selected and not self.timing
+            if timed:
+                self.calls[label] += 1
+                self.timing = True
+            elif selected:
+                self.nested[label] += 1
+            self.stack.append((code, timed, group, self.clock() if timed else 0))
+        except Exception as exc:  # never raise into the engine; finish() reports it
+            self.errors.append(f'start callback failed: {exc!r}')
 
     def end(self, code, offset, value=None):
-        now = self.clock()
-        info = self.codes.get(id(code))
-        if info is None or info[0] is not code or threading.get_ident() != self.thread:
-            return
-        if not self.stack or self.stack[-1][0] is not code:
-            self.errors.append(f'unbalanced boundary exit: {info[1]}')
-            return
-        _, timed, group, started = self.stack.pop()
-        if timed:
-            self.ns[group] += now - started
-            self.timing = False
+        try:
+            now = self.clock()
+            info = self.codes.get(id(code))
+            if info is None or info[0] is not code:
+                return
+            if threading.get_ident() != self.thread:
+                self.errors.append(f'boundary {info[1]} exited on another thread')
+                return
+            if not self.stack or self.stack[-1][0] is not code:
+                self.errors.append(f'unbalanced boundary exit: {info[1]}')
+                return
+            _, timed, group, started = self.stack.pop()
+            if timed:
+                self.ns[group] += now - started
+                self.timing = False
+        except Exception as exc:  # never raise into the engine; finish() reports it
+            self.errors.append(f'end callback failed: {exc!r}')
 
     def finish(self, move_ns):
         """The move's cost split; raises on a broken invariant or overlapping time."""
@@ -244,20 +258,53 @@ def _play(task, make_agent, timer, max_plies):
     return record, routes
 
 
-def profile_game(task, make_agent, codes, *, max_plies=None):
-    """Play the game timed and untimed (order alternating by game index); both records must match."""
-    order = ('baseline', 'timed') if task['game_index'] % 2 == 0 else ('timed', 'baseline')
-    records, merged = {}, {}
-    for mode in order:
-        timer = BoundaryTimer(codes) if mode == 'timed' else None
-        records[mode], routes = _play(task, make_agent, timer, max_plies)
-        for route, row in routes.items():
-            _add(merged, route, row)
-    comparison = s400.throughput.compare_runs([records['baseline']], [records['timed']])
-    if comparison['identical'] != 1:
-        raise RuntimeError(f"game {task['game_index']}: the timed play differs from the baseline at "
-                           f"{comparison['differences']}")
-    return {'game_index': task['game_index'], 'order': list(order), 'routes': merged}
+MODES = ('baseline', 'timed')
+
+
+def record_digest(record):
+    """SHA-256 of the game record without its time fields (h7c_throughput.untimed)."""
+    text = json.dumps(s400.throughput.untimed(record), sort_keys=True, separators=(',', ':'))
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def play_task(task, make_agent, codes, mode, *, max_plies=None):
+    """One game of one pass: timed with `codes` (mode 'timed') or with no events (mode 'baseline')."""
+    if mode not in MODES:
+        raise ValueError(f'unknown mode {mode!r}')
+    timer = BoundaryTimer(codes) if mode == 'timed' else None
+    record, routes = _play(task, make_agent, timer, max_plies)
+    return {'game_index': task['game_index'], 'mode': mode, 'digest': record_digest(record), 'routes': routes}
+
+
+def merge_passes(passes):
+    """{mode: [play_task results in play order]} -> per-game profiles; refuses differing games or orders."""
+    if set(passes) != set(MODES):
+        raise RuntimeError(f'expected the passes {MODES}, got {sorted(passes)}')
+    indices = {mode: [row['game_index'] for row in rows] for mode, rows in passes.items()}
+    if indices['baseline'] != indices['timed']:
+        raise RuntimeError('the two passes did not play the same games in the same order')
+    games = []
+    for base, timed in zip(passes['baseline'], passes['timed']):
+        if base['mode'] != 'baseline' or timed['mode'] != 'timed':
+            raise RuntimeError('a pass returned a game of the other mode')
+        if base['digest'] != timed['digest']:
+            raise RuntimeError(f"game {base['game_index']}: the timed play differs from the baseline")
+        merged = {}
+        for row in (base, timed):
+            for route, values in row['routes'].items():
+                _add(merged, route, values)
+        games.append({'game_index': base['game_index'], 'routes': merged})
+    return games
+
+
+def profile_passes(tasks, load, codes, *, max_plies=None):
+    """Both passes in this process (for tests): `load()` returns a fresh agent factory for each pass, standing in for
+    the fresh worker process `run` uses, so state shared inside a factory starts over for the second pass."""
+    passes = {}
+    for mode in MODES:
+        make_agent = load()
+        passes[mode] = [play_task(task, make_agent, codes, mode, max_plies=max_plies) for task in tasks]
+    return merge_passes(passes)
 
 
 def summarize(game_profiles):
@@ -287,21 +334,34 @@ def summarize(game_profiles):
     return routes, total
 
 
-def _init_worker(model_args):
+def _init_worker(model_args, mode):
     global _worker
     # load_s400 builds and warms one agent, so the engine, its runtime and both adapters are loaded here.
     make_agent = s400.load_s400(*model_args)
     codes = boundary_codes()
-    missing = [label for label in unresolved(codes)
-               if BOUNDARIES[tuple(label.split(':'))][0] in REQUIRED_TREE_GROUPS]
+    missing = unresolved(codes)
     if missing:
-        raise RuntimeError(f'required boundaries were not loaded: {missing}')
-    _worker = (make_agent, codes)
+        raise RuntimeError(f'boundaries were not loaded: {missing}')
+    _worker = {'make_agent': make_agent, 'codes': codes, 'mode': mode, 'played': 0}
 
 
-def _profile_task(task):
-    make_agent, codes = _worker
-    return {**profile_game(task, make_agent, codes), 'unresolved_boundaries': unresolved(codes)}
+def _play_in_worker(task):
+    worker = _worker
+    result = play_task(task, worker['make_agent'], worker['codes'], worker['mode'])
+    result['worker_order'] = worker['played']
+    worker['played'] += 1
+    return result
+
+
+def run_pass(mode, tasks, model_args, log=print):
+    """One pass in a fresh single-worker process, which plays the games in task order."""
+    with ProcessPoolExecutor(max_workers=1, mp_context=get_context('spawn'), initializer=_init_worker,
+                             initargs=(model_args, mode)) as pool:
+        rows = run_chunks(pool, _play_in_worker, tasks,
+                          Progress(f's400-perf-{mode}', len(tasks), 'games', log=log), lambda _: 1, unit_name='games')
+    if [row['worker_order'] for row in rows] != list(range(len(tasks))):
+        raise RuntimeError(f'the {mode} worker did not play the games in task order')
+    return rows
 
 
 def run(args, log=print):
@@ -311,24 +371,22 @@ def run(args, log=print):
         raise ValueError('perf boundary timing needs Python 3.12 or later (sys.monitoring)')
     identity = s400.measurement_identity(args)
     tasks = s400.measurement_tasks(args.games, identity)
-    with ProcessPoolExecutor(max_workers=1, mp_context=get_context('spawn'), initializer=_init_worker,
-                             initargs=(s400.model_paths(args),)) as pool:
-        profiles = run_chunks(pool, _profile_task, tasks,
-                              Progress('s400-perf', args.games, 'games', log=log), lambda _: 1, unit_name='games')
-    by_route, total = summarize(profiles)
-    unresolved_sets = {tuple(p['unresolved_boundaries']) for p in profiles}
-    if len(unresolved_sets) != 1:
-        raise RuntimeError('the unresolved boundaries changed between games')
+    model_args = s400.model_paths(args)
+    passes = {mode: run_pass(mode, tasks, model_args, log=log) for mode in MODES}
+    by_route, total = summarize(merge_passes(passes))
     return {'format': FORMAT, 'identity': identity, 'games': args.games, 'python': sys.version.split()[0],
-            'by_route': by_route, 'total': total, 'unresolved_boundaries': list(unresolved_sets.pop()),
-            'scope': 'select_move wall time (perf_counter_ns), grouped by the final route; each game played twice '
-                     'by one worker (timed and baseline, order alternating by game index), records identical',
+            'pass_order': list(MODES), 'by_route': by_route, 'total': total,
+            'scope': 'select_move wall time (perf_counter_ns), grouped by the final route; every game played in a '
+                     'baseline pass and then a timed pass, each a fresh single-worker process playing the games '
+                     'in the same order, with identical game records',
             'method': 'Boundaries and groups are those of selfplay_cprofile.py. sys.monitoring PY_START / '
                       'PY_RETURN events are enabled only on the boundary code objects (PY_UNWIND globally, '
                       'filtered), and only the outermost selected boundary is timed, so the groups partition the '
-                      'move and rest is the remainder. Overhead is timed / baseline move time minus one; it bounds '
-                      'the timing bias and includes run-to-run noise and cache warmth of the second play. Value '
-                      'time includes waiting for the GPU result inside the adapter.'}
+                      'move and rest is the remainder. Each pass starts from a fresh process and plays the same '
+                      'games in the same order, so engine and model caches match game by game. Overhead is timed / '
+                      'baseline move time minus one; it bounds the timing bias and includes run-to-run noise and '
+                      'drift between the two passes (always baseline first). Value time includes waiting for the '
+                      'GPU result inside the adapter.'}
 
 
 def main(argv=None):

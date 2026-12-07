@@ -6,7 +6,7 @@
 | Reviewer | antigravity (code; the user's decision 2026-12-07, Codex not used for this task) / user |
 | Base branch | `feat/v9` |
 | Work branch | `agent/claude/T-005-perf-profile` |
-| Status | review (implementation done; Antigravity review pending; desktop run after V9-D-CONFIRM-1) |
+| Status | review (Antigravity BLOCK fixed; Antigravity re-review pending; desktop run after V9-D-CONFIRM-1) |
 | Created | 2026-12-07 by claude (user request: work to do while the V9-D-CONFIRM-1 runner is busy) |
 
 ## Goal
@@ -34,8 +34,9 @@ same boundaries without per-call hooks, so the choice between batched inference 
 - [x] Same boundaries, groups and caller restrictions as `selfplay_cprofile.py` (imported, not copied).
 - [x] Only the boundary functions are hooked (`sys.monitoring` local PY_START / PY_RETURN; PY_UNWIND global,
       filtered); only the outermost boundary is timed, so the groups partition the move.
-- [x] Each game is played twice by one worker, timed and baseline (no events), order alternating by game index; the
-      two records must be identical (`h7c_throughput.compare_runs`); the report gives the per-route overhead.
+- [x] Each game is played in a baseline pass (no events) and a timed pass, each a fresh single-worker process playing
+      the games in the same order; the two records must be identical (digest of `h7c_throughput.untimed`); the
+      report gives the per-route overhead.
 - [x] Progress to stdout through `run_chunks` (AGENTS.md section 1); JSON report like the cProfile tool.
 - [x] CPU unit tests with fake boundaries; ruff clean.
 - [ ] Review PASS (Antigravity).
@@ -92,6 +93,40 @@ python -u scripts/selfplay_perf_profile.py --games 10 --device cuda \
 - 2026-12-07 claude: the user chose Antigravity as this task's reviewer instead of Codex. T-005 is a measurement
   tool, not a pinned or contract source, so the Codex-review rule for experiment sources does not apply. The review
   is read-only plus the CPU unit tests of this task (no GPU, no engine runs, AGENTS.md 2.2).
+
+- 2026-12-07 claude: Antigravity review BLOCK (`959f2cd`) fixed; review branch merged here (it also carries the T-002
+  status commit `88e00b1`).
+  - **blocker (shared cache):** confirmed. Besides the shared `ValueLeaf._cache` the engine has other state that
+    carries over between plays (for example the per-agent `_vcf_cache` in `analysis/mcts_v8.py`), so restoring one
+    cache would not be enough. The two plays are now two passes: `run_pass` starts a fresh spawned single-worker
+    process per mode (baseline first, then timed) that plays the games in task order and records its own play order
+    (`worker_order`, checked); `merge_passes` pairs the games by index and order and refuses a game whose record
+    digest (`record_digest`, SHA-256 of `h7c_throughput.untimed`) differs. Every cache is then in the same state for
+    the same game in both passes. `profile_passes` runs both passes in one process with a fresh factory per pass,
+    for tests. `method` names the remaining bias: drift between the passes (always baseline first).
+  - **minor 2:** `_selected` checks that frame 2 is the starting boundary; otherwise the caller check fails and is
+    recorded (the frame-walk loop is gone).
+  - **minor 3:** `start` and `end` are wrapped so no exception reaches the engine; `end` records an exit on another
+    thread (`exited on another thread`), which also catches an entry before `reset()`.
+  - **minor 4:** `_init_worker` refuses any unresolved boundary, not only the two network adapters.
+  - **minor 5:** new tests: fresh cache per pass (Antigravity's scenario, plus `CachedLeaf`), merge refusals,
+    digest ignores only time fields, self-recursion timed once, unbalanced / still-open exits, callback failure
+    recorded, caller check off its frame. Antigravity's `tests/test_selfplay_perf_profile_review.py` is kept; its
+    first test was moved to the pass API (`profile_passes`) with its assertions unchanged in meaning, its second
+    passes unchanged.
+  - Verification (cloud container, Python 3.13):
+
+```text
+$ PYTHONPATH=src python -m pytest -q tests/test_selfplay_perf_profile.py tests/test_selfplay_perf_profile_review.py   # five repeats
+19 passed
+$ PYTHONPATH=src python -m pytest -q tests/test_selfplay_cprofile.py tests/test_selfplay_throughput_s400.py
+14 passed in 2.17s
+$ ruff check --select E,F --line-length 120 scripts/selfplay_perf_profile.py tests/test_selfplay_perf_profile*.py
+All checks passed!
+```
+
+  - The desktop command above is unchanged; the run now takes two passes of 10 games (each pass loads the models
+    once).
 
 ## Review
 

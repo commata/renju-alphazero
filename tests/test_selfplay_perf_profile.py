@@ -190,20 +190,85 @@ class FakeAgent:
         return game.legal_moves()[0]
 
 
-@pytest.mark.parametrize('index', [0, 1])
-def test_profile_game_plays_timed_and_baseline_and_summarizes(fns, index):
-    task = {**perf.s400.measurement_tasks(2, {})[index]}
-    game = perf.profile_game(task, lambda seed: FakeAgent(fns, seed), codes_for(fns), max_plies=6)
-    assert game['order'] == (['baseline', 'timed'] if index == 0 else ['timed', 'baseline'])
-    routes, total = perf.summarize([game])
+def test_profile_passes_play_baseline_then_timed_and_summarize(fns):
+    tasks = perf.s400.measurement_tasks(2, {})
+    games = perf.profile_passes(tasks, lambda: (lambda seed: FakeAgent(fns, seed)), codes_for(fns), max_plies=6)
+    assert [g['game_index'] for g in games] == [0, 1]
+    routes, total = perf.summarize(games)
     tree = routes['tree']
-    assert tree['moves'] == tree['baseline_moves'] == 1
-    assert routes['stage2']['moves'] == 2
-    assert tree['boundary_calls']['hybrid/h6_value_leaf.py:__call__'] == 1
+    assert tree['moves'] == tree['baseline_moves'] == 2
+    assert routes['stage2']['moves'] == 4
+    assert tree['boundary_calls']['hybrid/h6_value_leaf.py:__call__'] == 2
     assert tree['shares']['h6_value_leaf'] > 0.3
     assert sum(tree['shares'].values()) == pytest.approx(1.0)
     assert tree['overhead'] is not None
-    assert total['moves'] == 3 and total['baseline_moves'] == 3
+    assert total['moves'] == 6 and total['baseline_moves'] == 6
+
+
+class CachedLeaf:
+    """A value adapter with a position cache, like ValueLeaf: a miss costs 2 ms, a hit nothing."""
+
+    def __init__(self):
+        self.cache = {}
+        self.misses = 0
+
+    def __call__(self, game):
+        key = tuple(game.history)
+        if key not in self.cache:
+            self.misses += 1
+            busy(2_000_000)
+            self.cache[key] = 0.0
+        return self.cache[key]
+
+
+relocated(CachedLeaf.__call__, 'hybrid/h6_value_leaf.py', '__call__')
+
+
+def test_each_pass_starts_from_a_fresh_cache(fns):
+    """Antigravity's T-005 blocker: one ValueLeaf cache shared by both plays made the second play all hits."""
+    leaves = []
+
+    def load():
+        leaf = CachedLeaf()
+        leaves.append(leaf)
+
+        class Agent(FakeAgent):
+            def select_move(self, game):
+                self.diagnostics.v8_route = 'tree'
+                leaf(game)
+                self.fns['policy']()
+                return game.legal_moves()[0]
+
+        return lambda seed: Agent(fns, seed)
+
+    codes = {**codes_for(fns), id(CachedLeaf.__call__.__code__): (
+        CachedLeaf.__call__.__code__, 'hybrid/h6_value_leaf.py:__call__', 'h6_value_leaf', None)}
+    tasks = perf.s400.measurement_tasks(2, {})
+    routes, _ = perf.summarize(perf.profile_passes(tasks, load, codes, max_plies=4))
+    moves = routes['tree']['moves']
+    assert moves >= 2 and len(leaves) == 2 and leaves[0].misses == leaves[1].misses == moves
+    # Every timed value call was a miss, as in the baseline pass.
+    assert routes['tree']['seconds']['h6_value_leaf'] >= moves * 0.002
+
+
+def test_merge_refuses_differing_games_and_orders():
+    row = {'game_index': 0, 'digest': 'a', 'routes': {}}
+    base = [{**row, 'mode': 'baseline'}]
+    with pytest.raises(RuntimeError, match='differs from the baseline'):
+        perf.merge_passes({'baseline': base, 'timed': [{**row, 'mode': 'timed', 'digest': 'b'}]})
+    with pytest.raises(RuntimeError, match='same order'):
+        perf.merge_passes({'baseline': base, 'timed': [{**row, 'mode': 'timed', 'game_index': 1}]})
+    with pytest.raises(RuntimeError, match='other mode'):
+        perf.merge_passes({'baseline': base, 'timed': [{**row, 'mode': 'baseline'}]})
+    with pytest.raises(RuntimeError, match='expected the passes'):
+        perf.merge_passes({'baseline': base})
+
+
+def test_digest_ignores_time_fields_only():
+    record = {'plies': [{'played': [7, 7], 'seconds': 1.0}], 'game_seconds': 3.0}
+    same = {'plies': [{'played': [7, 7], 'seconds': 9.0}], 'game_seconds': 1.0}
+    other = {'plies': [{'played': [7, 8], 'seconds': 1.0}], 'game_seconds': 3.0}
+    assert perf.record_digest(record) == perf.record_digest(same) != perf.record_digest(other)
 
 
 def test_diverging_plays_are_refused(fns):
@@ -213,9 +278,9 @@ def test_diverging_plays_are_refused(fns):
             moves = game.legal_moves()
             return moves[-1] if sys.monitoring.get_tool(sys.monitoring.PROFILER_ID) else moves[0]
 
-    task = perf.s400.measurement_tasks(1, {})[0]
+    tasks = perf.s400.measurement_tasks(1, {})
     with pytest.raises(RuntimeError, match='differs from the baseline'):
-        perf.profile_game(task, lambda seed: Divergent(fns, seed), codes_for(fns), max_plies=4)
+        perf.profile_passes(tasks, lambda: (lambda seed: Divergent(fns, seed)), codes_for(fns), max_plies=4)
 
 
 def test_tree_route_without_value_calls_is_refused(fns):
@@ -225,7 +290,52 @@ def test_tree_route_without_value_calls_is_refused(fns):
             self.fns['policy']()
             return game.legal_moves()[0]
 
-    task = perf.s400.measurement_tasks(1, {})[0]
-    game = perf.profile_game(task, lambda seed: NoValue(fns, seed), codes_for(fns), max_plies=4)
+    tasks = perf.s400.measurement_tasks(1, {})
+    games = perf.profile_passes(tasks, lambda: (lambda seed: NoValue(fns, seed)), codes_for(fns), max_plies=4)
     with pytest.raises(RuntimeError, match='tree.*h6_value_leaf'):
-        perf.summarize([game])
+        perf.summarize(games)
+
+
+def test_self_recursion_is_timed_once_and_counted_nested():
+    def policy_call(depth=2):
+        busy(200_000)
+        if depth:
+            policy_call(depth - 1)
+
+    relocated(policy_call, 'hybrid/h4_policy.py', '__call__')
+    codes = {key: info for key, info in perf.boundary_codes().items() if key == id(policy_call.__code__)}
+    timer = perf.BoundaryTimer(codes)
+    cost = timed_move(timer, policy_call)
+    assert cost['boundary_calls']['hybrid/h4_policy.py:__call__'] == 1
+    assert cost['nested_calls']['hybrid/h4_policy.py:__call__'] == 2
+    assert cost['seconds']['h4_policy'] >= 0.0006
+
+
+def test_unbalanced_and_open_boundaries_raise(fns):
+    code = fns['policy'].__code__
+    timer = perf.BoundaryTimer(codes_for(fns))
+    timer.end(code, 0)
+    with pytest.raises(RuntimeError, match='unbalanced boundary exit'):
+        timer.finish(1_000_000)
+    timer.reset()
+    timer.stack.append((code, False, 'h4_policy', 0))
+    with pytest.raises(RuntimeError, match='still open'):
+        timer.finish(1_000_000)
+
+
+def test_callback_failure_is_recorded_not_raised(fns):
+    def broken_clock():
+        raise OSError('clock')
+
+    timer = perf.BoundaryTimer(codes_for(fns), clock=broken_clock)
+    timer.start(fns['policy'].__code__, 0)
+    timer.end(fns['policy'].__code__, 0)
+    with pytest.raises(RuntimeError, match='callback failed'):
+        timer.finish(1_000_000)
+
+
+def test_caller_restricted_boundary_off_its_frame_is_an_error(fns):
+    timer = perf.BoundaryTimer(codes_for(fns))
+    timer.start(fns['legal'].__code__, 0)   # called directly: frame 2 is this test, not legal_moves
+    with pytest.raises(RuntimeError, match='caller check failed'):
+        timer.finish(1_000_000)
