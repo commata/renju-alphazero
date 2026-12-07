@@ -3,15 +3,15 @@
  "contract_id": "V9-D-CONFIRM-1",
  "status": "fixed",
  "approved": {
-  "prepare": false,
-  "unit": false,
-  "equiv": false,
-  "suites": false,
-  "e1-build": false,
-  "arena-a": false,
-  "arena-b": false,
-  "e1-eval": false,
-  "judge": false
+  "prepare": true,
+  "unit": true,
+  "equiv": true,
+  "suites": true,
+  "e1-build": true,
+  "arena-a": true,
+  "arena-b": true,
+  "e1-eval": true,
+  "judge": true
  },
  "purpose": "Independent confirmation of V9-D-ARENA-1 STRONGER on a fresh sample: with the canonical models and the same S400 budget, is V9-D1 still stronger than TB-V3 on new openings and a new E1 sample, without tactical regression and within 1.5x the per-move time? CONFIRMED opens a separate engine-version freeze step, never promotion",
  "draft": {

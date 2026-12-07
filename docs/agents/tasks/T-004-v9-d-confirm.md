@@ -6,7 +6,7 @@
 | Reviewer | codex (implementation, before the user runs it; user decision 19:41 after both quota stops) / user (decision) |
 | Base branch | `feat/v9` |
 | Work branch | `agent/claude/T-004-v9-d-confirm` (branched from `agent/claude/T-003-d-arena-result` at `102c80e`, which carries the approved draft) |
-| Status | review (seventh review majors fixed; scoped Codex check and the user's re-approval pending) |
+| Status | approved (Codex eighth review PASS on `4443816`; user re-approval 2026-12-07; merged into `feat/v9`; desktop run pending) |
 | Created | 2026-12-07 by claude (the user approved the V9-D-CONFIRM-1 draft revision 2 with every §12 item as recommended) |
 
 ## Goal
@@ -191,6 +191,15 @@ registry, tests and the contract JSON, so the user can run the confirmation on t
   decision). Codex's two seventh-review reproductions and the new `RunnerRetryTest` case fail on `5d15cb2` and pass
   now. Contract regenerated, `approved` all false: experiment SHA `8b0ad00d9a10c65148b8ed23db8ffab45eac6efad834083e1133cc7c644a939c`. Verification (cloud container, no torch),
   with Codex's review files as local copies: 2 failed (both torch), 65 passed, 1 skipped; ruff E,F clean; `bash -n` ok.
+
+- 2026-12-07 claude: Codex eighth review PASS (`2659b2c`, on `4443816`), with the carried-over prepare JSON minor
+  accepted by the user's decision (draft §13.9). **User re-approval 2026-12-07 ("재승인 병합 ok")** of every stage
+  (prepare, unit, equiv, suites, e1-build, arena-a, arena-b, e1-eval, judge) for experiment SHA
+  `8b0ad00d9a10c65148b8ed23db8ffab45eac6efad834083e1133cc7c644a939c`. The contract was regenerated with
+  `write-contract` (no `--unapproved`): the diff is the nine `approved` flags only, and `load_contract()` still gives
+  the same experiment SHA (`approved` is outside it). Codex's review branch (review record and the two review test
+  files) was merged into this branch, then the branch into `feat/v9`. The user runs
+  `scripts/v9_d_confirm_run.sh` in the main checkout.
 
 ## Review
 
