@@ -263,6 +263,11 @@ prepare는 아래를 모두 확인하고, 하나라도 다르면 `IDENTITY_FAIL`
   - 빈 suite: 점수화 가능한 쌍이 0인 suite → `INVALID_NO_PAIRS`(예외가 아님).
   - 판정 순서, `CONFIRMED` / `NOT_CONFIRMED` 이름.
   - 임시 git 저장소에서 prepare → unit → equiv(작은 표본) → suites → verify.
+- **구현 때 확인할 것 (Codex 개정 2 리뷰 `PASS with minors`, `4317a21`):**
+  1. 조립 검사는 양쪽 공통 예산(400 / 800, 솔버 설정)과 따로, 후보 base의 `root_vct2_check=False`, 상대의 `True`, 후보의 D 검사 설정(K, 예산, 교체 규칙)을 각각 비교한다.
+  2. 재사용 표 (가)에 고정 factor와 E1 지표 방향(`E1_HIGHER_IS_BETTER` / `LOWER`)을 불변 상수로 적는다. 새 `check_game`은 행에 기록된 실제 예산 필드를 대조한다. E1 control seed `20261274`는 상수가 아니라 인자로 넘긴다.
+  3. 환경이 바뀌었을 때 새 실험 SHA를 만드는 계약 필드를 정하고, 환경 digest에 들어갈 실행 플래그(예: `CUBLAS_WORKSPACE_CONFIG`, torch 결정론 설정, 스레드 수)를 목록으로 적는다.
+  4. e1-eval verify는 원본으로 다시 계산하기 전에, 두 arm의 국면 집합이 manifest와 정확히 같고 행마다 실제 run seed 세 개가 모두 있는지 확인한다.
 - **고정:** 계약 JSON의 sources에 위 새 파일, `v9_d_arena.py`, 엔진·동결 의존 파일, §1-4의 세 파일을 SHA-256으로 고정하고 `h7r_p1.Guard`로 실행 중 변경을 막는다. 승인 뒤 바뀌면 재승인이다.
 - **실행 전 리뷰:** 구현은 Codex 리뷰 PASS 뒤에만 데스크톱으로 넘긴다(`docs/agents/roles/claude.md`).
 

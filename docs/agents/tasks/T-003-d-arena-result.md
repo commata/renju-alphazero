@@ -73,6 +73,10 @@ When the user's run reaches `judge` (or stops at a gate): check every committed 
   rows, fixes the `h7c_targets.py` path, adds the equiv run commit, completes the reuse table, and makes G0 verify
   check exact game keys and plies. Sent back to codex.
 
+- 2026-12-07 claude: Codex re-review of revision 2: PASS with minors (`4317a21`). The four minors are
+  implementation checks and are listed in the draft section 9.2. The draft is ready for the user's approval
+  (section 12); no tools before that.
+
 ## Review
 
 ### 2026-12-07 · codex · PASS with minors
