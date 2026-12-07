@@ -387,3 +387,15 @@ M6·M7을 고치면서 생긴 major 3건을 받아들여 고쳤다. Codex의 재
 | R3 재시도 push가 무관한 로컬 커밋까지 게시 | push 전에 origin 이후의 커밋을 하나씩 검사한다: merge가 아니고, 단계 기록 파일(단계 기록, 그 단계의 suite·E1 manifest, stage-logs)을 새로 추가하기만 해야 한다. 하나라도 아니면 push하지 않고 멈춘다. 이 기록들은 러너가 커밋 전에 이미 `verify`했다 |
 
 - 계약은 다시 만들었고 실험 SHA가 바뀌었다(T-004 Log). 승인 표시는 계속 `false`다.
+
+### 13.6 4차 리뷰 반영 (Codex `BLOCK`, `4fbd334`, 검토 대상 `9848347`)
+
+E1 두 건은 해결로 확인됐다. 남은 major 1건(R3의 허용 경로가 넓음)을 받아들여 고쳤다.
+
+| 지적 | 고친 내용 |
+|---|---|
+| R3' 재시도 push가 stage-logs 아래 임의 로그, 다른 단계의 로그, 단계 기록 없이 커밋한 suite·E1 manifest도 게시 | 로컬 커밋마다 새로 추가된 단계 기록 `<stage>.json`이 정확히 하나 있어야 한다. 함께 허용하는 파일은 그 단계의 출력(suites의 suite 두 개, READY인 e1-build의 E1 manifest)과, `stage-logs/` 바로 아래 `<stage>-XXXXXXXX.log`와 그 `.manifest.json` 쌍뿐이다. 모두 새 파일이어야 하고, 변경 목록을 읽지 못하면 멈춘다. 끝으로 그 단계의 `verify`(실험 SHA, 그 커밋의 계약 파일과 승인)가 통과해야 push한다 |
+
+- 회귀 테스트 `RunnerRetryTest`를 정상 2건(prepare, suites와 READY e1-build), verify 실패 1건, 거부 10건으로 넓혔다. 거부 10건 중 8건이 `9848347`의 러너에서 실패한다. Codex의 재현 4건도 고친 러너에서 통과한다.
+- 동작 변경: 재시도 push는 이제 각 기록을 `verify`한다. Codex의 이전 테스트 `test_runner_retries_publication_of_a_stage_that_was_committed_locally`(Codex 브랜치)는 도구 호출을 모두 실패시키는 대역을 써서 이 verify에서 멈춘다. 대역에서 `scripts/v9_d_confirm.py`를 허용하면 통과한다(이 브랜치의 `test_local_record_commits_are_pushed`가 같은 경우).
+- 계약은 다시 만들었고 실험 SHA가 바뀌었다(T-004 Log). 승인 표시는 계속 `false`다.

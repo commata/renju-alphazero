@@ -6,7 +6,7 @@
 | Reviewer | codex (implementation, before the user runs it; user decision 19:41 after both quota stops) / user (decision) |
 | Base branch | `feat/v9` |
 | Work branch | `agent/claude/T-004-v9-d-confirm` (branched from `agent/claude/T-003-d-arena-result` at `102c80e`, which carries the approved draft) |
-| Status | review (re-review BLOCK fixed; Codex review of the fix and the user's re-approval pending) |
+| Status | review (fourth review BLOCK fixed; Codex review of the fix and the user's re-approval pending) |
 | Created | 2026-12-07 by claude (the user approved the V9-D-CONFIRM-1 draft revision 2 with every §12 item as recommended) |
 
 ## Goal
@@ -132,5 +132,27 @@ registry, tests and the contract JSON, so the user can run the confirmation on t
   ```
 
   The two torch tests, `tests/test_v9_d1.py` and `check_track_b_frozen.py` need the desktop (Codex review).
+
+- 2026-12-07 claude: Codex fourth review BLOCK (`4fbd334`, on `9848347`): the two E1 majors are resolved; the
+  runner's retry still accepted stray logs, another stage's logs and suite / E1 manifest files committed without
+  their stage record. Fixed (draft §13.6): each local commit must add exactly one stage record, only that stage's
+  outputs (suites: the two suites; READY e1-build: the E1 manifest) and its `<stage>-XXXXXXXX` log / manifest
+  pairs directly under `stage-logs/`, all as new files; then the stage's `verify` must pass before the push.
+  `RunnerRetryTest` covers 2 accepted, 1 verify failure and 10 refused cases (8 of the 10 fail on `9848347`);
+  Codex's four fourth-review cases pass. Behaviour change: Codex's earlier
+  `test_runner_retries_publication_of_a_stage_that_was_committed_locally` stubs every tool call to fail, so it now
+  stops at the record's verify (allowing `scripts/v9_d_confirm.py` in its stub makes it pass). Contract
+  regenerated, `approved` all false: experiment SHA `93573061bb16940ff3de49a14e6e6b9409917efeb0467501661e98380c9da35b`. Verification (cloud container, no torch):
+
+  ```text
+  $ PYTHONPATH=src:scripts python -m pytest -q tests/test_v9_d_confirm.py
+  1 failed, 25 passed, 1 skipped, 10 subtests passed   (the failure: ModuleNotFoundError torch)
+  $ (Codex's review / re-review files and the four fourth-review cases, local copies)
+  all pass except the torch test and the stub test above
+  $ ruff check --select E,F --line-length 120 scripts/v9_d_confirm.py tests/test_v9_d_confirm.py
+  All checks passed!
+  $ bash -n scripts/v9_d_confirm_run.sh
+  (ok)
+  ```
 
 ## Review
