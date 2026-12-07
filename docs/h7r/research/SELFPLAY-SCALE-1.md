@@ -16,7 +16,7 @@
 
 | 질문 | 한 줄 결론 |
 |---|---|
-| **Q1. 세대당 판수(국면 수)와 소규모 value 과적합** | 주요 AlphaZero 계열 엔진(AlphaGo Zero `S1`, ELF OpenGo `S21`, KataGo `S9`/`S19`, LC0 `S12`/`S20`)은 세대당 **수만 판** 이상과 **수십만 판~수천만 국면**의 이동 창을 쓰고 표본 재사용률을 낮게(예: LC0 T60–T80 약 4회, KataGo 4–20회) 제한하며, 오목/렌주 포크인 `KataGomo`(`S16`)는 소규모에서 한 판 전체가 상관 표본인 value head의 과적합을 경고하며 세대당 **10,000판**과 `vloss_val - vloss_train < 0.05` 관리를 권고한다. |
+| **Q1. 세대당 판수(국면 수)와 소규모 value 과적합** | 주요 AlphaZero 계열 엔진(AlphaGo Zero `S1`, ELF OpenGo `S21`, KataGo `S9`/`S19`, LC0 `S12`/`S20`)은 세대당 **수만 판** 이상과 대형 이동 창을 쓰고 표본 재사용률을 제한(예: KataGo 4–20배, D4 증강 포함; LC0 T60–T80 재사용률은 `미확인`)하며, 오목/렌주 포크인 `KataGomo`(`S16`)는 소규모에서 한 판 전체가 상관 표본인 value head의 과적합을 경고하며 세대당 **10,000판**과 `vloss_val - vloss_train < 0.05` 관리를 권고한다. |
 | **Q2. 데이터 크기 곡선의 조기 중단(futility) 문턱 사전 설정** | 단순 구간 개선 비율(예: `1/4`)은 `1,000→3,000`(3배) 대 `3,000→5,000`(1.67배)의 로그 간격 비대칭 때문에 정상 멱법칙($\alpha=1.0$에서 0.20, $\alpha=0.75$에서 0.249)조차 조기 중단시키는 함정이 있으므로, 문헌(`S27`–`S31`)에 따라 **비용 대비 최소 실질 개선폭(MDE)**을 먼저 정하고 **대국 단위 paired bootstrap 상한(조건부 무용성)** 및 **로그-간격 정규화 기울기(또는 등비 구간)**를 결합해 결과 전 사전 고정해야 한다. |
 | **Q3. GPU 다중 대국 배치 추론의 비트 단위 일치 여부** | PyTorch의 `use_deterministic_algorithms(True)`·`cudnn.deterministic=True`·`CUBLAS_WORKSPACE_CONFIG`는 **동일 배치 크기의 실행 간 반복성**만 보장할 뿐 **`batch size = 1` 대 `batch size = N` 간 배치 불변성(비트 동일)은 보장하지 않으며**(`S32`–`S34`), KataGo(`S19`)·LC0(`S20`)도 일반 대국에서는 동적 배치에 따른 미세 부동소수 차이를 수용하고 결정론 디버깅 시에만 `minibatch-size=1`이나 단일 스레드로 강등한다. |
 
@@ -39,7 +39,7 @@
 | `S9` | 논문 | *Accelerating Self-Play Learning in Go* (David J. Wu, arXiv:1902.10565 v5) | 2019-02-27 (개정 2020-11-09) | https://arxiv.org/abs/1902.10565 | KataGo 성장 이동 창(25만→약 2,200만 행), playout cap 및 고정 $N=600$ 과적합 (`요약만`) |
 | `S10` | 문서 | *Other Methods Implemented in KataGo* (`KataGoMethods.md`, lightvector) | 2020–2023 | https://github.com/lightvector/KataGo/blob/master/docs/KataGoMethods.md | 이동 창, 표본 재사용 제한, 단기 가치 타깃 (`읽음`, `RL-SURVEY-1` 경유) |
 | `S11` | 블로그 | *What's going on with training!* (Leela Chess Zero, crem) | 2019-06-16 | https://lczero.org/blog/2019/06/whats-going-on-with-training/ | LC0 학습 동학, 오프닝·온도·가치 타깃 (`읽음`, `RL-SURVEY-1` 경유) |
-| `S12` | 문서 | *Project History — Leela Chess Zero* | 2018–2024 | https://lczero.org/dev/wiki/project-history/ | LC0 Test 10, T40, T60, T79, T80 스텝/넷 및 창 변화 (`요약만`) |
+| `S12` | 문서 | *Project History — Leela Chess Zero* | 2018–2024 | https://lczero.org/dev/wiki/project-history/ | LC0 Test 10, T40, T60, T79, T80 스텝/넷 변경 이력 (T60 창 크기·표본 재사용률 서술 없음, `요약만`) |
 | `S14` | 논문 | *Rapfi: Distilling Efficient Neural Network for the Game of Gomoku* (Jin, Duan, Hang, arXiv:2503.13178) | 2025-03-17 | https://arxiv.org/abs/2503.13178 | Rapfi 증류 구조, 397,488 경계 패턴 임베딩 과적합 위험과 $3\times 3$ 매핑 (`요약만`) |
 | `S15` | 코드 | *Rapfi* (`dotb1ue/rapfi`) | 2022–2025 | https://github.com/dotb1ue/rapfi | 오목/렌주 증류+알파베타 엔진 맥락 (`요약만`) |
 | `S16` | 코드/문서 | *KataGomo* (`hzyhhzy/KataGomo`, `README.md`, `training.md`, `Gom2024`) | 2025-01–05 | https://github.com/hzyhhzy/KataGomo | 세대당 10,000판, 1,000,000표본/에폭, `vloss_val - vloss_train < 0.05` (`읽음`, `RL-SURVEY-1` 경유; 세부 곡선은 `미확인`) |
@@ -50,7 +50,7 @@
 
 | ID | 종류 | 제목 / 저자 | 날짜 | URL / DOI | 확인 수준 |
 |---|---|---|---|---|---|
-| `S19` | 코드/문서 | *KataGo Repository* (`docs/SelfplayTraining.md`, `python/shuffle.py`, `cpp/neuralnet/nneval.cpp`, `cpp/configs/gtp_example.cfg`, lightvector) | 2019–2025 | https://github.com/lightvector/KataGo | 요약만 |
+| `S19` | 코드/문서 | *KataGo Repository* (`docs/SelfplayTraining.md`, `python/shuffle.py`, `python/train.py`, `cpp/neuralnet/nneval.cpp`, `cpp/configs/gtp_example.cfg`, v1.13.0 릴리스 노트, lightvector) | 2019–2025 | https://github.com/lightvector/KataGo , https://github.com/lightvector/KataGo/blob/master/python/train.py , https://github.com/lightvector/KataGo/releases/tag/v1.13.0 | 요약만 |
 | `S20` | 위키/문서 | *Dubslow's analysis of Test 10 problems* & LC0 Engine Options (`--minibatch-size`, `--backend-opts`) | 2018–2025 | https://github.com/LeelaChessZero/lc0/wiki/Dubslow%27s-analysis-of-Test-10-problems , https://lczero.org | 요약만 |
 | `S21` | 논문 | *ELF OpenGo: An Analysis and Open Reimplementation of AlphaZero* (Tian et al., ICML 2019, arXiv:1902.04522) | 2019-02-12 | https://arxiv.org/abs/1902.04522 | 요약만 |
 | `S22` | 논문 | *AlphaGomoku: An AlphaGo-based Gomoku Artificial Intelligence using Curriculum Learning* (Zhao et al., arXiv:1809.10595) | 2018-09-27 | https://arxiv.org/abs/1809.10595 | 요약만 |
@@ -77,19 +77,19 @@
 |---|---|---|---|---|---|---|
 | **AlphaGo Zero** | 바둑 19×19 | **25,000판/반복**, 체크포인트당 **1,000스텝** (미니배치 2,048), 총 약 2,900만 판(40일) | 최근 **500,000판** (판당 평균 약 200수 ≈ 약 1억 국면) | 연속 샘플링(구체 배수 원전 환산 미기재) | 대형 50만 판 창 + L2 정규화로 완화 | `S1` |
 | **AlphaZero** | 체스·쇼기·바둑 | 이산 세대/gating 없음(연속 업데이트), 총 **700,000스텝** (미니배치 4,096) | **미확인** (원 논문 미기재; 후속 구현은 50만 판 차용) | **미확인** (연속 생성/학습 비율 미기재) | 대량 병렬 자가대국으로 분산·과적합 흡수 | `S2`, `S21` |
-| **ELF OpenGo** | 바둑 19×19 | 비동기 연속 생성, 총 약 **2,000만 판** / **500,000스텝**(배치 2,048, 2,000 GPU 2주) | **500,000판** (50개 큐 × 10,000판) | 연속 비동기 샘플링 | **초기 value 과적합 → 백 승률 과대추정 → 흑 조기 기권 → 편향 버퍼 피드백 루프** 보고; 균형 버퍼로 완화 | `S21` |
-| **KataGo** | 바둑 19×19 | 비동기 연속 루프(고정 세대 판수 없음; 수천만 판 누적) | **성장 이동 창**: 최소 **250,000행**에서 시작해 $N^{0.65\text{–}0.675}$ 멱법칙으로 최대 약 **2,200만 행**까지 확장 | 생성 표본당 학습 소비 **4–20배**(D4 대칭 증강 포함) | 좁은 창은 단일 직전 모델 편향에 과적합; 고정 큰 탐색($N=600$) ablation에서 창을 키우지 않으면 데이터 희소 과적합 발생(정량 수치 **미확인**) | `S9`, `S10`, `S19` |
+| **ELF OpenGo** | 바둑 19×19 | 비동기 연속 생성, 총 약 **2,000만 판** / **500,000스텝**(배치 2,048, 2,000 GPU **약 16일**, 초인간 수준 도달 약 9일, 3절) | **500,000판** (50개 큐 × 10,000판) | 연속 비동기 샘플링 | **초기 value 과적합 → 백 승률 과대추정 → 흑 조기 기권 → 편향 버퍼 피드백 루프** 보고; 균형 버퍼로 완화 | `S21` |
+| **KataGo** | 바둑 19×19 | 비동기 연속 루프(고정 세대 판수 없음; 수천만 판 누적) | **성장 이동 창**: 최소 **250,000행**에서 시작해 권장 멱법칙 지수 $0.65\text{–}0.675$(`shuffle.py` 코드 기본값은 $1.0$)로 최대 약 **2,200만 행**까지 확장 | 생성 표본당 학습 소비 **4–20배**(D4 대칭 증강 포함) | 좁은 창은 단일 직전 모델 편향에 과적합; 고정 큰 탐색($N=600$) ablation에서 창을 키우지 않으면 데이터 희소 과적합 발생(정량 수치 **미확인**) | `S9`, `S10`, `S19` |
 | **KataGomo** | 오목·렌주 등 | 권장 **10,000판/세대** (`-max-games-total 10000`), **1,000,000표본/에폭** (`-samples-per-epoch 1000000`) | KataGo 이동 창 파이프라인 계승(세부 창 지수·`Gom2024` 실측 **미확인**) | 에폭당 100만 표본 기준(판당 40수 가정 시 약 40만 행 기준 ~2.5배; 세부 설정 **미확인**) | **"value loss(`vloss`)는 한 수가 아니라 한 판 전체가 하나의 상관 표본이라 가장 과적합되기 쉽다. `vloss_val - vloss_train < 0.05` 유지, 초과 시 판수 증가 또는 에폭당 표본 축소"** 명시 | `S16` |
-| **Leela Chess Zero (LC0)** | 체스 | Test 10: 약 **40,000판/넷**; T40: 약 **200,000판** 블록; T80: **1,000→2,000→1,000→500스텝/넷**(약 **64,000판** 단위) | T60: 최대 약 **2,000만 행** 이동 창(Test 10은 1,500만~6,700만 판 누적 풀; T40/T79/T80 정확한 게임 창 상한 **미확인**) | T60 이후 표준 재사용률 **4회/신규 행**(T80은 스텝/넷 축소로 신선도 우선) | **Test 10**(step 120K/net 10010 부근)에서 새 창 전환마다 train loss 급등·급락 및 test-train 괴리(value 과적합) 보고; LR 하향(`0.0002`)이 과적합 악화 | `S11`, `S12`, `S20` |
+| **Leela Chess Zero (LC0)** | 체스 | Test 10: 약 **40,000판/넷**; T40: 약 **200,000판** 블록; T80: **1,000→2,000→1,000→500스텝/넷**(약 **64,000판** 단위) | Test 10은 1,500만~6,700만 판 누적 풀; **T60 창 크기 및 T40/T79/T80 정확한 게임 창 상한 미확인** | **표본 재사용률(reuse ratio) 수치 미확인** (`S12`에 서술 없음; T80은 스텝/넷 축소로 신선도 우선) | **Test 10**(step 120K/net 10010 부근)에서 새 창 전환마다 train loss 급등·급락 및 test-train 괴리(value 과적합) 보고; LR 하향(`0.0002`)이 과적합 악화 | `S11`, `S12`, `S20` |
 | **Rapfi** | 오목·렌주 | 순수 AlphaZero 자가대국 루프가 아닌 **증류(KataGomoku 등 교사 데이터) + $\alpha$-$\beta$** | 전체 증류 데이터셋 규모 **미확인** | 지도 증류(자가대국 리플레이 아님) | 경계 선형 패턴 $N=397,488$의 직접 임베딩은 희소 패턴 **과적합 위험** 보고 → $3\times 3$ 방향 매핑으로 정규화 | `S14`, `S15` |
 | **AlphaGomoku** | 오목·렌주 | `MaciejKozarzewski/AlphaGomoku`(`S17`): **미확인** / 소규모 오픈소스·논문(`S22` 계열): `numEps = 100`판/반복 | `S17`: **미확인** / 소규모 오픈소스(`S22` 계열): **200,000국면** 큐 | 소규모 구현은 낮은 에폭 수 권장 | 초기 자가대국 편향·오목 비대칭성으로 과적합 → 커리큘럼 학습·이중 망·승리 가치 감쇠 도입(`S22`) | `S17`, `S22` |
 
 ### 2.2 엔진별 세부 근거
 
 1. **KataGo (`S9`, `S10`, `S19`) — 성장 이동 창과 표본 재사용 상한**
-   - `python/shuffle.py`(`S19`)는 누적 사용 가능 행 수(`num_usable_rows`)에 따라 유지할 이동 창 크기를 `min_rows`(기본 `250,000`행)에서 시작해 멱법칙 지수 `taper_window_exponent` = **`0.65`–`0.675`**, 확장 계수 `expand_window_per_row` = **`0.4`**로 점진 확장한다(`desired_rows`가 최대 약 `2,200만` 행까지 성장, `S9`/`S19`).
+   - `python/shuffle.py`(`S19`)의 코드 기본값은 `taper_window_exponent = 1.0`, `expand_window_per_row = 1.0`이다. 파일의 docstring은 KataGo 주요 런과 비슷한 합리적 인자(**권장값**)로 `min_rows = 250,000`, 멱법칙 지수 `taper_window_exponent = 0.65`–`0.675`, 확장 계수 `expand_window_per_row = 0.4`를 제시하며, 주 런에서는 이동 창이 `250,000`행에서 최대 약 `2,200만` 행까지 성장한다(`S9`, `S19`).
    - KataGo 문서(`S10`, `S19`)는 **창이 너무 좁으면 직전 단일 신경망의 편향·맹점에 과적합**하고, 반대로 **창이 너무 넓고 고정되면 낡은 약한 모델의 데이터에 용량을 낭비**한다고 설명한다.
-   - 비동기 루프에서 학습이 소비하는 표본 수는 신규 생성 표본 수의 **4–20배**(8-대칭 증강 포함) 범위로 균형을 맞추며(`S19`), `-no-repeat-files` 같은 옵션으로 정체된 데이터 풀 위에서 에폭을 무한 반복하는 과수렴을 차단한다.
+   - 비동기 루프에서 학습이 소비하는 표본 수는 신규 생성 표본 수의 **4–20배**(8-대칭 증강 포함) 범위로 균형을 맞추며(`S19`), 학습 스크립트 **`python/train.py`**의 `-no-repeat-files` 플래그(`https://github.com/lightvector/KataGo/blob/master/python/train.py`, KataGo v1.13.0 릴리스 노트에서도 확인, `S19`; `shuffle.py` 옵션이 아님)로 동일 학습 파일이 의도치 않게 반복 처리되는 과수렴을 막는다.
    - `arXiv:1902.10565`(`S9`)의 playout cap ablation에서, 모든 수에 고정된 큰 탐색량($N=600$)을 쓰고 이동 창을 키우지 않으면 데이터 희소로 심각한 과적합이 발생한다는 점이 보고됐다(정확한 절 번호와 손실 수치 **미확인**).
 
 2. **KataGomo (`S16`, `hzyhhzy/KataGomo`) — 오목/렌주에서의 소규모 value 과적합 경고**
@@ -97,12 +97,12 @@
    - 핵심 진단은 **상관 구조**다: policy 타깃은 매 수마다 독립적인 MCTS 방문 분포 $\pi_t$를 제공하지만, 최종 승패 $z \in \{-1, 0, +1\}$을 쓰는 **value 타깃은 한 판의 모든 국면이 같은 결과 $z$를 공유하므로 사실상 "한 판 전체가 하나의 상관된 데이터 표본"**이다. 따라서 국면 수(예: 1,000판 × 40수 = 40,000행)가 커 보여도 value의 유효 독립 표본 수는 판수(1,000개) 수준에 불과하다.
    - 이에 대한 실무 기준선으로 **`vloss_val - vloss_train < 0.05`** 유지를 명시하고, 이 격차가 0.05를 넘으면 자가대국 판수를 늘리거나 세대당 학습 표본(스텝) 수를 줄이라고 권고한다(`S16`).
 
-3. **Leela Chess Zero (`S11`, `S12`, `S20`) — Test 10 value 과적합과 T60–T80 재사용률 4**
+3. **Leela Chess Zero (`S11`, `S12`, `S20`) — Test 10 value 과적합과 T80 스텝/넷 축소**
    - Dubslow의 Test 10 분석(`S20`)은 초기 대형 런(약 40,000판/넷, step 120K / net 10010 부근부터)에서 **새 학습 창으로 넘어갈 때마다 training loss가 크게 치솟았다가 급락하고 test loss와 괴리되는 전형적 value head 암기(과적합)**를 기록했다. 특히 말기에 Elo를 더 짜내기 위해 학습률을 `0.0002`로 낮춘 조치가 train-test 괴리와 과적합을 오히려 심화시켰다(`S20`).
-   - 이후 `T60`에서 이동 창을 최대 약 **2,000만 행**으로 키우고 신규 행당 학습 노출을 **4회(reuse ratio = 4)**로 표준화했으며(`S12`), `T80`(512×15 Attention/Mish)에서는 약 `64,000판` 단위의 넷당 스텝을 `1,000 → 2,000 → 1,000 → 500`으로 줄여 과거 표본 과수렴보다 데이터 신선도를 우선시했다(`S12`).
+   - 이후 `T80`(512×15 Attention/Mish)에서는 약 `64,000판` 단위의 넷당 스텝을 `1,000 → 2,000 → 1,000 → 500`으로 줄여 과거 표본 과수렴보다 데이터 신선도를 우선시했다(`S12`). 한편 `T60`의 정확한 이동 창 크기(행/게임 수)와 `T60`–`T80`의 표본 재사용률(reuse ratio) 수치는 `lczero.org/dev/wiki/project-history/`(`S12`)에 서술이 없고 1차 출처를 확인하지 못해 **`미확인`**으로 둔다.
 
 4. **ELF OpenGo (`S21`) — value 과적합의 동적 피드백 루프**
-   - AlphaZero 논문에 버퍼 크기가 명시되지 않아 AlphaGo Zero와 같은 **500,000판**(50큐×10,000판)을 채택했다.
+   - 2,000 GPU로 전체 **약 16일**(초인간 수준 도달 약 9일, 논문 3절) 동안 약 2,000만 판을 생성했고, AlphaZero 논문에 버퍼 크기가 명시되지 않아 AlphaGo Zero와 같은 **500,000판**(50큐×10,000판)을 채택했다(`S21`).
    - 특히 소수 편향 국면에 value가 과적합되면 **백 승률을 과대평가 → 흑이 조기 기권 → 짧은 백승 대국이 버퍼를 점령 → 과적합 심화**로 이어지는 파괴적 피드백 루프를 보고했고, 흑/백 승 대국 균형 샘플링으로 완화했다(`S21`).
 
 5. **오목·렌주 기타 엔진 (`S14`, `S15`, `S17`, `S22`)**
@@ -199,7 +199,7 @@ PyTorch·CUDA·cuDNN 환경에서 **실행 간 결정론(run-to-run determinism)
    - NVIDIA cuBLAS 문서(`S33`)의 `CUBLAS_WORKSPACE_CONFIG=:4096:8`(약 24 MiB) 또는 `:16:8` 역시 멀티스트림 환경에서 임시 워크스페이스 부족으로 다른 커널로 폴백하는 비결정성을 막아 **동일 호출의 반복 재현성**을 확보하는 옵션이며, 서로 다른 배치 크기 간 비트 일치를 보장하지 않는다.
 3. **배치 불변 커널을 직접 만들 때의 대가 (`S34`)**:
    - Thinking Machines Lab(Horace He 등, 2025-09, `S34`)은 LLM 추론에서 `temperature = 0`인데도 출력이 흔들리는 주원인이 동시성 자체보다 **동적 배칭으로 인한 배치 크기 변동(배치 비불변성)**임을 보였다.
-   - 이를 해결하기 위해 Split-K 등 형상 의존 최적화를 끄고 고정 리덕션 청크·단일 커널 구성을 강제하는 **배치 불변 커널**(RMSNorm, MatMul, Attention; vLLM `VLLM_BATCH_INVARIANT=1` 등)을 구현했을 때, **약 60% 수준의 성능 저하(오버헤드)**가 수반된다고 보고했다(`S34`). (주의: 해당 60%는 LLM 트랜스포머 서빙 기준이며, 소형 64ch 4-block CNN에서의 정확한 오버헤드는 **미확인**이다.)
+   - 이를 해결하기 위해 Split-K 등 형상 의존 최적화를 끄고 고정 리덕션 청크·단일 커널 구성을 강제하는 **배치 불변 커널**(RMSNorm, MatMul, Attention; vLLM `VLLM_BATCH_INVARIANT=1` 등)을 구현한 벤치마크 표(Qwen-3-8B, 1,000 시퀀스, 출력 90–110토큰, 단일 GPU 서버)는 기본 vLLM **`26초`**, 최적화 전 결정론 버전 **`55초`**, attention 커널 개선 후 **`42초`**를 보고했다(`S34`). 즉, attention 개선 후에도 실행 시간이 **약 1.6배(약 +62%)**로 늘어난다(원문에 "60%"라는 직접 표기는 없으며, 위 표의 `42초 / 26초`에서 계산한 값이다. 또한 이는 LLM 트랜스포머 서빙 기준이며 소형 64ch 4-block CNN에서의 오버헤드는 **미확인**이다).
    - *참고*: 추론(`model.eval()`) 시 Batch Normalization은 미니배치 통계가 아니라 고정된 running mean/variance를 쓰므로 BN 통계 자체가 배치에 의존하는 것은 아니다. 실제 차이는 전적으로 **Conv/GEMM/리덕션 커널의 형상 의존 실행 경로와 부동소수점 누적 순서**에서 발생한다.
 
 ### 4.3 배치를 사용하는 공개 보드게임 엔진들의 대응 방식
@@ -211,18 +211,18 @@ PyTorch·CUDA·cuDNN 환경에서 **실행 간 결정론(run-to-run determinism)
 
 ### 4.4 GPU 배치 전략별 정확 일치성·성능 스펙트럼
 
-| 전략 | 기존 단일 평가(`B=1` 또는 D4 `B=8`)와 비트 동일? | 자기 자신(동일 설정)의 반복 실행 간 결정론? | 처리량 이득 | 구현 복잡도 |
+| 전략 | 현 기준(`RootPolicy` CPU `B=1`, `ValueLeaf` GPU D4 `B=8`)과 비트 동일? | 자기 자신(동일 설정)의 반복 실행 간 결정론? | 처리량 이득 | 구현 복잡도 |
 |---|---|---|---|---|
-| **1. 동적 다중 대국 배칭** (`B`가 실시간 변동, KataGo/LC0 방식) | **불가** (커널 전환 + 누적 순서 변동) | **불가** (스레드 도착 타이밍에 따라 `B` 변동) | 높음 (신경망 병목일 때) | 중간 |
-| **2. 고정 크기 패딩 배칭** (항상 고정 `B = B_fixed`로 패딩, 결정론 플래그 ON) | **기존 `B=1`/`B=8`과는 불가** (커널이 `B_fixed`용으로 다름) | **가능** (`B_fixed`가 불변이고 입력 순서가 결정적일 때, 실측 검증 필요) | 중~높음 (패딩 낭비 적을 때) | 중간 |
-| **3. 배치 불변 커널** (Split-K·동적 휴리스틱 차단, 고정 리덕션 커널) | **이론상 가능** (단, 기존 cuDNN 커널과 동일 비트여야 하므로 사실상 신규 기준선 필요) | **가능** | 낮음~중간 (`S34` LLM 기준 ~60% 오버헤드; CNN **미확인**) | 매우 높음 |
-| **4. 현행 단일 대국 평가 유지** (`RootPolicy B=1`, `ValueLeaf` D4 `B=8`) | **완전 일치 (정의상 기준선)** | **가능** (현 `REPRO_PASS`) | 기준 (1.0배) | 없음 |
+| **1. 동적 다중 대국 배칭** (`B`가 실시간 변동, KataGo/LC0 방식) | **불가** (GPU 커널 전환 + 누적 순서 변동; `RootPolicy`를 GPU로 옮기면 CPU→GPU 이동만으로도 불일치) | **불가** (스레드 도착 타이밍에 따라 `B` 변동) | 높음 (신경망 병목일 때) | 중간 |
+| **2. 고정 크기 패딩 배칭** (항상 고정 `B = B_fixed`로 패딩, 결정론 플래그 ON) | **현 기준(`B=8`/`CPU B=1`)과는 불가** (커널이 `B_fixed`용으로 다르고, 정책 GPU 이동 시 장치 차이 추가) | **가능** (`B_fixed`가 불변이고 입력 순서가 결정적일 때, 실측 검증 필요) | 중~높음 (패딩 낭비 적을 때) | 중간 |
+| **3. 배치 불변 커널** (Split-K·동적 휴리스틱 차단, 고정 리덕션 커널) | **이론상 가능** (단, 기존 cuDNN 커널과 동일 비트여야 하므로 사실상 신규 기준선 필요) | **가능** | 낮음~중간 (`S34` 표: 기본 26초 → 최적화 전 55초 / attention 개선 후 42초, 계산 약 1.6배; CNN **미확인**) | 매우 높음 |
+| **4. 현행 단일 대국 평가 유지** (`RootPolicy` CPU `B=1`, `ValueLeaf` GPU D4 `B=8`) | **완전 일치 (정의상 기준선)** | **가능** (현 `REPRO_PASS`) | 기준 (1.0배) | 없음 |
 
 ---
 
 ## 5. 미확인 항목 요약
 
-이 조사에서 1차 원문·실측을 직접 확인하지 못했거나 출처 자체에 수치가 없는 항목은 총 **9건**이다.
+이 조사에서 1차 원문·실측을 직접 확인하지 못했거나 출처 자체에 수치가 없는 항목은 총 **10건**이다.
 
 1. **`MaciejKozarzewski/AlphaGomoku` (`S17`)의 실제 자가대국 세대당 판수·버퍼 크기·에폭·value 과적합 정량 수치**: 저장소 내부 설정 파일 원문 미열람(`미확인`; `S22` 소규모 논문·구현 수치와 분리 표기).
 2. **AlphaZero 원전 (`S2`, `arXiv:1712.01815`)의 리플레이 버퍼 크기 및 이산 세대당 판수**: 원 논문에 버퍼 크기가 미기재되어 있고(`S21`에서 재확인), gating 없는 연속 루프라 이산 세대 판수 미정의(`미확인`).
@@ -231,8 +231,9 @@ PyTorch·CUDA·cuDNN 환경에서 **실행 간 결정론(run-to-run determinism)
 5. **Leela Chess Zero (`S12`, `S20`)의 `T40`/`T79`/`T80` 정확한 슬라이딩 창 게임 수 상한 및 Dubslow Test 10 분석의 절대 손실 수치**: 위키 요약 수준 수치만 확인, 원 그래프·연대기 전체 표 미열람(`미확인`).
 6. **Rapfi (`S14`, `arXiv:2503.13178`)의 전체 증류 데이터셋 총 판수·국면 수**: 경계 패턴 $N=397,488$ 과적합 분석은 확인했으나 논문 본문 데이터셋 규모 표 미열람(`미확인`).
 7. **본 저장소 S400 tree 시간(95.4%) 내부의 신경망 추론 대 솔버·안전 검사 대 Python 오버헤드 비율**: `T-001` cProfile 측정 전이므로 실측치 부재(`미확인`).
-8. **본 저장소 환경(RTX 5070 + PyTorch + `ValueLeaf` D4 `B=8` / `RootPolicy B=1`)에서 배치 크기 확장(`B=8→8K`, `B=1→K`) 시 실제 최대 부동소수 오차($\max |\Delta v|$)와 S400 착수 불일치율**: 이 작업은 코드·GPU 실행 금지 범위이므로 미실측(`미확인`).
-9. **배치 불변 커널(`S34`)을 본 저장소 규모(64ch 4-block CNN)에 적용할 때의 실제 성능 오버헤드**: `S34`의 약 60% 수치는 LLM 트랜스포머 서빙 기준이며, 소형 CNN 실측치는 부재(`미확인`).
+8. **본 저장소 환경(RTX 5070 + PyTorch)에서 `ValueLeaf`(GPU D4 `B=8→8K`) 배치 확장 및 `RootPolicy`(현 CPU `B=1`)의 CPU→GPU 이동·배치 확장(`B=1→K`) 시 실제 최대 부동소수 오차와 S400 착수 불일치율**: 이 작업은 코드·GPU 실행 금지 범위이므로 미실측(`미확인`).
+9. **배치 불변 커널(`S34`)을 본 저장소 규모(64ch 4-block CNN)에 적용할 때의 실제 성능 오버헤드**: `S34` 표의 기본 26초 → 최적화 전 55초 / attention 개선 후 42초(계산 약 1.6배)는 LLM 트랜스포머 서빙 기준이며, 소형 CNN 실측치는 부재(`미확인`).
+10. **Leela Chess Zero (`S12`, `S20`)의 `T60` 이동 창 크기(행/게임 수) 및 `T60`–`T80` 표본 재사용률(reuse ratio)**: `lczero.org/dev/wiki/project-history/`(`S12`)에 해당 서술이 없고 1차 출처 미확인(`미확인`).
 
 ---
 
@@ -242,14 +243,14 @@ PyTorch·CUDA·cuDNN 환경에서 **실행 간 결정론(run-to-run determinism)
 
 ### 6.1 `V9-POST-LEARN-PLAN.md` §5 (`LEARN-SCALE-1` 판수 곡선 실험)에 대한 시사점
 
-1. **1,000판은 문헌 기준으로 value 과적합 위험 구간에 들어 있으며, 기존 기록에도 그 조짐이 있다**
+1. **1,000판은 문헌 기준으로 value 과적합 위험 구간이나, 기존 기록만으로는 과적합 여부를 판단할 수 없다**
    - `R3-S400-ACTOR-1/c1/selfplay.json`에서 1,000판은 `41,505`수(평균 `44.51`수, 흑 594 / 백 363 / 무 43)를 낳았지만, `KataGomo`(`S16`)의 지적대로 승패 $z$ 기준 **독립 상관 단위는 1,000판**(val split 5%는 약 50판, `1,669`국면)에 불과하다. 이는 `KataGomo` 권고치(`10,000판`)의 1/10, `AlphaGo Zero`(`25,000판/체크포인트`)의 1/25, `LC0`(`40,000–64,000판/넷`)의 1/40–1/64 수준이다.
-   - 실제 `R3-S400-ACTOR-1/c1/train.json`을 보면, `configs/h7c/c1_value.json`(`epochs = 3.0`, `batch_size = 1024`, `augment_d4 = true`, cycle:replay 50:50)으로 총 `219`스텝을 돌렸을 때 **최적 체크포인트는 절반 지점인 `step 110`(약 1.5 epoch)**에서 나왔고(`objective 0.44501`, `cycle_wmse 0.31432`, `replay_wmse 0.57571`), 이후 `step 153–219`에서는 `replay_wmse`가 `0.5765–0.5768`로 반등했다. 그럼에도 당시 기록에는 `train_wmse`가 남지 않아 `vloss_val - vloss_train` 갭을 직접 진단할 수 없었다.
-   - 따라서 `V9-POST-LEARN-PLAN.md` §5.2의 **"1,000 / 3,000 / 5,000 / 10,000판 비교 + 별도 500판 고정 검증셋 + train/val loss 차이 기록"** 설계는 문헌 근거와 정확히 부합한다. 여기에 `KataGomo`(`S16`)의 진단 기준(`vloss_val - vloss_train` 추이, 특히 `0.05` 근방 여부)을 보고 지표로 병기할 가치가 크다.
+   - 다만 기존 `R3-S400-ACTOR-1/c1/train.json`(`configs/h7c/c1_value.json`: `epochs = 3.0`, `batch_size = 1024`, `augment_d4 = true`, cycle:replay 50:50, 총 `219`스텝)을 보면, `step 110`(`objective 0.44501`, `cycle_wmse 0.31432`, `replay_wmse 0.57571`) 이후 `step 219`까지 `objective`는 `0.44522`로 거의 변동이 없고, `step 197`의 `cycle_wmse`(`0.31384`)는 `step 110`보다 오히려 낮으며, `replay_wmse` 변화도 약 `0.1%` 잡음 수준에 그친다. 즉, 이 val 추이만으로는 value 과적합이 발생했다고 볼 수 없으며, **`train_wmse`가 기록되지 않아 기존 기록으로는 과적합 여부를 판단할 수 없다**.
+   - 따라서 `V9-POST-LEARN-PLAN.md` §5.2의 **"1,000 / 3,000 / 5,000 / 10,000판 비교 + 별도 500판 고정 검증셋 + train/val loss 차이 기록"** 설계는 이 공백을 메우는 필수 장치다. `LEARN-SCALE-1`에서 `train_wmse`와 `vloss_val - vloss_train` 갭(`KataGomo` `S16`의 `0.05` 기준 참고)을 함께 남길 것을 권고한다.
 
 2. **학습량 규칙(§7의 2번): `epoch 고정`이 `step 고정`보다 문헌적으로 안전하다**
-   - KataGo(`S19`), LC0(`S12`), Primacy Bias / Replay Ratio Barrier(`S23`, `S24`)가 공통으로 보여주는 핵심은 **표본당 재사용률(replay ratio)**이 과적합의 직접 레버라는 점이다.
-   - 현 설정(`epochs = 3.0`, D4 증강)은 각 자가대국 행이 학습당 약 3회 노출되는 낮은 재사용률(LC0 표준 4회 이하)이다. **epoch 고정**을 쓰면 1,000판과 10,000판 모두 표본당 재사용률이 `3회`로 일정하게 통제된다. 반대로 **step 고정**(예: 10,000판 3 epoch 분량의 스텝을 1,000판에 그대로 적용)을 쓰면 1,000판의 재사용률이 **30회**로 폭증해, 데이터 양 효과가 아니라 "소규모 과다 반복(high RR) 과적합"을 측정하게 된다.
+   - KataGo(`S19`, 표본 소비 4–20배 범위 관리), KataGomo(`S16`, 과적합 시 에폭당 표본 축소 권고), Primacy Bias / Replay Ratio Barrier(`S23`, `S24`)가 공통으로 보여주는 핵심은 **표본당 재사용률(replay ratio)**이 과적합의 직접 레버라는 점이다.
+   - 현 설정(`epochs = 3.0`, D4 증강)은 각 자가대국 행이 학습당 3회 노출되는 낮은 재사용률이다. **epoch 고정**을 쓰면 1,000판과 10,000판 모두 표본당 재사용률이 `3회`로 일정하게 통제된다. 반대로 **step 고정**(예: 10,000판 3 epoch 분량의 스텝을 1,000판에 그대로 적용)을 쓰면 1,000판의 재사용률이 **30회**로 폭증해, 데이터 양 효과가 아니라 "소규모 과다 반복(high RR) 과적합"을 측정하게 된다.
 
 3. **§5.4 조기 중단(futility) 규칙은 단순 `1/4` 비율 대신 보정된 사전 고정 규칙으로 바꿔야 한다**
    - 3.3절 계산대로 `1,000 / 3,000 / 5,000 / 10,000` 구간에서 단순 비율 $\Delta(3\text{k}\to 5\text{k}) / \Delta(1\text{k}\to 3\text{k}) < 0.25$를 쓰면, **정상적인 $O(n^{-1})$ 멱법칙 곡선($0.200$)과 $\alpha=0.75$ 곡선($0.249$)조차 자동 중단**되고, 1,000판 과적합이 클수록 분모가 커져 거짓 무용성 위험이 커진다.
@@ -263,24 +264,26 @@ PyTorch·CUDA·cuDNN 환경에서 **실행 간 결정론(run-to-run determinism)
 
 ### 6.2 `V9-POST-LEARN-PLAN.md` §6 (`자가대국 시간 단축안`, 특히 D4)과 `AGENTS.md` 제약 연결
 
-1. **현 코드의 실제 추론 배치 크기 확인 (`src/hybrid/h6_value_leaf.py`, `h6_gate.py`, `h4_policy.py`)**
-   - `ValueLeaf`는 매 uncached leaf마다 `d4_average`(`src/hybrid/h6_gate.py` L237–L245)를 거쳐 1개 국면의 8-대칭을 **`batch size = 8`**로 묶어 GPU에서 1회 추론한 뒤 평균낸다.
-   - `RootPolicy`(`src/hybrid/h4_policy.py` L32)는 루트 1회 호출당 **`batch size = 1`**로 추론한다.
-   - `puct_value_v1.py`는 단일 대국 안에서 시뮬레이션을 순차 실행(`for _ in range(simulations): ... backup(...)`)하므로 대국 내부 가상 손실(virtual loss) 배칭이 없다. 따라서 `V9-POST-LEARN-PLAN.md` §6.3의 **D4(여러 대국을 GPU 추론 서버로 묶기)**는 `ValueLeaf`를 `B = 8 → B = 8K`, `RootPolicy`를 `B = 1 → B = K`로 바꾸는 작업이다.
+1. **현 코드의 실제 실행 장치와 추론 배치 크기 확인 (`src/hybrid/h6_value_leaf.py`, `h6_gate.py`, `h4_policy.py`, `src/analysis/tb_v3_net_v2.py`, `scripts/h7c_arena.py`, `scripts/h7c_budget.py`)**
+   - **`ValueLeaf` (GPU, `B = 8`)**: 매 uncached leaf마다 `d4_average`(`src/hybrid/h6_gate.py` L237–L245)를 거쳐 1개 국면의 8-대칭을 **`batch size = 8`**로 묶어 GPU(`device='cuda'`, `scripts/h7c_arena.py` L128, `scripts/h7c_budget.py` L88, `src/analysis/tb_v3_net_v2.py` L111)에서 1회 추론한 뒤 평균낸다.
+   - **`RootPolicy` (CPU, `B = 1`)**: `RootPolicy`(`src/hybrid/h4_policy.py` L40)의 기본값은 **`device='cpu'`**이며, `scripts/h7c_arena.py` L126(`scripts/h7c_budget.py` L88이 호출)과 `src/analysis/tb_v3_net_v2.py` L111 모두 `device`를 넘기지 않아 **현재 CPU에서 `batch size = 1`**로 실행된다.
+   - `puct_value_v1.py`는 단일 대국 안에서 시뮬레이션을 순차 실행(`for _ in range(simulations): ... backup(...)`)하므로 대국 내부 가상 손실(virtual loss) 배칭이 없다. 따라서 `V9-POST-LEARN-PLAN.md` §6.3의 **D4(여러 대국을 GPU 추론 서버로 묶기)**는 단순히 배치 크기만 바꾸는 것이 아니라, `ValueLeaf`의 **GPU 배치 확장(`B = 8 → B = 8K`)**과 (정책까지 서버에 올릴 경우) `RootPolicy`의 **CPU → GPU 장치 이동 + 배치 확장(`B = 1 → B = K`)**이라는 두 가지 이질적 변경을 포함한다.
 
 2. **`AGENTS.md`의 동결 엔진 및 `same-move` 게이트 제약과의 정면 충돌 지점**
    - `AGENTS.md` §1에 따라 `TB-V3 Resolve`(63파일 매니페스트)와 `fast5`(`src/analysis/tb_v3_fast5.py`, `rt30/vcfcore/`)는 **영구 동결**이며, `fast5`가 정확 런타임(exact runtime)으로 인정된 근거는 G0(차분 검사)와 **G1(200판/3,201수 전수 착수·결정 일치)**이다.
-   - 그러나 4절 조사 결과(`S32`–`S34`), GPU에서 배치 크기가 `B = 8 → B = 8K`(특히 동적 $K$)로 바뀌면 cuDNN/cuBLAS 커널 선택과 부동소수점 누적 순서가 달라져 **`ValueLeaf` 출력의 비트 단위 일치가 보장되지 않는다**.
+   - D4에는 **`same-move` 게이트를 깰 수 있는 두 가지 별도의 위험**이 있다:
+     1. **장치 이동 위험 (`RootPolicy` CPU → GPU)**: 정책 평가를 CPU에서 GPU로 옮기는 것 자체가 **배치 크기(`B = 1`)와 무관하게** CPU 대 GPU 연산 구현·반올림 경로 차이로 비트 일치를 깨는 별도의 `same-move` 위험이다.
+     2. **배치 크기 확장 위험 (`ValueLeaf` GPU `B = 8 → B = 8K`, 정책 GPU 전환 시 `B = 1 → B = K`)**: 4절 조사 결과(`S32`–`S34`), 같은 GPU 안에서도 배치 크기가 달라지면(특히 동적 $K$) cuDNN/cuBLAS 커널 선택과 부동소수점 누적 순서가 달라져 출력의 비트 단위 일치가 보장되지 않는다.
    - 본 저장소의 PUCT 트리는 결정론적이며(`h7-rl-plan.md` §1.1), S400 탐색에서 자식 노드의 $Q + U$가 극도로 근접한 국면이 하나라도 나오면 `1e-7` 수준의 부동소수점 차이가 방문 선택과 최종 착수를 바꿀 수 있다. 실제로 **동적 배칭 D4가 G1 `same-move` 전수 일치 게이트를 통과할 보장은 없다**(실측 불일치율은 현재 `미확인`).
    - 따라서 D4를 검토할 때는 계약 전에 **정확 런타임 vs 별도 비동일 런타임** 경계를 분명히 나눠야 한다:
-     - **경로 1 (엄격한 정확 런타임 — `same-move` 게이트 유지)**: `fast5`처럼 기존 v9 동결 엔진과 100% 같은 수를 두는 런타임을 원한다면, 동적 배칭은 부적합하다. 고정 배치 크기(`B = 8K_fixed` 패딩)라도 기존 `B = 8` 기준선과는 커널이 달라질 수 있으므로, **G0(동일 입력에 대한 `B=8` 대 `B=8K` 최대 오차 및 비트 일치 검사)**가 첫 관문이다. 여기서 오차가 0이 아니고 G1에서 단 1수라도 갈라지면, `AGENTS.md`의 정확 런타임 조건을 만족하지 못한다.
-     - **경로 2 (자가대국 전용 또는 새 엔진/런타임 버전의 통계적 동등성 경로)**: KataGo(`S19`)·LC0(`S20`)처럼 동적 GPU 배칭의 미세 부동소수 차이를 수용하고, **`same-move` 게이트 대신 통계적 동등성(비열등) 게이트**로 별도 런타임/생성기 계약을 여는 방법이다. 단, 이는 `canonical`이나 동결된 `TB-V3`/`fast5`·v9 검증 엔진의 의미를 바꾸지 않도록 **별도 런타임 ID와 별도 계약(사용자 승인)**으로 엄격히 분리해야 한다. (또한 자가대국 재현성 규칙—동일 seed에서 동일 대국—을 지키려면 동적 타임아웃 배칭이 아니라 **결정적 스케줄 + 고정 배치 크기**가 필요하다.)
+     - **경로 1 (엄격한 정확 런타임 — `same-move` 게이트 유지)**: `fast5`처럼 기존 v9 동결 엔진과 100% 같은 수를 두는 런타임을 원한다면, `RootPolicy`는 CPU `B = 1`에 그대로 두고 동적 배칭을 피해야 한다. `ValueLeaf`만 고정 배치 크기(`B = 8K_fixed` 패딩)로 묶더라도 기존 `B = 8` 기준선과는 커널이 달라질 수 있으므로, **G0(동일 입력에 대한 `B=8` 대 `B=8K` 최대 오차 및 비트 일치 검사)**가 첫 관문이다. 여기서 오차가 0이 아니고 G1에서 단 1수라도 갈라지면, `AGENTS.md`의 정확 런타임 조건을 만족하지 못한다.
+     - **경로 2 (자가대국 전용 또는 새 엔진/런타임 버전의 통계적 동등성 경로)**: KataGo(`S19`)·LC0(`S20`)처럼 GPU 배칭(및 정책 GPU 이전)에 따른 미세 부동소수 차이를 수용하고, **`same-move` 게이트 대신 통계적 동등성(비열등) 게이트**로 별도 런타임/생성기 계약을 여는 방법이다. 단, 이는 `canonical`이나 동결된 `TB-V3`/`fast5`·v9 검증 엔진의 의미를 바꾸지 않도록 **별도 런타임 ID와 별도 계약(사용자 승인)**으로 엄격히 분리해야 한다. (또한 자가대국 재현성 규칙—동일 seed에서 동일 대국—을 지키려면 동적 타임아웃 배칭이 아니라 **결정적 스케줄 + 고정 배치 크기**가 필요하다.)
 
 3. **단일 데스크톱 GPU(RTX 5070) + CPU 6 P-core(i5-12600K) 제약 하의 실행 우선순위**
    - `V9-POST-LEARN-PLAN.md` §6.2 실측(`2026-12-07`, `V9-D-ARENA-1` §14.2)에서 worker 6 → 10 증설은 P코어 6개 및 다중 CUDA context 경합으로 처리량 **약 1.0배**에 막혔다.
-   - 반면 S400 tree 시간(95.4%) 안에서 **신경망 추론(`ValueLeaf`+`RootPolicy`)의 실제 비중**은 아직 `미확인`이다(`T-001` cProfile 대기). Amdahl의 법칙상:
+   - 반면 S400 tree 시간(95.4%) 안에서 **신경망 추론(`ValueLeaf` GPU + `RootPolicy` CPU)의 실제 비중**은 아직 `미확인`이다(`T-001` cProfile 대기). Amdahl의 법칙상:
      - 만약 cProfile에서 신경망 비중이 **50% 미만**이고 Python 트리 탐색·노드 확장·안전 검사(`exact_leaf`/솔버 호출)가 지배적이라면, GPU 추론 서버(D4)를 복잡하게 구축하고 `same-move`/통계 게이트를 치러도 전체 단축 상한이 작다. 이 경우 **CPU 측 핫스팟 최적화나 솔버 C 이식(D5)** 쪽이 `same-move` 게이트를 만족할 가능성이 훨씬 높다(`fast5` 선례).
-     - 반대로 신경망 비중이 **60% 이상**이고 6개 프로세스의 다중 CUDA context/커널 런치 오버헤드가 지배적이라면, 단일 GPU 추론 서버(D4)가 유력해진다. 이때도 우선 **프로세스당 1 CUDA context 대신 단일 프로세스 공유(또는 배치 크기 유지한 중앙 추론 서버)**로 `B = 8`을 유지하면서 context 경합만 줄일 수 있는지 먼저 점검하면, `same-move` 게이트를 깨지 않고 GPU 오버헤드를 낮출 여지가 있다.
+     - 반대로 `ValueLeaf` GPU 추론 비중이 **60% 이상**이고 6개 프로세스의 다중 CUDA context/커널 런치 오버헤드가 지배적이라면, 단일 GPU 추론 서버(D4)가 유력해진다. 이때도 우선 **`RootPolicy`는 CPU `B = 1`에 두고, `ValueLeaf`만 `B = 8`을 유지하는 단일 프로세스/중앙 추론 서버**로 CUDA context 경합만 줄일 수 있는지 먼저 점검하면, CPU→GPU 이동 위험과 `B=8→8K` 커널 변화 위험을 모두 피하면서 `same-move` 게이트를 유지할 여지가 있다.
    - **결론적 우선순위 (`LEARN-SCALE-1` 준비 관점)**:
      1. **즉시 무위험 비용 절감(엔진·런타임 변경 없음)**: `V9-POST-LEARN-PLAN.md` §6.2의 **R2(접두 설계: 19,000판→10,000판)** + **R3(3.4절의 보정된 사전 고정 조기 중단: 평평할 때 5,000판 종료)** + **R4(1세대 자료 재사용)**.
      2. **필수 선행 측정**: `T-001`의 S400 cProfile(tree 내부 비중 분해)과 worker 6/8 스윕.
