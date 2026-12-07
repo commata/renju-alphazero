@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "prepare-H1z6JDKZ.log",
+ "logs": [
+  {
+   "original": "runs/h7r/V9-D-CONFIRM-1/logs/prepare-H1z6JDKZ.log",
+   "copy": "docs/h7r/v9/V9-D-CONFIRM-1/stage-logs/prepare-H1z6JDKZ.log",
+   "bytes": 7037,
+   "sha256": "b78d88adeec63fc2ce9ecc315c38959a1f2cca6f5e9d5dfe81a956590223bbba"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}

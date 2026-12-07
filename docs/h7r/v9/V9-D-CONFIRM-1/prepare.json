@@ -1,0 +1,181 @@
+{
+ "format": "v9-d-confirm-prepare-v1",
+ "log_name": "prepare-H1z6JDKZ.log",
+ "contract_id": "V9-D-CONFIRM-1",
+ "experiment_sha256": "8b0ad00d9a10c65148b8ed23db8ffab45eac6efad834083e1133cc7c644a939c",
+ "contract_file_sha256": "fc3a4109b9c3f9f937387a9c542a18d49b0e20c042c48c756601039ac2043535",
+ "git": {
+  "commit": "e49f2f0897fe4ef9687c636956d379cc56e1c015",
+  "dirty": false
+ },
+ "verdict": null,
+ "identity": {
+  "1 prior contract and evidence unchanged": true,
+  "1b suite exclusion files = the pinned list": true,
+  "2 engine hashes and the prior 31 sources": true,
+  "3 assembled agents of the real factory path": true,
+  "4 seed-derivation files = the prior run commits": true,
+  "5 canonical models": true,
+  "6 fast5 bound and the CUDA runtime hash": true,
+  "7 CUBLAS_WORKSPACE_CONFIG unset": true
+ },
+ "identity_details": {
+  "assembly_tested": {
+   "side": "tested",
+   "simulations": 400,
+   "tactical_simulations": 800,
+   "root_vct2_check": false,
+   "config_sha256": "d1cbdd1aa3baf3b09438b284f4e3e6943a4bf3775d27154d0e4950d479eec795",
+   "e4": {
+    "attack": true,
+    "config_sha256": "93ceb3ba0b83d3a9f67497dc43518bea38d50de6177d64b5390edb77d26ff0f9"
+   },
+   "d1": {
+    "check_budget": {
+     "node_limit": 20000,
+     "call_limit": 20000,
+     "node_budget": 50000
+    },
+    "replay_k": 4,
+    "max_children": 4,
+    "solver_cls": null
+   }
+  },
+  "assembly_opponent": {
+   "side": "opponent",
+   "simulations": 400,
+   "tactical_simulations": 800,
+   "root_vct2_check": true,
+   "config_sha256": "668108039801fbb44fa805036d15c11b7dac4313013b39c8066dc73d6aaf2a2b",
+   "e4": {
+    "attack": true,
+    "config_sha256": "93ceb3ba0b83d3a9f67497dc43518bea38d50de6177d64b5390edb77d26ff0f9"
+   }
+  },
+  "models": {
+   "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+   "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+   "value_checkpoint_sha256": "a0fcccc401a833a08994e21cd7e963d5e7adc7a7cff715de14259bbed733ceca",
+   "value_metadata_sha256": "51fd3fa4623314d415e1c75140c048a88daf9526098bd38ef771e11929d306ea"
+  },
+  "runtime_hash_cuda": "7c727150922dc87207e61447e26f9348cec4a19d15a61d16d00e6f209d98ad0e"
+ },
+ "workers": 6,
+ "environment": {
+  "digest": "d382e7f0a8db54e72e5b3568940fbd81c033fa147c00e1b64cb90d29e1523dcc",
+  "collected": {
+   "python": "3.12.3",
+   "torch": "2.14.0+cu130",
+   "cuda": "13.0",
+   "cudnn": 92400,
+   "gpu": "NVIDIA GeForce RTX 5070",
+   "driver": "621.24",
+   "torch_flags": {
+    "deterministic_algorithms": false,
+    "cudnn_benchmark": false,
+    "cudnn_deterministic": false,
+    "cudnn_allow_tf32": true,
+    "matmul_allow_tf32": false,
+    "float32_matmul_precision": "highest"
+   },
+   "threads": {
+    "intra_op": 1,
+    "inter_op": 8
+   },
+   "env": {
+    "CUBLAS_WORKSPACE_CONFIG": null,
+    "CUDA_VISIBLE_DEVICES": null,
+    "OMP_NUM_THREADS": null,
+    "MKL_NUM_THREADS": null,
+    "PYTORCH_CUDA_ALLOC_CONF": null,
+    "NVIDIA_TF32_OVERRIDE": null
+   },
+   "native": {
+    "src/rt30/native/_forbidden.cpython-312-x86_64-linux-gnu.so": "5e0112d8f4f063075841ab2e3d186ff38c34f67a60a16536e150318e84536adc",
+    "src/rt30/native/_threat_windows.cpython-312-x86_64-linux-gnu.so": "2c855e2ac4f15b729bc8c1088da73acaecd8e283da67938cab1421de73b3942b",
+    "src/rt30/native/build_info.json": "80c9e3db29b20e17c4489dfbcf368c9ed21ef0e524e729a669e298cd970cb92d",
+    "src/rt30/vcfcore/_vcf_core.cpython-312-x86_64-linux-gnu.so": "ace8e26e1bdddb3d5c21703143dd08b49cc0405c9259f65095c371a4506e950e",
+    "src/rt30/vcfcore/build_info.json": "7f05d34fe3378ca079165bc79227cddb67a899ef41cbd20548e8b7a86e355b4d"
+   }
+  }
+ },
+ "frozen": {
+  "passed": true,
+  "lines": [
+   "PASS  tb-v3 fast5 runtime       bound, runtime 7c727150922d (cuda)",
+   "PASS  canonical runtime         fast5, evidence PASS (G0 4,587,616 calls, G1 3201 moves, SER5_CERTIFIED, CPU cert PASS 200 games low +0.000; cuda 7c727150922d, cpu 669c79992529)",
+   "Track B frozen checks PASS"
+  ]
+ },
+ "fast5": {
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "vcf_binding": "rt30.fast5.find_vcf_with_stats",
+  "native_build": {
+   "python": "3.12.3",
+   "soabi": "cpython-312-x86_64-linux-gnu",
+   "ext_suffix": ".cpython-312-x86_64-linux-gnu.so",
+   "flags": [
+    "-O2",
+    "-shared",
+    "-fPIC"
+   ],
+   "sources": {
+    "threat_windows.c": "2a1e309ca5d34b2d313cd86d3adc412613fc8b5ae671181a055315f8400fefe5",
+    "forbidden.c": "211fd89d65db9963b8d1c31f09c4d235f927ad6744010672b0ae6c70d3435822"
+   },
+   "executable": "/home/tack/renju-h6/.venv/bin/python",
+   "platform": "Linux-6.18.54.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+   "compiler": "x86_64-linux-gnu-gcc",
+   "compiler_version": "x86_64-linux-gnu-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+   "modules": {
+    "_threat_windows.cpython-312-x86_64-linux-gnu.so": "2c855e2ac4f15b729bc8c1088da73acaecd8e283da67938cab1421de73b3942b",
+    "_forbidden.cpython-312-x86_64-linux-gnu.so": "5e0112d8f4f063075841ab2e3d186ff38c34f67a60a16536e150318e84536adc"
+   }
+  },
+  "vcf_build": {
+   "python": "3.12.3",
+   "soabi": "cpython-312-x86_64-linux-gnu",
+   "ext_suffix": ".cpython-312-x86_64-linux-gnu.so",
+   "flags": [
+    "-O2",
+    "-shared",
+    "-fPIC"
+   ],
+   "sources": {
+    "vcf_core.c": "c9fcfec0751b6f3b8286d694f925a854b6c5e307e2ab47d4ea1149ac46d474d5",
+    "forbidden.c": "211fd89d65db9963b8d1c31f09c4d235f927ad6744010672b0ae6c70d3435822"
+   },
+   "executable": "/home/tack/renju-h6/.venv/bin/python",
+   "platform": "Linux-6.18.54.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+   "compiler": "gcc",
+   "compiler_version": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+   "modules": {
+    "_vcf_core.cpython-312-x86_64-linux-gnu.so": "ace8e26e1bdddb3d5c21703143dd08b49cc0405c9259f65095c371a4506e950e"
+   }
+  }
+ },
+ "seed_conflicts": {
+  "duplicate_internal": [],
+  "arena_seed_not_v2_arena": [],
+  "own_seed_in_v2_arena_block": [],
+  "v1_reserved": [],
+  "v2_suite_seeds": [],
+  "dev2_suite_seeds": [],
+  "s400_suite_seeds": [],
+  "s400_e1_source_seeds": [],
+  "v9_stage1_seeds": [],
+  "v9_arena_registry": [],
+  "training_run_seeds": [],
+  "measure_seed": [],
+  "s1_probe_base_seed": [],
+  "committed_json": []
+ },
+ "g0_manifest": {
+  "path": "runs/h7r/V9-D-CONFIRM-1/g0-manifest.json",
+  "sha256": "a4a5ba142daf2dc989201b6532e9bc5d1f5cc25a385127452a2ab6234d8675b2",
+  "games": 518,
+  "loser_plies": 7288,
+  "checked_plies": 4904
+ }
+}
