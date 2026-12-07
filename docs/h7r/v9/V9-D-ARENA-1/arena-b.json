@@ -1,0 +1,287 @@
+{
+ "format": "v9-d-arena-arena-b-v1",
+ "log_name": "arena-b-EOp1kBpw.log",
+ "contract_id": "V9-D-ARENA-1",
+ "experiment_sha256": "0cf01c8621453497cc686a194cc47d6e09ab4ed6aca5aa51c178f6be22269288",
+ "contract_file_sha256": "98b53fd3de7839b2961b3db39af46830d1b9f3b826132c60971b4eac050370d5",
+ "git": {
+  "commit": "5031f0473e902a27736fa096019591757492ae3b",
+  "dirty": false
+ },
+ "device": "cuda",
+ "workers": 10,
+ "fast5": {
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "vcf_binding": "rt30.fast5.find_vcf_with_stats",
+  "native_build": {
+   "python": "3.12.3",
+   "soabi": "cpython-312-x86_64-linux-gnu",
+   "ext_suffix": ".cpython-312-x86_64-linux-gnu.so",
+   "flags": [
+    "-O2",
+    "-shared",
+    "-fPIC"
+   ],
+   "sources": {
+    "threat_windows.c": "2a1e309ca5d34b2d313cd86d3adc412613fc8b5ae671181a055315f8400fefe5",
+    "forbidden.c": "211fd89d65db9963b8d1c31f09c4d235f927ad6744010672b0ae6c70d3435822"
+   },
+   "executable": "/home/tack/renju-h6/.venv/bin/python",
+   "platform": "Linux-6.18.54.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+   "compiler": "x86_64-linux-gnu-gcc",
+   "compiler_version": "x86_64-linux-gnu-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+   "modules": {
+    "_threat_windows.cpython-312-x86_64-linux-gnu.so": "2c855e2ac4f15b729bc8c1088da73acaecd8e283da67938cab1421de73b3942b",
+    "_forbidden.cpython-312-x86_64-linux-gnu.so": "5e0112d8f4f063075841ab2e3d186ff38c34f67a60a16536e150318e84536adc"
+   }
+  },
+  "vcf_build": {
+   "python": "3.12.3",
+   "soabi": "cpython-312-x86_64-linux-gnu",
+   "ext_suffix": ".cpython-312-x86_64-linux-gnu.so",
+   "flags": [
+    "-O2",
+    "-shared",
+    "-fPIC"
+   ],
+   "sources": {
+    "vcf_core.c": "c9fcfec0751b6f3b8286d694f925a854b6c5e307e2ab47d4ea1149ac46d474d5",
+    "forbidden.c": "211fd89d65db9963b8d1c31f09c4d235f927ad6744010672b0ae6c70d3435822"
+   },
+   "executable": "/home/tack/renju-h6/.venv/bin/python",
+   "platform": "Linux-6.18.54.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+   "compiler": "gcc",
+   "compiler_version": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+   "modules": {
+    "_vcf_core.cpython-312-x86_64-linux-gnu.so": "ace8e26e1bdddb3d5c21703143dd08b49cc0405c9259f65095c371a4506e950e"
+   }
+  }
+ },
+ "suite": {
+  "name": "O1-v9-b",
+  "path": "docs/h7r/suites/O1-v9-b.json",
+  "sha256": "b5c2185c3c96a42bca1dd01f577e287bd65552cc4d2211b53916ff6da64ce609"
+ },
+ "seed": 9131,
+ "games": {
+  "jsonl": "runs/h7r/V9-D-ARENA-1/arena-b.jsonl",
+  "sha256": "a6e1bfd5119e73ff1e5ca653d3238b7c6c2490d44c9a21d8584a46b569ef1e81",
+  "identity": {
+   "format": "v9-d-arena-games-v1",
+   "contract_id": "V9-D-ARENA-1",
+   "experiment_sha256": "0cf01c8621453497cc686a194cc47d6e09ab4ed6aca5aa51c178f6be22269288",
+   "stage": "arena-b",
+   "suite": {
+    "name": "O1-v9-b",
+    "path": "docs/h7r/suites/O1-v9-b.json",
+    "sha256": "b5c2185c3c96a42bca1dd01f577e287bd65552cc4d2211b53916ff6da64ce609"
+   },
+   "pairs": 600,
+   "seed": 9131,
+   "tested": {
+    "engine_id": "V9-D1",
+    "engine_hash": "e0d5cb2ce39f4192d244cd5dcafba3eccb851f9e4233e8dad0687b0a88559a68",
+    "factor": 8
+   },
+   "opponent": {
+    "engine_id": "TB-V3",
+    "engine_hash": "d0ef0da6b8b922cf3020acf6ff6090424a3f321079b658abd88833dd4ce5f85b",
+    "factor": 8
+   },
+   "models": {
+    "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+    "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+    "value_checkpoint_sha256": "a0fcccc401a833a08994e21cd7e963d5e7adc7a7cff715de14259bbed733ceca",
+    "value_metadata_sha256": "51fd3fa4623314d415e1c75140c048a88daf9526098bd38ef771e11929d306ea"
+   },
+   "runtime_hash": "7c727150922dc87207e61447e26f9348cec4a19d15a61d16d00e6f209d98ad0e",
+   "device": "cuda",
+   "git": {
+    "commit": "5031f0473e902a27736fa096019591757492ae3b",
+    "dirty": false
+   }
+  },
+  "signature": "6f7a4b57077d1bfe9b46c2fada9bdccd51aef4417fbc6aebed863744d7abdd51",
+  "games": 1200
+ },
+ "wall_seconds_this_run": 17900.4,
+ "pairs": 600,
+ "results": {
+  "win": 616,
+  "loss": 530,
+  "draw": 54
+ },
+ "tested_illegal": 0,
+ "opponent_illegal_pairs": [],
+ "valid": true,
+ "mean_length": 45.08,
+ "summary": {
+  "pairs": 600,
+  "valid": true,
+  "opponent_illegal_pairs": [],
+  "tested_illegal": 0,
+  "move_split": 224,
+  "score_split": 69,
+  "score_split_positive": 60,
+  "score_split_negative": 9,
+  "distinct_classes": 600,
+  "score": 0.53583,
+  "improvement": 0.03583,
+  "ci95": [
+   0.025,
+   0.04708
+  ],
+  "lower_one_sided": 0.025,
+  "alpha_one_sided": 0.025,
+  "pair_sd": 0.13907,
+  "score_by_tested_colour": {
+   "black": 0.5225,
+   "white": 0.54917
+  },
+  "bootstrap": {
+   "samples": 20000,
+   "seed": 20261271,
+   "method": "percentile",
+   "unit": "opening pair",
+   "strata": "suite (O1-v9-a, O1-v9-b), equal weight"
+  }
+ },
+ "times": {
+  "tested_v9_d1": {
+   "moves": 24073,
+   "mean_seconds": 3.7485,
+   "p95_seconds": 12.0161
+  },
+  "opponent_tb_v3_s400": {
+   "moves": 24028,
+   "mean_seconds": 3.6521,
+   "p95_seconds": 11.9127
+  },
+  "ratio": {
+   "mean": 1.0264,
+   "p95": 1.0087
+  },
+  "ratio_exact": {
+   "mean": 1.0263964786127788,
+   "p95": 1.0086806225939624
+  },
+  "cap": 1.5,
+  "by_route": {
+   "tested_v9_d1": {
+    "other": {
+     "moves": 8121,
+     "mean_seconds": 0.3187,
+     "p95_seconds": 0.2844
+    },
+    "stage4": {
+     "moves": 4375,
+     "mean_seconds": 0.7459,
+     "p95_seconds": 1.9028
+    },
+    "stage5": {
+     "moves": 590,
+     "mean_seconds": 1.3535,
+     "p95_seconds": 4.4542
+    },
+    "tree": {
+     "moves": 10987,
+     "mean_seconds": 7.608,
+     "p95_seconds": 13.3027
+    }
+   },
+   "opponent_tb_v3_s400": {
+    "other": {
+     "moves": 7874,
+     "mean_seconds": 0.2664,
+     "p95_seconds": 0.162
+    },
+    "stage4": {
+     "moves": 4506,
+     "mean_seconds": 0.3834,
+     "p95_seconds": 0.8725
+    },
+    "stage5": {
+     "moves": 512,
+     "mean_seconds": 0.6744,
+     "p95_seconds": 1.8392
+    },
+    "tree": {
+     "moves": 11136,
+     "mean_seconds": 7.5057,
+     "p95_seconds": 13.1636
+    }
+   }
+  },
+  "note": "the cap is applied to ratio_exact (unrounded); ratio and the seconds are rounded for display"
+ },
+ "d_descriptive": {
+  "tested_moves_by_route": {
+   "tree": 10987,
+   "other": 8121,
+   "stage4": 4375,
+   "stage5": 590
+  },
+  "stage": {
+   "moves": 4990,
+   "by_route": {
+    "stage4": 4375,
+    "stage5": 615
+   },
+   "first_proven_lost": 1407,
+   "switched": 270,
+   "switch_tier": {
+    "forced": 133,
+    "widened": 137
+   },
+   "switch_status": {
+    "SAFE": 124,
+    "UNKNOWN": 146
+   },
+   "covered_by_e4": 25,
+   "order_errors": 0,
+   "checks": 6108,
+   "replay_attempts": 9228521,
+   "replay_hits": 8405041,
+   "per_check": {
+    "nodes_mean": 11093.4,
+    "calls_mean": 74.6,
+    "seconds_mean": 0.31093
+   }
+  },
+  "tree": {
+   "moves": 11290,
+   "by_route": {
+    "tree": 11290
+   },
+   "first_proven_lost": 194,
+   "switched": 80,
+   "switch_tier": {
+    "rank3": 17,
+    "rank2": 56,
+    "rank4": 7
+   },
+   "switch_status": {
+    "SAFE": 50,
+    "UNKNOWN": 30
+   },
+   "covered_by_e4": 303,
+   "order_errors": 0,
+   "checks": 11468,
+   "replay_attempts": 12493868,
+   "replay_hits": 11375291,
+   "per_check": {
+    "nodes_mean": 8901.5,
+    "calls_mean": 71.2,
+    "seconds_mean": 0.277
+   }
+  },
+  "tb_v3_tree_veto": {
+   "moves": 11393,
+   "switched": 43,
+   "checks": 11474,
+   "per_check_nodes_mean": 12129.0,
+   "seconds_mean": 0.16792
+  }
+ }
+}

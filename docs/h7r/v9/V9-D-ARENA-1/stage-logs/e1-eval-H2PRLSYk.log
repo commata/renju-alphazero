@@ -1,0 +1,283 @@
+[v9-d-arena] e1-eval v9_d1: 47 positions, 0 resumed
+[v9-e1-v9_d1] 20/47 positions  42.6%  1.0 min  ETA 1 min  20/47 positions
+[v9-e1-v9_d1] 44/47 positions  93.6%  2.1 min  ETA 0 min  44/47 positions
+[v9-e1-v9_d1] 47/47 positions  100.0%  2.2 min  ETA 0 min  47/47 positions
+[v9-d-arena] e1-eval tb_v3: 47 positions, 0 resumed
+[v9-e1-tb_v3] 24/47 positions  51.1%  1.0 min  ETA 1 min  24/47 positions
+[v9-e1-tb_v3] 44/47 positions  93.6%  2.1 min  ETA 0 min  44/47 positions
+[v9-e1-tb_v3] 47/47 positions  100.0%  2.1 min  ETA 0 min  47/47 positions
+[v9-d-arena] e1-eval gate PASS
+{
+  "format": "v9-d-arena-e1-eval-v1",
+  "log_name": "e1-eval-H2PRLSYk.log",
+  "contract_id": "V9-D-ARENA-1",
+  "experiment_sha256": "0cf01c8621453497cc686a194cc47d6e09ab4ed6aca5aa51c178f6be22269288",
+  "contract_file_sha256": "98b53fd3de7839b2961b3db39af46830d1b9f3b826132c60971b4eac050370d5",
+  "git": {
+    "commit": "fa495a17f495e6e690278a9eb77090e833c67ba4",
+    "dirty": false
+  },
+  "device": "cuda",
+  "workers": 10,
+  "fast5": {
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "python": "3.12.3",
+    "vcf_binding": "rt30.fast5.find_vcf_with_stats",
+    "native_build": {
+      "python": "3.12.3",
+      "soabi": "cpython-312-x86_64-linux-gnu",
+      "ext_suffix": ".cpython-312-x86_64-linux-gnu.so",
+      "flags": [
+        "-O2",
+        "-shared",
+        "-fPIC"
+      ],
+      "sources": {
+        "threat_windows.c": "2a1e309ca5d34b2d313cd86d3adc412613fc8b5ae671181a055315f8400fefe5",
+        "forbidden.c": "211fd89d65db9963b8d1c31f09c4d235f927ad6744010672b0ae6c70d3435822"
+      },
+      "executable": "/home/tack/renju-h6/.venv/bin/python",
+      "platform": "Linux-6.18.54.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+      "compiler": "x86_64-linux-gnu-gcc",
+      "compiler_version": "x86_64-linux-gnu-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "modules": {
+        "_threat_windows.cpython-312-x86_64-linux-gnu.so": "2c855e2ac4f15b729bc8c1088da73acaecd8e283da67938cab1421de73b3942b",
+        "_forbidden.cpython-312-x86_64-linux-gnu.so": "5e0112d8f4f063075841ab2e3d186ff38c34f67a60a16536e150318e84536adc"
+      }
+    },
+    "vcf_build": {
+      "python": "3.12.3",
+      "soabi": "cpython-312-x86_64-linux-gnu",
+      "ext_suffix": ".cpython-312-x86_64-linux-gnu.so",
+      "flags": [
+        "-O2",
+        "-shared",
+        "-fPIC"
+      ],
+      "sources": {
+        "vcf_core.c": "c9fcfec0751b6f3b8286d694f925a854b6c5e307e2ab47d4ea1149ac46d474d5",
+        "forbidden.c": "211fd89d65db9963b8d1c31f09c4d235f927ad6744010672b0ae6c70d3435822"
+      },
+      "executable": "/home/tack/renju-h6/.venv/bin/python",
+      "platform": "Linux-6.18.54.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+      "compiler": "gcc",
+      "compiler_version": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "modules": {
+        "_vcf_core.cpython-312-x86_64-linux-gnu.so": "ace8e26e1bdddb3d5c21703143dd08b49cc0405c9259f65095c371a4506e950e"
+      }
+    }
+  },
+  "manifest_sha256": "a96df894cf3bd87f2734f1fc6d4d58f4ce11c99303d8204b40b00d7372eb18d0",
+  "positions": 47,
+  "arms": {
+    "v9_d1": {
+      "metrics": {
+        "rescue_rate": {
+          "value": 0.571,
+          "n": "12/21"
+        },
+        "veto_recall": {
+          "value": 0.8,
+          "n": "12/15"
+        },
+        "rescue_pool_coverage": {
+          "value": 1.0,
+          "n": "21/21"
+        },
+        "rescue_k4_coverage": {
+          "value": 0.714,
+          "n": "15/21"
+        },
+        "conditional_escape_rate": {
+          "value": 1.0,
+          "n": "9/9"
+        },
+        "unknown_replacement_rate": {
+          "value": 0.0,
+          "n": "0/9"
+        },
+        "false_veto": 0,
+        "unsound_witness": 0,
+        "inconsistent_runs": 39
+      },
+      "outcomes": {
+        "E1-P": {
+          "K4_MISS": 6,
+          "DETECT_MISS": 3,
+          "RESCUED": 9,
+          "TREE_AVOIDED": 3
+        },
+        "E1-C": {
+          "NO_VETO": 120
+        }
+      },
+      "cost": {
+        "vct2_seconds": {
+          "n": 141,
+          "p50": 0.029,
+          "p95": 0.947,
+          "max": 1.539
+        },
+        "move_seconds": {
+          "n": 141,
+          "p50": 6.118,
+          "p95": 12.673,
+          "max": 17.692
+        }
+      }
+    },
+    "tb_v3": {
+      "metrics": {
+        "rescue_rate": {
+          "value": 0.286,
+          "n": "6/21"
+        },
+        "veto_recall": {
+          "value": 0.6,
+          "n": "9/15"
+        },
+        "rescue_pool_coverage": {
+          "value": 1.0,
+          "n": "21/21"
+        },
+        "rescue_k4_coverage": {
+          "value": 0.714,
+          "n": "15/21"
+        },
+        "conditional_escape_rate": {
+          "value": 1.0,
+          "n": "3/3"
+        },
+        "unknown_replacement_rate": {
+          "value": 0.0,
+          "n": "0/3"
+        },
+        "false_veto": 0,
+        "unsound_witness": 0,
+        "inconsistent_runs": 39
+      },
+      "outcomes": {
+        "E1-P": {
+          "K4_MISS": 6,
+          "DETECT_MISS": 6,
+          "TRUTH_UNRESOLVED": 3,
+          "RESCUED": 3,
+          "TREE_AVOIDED": 3
+        },
+        "E1-C": {
+          "NO_VETO": 120
+        }
+      },
+      "cost": {
+        "vct2_seconds": {
+          "n": 141,
+          "p50": 0.028,
+          "p95": 0.369,
+          "max": 0.925
+        },
+        "move_seconds": {
+          "n": 141,
+          "p50": 6.029,
+          "p95": 11.841,
+          "max": 15.505
+        }
+      }
+    }
+  },
+  "files": {
+    "v9_d1": {
+      "path": "runs/h7r/V9-D-ARENA-1/e1-v9_d1.jsonl",
+      "sha256": "3eae423e7bf4bc1fb792146824c8b2dc566a1c9ecd160d51ab77f5a610901c77"
+    },
+    "tb_v3": {
+      "path": "runs/h7r/V9-D-ARENA-1/e1-tb_v3.jsonl",
+      "sha256": "aef54e64a8f9db6beb69e2c2779e458193b10c2b4727d496f87ff87f76ace90e"
+    }
+  },
+  "gate": {
+    "items": {
+      "unsound_witness == 0 (V9-D1)": true,
+      "rescue_rate V9-D1 >= TB-V3": true,
+      "veto_recall V9-D1 >= TB-V3": true,
+      "false_veto V9-D1 <= TB-V3": true
+    },
+    "verdict": "PASS",
+    "compare": {
+      "rescue_rate": {
+        "v9_d1": {
+          "value": 0.571,
+          "n": "12/21"
+        },
+        "tb_v3": {
+          "value": 0.286,
+          "n": "6/21"
+        }
+      },
+      "veto_recall": {
+        "v9_d1": {
+          "value": 0.8,
+          "n": "12/15"
+        },
+        "tb_v3": {
+          "value": 0.6,
+          "n": "9/15"
+        }
+      },
+      "false_veto": {
+        "v9_d1": 0,
+        "tb_v3": 0
+      }
+    },
+    "reported": {
+      "rescue_pool_coverage": {
+        "v9_d1": {
+          "value": 1.0,
+          "n": "21/21"
+        },
+        "tb_v3": {
+          "value": 1.0,
+          "n": "21/21"
+        }
+      },
+      "rescue_k4_coverage": {
+        "v9_d1": {
+          "value": 0.714,
+          "n": "15/21"
+        },
+        "tb_v3": {
+          "value": 0.714,
+          "n": "15/21"
+        }
+      },
+      "conditional_escape_rate": {
+        "v9_d1": {
+          "value": 1.0,
+          "n": "9/9"
+        },
+        "tb_v3": {
+          "value": 1.0,
+          "n": "3/3"
+        }
+      },
+      "unknown_replacement_rate": {
+        "v9_d1": {
+          "value": 0.0,
+          "n": "0/9"
+        },
+        "tb_v3": {
+          "value": 0.0,
+          "n": "0/3"
+        }
+      },
+      "unsound_witness": {
+        "v9_d1": 0,
+        "tb_v3": 0
+      },
+      "inconsistent_runs": {
+        "v9_d1": 39,
+        "tb_v3": 39
+      }
+    }
+  }
+}
+__EXIT__ 0

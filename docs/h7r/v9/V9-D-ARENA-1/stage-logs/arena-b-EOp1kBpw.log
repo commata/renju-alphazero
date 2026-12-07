@@ -1,0 +1,538 @@
+[v9-d-arena] arena-b_V9-D1_vs_TB-V3_S400: 1200 games (0 done), workers 10, signature 6f7a4b57077d
+[v9-d-arena-b] 7/1,200 games  0.6%  1.0 min  ETA 171 min  7/1,200 games
+[v9-d-arena-b] 19/1,200 games  1.6%  2.0 min  ETA 127 min  19/1,200 games
+[v9-d-arena-b] 27/1,200 games  2.2%  3.1 min  ETA 134 min  27/1,200 games
+[v9-d-arena-b] 34/1,200 games  2.8%  4.1 min  ETA 141 min  34/1,200 games
+[v9-d-arena-b] 38/1,200 games  3.2%  5.2 min  ETA 158 min  38/1,200 games
+[v9-d-arena-b] 39/1,200 games  3.2%  6.3 min  ETA 188 min  39/1,200 games, 1,161 pending
+[v9-d-arena-b] 44/1,200 games  3.7%  7.4 min  ETA 194 min  44/1,200 games
+[v9-d-arena-b] 49/1,200 games  4.1%  8.5 min  ETA 200 min  49/1,200 games
+[v9-d-arena-b] 54/1,200 games  4.5%  9.6 min  ETA 203 min  54/1,200 games
+[v9-d-arena-b] 57/1,200 games  4.8%  10.7 min  ETA 215 min  57/1,200 games
+[v9-d-arena-b] 63/1,200 games  5.2%  11.8 min  ETA 213 min  63/1,200 games
+[v9-d-arena-b] 68/1,200 games  5.7%  13.6 min  ETA 227 min  68/1,200 games, 1,132 pending
+[v9-d-arena-b] 70/1,200 games  5.8%  14.9 min  ETA 240 min  70/1,200 games
+[v9-d-arena-b] 77/1,200 games  6.4%  15.9 min  ETA 231 min  77/1,200 games
+[v9-d-arena-b] 85/1,200 games  7.1%  17.0 min  ETA 223 min  85/1,200 games
+[v9-d-arena-b] 92/1,200 games  7.7%  18.0 min  ETA 217 min  92/1,200 games
+[v9-d-arena-b] 100/1,200 games  8.3%  19.1 min  ETA 210 min  100/1,200 games
+[v9-d-arena-b] 108/1,200 games  9.0%  20.2 min  ETA 204 min  108/1,200 games
+[v9-d-arena-b] 116/1,200 games  9.7%  21.4 min  ETA 200 min  116/1,200 games
+[v9-d-arena-b] 122/1,200 games  10.2%  22.5 min  ETA 199 min  122/1,200 games
+[v9-d-arena-b] 126/1,200 games  10.5%  23.6 min  ETA 201 min  126/1,200 games
+[v9-d-arena-b] 132/1,200 games  11.0%  25.0 min  ETA 202 min  132/1,200 games
+[v9-d-arena-b] 136/1,200 games  11.3%  26.0 min  ETA 204 min  136/1,200 games
+[v9-d-arena-b] 138/1,200 games  11.5%  27.1 min  ETA 208 min  138/1,200 games
+[v9-d-arena-b] 140/1,200 games  11.7%  28.5 min  ETA 215 min  140/1,200 games
+[v9-d-arena-b] 140/1,200 games  11.7%  29.5 min  ETA 223 min  140/1,200 games, 1,060 pending
+[v9-d-arena-b] 140/1,200 games  11.7%  30.5 min  ETA 231 min  140/1,200 games, 1,060 pending
+[v9-d-arena-b] 144/1,200 games  12.0%  31.6 min  ETA 232 min  144/1,200 games
+[v9-d-arena-b] 149/1,200 games  12.4%  32.8 min  ETA 231 min  149/1,200 games
+[v9-d-arena-b] 154/1,200 games  12.8%  33.8 min  ETA 230 min  154/1,200 games
+[v9-d-arena-b] 162/1,200 games  13.5%  35.1 min  ETA 225 min  162/1,200 games
+[v9-d-arena-b] 173/1,200 games  14.4%  36.5 min  ETA 217 min  173/1,200 games
+[v9-d-arena-b] 181/1,200 games  15.1%  37.6 min  ETA 211 min  181/1,200 games
+[v9-d-arena-b] 187/1,200 games  15.6%  38.7 min  ETA 209 min  187/1,200 games
+[v9-d-arena-b] 191/1,200 games  15.9%  39.7 min  ETA 210 min  191/1,200 games
+[v9-d-arena-b] 198/1,200 games  16.5%  41.1 min  ETA 208 min  198/1,200 games
+[v9-d-arena-b] 206/1,200 games  17.2%  42.1 min  ETA 203 min  206/1,200 games
+[v9-d-arena-b] 210/1,200 games  17.5%  43.1 min  ETA 203 min  210/1,200 games
+[v9-d-arena-b] 217/1,200 games  18.1%  44.1 min  ETA 200 min  217/1,200 games
+[v9-d-arena-b] 223/1,200 games  18.6%  45.2 min  ETA 198 min  223/1,200 games
+[v9-d-arena-b] 229/1,200 games  19.1%  46.2 min  ETA 196 min  229/1,200 games
+[v9-d-arena-b] 235/1,200 games  19.6%  47.6 min  ETA 195 min  235/1,200 games
+[v9-d-arena-b] 240/1,200 games  20.0%  48.6 min  ETA 194 min  240/1,200 games
+[v9-d-arena-b] 246/1,200 games  20.5%  49.9 min  ETA 194 min  246/1,200 games
+[v9-d-arena-b] 250/1,200 games  20.8%  51.9 min  ETA 197 min  250/1,200 games, 950 pending
+[v9-d-arena-b] 252/1,200 games  21.0%  53.0 min  ETA 199 min  252/1,200 games
+[v9-d-arena-b] 254/1,200 games  21.2%  54.3 min  ETA 202 min  254/1,200 games
+[v9-d-arena-b] 256/1,200 games  21.3%  55.4 min  ETA 204 min  256/1,200 games, 944 pending
+[v9-d-arena-b] 262/1,200 games  21.8%  56.4 min  ETA 202 min  262/1,200 games
+[v9-d-arena-b] 266/1,200 games  22.2%  57.6 min  ETA 202 min  266/1,200 games
+[v9-d-arena-b] 271/1,200 games  22.6%  58.6 min  ETA 201 min  271/1,200 games
+[v9-d-arena-b] 274/1,200 games  22.8%  60.0 min  ETA 203 min  274/1,200 games
+[v9-d-arena-b] 274/1,200 games  22.8%  61.0 min  ETA 206 min  274/1,200 games, 926 pending
+[v9-d-arena-b] 275/1,200 games  22.9%  62.5 min  ETA 210 min  275/1,200 games, 925 pending
+[v9-d-arena-b] 275/1,200 games  22.9%  63.5 min  ETA 214 min  275/1,200 games, 925 pending
+[v9-d-arena-b] 285/1,200 games  23.8%  64.5 min  ETA 207 min  285/1,200 games
+[v9-d-arena-b] 291/1,200 games  24.2%  65.7 min  ETA 205 min  291/1,200 games
+[v9-d-arena-b] 300/1,200 games  25.0%  66.8 min  ETA 200 min  300/1,200 games
+[v9-d-arena-b] 307/1,200 games  25.6%  67.8 min  ETA 197 min  307/1,200 games
+[v9-d-arena-b] 314/1,200 games  26.2%  68.8 min  ETA 194 min  314/1,200 games
+[v9-d-arena-b] 323/1,200 games  26.9%  69.8 min  ETA 190 min  323/1,200 games
+[v9-d-arena-b] 329/1,200 games  27.4%  70.9 min  ETA 188 min  329/1,200 games
+[v9-d-arena-b] 339/1,200 games  28.2%  72.1 min  ETA 183 min  339/1,200 games
+[v9-d-arena-b] 345/1,200 games  28.7%  73.1 min  ETA 181 min  345/1,200 games
+[v9-d-arena-b] 351/1,200 games  29.2%  74.7 min  ETA 181 min  351/1,200 games
+[v9-d-arena-b] 356/1,200 games  29.7%  75.9 min  ETA 180 min  356/1,200 games
+[v9-d-arena-b] 360/1,200 games  30.0%  76.9 min  ETA 179 min  360/1,200 games
+[v9-d-arena-b] 364/1,200 games  30.3%  77.9 min  ETA 179 min  364/1,200 games
+[v9-d-arena-b] 367/1,200 games  30.6%  78.9 min  ETA 179 min  367/1,200 games
+[v9-d-arena-b] 370/1,200 games  30.8%  80.2 min  ETA 180 min  370/1,200 games
+[v9-d-arena-b] 373/1,200 games  31.1%  81.9 min  ETA 181 min  373/1,200 games
+[v9-d-arena-b] 375/1,200 games  31.2%  83.1 min  ETA 183 min  375/1,200 games
+[v9-d-arena-b] 379/1,200 games  31.6%  84.1 min  ETA 182 min  379/1,200 games
+[v9-d-arena-b] 384/1,200 games  32.0%  85.1 min  ETA 181 min  384/1,200 games
+[v9-d-arena-b] 386/1,200 games  32.2%  87.1 min  ETA 184 min  386/1,200 games
+[v9-d-arena-b] 390/1,200 games  32.5%  88.5 min  ETA 184 min  390/1,200 games
+[v9-d-arena-b] 394/1,200 games  32.8%  89.7 min  ETA 183 min  394/1,200 games
+[v9-d-arena-b] 398/1,200 games  33.2%  91.6 min  ETA 185 min  398/1,200 games, 802 pending
+[v9-d-arena-b] 403/1,200 games  33.6%  92.9 min  ETA 184 min  403/1,200 games
+[v9-d-arena-b] 410/1,200 games  34.2%  94.0 min  ETA 181 min  410/1,200 games
+[v9-d-arena-b] 422/1,200 games  35.2%  95.1 min  ETA 175 min  422/1,200 games
+[v9-d-arena-b] 428/1,200 games  35.7%  96.1 min  ETA 173 min  428/1,200 games
+[v9-d-arena-b] 434/1,200 games  36.2%  97.9 min  ETA 173 min  434/1,200 games, 766 pending
+[v9-d-arena-b] 442/1,200 games  36.8%  99.0 min  ETA 170 min  442/1,200 games
+[v9-d-arena-b] 447/1,200 games  37.2%  100.0 min  ETA 168 min  447/1,200 games
+[v9-d-arena-b] 456/1,200 games  38.0%  101.2 min  ETA 165 min  456/1,200 games
+[v9-d-arena-b] 464/1,200 games  38.7%  102.5 min  ETA 163 min  464/1,200 games
+[v9-d-arena-b] 469/1,200 games  39.1%  103.5 min  ETA 161 min  469/1,200 games
+[v9-d-arena-b] 474/1,200 games  39.5%  104.6 min  ETA 160 min  474/1,200 games
+[v9-d-arena-b] 476/1,200 games  39.7%  105.7 min  ETA 161 min  476/1,200 games
+[v9-d-arena-b] 481/1,200 games  40.1%  106.9 min  ETA 160 min  481/1,200 games
+[v9-d-arena-b] 483/1,200 games  40.2%  107.9 min  ETA 160 min  483/1,200 games
+[v9-d-arena-b] 486/1,200 games  40.5%  109.3 min  ETA 161 min  486/1,200 games
+[v9-d-arena-b] 494/1,200 games  41.2%  110.6 min  ETA 158 min  494/1,200 games
+[v9-d-arena-b] 499/1,200 games  41.6%  112.1 min  ETA 158 min  499/1,200 games
+[v9-d-arena-b] 505/1,200 games  42.1%  113.7 min  ETA 156 min  505/1,200 games
+[v9-d-arena-b] 512/1,200 games  42.7%  115.1 min  ETA 155 min  512/1,200 games
+[v9-d-arena-b] 516/1,200 games  43.0%  116.2 min  ETA 154 min  516/1,200 games
+[v9-d-arena-b] 521/1,200 games  43.4%  117.2 min  ETA 153 min  521/1,200 games
+[v9-d-arena-b] 529/1,200 games  44.1%  118.3 min  ETA 150 min  529/1,200 games
+[v9-d-arena-b] 532/1,200 games  44.3%  119.4 min  ETA 150 min  532/1,200 games
+[v9-d-arena-b] 536/1,200 games  44.7%  120.7 min  ETA 149 min  536/1,200 games
+[v9-d-arena-b] 541/1,200 games  45.1%  121.8 min  ETA 148 min  541/1,200 games
+[v9-d-arena-b] 548/1,200 games  45.7%  122.9 min  ETA 146 min  548/1,200 games
+[v9-d-arena-b] 555/1,200 games  46.2%  124.2 min  ETA 144 min  555/1,200 games
+[v9-d-arena-b] 562/1,200 games  46.8%  125.3 min  ETA 142 min  562/1,200 games
+[v9-d-arena-b] 570/1,200 games  47.5%  126.4 min  ETA 140 min  570/1,200 games
+[v9-d-arena-b] 576/1,200 games  48.0%  127.7 min  ETA 138 min  576/1,200 games
+[v9-d-arena-b] 580/1,200 games  48.3%  129.0 min  ETA 138 min  580/1,200 games
+[v9-d-arena-b] 587/1,200 games  48.9%  130.4 min  ETA 136 min  587/1,200 games
+[v9-d-arena-b] 594/1,200 games  49.5%  132.0 min  ETA 135 min  594/1,200 games
+[v9-d-arena-b] 598/1,200 games  49.8%  133.6 min  ETA 135 min  598/1,200 games
+[v9-d-arena-b] 605/1,200 games  50.4%  134.7 min  ETA 132 min  605/1,200 games
+[v9-d-arena-b] 613/1,200 games  51.1%  135.9 min  ETA 130 min  613/1,200 games
+[v9-d-arena-b] 618/1,200 games  51.5%  136.9 min  ETA 129 min  618/1,200 games
+[v9-d-arena-b] 624/1,200 games  52.0%  138.0 min  ETA 127 min  624/1,200 games
+[v9-d-arena-b] 627/1,200 games  52.2%  139.1 min  ETA 127 min  627/1,200 games
+[v9-d-arena-b] 635/1,200 games  52.9%  140.2 min  ETA 125 min  635/1,200 games
+[v9-d-arena-b] 644/1,200 games  53.7%  141.2 min  ETA 122 min  644/1,200 games
+[v9-d-arena-b] 650/1,200 games  54.2%  142.3 min  ETA 120 min  650/1,200 games
+[v9-d-arena-b] 660/1,200 games  55.0%  143.8 min  ETA 118 min  660/1,200 games
+[v9-d-arena-b] 665/1,200 games  55.4%  144.8 min  ETA 116 min  665/1,200 games
+[v9-d-arena-b] 672/1,200 games  56.0%  145.8 min  ETA 115 min  672/1,200 games
+[v9-d-arena-b] 680/1,200 games  56.7%  146.8 min  ETA 112 min  680/1,200 games
+[v9-d-arena-b] 688/1,200 games  57.3%  148.0 min  ETA 110 min  688/1,200 games
+[v9-d-arena-b] 693/1,200 games  57.8%  149.0 min  ETA 109 min  693/1,200 games
+[v9-d-arena-b] 701/1,200 games  58.4%  150.3 min  ETA 107 min  701/1,200 games
+[v9-d-arena-b] 705/1,200 games  58.8%  151.4 min  ETA 106 min  705/1,200 games
+[v9-d-arena-b] 709/1,200 games  59.1%  152.4 min  ETA 106 min  709/1,200 games
+[v9-d-arena-b] 714/1,200 games  59.5%  153.5 min  ETA 104 min  714/1,200 games
+[v9-d-arena-b] 719/1,200 games  59.9%  154.6 min  ETA 103 min  719/1,200 games
+[v9-d-arena-b] 726/1,200 games  60.5%  156.0 min  ETA 102 min  726/1,200 games
+[v9-d-arena-b] 730/1,200 games  60.8%  157.4 min  ETA 101 min  730/1,200 games
+[v9-d-arena-b] 734/1,200 games  61.2%  158.5 min  ETA 101 min  734/1,200 games
+[v9-d-arena-b] 737/1,200 games  61.4%  159.8 min  ETA 100 min  737/1,200 games
+[v9-d-arena-b] 740/1,200 games  61.7%  160.9 min  ETA 100 min  740/1,200 games
+[v9-d-arena-b] 743/1,200 games  61.9%  162.1 min  ETA 100 min  743/1,200 games
+[v9-d-arena-b] 746/1,200 games  62.2%  163.1 min  ETA 99 min  746/1,200 games
+[v9-d-arena-b] 746/1,200 games  62.2%  164.1 min  ETA 100 min  746/1,200 games, 454 pending
+[v9-d-arena-b] 748/1,200 games  62.3%  165.7 min  ETA 100 min  748/1,200 games, 452 pending
+[v9-d-arena-b] 748/1,200 games  62.3%  166.7 min  ETA 101 min  748/1,200 games, 452 pending
+[v9-d-arena-b] 748/1,200 games  62.3%  167.7 min  ETA 101 min  748/1,200 games, 452 pending
+[v9-d-arena-b] 749/1,200 games  62.4%  169.4 min  ETA 102 min  749/1,200 games, 451 pending
+[v9-d-arena-b] 756/1,200 games  63.0%  170.4 min  ETA 100 min  756/1,200 games
+[v9-d-arena-b] 760/1,200 games  63.3%  171.5 min  ETA 99 min  760/1,200 games
+[v9-d-arena-b] 765/1,200 games  63.7%  172.7 min  ETA 98 min  765/1,200 games
+[v9-d-arena-b] 770/1,200 games  64.2%  173.7 min  ETA 97 min  770/1,200 games
+[v9-d-arena-b] 772/1,200 games  64.3%  174.8 min  ETA 97 min  772/1,200 games
+[v9-d-arena-b] 775/1,200 games  64.6%  176.3 min  ETA 97 min  775/1,200 games
+[v9-d-arena-b] 784/1,200 games  65.3%  177.3 min  ETA 94 min  784/1,200 games
+[v9-d-arena-b] 790/1,200 games  65.8%  178.4 min  ETA 93 min  790/1,200 games
+[v9-d-arena-b] 800/1,200 games  66.7%  179.4 min  ETA 90 min  800/1,200 games
+[v9-d-arena-b] 805/1,200 games  67.1%  180.5 min  ETA 89 min  805/1,200 games
+[v9-d-arena-b] 813/1,200 games  67.8%  182.0 min  ETA 87 min  813/1,200 games
+[v9-d-arena-b] 819/1,200 games  68.2%  183.1 min  ETA 85 min  819/1,200 games
+[v9-d-arena-b] 826/1,200 games  68.8%  184.5 min  ETA 84 min  826/1,200 games
+[v9-d-arena-b] 830/1,200 games  69.2%  185.8 min  ETA 83 min  830/1,200 games
+[v9-d-arena-b] 833/1,200 games  69.4%  186.8 min  ETA 82 min  833/1,200 games
+[v9-d-arena-b] 835/1,200 games  69.6%  187.8 min  ETA 82 min  835/1,200 games
+[v9-d-arena-b] 838/1,200 games  69.8%  189.2 min  ETA 82 min  838/1,200 games
+[v9-d-arena-b] 845/1,200 games  70.4%  190.3 min  ETA 80 min  845/1,200 games
+[v9-d-arena-b] 850/1,200 games  70.8%  191.4 min  ETA 79 min  850/1,200 games
+[v9-d-arena-b] 855/1,200 games  71.2%  192.6 min  ETA 78 min  855/1,200 games
+[v9-d-arena-b] 862/1,200 games  71.8%  193.7 min  ETA 76 min  862/1,200 games
+[v9-d-arena-b] 865/1,200 games  72.1%  194.9 min  ETA 75 min  865/1,200 games
+[v9-d-arena-b] 869/1,200 games  72.4%  196.4 min  ETA 75 min  869/1,200 games
+[v9-d-arena-b] 874/1,200 games  72.8%  197.5 min  ETA 74 min  874/1,200 games
+[v9-d-arena-b] 879/1,200 games  73.2%  198.8 min  ETA 73 min  879/1,200 games
+[v9-d-arena-b] 880/1,200 games  73.3%  199.9 min  ETA 73 min  880/1,200 games, 320 pending
+[v9-d-arena-b] 883/1,200 games  73.6%  201.3 min  ETA 72 min  883/1,200 games
+[v9-d-arena-b] 887/1,200 games  73.9%  202.4 min  ETA 71 min  887/1,200 games
+[v9-d-arena-b] 892/1,200 games  74.3%  203.8 min  ETA 70 min  892/1,200 games
+[v9-d-arena-b] 897/1,200 games  74.8%  205.0 min  ETA 69 min  897/1,200 games
+[v9-d-arena-b] 899/1,200 games  74.9%  206.6 min  ETA 69 min  899/1,200 games
+[v9-d-arena-b] 904/1,200 games  75.3%  208.1 min  ETA 68 min  904/1,200 games
+[v9-d-arena-b] 912/1,200 games  76.0%  209.1 min  ETA 66 min  912/1,200 games
+[v9-d-arena-b] 920/1,200 games  76.7%  210.6 min  ETA 64 min  920/1,200 games
+[v9-d-arena-b] 922/1,200 games  76.8%  212.2 min  ETA 64 min  922/1,200 games
+[v9-d-arena-b] 925/1,200 games  77.1%  213.3 min  ETA 63 min  925/1,200 games
+[v9-d-arena-b] 927/1,200 games  77.2%  214.4 min  ETA 63 min  927/1,200 games
+[v9-d-arena-b] 929/1,200 games  77.4%  215.7 min  ETA 63 min  929/1,200 games
+[v9-d-arena-b] 932/1,200 games  77.7%  216.8 min  ETA 62 min  932/1,200 games
+[v9-d-arena-b] 935/1,200 games  77.9%  218.1 min  ETA 62 min  935/1,200 games
+[v9-d-arena-b] 941/1,200 games  78.4%  219.1 min  ETA 60 min  941/1,200 games
+[v9-d-arena-b] 946/1,200 games  78.8%  220.1 min  ETA 59 min  946/1,200 games
+[v9-d-arena-b] 949/1,200 games  79.1%  221.5 min  ETA 59 min  949/1,200 games
+[v9-d-arena-b] 953/1,200 games  79.4%  222.7 min  ETA 58 min  953/1,200 games
+[v9-d-arena-b] 958/1,200 games  79.8%  224.0 min  ETA 57 min  958/1,200 games
+[v9-d-arena-b] 966/1,200 games  80.5%  225.4 min  ETA 55 min  966/1,200 games
+[v9-d-arena-b] 968/1,200 games  80.7%  227.3 min  ETA 54 min  968/1,200 games, 232 pending
+[v9-d-arena-b] 968/1,200 games  80.7%  228.3 min  ETA 55 min  968/1,200 games, 232 pending
+[v9-d-arena-b] 974/1,200 games  81.2%  229.5 min  ETA 53 min  974/1,200 games
+[v9-d-arena-b] 979/1,200 games  81.6%  230.7 min  ETA 52 min  979/1,200 games
+[v9-d-arena-b] 982/1,200 games  81.8%  231.7 min  ETA 51 min  982/1,200 games
+[v9-d-arena-b] 982/1,200 games  81.8%  232.7 min  ETA 52 min  982/1,200 games, 218 pending
+[v9-d-arena-b] 984/1,200 games  82.0%  234.6 min  ETA 51 min  984/1,200 games, 216 pending
+[v9-d-arena-b] 986/1,200 games  82.2%  235.7 min  ETA 51 min  986/1,200 games
+[v9-d-arena-b] 992/1,200 games  82.7%  236.9 min  ETA 50 min  992/1,200 games
+[v9-d-arena-b] 998/1,200 games  83.2%  238.6 min  ETA 48 min  998/1,200 games
+[v9-d-arena-b] 1,000/1,200 games  83.3%  239.8 min  ETA 48 min  1,000/1,200 games
+[v9-d-arena-b] 1,003/1,200 games  83.6%  240.8 min  ETA 47 min  1,003/1,200 games
+[v9-d-arena-b] 1,006/1,200 games  83.8%  242.8 min  ETA 47 min  1,006/1,200 games, 194 pending
+[v9-d-arena-b] 1,009/1,200 games  84.1%  244.0 min  ETA 46 min  1,009/1,200 games
+[v9-d-arena-b] 1,014/1,200 games  84.5%  245.1 min  ETA 45 min  1,014/1,200 games
+[v9-d-arena-b] 1,017/1,200 games  84.8%  246.5 min  ETA 44 min  1,017/1,200 games, 183 pending
+[v9-d-arena-b] 1,019/1,200 games  84.9%  247.7 min  ETA 44 min  1,019/1,200 games
+[v9-d-arena-b] 1,024/1,200 games  85.3%  248.9 min  ETA 43 min  1,024/1,200 games
+[v9-d-arena-b] 1,026/1,200 games  85.5%  250.3 min  ETA 42 min  1,026/1,200 games, 174 pending
+[v9-d-arena-b] 1,031/1,200 games  85.9%  251.3 min  ETA 41 min  1,031/1,200 games
+[v9-d-arena-b] 1,036/1,200 games  86.3%  252.4 min  ETA 40 min  1,036/1,200 games
+[v9-d-arena-b] 1,038/1,200 games  86.5%  253.6 min  ETA 40 min  1,038/1,200 games
+[v9-d-arena-b] 1,041/1,200 games  86.8%  255.5 min  ETA 39 min  1,041/1,200 games, 159 pending
+[v9-d-arena-b] 1,043/1,200 games  86.9%  256.8 min  ETA 39 min  1,043/1,200 games
+[v9-d-arena-b] 1,045/1,200 games  87.1%  258.3 min  ETA 38 min  1,045/1,200 games
+[v9-d-arena-b] 1,048/1,200 games  87.3%  259.7 min  ETA 38 min  1,048/1,200 games
+[v9-d-arena-b] 1,052/1,200 games  87.7%  261.0 min  ETA 37 min  1,052/1,200 games
+[v9-d-arena-b] 1,056/1,200 games  88.0%  262.1 min  ETA 36 min  1,056/1,200 games
+[v9-d-arena-b] 1,057/1,200 games  88.1%  263.2 min  ETA 36 min  1,057/1,200 games, 143 pending
+[v9-d-arena-b] 1,062/1,200 games  88.5%  264.3 min  ETA 34 min  1,062/1,200 games
+[v9-d-arena-b] 1,069/1,200 games  89.1%  265.6 min  ETA 33 min  1,069/1,200 games
+[v9-d-arena-b] 1,075/1,200 games  89.6%  266.7 min  ETA 31 min  1,075/1,200 games
+[v9-d-arena-b] 1,079/1,200 games  89.9%  267.9 min  ETA 30 min  1,079/1,200 games
+[v9-d-arena-b] 1,083/1,200 games  90.2%  268.9 min  ETA 29 min  1,083/1,200 games
+[v9-d-arena-b] 1,089/1,200 games  90.8%  270.2 min  ETA 28 min  1,089/1,200 games
+[v9-d-arena-b] 1,097/1,200 games  91.4%  271.6 min  ETA 25 min  1,097/1,200 games
+[v9-d-arena-b] 1,105/1,200 games  92.1%  272.8 min  ETA 23 min  1,105/1,200 games
+[v9-d-arena-b] 1,110/1,200 games  92.5%  273.8 min  ETA 22 min  1,110/1,200 games
+[v9-d-arena-b] 1,114/1,200 games  92.8%  274.9 min  ETA 21 min  1,114/1,200 games
+[v9-d-arena-b] 1,119/1,200 games  93.2%  276.1 min  ETA 20 min  1,119/1,200 games
+[v9-d-arena-b] 1,120/1,200 games  93.3%  277.1 min  ETA 20 min  1,120/1,200 games, 80 pending
+[v9-d-arena-b] 1,125/1,200 games  93.8%  278.4 min  ETA 19 min  1,125/1,200 games
+[v9-d-arena-b] 1,130/1,200 games  94.2%  279.4 min  ETA 17 min  1,130/1,200 games
+[v9-d-arena-b] 1,136/1,200 games  94.7%  280.4 min  ETA 16 min  1,136/1,200 games
+[v9-d-arena-b] 1,138/1,200 games  94.8%  281.9 min  ETA 15 min  1,138/1,200 games
+[v9-d-arena-b] 1,141/1,200 games  95.1%  283.1 min  ETA 15 min  1,141/1,200 games
+[v9-d-arena-b] 1,146/1,200 games  95.5%  284.1 min  ETA 13 min  1,146/1,200 games
+[v9-d-arena-b] 1,146/1,200 games  95.5%  285.1 min  ETA 13 min  1,146/1,200 games, 54 pending
+[v9-d-arena-b] 1,152/1,200 games  96.0%  286.4 min  ETA 12 min  1,152/1,200 games
+[v9-d-arena-b] 1,158/1,200 games  96.5%  288.0 min  ETA 10 min  1,158/1,200 games
+[v9-d-arena-b] 1,162/1,200 games  96.8%  289.0 min  ETA 9 min  1,162/1,200 games
+[v9-d-arena-b] 1,168/1,200 games  97.3%  290.1 min  ETA 8 min  1,168/1,200 games
+[v9-d-arena-b] 1,173/1,200 games  97.8%  291.2 min  ETA 7 min  1,173/1,200 games
+[v9-d-arena-b] 1,177/1,200 games  98.1%  292.2 min  ETA 6 min  1,177/1,200 games
+[v9-d-arena-b] 1,183/1,200 games  98.6%  293.4 min  ETA 4 min  1,183/1,200 games
+[v9-d-arena-b] 1,188/1,200 games  99.0%  294.6 min  ETA 3 min  1,188/1,200 games
+[v9-d-arena-b] 1,193/1,200 games  99.4%  295.9 min  ETA 2 min  1,193/1,200 games
+[v9-d-arena-b] 1,195/1,200 games  99.6%  297.5 min  ETA 1 min  1,195/1,200 games, 5 pending
+[v9-d-arena-b] 1,200/1,200 games  100.0%  298.2 min  ETA 0 min  1,200/1,200 games
+[v9-d-arena] arena-b: score 0.53583, results {'win': 616, 'loss': 530, 'draw': 54}, time ratio {'mean': 1.0264, 'p95': 1.0087}
+{
+  "format": "v9-d-arena-arena-b-v1",
+  "log_name": "arena-b-EOp1kBpw.log",
+  "contract_id": "V9-D-ARENA-1",
+  "experiment_sha256": "0cf01c8621453497cc686a194cc47d6e09ab4ed6aca5aa51c178f6be22269288",
+  "contract_file_sha256": "98b53fd3de7839b2961b3db39af46830d1b9f3b826132c60971b4eac050370d5",
+  "git": {
+    "commit": "5031f0473e902a27736fa096019591757492ae3b",
+    "dirty": false
+  },
+  "device": "cuda",
+  "workers": 10,
+  "fast5": {
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "python": "3.12.3",
+    "vcf_binding": "rt30.fast5.find_vcf_with_stats",
+    "native_build": {
+      "python": "3.12.3",
+      "soabi": "cpython-312-x86_64-linux-gnu",
+      "ext_suffix": ".cpython-312-x86_64-linux-gnu.so",
+      "flags": [
+        "-O2",
+        "-shared",
+        "-fPIC"
+      ],
+      "sources": {
+        "threat_windows.c": "2a1e309ca5d34b2d313cd86d3adc412613fc8b5ae671181a055315f8400fefe5",
+        "forbidden.c": "211fd89d65db9963b8d1c31f09c4d235f927ad6744010672b0ae6c70d3435822"
+      },
+      "executable": "/home/tack/renju-h6/.venv/bin/python",
+      "platform": "Linux-6.18.54.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+      "compiler": "x86_64-linux-gnu-gcc",
+      "compiler_version": "x86_64-linux-gnu-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "modules": {
+        "_threat_windows.cpython-312-x86_64-linux-gnu.so": "2c855e2ac4f15b729bc8c1088da73acaecd8e283da67938cab1421de73b3942b",
+        "_forbidden.cpython-312-x86_64-linux-gnu.so": "5e0112d8f4f063075841ab2e3d186ff38c34f67a60a16536e150318e84536adc"
+      }
+    },
+    "vcf_build": {
+      "python": "3.12.3",
+      "soabi": "cpython-312-x86_64-linux-gnu",
+      "ext_suffix": ".cpython-312-x86_64-linux-gnu.so",
+      "flags": [
+        "-O2",
+        "-shared",
+        "-fPIC"
+      ],
+      "sources": {
+        "vcf_core.c": "c9fcfec0751b6f3b8286d694f925a854b6c5e307e2ab47d4ea1149ac46d474d5",
+        "forbidden.c": "211fd89d65db9963b8d1c31f09c4d235f927ad6744010672b0ae6c70d3435822"
+      },
+      "executable": "/home/tack/renju-h6/.venv/bin/python",
+      "platform": "Linux-6.18.54.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+      "compiler": "gcc",
+      "compiler_version": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "modules": {
+        "_vcf_core.cpython-312-x86_64-linux-gnu.so": "ace8e26e1bdddb3d5c21703143dd08b49cc0405c9259f65095c371a4506e950e"
+      }
+    }
+  },
+  "suite": {
+    "name": "O1-v9-b",
+    "path": "docs/h7r/suites/O1-v9-b.json",
+    "sha256": "b5c2185c3c96a42bca1dd01f577e287bd65552cc4d2211b53916ff6da64ce609"
+  },
+  "seed": 9131,
+  "games": {
+    "jsonl": "runs/h7r/V9-D-ARENA-1/arena-b.jsonl",
+    "sha256": "a6e1bfd5119e73ff1e5ca653d3238b7c6c2490d44c9a21d8584a46b569ef1e81",
+    "identity": {
+      "format": "v9-d-arena-games-v1",
+      "contract_id": "V9-D-ARENA-1",
+      "experiment_sha256": "0cf01c8621453497cc686a194cc47d6e09ab4ed6aca5aa51c178f6be22269288",
+      "stage": "arena-b",
+      "suite": {
+        "name": "O1-v9-b",
+        "path": "docs/h7r/suites/O1-v9-b.json",
+        "sha256": "b5c2185c3c96a42bca1dd01f577e287bd65552cc4d2211b53916ff6da64ce609"
+      },
+      "pairs": 600,
+      "seed": 9131,
+      "tested": {
+        "engine_id": "V9-D1",
+        "engine_hash": "e0d5cb2ce39f4192d244cd5dcafba3eccb851f9e4233e8dad0687b0a88559a68",
+        "factor": 8
+      },
+      "opponent": {
+        "engine_id": "TB-V3",
+        "engine_hash": "d0ef0da6b8b922cf3020acf6ff6090424a3f321079b658abd88833dd4ce5f85b",
+        "factor": 8
+      },
+      "models": {
+        "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+        "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+        "value_checkpoint_sha256": "a0fcccc401a833a08994e21cd7e963d5e7adc7a7cff715de14259bbed733ceca",
+        "value_metadata_sha256": "51fd3fa4623314d415e1c75140c048a88daf9526098bd38ef771e11929d306ea"
+      },
+      "runtime_hash": "7c727150922dc87207e61447e26f9348cec4a19d15a61d16d00e6f209d98ad0e",
+      "device": "cuda",
+      "git": {
+        "commit": "5031f0473e902a27736fa096019591757492ae3b",
+        "dirty": false
+      }
+    },
+    "signature": "6f7a4b57077d1bfe9b46c2fada9bdccd51aef4417fbc6aebed863744d7abdd51",
+    "games": 1200
+  },
+  "wall_seconds_this_run": 17900.4,
+  "pairs": 600,
+  "results": {
+    "win": 616,
+    "loss": 530,
+    "draw": 54
+  },
+  "tested_illegal": 0,
+  "opponent_illegal_pairs": [],
+  "valid": true,
+  "mean_length": 45.08,
+  "summary": {
+    "pairs": 600,
+    "valid": true,
+    "opponent_illegal_pairs": [],
+    "tested_illegal": 0,
+    "move_split": 224,
+    "score_split": 69,
+    "score_split_positive": 60,
+    "score_split_negative": 9,
+    "distinct_classes": 600,
+    "score": 0.53583,
+    "improvement": 0.03583,
+    "ci95": [
+      0.025,
+      0.04708
+    ],
+    "lower_one_sided": 0.025,
+    "alpha_one_sided": 0.025,
+    "pair_sd": 0.13907,
+    "score_by_tested_colour": {
+      "black": 0.5225,
+      "white": 0.54917
+    },
+    "bootstrap": {
+      "samples": 20000,
+      "seed": 20261271,
+      "method": "percentile",
+      "unit": "opening pair",
+      "strata": "suite (O1-v9-a, O1-v9-b), equal weight"
+    }
+  },
+  "times": {
+    "tested_v9_d1": {
+      "moves": 24073,
+      "mean_seconds": 3.7485,
+      "p95_seconds": 12.0161
+    },
+    "opponent_tb_v3_s400": {
+      "moves": 24028,
+      "mean_seconds": 3.6521,
+      "p95_seconds": 11.9127
+    },
+    "ratio": {
+      "mean": 1.0264,
+      "p95": 1.0087
+    },
+    "ratio_exact": {
+      "mean": 1.0263964786127788,
+      "p95": 1.0086806225939624
+    },
+    "cap": 1.5,
+    "by_route": {
+      "tested_v9_d1": {
+        "other": {
+          "moves": 8121,
+          "mean_seconds": 0.3187,
+          "p95_seconds": 0.2844
+        },
+        "stage4": {
+          "moves": 4375,
+          "mean_seconds": 0.7459,
+          "p95_seconds": 1.9028
+        },
+        "stage5": {
+          "moves": 590,
+          "mean_seconds": 1.3535,
+          "p95_seconds": 4.4542
+        },
+        "tree": {
+          "moves": 10987,
+          "mean_seconds": 7.608,
+          "p95_seconds": 13.3027
+        }
+      },
+      "opponent_tb_v3_s400": {
+        "other": {
+          "moves": 7874,
+          "mean_seconds": 0.2664,
+          "p95_seconds": 0.162
+        },
+        "stage4": {
+          "moves": 4506,
+          "mean_seconds": 0.3834,
+          "p95_seconds": 0.8725
+        },
+        "stage5": {
+          "moves": 512,
+          "mean_seconds": 0.6744,
+          "p95_seconds": 1.8392
+        },
+        "tree": {
+          "moves": 11136,
+          "mean_seconds": 7.5057,
+          "p95_seconds": 13.1636
+        }
+      }
+    },
+    "note": "the cap is applied to ratio_exact (unrounded); ratio and the seconds are rounded for display"
+  },
+  "d_descriptive": {
+    "tested_moves_by_route": {
+      "tree": 10987,
+      "other": 8121,
+      "stage4": 4375,
+      "stage5": 590
+    },
+    "stage": {
+      "moves": 4990,
+      "by_route": {
+        "stage4": 4375,
+        "stage5": 615
+      },
+      "first_proven_lost": 1407,
+      "switched": 270,
+      "switch_tier": {
+        "forced": 133,
+        "widened": 137
+      },
+      "switch_status": {
+        "SAFE": 124,
+        "UNKNOWN": 146
+      },
+      "covered_by_e4": 25,
+      "order_errors": 0,
+      "checks": 6108,
+      "replay_attempts": 9228521,
+      "replay_hits": 8405041,
+      "per_check": {
+        "nodes_mean": 11093.4,
+        "calls_mean": 74.6,
+        "seconds_mean": 0.31093
+      }
+    },
+    "tree": {
+      "moves": 11290,
+      "by_route": {
+        "tree": 11290
+      },
+      "first_proven_lost": 194,
+      "switched": 80,
+      "switch_tier": {
+        "rank3": 17,
+        "rank2": 56,
+        "rank4": 7
+      },
+      "switch_status": {
+        "SAFE": 50,
+        "UNKNOWN": 30
+      },
+      "covered_by_e4": 303,
+      "order_errors": 0,
+      "checks": 11468,
+      "replay_attempts": 12493868,
+      "replay_hits": 11375291,
+      "per_check": {
+        "nodes_mean": 8901.5,
+        "calls_mean": 71.2,
+        "seconds_mean": 0.277
+      }
+    },
+    "tb_v3_tree_veto": {
+      "moves": 11393,
+      "switched": 43,
+      "checks": 11474,
+      "per_check_nodes_mean": 12129.0,
+      "seconds_mean": 0.16792
+    }
+  }
+}
+__EXIT__ 0
