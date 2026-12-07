@@ -230,3 +230,85 @@ T-001 GPU 측정이 진행 중임을 확인해 검토 범위는 읽기와 짧은
 
 열린 질문은 §1에서 환경 차이를 허용할 범위와, 이전 환경 기록이 부족한 경우에 요구할 동등성
 증거의 범위다. 수정 초안에서 이를 정하면 G0 생략안을 다시 판단할 수 있다.
+
+### 2026-12-07 · codex · BLOCK (V9-D-CONFIRM-1 draft revision 1 a4186b3)
+
+개정 `a4186b3`를 `f75355b`와 비교했다. G0 재실행을 채택한 방향은 타당하다. 승인 전에 현재
+실행 환경과 G0의 결속, 실제 worker factory의 예산 대조, E1 평가 journal과 원본 검증을 명시해야 한다.
+
+| 이전 발견 | 개정에서 확인한 조치 |
+|---|---|
+| major 1 · G0 대체 | G0 복구, 기존 증거·코드·모델·fast5 식별 추가. 실제 상대 조립과 G0 이후 환경 검사는 아래에 남음 |
+| major 2 · bootstrap | 해소. 확인 계약 `stats`를 judge 및 suite 요약에 전달하고, 20261271·20261273에서 하한이 갈리는 fixture 지정 |
+| major 3 · worker | worker는 prepare에서 고정. 현재 환경의 재측정과 equiv·e1-eval partial 검증은 아래에 남음 |
+| major 4 · E1 구축 재개 | 해소. 원천·screen·pool을 실험 SHA 및 입력에 묶고 마지막 잘린 줄 처리 지정. E1 평가 단계의 별도 문제는 아래에 기록 |
+| minor · seed 충돌 | 해소. 배열·map·v1 예약과 내부 중복을 포함하고 9112와 배열의 신규 seed 거부 fixture 지정 |
+| minor · 선행 집합 | 해소. O1-v9-a/b와 선행 계약을 명시하고 승인 목록의 완전성을 대조. 기존 suite helper 결합은 아래에 남음 |
+| minor · 빈 suite | 해소. bootstrap 전에 빈 strata를 확인해 `INVALID_NO_PAIRS`를 기록 |
+| minor · E1 미증명 | 해소. rescue·recall·NO_VETO의 기존 지표별 의미를 명시 |
+
+#### 남은 발견
+
+- **major** `docs/h7r/v9/V9-D-CONFIRM-1-draft.md:49`–`:51`, `:87`, `:100`–`:105` —
+  G0는 해당 518판에서 V9-D1 쪽의 비교를 수행한다. `scripts/v9_d_arena.py:427`–`:449`는
+  기록을 강제로 두며 진 쪽의 agent만 호출한다. `:475`–`:479`는 기록된 쌍별 모델로 후보를
+  만든다. 상대 TB-V3 S400의 새 대국·E1 수열을 확인한 것으로 해석할 수 없다. 또한 §4는
+  prepare 환경 digest를 journal에 넣도록 하지만 재개할 때 현재 프로세스의 환경을 다시 읽어
+  대조한다는 규칙이 없다. 예를 들어 prepare와 G0 이후 다른 PyTorch로 바꿔도 같은 checkout·
+  CUDA runtime hash·worker를 유지하면서 예전 digest를 복사하면 아레나가 열린다. G0 도중
+  재개할 때도 기존 `v9_d_arena.py:931`, `:942`는 실험 SHA와 manifest만 확인한다.
+  모든 GPU 단계와 재개에서 현재 환경을 다시 수집해 prepare와 대조하고
+  `CUBLAS_WORKSPACE_CONFIG` 거부를 적용한다. equiv·arena·e1-build·e1-eval의 partial 및 검증
+  기록에 실제 digest를 묶고, 같은 코드와 worker에서 환경만 바꾼 fixture가 계산 전에
+  거부되는지 확인한다. §1과 §3의 표현은 G0가 재검사한 표본과 경로의 범위로 한정한다.
+- **major** `docs/h7r/v9/V9-D-CONFIRM-1-draft.md:39`–`:41`, `:214` — 상대 factor 7을
+  막는 주체는 §1-3이다. 다만 괄호의 `h7c_budget.budget(8)`과 계약의 factor를 검사하는
+  방식으로 구현하면 정상 경로에 연결되지 않는다. `scripts/h7c_budget.py:64`–`:71`의 helper는
+  400/800 두 값만 주고, 솔버 한도는 `:96`–`:98`의 실제 `MCTSV8Agent` 조립에서 주입된다.
+  이전 `arena-contract.json:155`–`:159`의 상대 항목은 hash·factor·factory만 기록한다.
+  prepare에서 `budget(8)`을 확인한 뒤 arena/E1 래퍼만 factor 7로 호출하면 350/700을 쓰고,
+  `v9_d_arena.py:572`, `:615`의 기록·검증은 실제 계산량과 무관하게 고정 factor 8을 사용한다.
+  확인 계약에 양쪽 실제 400/800 및 고정 solver 설정의 출처를 명시하고, arena와 E1에서
+  사용하는 같은 factory 경로의 조립 결과를 검증한다. 정상 호출 경로에 factor 7을 주입하는
+  fixture가 첫 수 전에 거부되는 조건을 §9.2에 적는다. 이 검사가 있으면 상대 factor 7을 잡기
+  위한 별도 G0는 필요하지 않다.
+- **major** `docs/h7r/v9/V9-D-CONFIRM-1-draft.md:118`–`:123`, `:187`–`:188`, `:217` —
+  새 E1 journal 규칙은 원천·screen·pool에 적용된다. 완료된 manifest를 쓰는 `e1-eval` partial은
+  `v9_d_arena.py:1258`–`:1273`을 따를 경우 양쪽 arm이 같은 실험 SHA·manifest SHA·position
+  key를 공유한다. 상대 partial을 후보 파일로 잘못 복사하면
+  `scripts/v9_d0.py:1135`–`:1139`가 통과하고 후보 측도 상대 결과로 집계돼 E1의 비교 항목이
+  동률 PASS가 될 수 있다. 메모리 fixture로 기존 로더가 다른 arm과 환경 digest의 행을
+  받아들이는 것을 확인했다. `e1-eval` journal에도 arm·국면별 seed·환경·worker를 묶고,
+  `verify`에서 manifest와 두 arm 원본으로 집계와 gate를 계산한 값과 대조한다. 기존
+  `v9_d_arena.py:1360`–`:1363`은 원본 SHA와 기록 집계끼리의 일치만 검사한다.
+- **minor** `docs/h7r/v9/V9-D-CONFIRM-1-draft.md:43`–`:45` — 대상의 실제 경로는
+  `src/hybrid/h7c_targets.py`다(`scripts/h7r_budget2.py:431`에서 import). 문서대로
+  `scripts/h7c_targets.py`를 고정하면 파일 SHA를 얻을 수 없다. 실제 경로로 수정한다.
+  세 파일 모두 `79a1e7c`와 기록의 arena-a `33cd85d`, arena-b `5031f04`, e1-build
+  `bcf63ac`에서 일치했다. G0를 다시 열므로 `derive_seed`를 쓰는 equiv의 실행 커밋
+  `80143db`도 대조 대상을 명시한다. 그 커밋에서도 세 파일의 차이는 없었다.
+- **minor** `docs/h7r/v9/V9-D-CONFIRM-1-draft.md:201`–`:210` — 표의 경계가 실제
+  호출 그래프와 다르다. `play_game`(`v9_d_arena.py:554`, `:558`, `:572`)과
+  `check_game → check_times`(`:614`–`:627`)는 factory 기본값 및 factor·엔진 라벨을
+  읽는다. `times_summary`(`:637`, `:658`–`:665`)와 `d_descriptive`(`:673`)도
+  고정 경로 분류·시간 한도에 의존한다. 이 값이 두 계약에서 같은 경우에는 그대로 쓰는
+  불변 상수로 명시할 수 있다. 반면 `build_suites`(`:977`)와
+  `suite_checks`(`:1000`)의 이전 `SUITE_ORDER`는 확인 suite만 받으면 `KeyError`가 난다.
+  두 확인 레이블을 넣은 작은 fixture에서 `KeyError('v9-a')`를 확인했다.
+  `stamp`, `record_format`, `committed_record`, `_begin`, `check_stamp`
+  (`:280`–`:309`, `:1318)는 이전 계약 ID·형식·단계 순서에 묶인다.
+  `_load_g0_manifest`(`:906`)는 이전 prepare 경로를 열고,
+  `build_g0_manifest`(`:483`)는 이전 계약의 `inputs.observe/d0` 구조를 요구한다.
+  이 함수들과 `_chunk`(`:595`), `_e1_task`(`:766`)의 factory 호출을 표에 추가해
+  이전 설정을 의도적으로 쓰는 경우와 확인 설정으로 바꿀 경우를 명시한다.
+- **minor** `docs/h7r/v9/V9-D-CONFIRM-1-draft.md:84`–`:87`, `:222` — 복구된 G0
+  검증에서 match한 작업 수뿐 아니라 각 게임 및 ply가 완전한지 확인한다. 이전
+  `v9_d_arena.py:527`, `:1344`–`:1350`은 verify에서 행 수만으로 완결성을 정한다.
+  동일 키 두 개와 빈 ply 목록을 넣은 합성 입력이 `G0_PASS`가 됐다. SHA로 고정된 이전
+  계약의 samples·replay·D0 입력에서 manifest를 구성하고, verify에서 정확한 게임 키와
+  각 게임의 비교 대상 ply, 합계 518판·7,288수를 대조한다.
+
+검정력 표의 SE 0.424%p, 임계점 0.832%p와 확률은 앞선 재계산과 일치한다. 이번에는
+`pgrep -af`로 T-001 GPU 프로파일링을 확인했다. `git fetch origin`, `git show a4186b3:…`,
+`git diff f75355b a4186b3`, `git ls-tree`, `jq`, `rg`, 실행 커밋별 `git diff --exit-code`와
+짧은 `python -c` 메모리 fixture를 사용했다. 대국·G0·실험 단계는 실행하지 않았다.
