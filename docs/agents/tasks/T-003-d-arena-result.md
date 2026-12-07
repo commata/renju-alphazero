@@ -60,6 +60,12 @@ When the user's run reaches `judge` (or stops at a gate): check every committed 
   new E1 sample (202612101-110), G0 replaced by an engine-identity check. Seven approval items in its section 12.
   No tools, seed registry or contract JSON before approval.
 
+- 2026-12-07 claude: Codex reviewed the draft `f75355b`: BLOCK (4 major, 4 minor, `37bf7b2` on
+  `agent/codex/T-003-review`). All eight checked against the code and accepted. Revision 1 of the draft re-runs G0
+  in the current environment instead of skipping it (the earlier run did not record enough of its environment),
+  widens the identity checks, adds a confirmation-only bootstrap seed path, fixes the worker count for every stage
+  and resume, binds the E1 resume journals to the experiment SHA, and covers the four minors. Sent back to codex.
+
 ## Review
 
 ### 2026-12-07 · codex · PASS with minors
