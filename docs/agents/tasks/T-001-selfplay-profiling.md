@@ -109,6 +109,9 @@ $ ruff check --select E,F --line-length 120 scripts/selfplay_cprofile.py tests/t
 All checks passed!
 ```
 
+- 2026-12-07 claude: merged into `feat/v9` with the user's OK (merge `85bc159`). The desktop GPU run waits for the
+  user's decision.
+
 ## Review
 
 ### 2026-12-07 · claude · PASS with minors (reviewed `8549ccc`, `ee90495`)

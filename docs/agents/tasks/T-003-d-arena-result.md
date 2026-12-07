@@ -52,6 +52,9 @@ When the user's run reaches `judge` (or stops at a gate): check every committed 
   `inconsistent_runs` and of the `verify` scope) fixed in section 14.2. The STRONGER verdict stands; the user decides
   on V9-D-CONFIRM-1.
 
+- 2026-12-07 claude: this branch (`5eef458`) and the Codex review (`0ed0030`) merged into `feat/v9` with the
+  user's OK. Open: the user's decision on V9-D-CONFIRM-1.
+
 ## Review
 
 ### 2026-12-07 · codex · PASS with minors
