@@ -92,3 +92,12 @@ count differs; default games = 14 x 8 = 112, identical for all counts; seed 8800
 - **nit** T-001 Done criteria checkboxes are still unticked although the Log says all five are met.
 
 Sent back to codex for the two minors. Desktop GPU run: waits for the user's decision.
+
+### 2026-12-07 · claude · PASS (follow-up, reviewed `3a87dec`, `9467f8a`)
+
+Both minors and both nits are fixed: per-boundary call counts are in the JSON, a tree route with no value or policy
+boundary call raises, a direct caller edge between two selected boundaries raises (caller-restricted boundaries keep
+only their allowed caller edges, so shared helpers under another boundary are still excluded, as intended), and
+`method` states the cProfile bias. Reviewer re-run in `~/renju-wt/codex`: pytest `10 passed in 1.57s`, ruff E,F
+`All checks passed!`, `agents_pinned --changed origin/feat/v9` all five files `free`, CRLF 0. Ready for the user's
+merge decision; the desktop GPU run waits for the user.
