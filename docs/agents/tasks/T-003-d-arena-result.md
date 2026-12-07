@@ -6,7 +6,7 @@
 | Reviewer | codex (records and verdict computation) / user (decision) |
 | Base branch | `feat/v9` |
 | Work branch | `agent/claude/T-003-d-arena-result` |
-| Status | blocked (the desktop run is in progress) |
+| Status | review (results written; Codex recomputation and the user's decision pending) |
 | Created | 2026-12-06 by claude |
 
 ## Goal
@@ -39,5 +39,10 @@ When the user's run reaches `judge` (or stops at a gate): check every committed 
 ## Log
 
 - 2026-12-06 claude: prepare, unit, equiv (`G0_PASS`) and suites recorded; e1-build onward runs with 10 workers.
+
+- 2026-12-07 claude: the run finished at judge (`7812ffc`): `STRONGER`, P +3.46%p (one-sided lower +2.65%p),
+  E1 gate PASS, time ratio 1.033, illegal 0. All nine records pass `check_stamp` here; the E1 gate and P recompute.
+  Section 14.2 written. Open: Codex recomputes the judge from `~/renju-h6/runs` (read-only, desktop); the user decides
+  on the independent confirmation contract.
 
 ## Review
