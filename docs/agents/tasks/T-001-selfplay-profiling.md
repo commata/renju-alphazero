@@ -53,3 +53,42 @@ desktop only after the V9-D-ARENA-1 run has finished:
 ## Log
 
 ## Review
+
+### 2026-12-07 · claude · PASS with minors (reviewed `8549ccc`, `ee90495`)
+
+Verification run by the reviewer in `~/renju-wt/codex` (the shared venv has no pytest / ruff; the worker-installed
+copies under `runs/agents/codex/` were used):
+
+```text
+$ PYTHONPATH=runs/agents/codex/test-deps python -m pytest -q -p no:cacheprovider tests/test_selfplay_cprofile.py tests/test_selfplay_throughput_s400.py
+7 passed in 1.56s
+$ runs/agents/codex/ruff/bin/ruff check --no-cache --select E,F --line-length 120 <the four files>
+All checks passed!
+$ python scripts/agents_pinned.py --changed origin/feat/v9
+free (all five files); CRLF 0
+```
+
+Checked and fine: every profiler boundary names an existing function (`prepare_root_moves` and `mcts_search_v8` are
+in `analysis/mcts_v8.py`, matching the caller filter at `selfplay_cprofile.py:56`); fast5 rebinds
+`mcts_v8._find_vcf_with_stats` to `rt30/fast5.py:find_vcf_with_stats` by `setattr`, so that boundary matches;
+`Progress.started` and the workers' end stamps are both `perf_counter` (CLOCK_MONOTONIC, comparable across processes
+on Linux); timing starts only after every worker has loaded and primed both models; `compare_runs` pairs games by
+`game_index` and drops time fields; the sweep returns `SWEEP_REPRO_FAIL`, no throughput rows and exit 1 when any worker
+count differs; default games = 14 x 8 = 112, identical for all counts; seed 8800 via `selfplay.MEASURE_SEED`.
+
+- **minor** `scripts/selfplay_cprofile.py:50` — a boundary that never matches contributes 0 and its time silently
+  lands in `rest`. Scenario: the value or policy is reached through another callable (a renamed method, or a batched
+  path such as `tb_v3_net_v2`), and the report shows `h6_value_leaf` 0% on the tree route and still exits 0.
+  Fix: record per-boundary call counts in the JSON and raise when the tree route has zero value or policy calls;
+  add a test with a fake agent whose tree route makes no value call.
+- **minor** `scripts/selfplay_cprofile.py:58` — overlap is caught only when the boundaries' sum exceeds the move
+  time. Scenario: one selected boundary calls another (e.g. a solver boundary that calls the value leaf); the nested
+  time is counted twice and `rest` shrinks, with no error while the total stays below `total_tt`.
+  Fix: raise when any selected boundary has a direct caller edge from another selected boundary in `stats.stats`
+  (the callers dict already holds those edges); add a test.
+- **nit** `scripts/selfplay_cprofile.py:131` — cProfile inflates Python-heavy work (tree bookkeeping in `rest`) more
+  than native VCF or GPU time, so the shares are biased. Say so in `method`, or also record the un-profiled
+  `select_move` wall time per route from a separate pass.
+- **nit** T-001 Done criteria checkboxes are still unticked although the Log says all five are met.
+
+Sent back to codex for the two minors. Desktop GPU run: waits for the user's decision.
