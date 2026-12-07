@@ -103,9 +103,11 @@ at_commit() {
 # is fixed first; every commit up to it must pass check_record_commit; the records are verified while HEAD and the
 # checkout are exactly that tip (checked before and after, so verify read the tip's files); then exactly that SHA is
 # pushed. Anything else stops the run with nothing pushed.
+EXPECTED_HEAD=
 publish_local_records() {
   local tip c stages=() s
   tip="$(git rev-parse HEAD)"
+  EXPECTED_HEAD=$tip
   [ -n "$(git rev-list "origin/$BRANCH..$tip")" ] || return 0
   for c in $(git rev-list --reverse "origin/$BRANCH..$tip"); do
     check_record_commit "$c"
@@ -118,6 +120,7 @@ publish_local_records() {
   at_commit "$tip" || stop "$BRANCH or the checkout changed while its local records were verified: nothing pushed"
   say "local stage record commits not on origin/$BRANCH: pushing them first (up to ${tip:0:12})"
   git push -q origin "$tip:refs/heads/$BRANCH" || stop "push of the local records failed (fix the remote, then rerun)"
+  at_commit "$tip" || stop "$BRANCH moved while its local records were pushed: later stages not run (rerun)"
 }
 
 # run_stage STAGE [-- extra tool args]
@@ -129,6 +132,8 @@ run_stage() {
   local out="$DOCS/$stage.json" logs="$RUNS/logs" rc=0 log codes
   if tracked "$out"; then say "$stage: already recorded, skipped"; return 0; fi
   git diff --quiet && git diff --cached --quiet || stop "tracked changes in the checkout (commit or restore them first)"
+  [ "$(git rev-parse HEAD)" = "$EXPECTED_HEAD" ] \
+    || stop "$BRANCH moved to $(git rev-parse --short HEAD), not the last checked ${EXPECTED_HEAD:0:12}: nothing pushed (rerun)"
   mkdir -p "$logs"
   if [ ! -e "$out" ]; then
     log="$(mktemp "$logs/$stage-XXXXXXXX.log")"
@@ -161,8 +166,9 @@ run_stage() {
   python scripts/h7r_d4_records.py verify-staged "${expect[@]}"
   # The commit to push is the verified index on the verified parent, nothing else: a hook or another process that
   # commits meanwhile stops the run before anything is pushed (implementation review of 33a8f7e).
-  local parent tree head
-  parent="$(git rev-parse HEAD)"
+  local parent=$EXPECTED_HEAD tree head
+  [ "$(git rev-parse HEAD)" = "$parent" ] \
+    || stop "$BRANCH moved during the $stage stage (not the last checked ${parent:0:12}): nothing pushed (rerun)"
   tree="$(git write-tree)"
   git commit -q -m "v9 D confirm: V9-D-CONFIRM-1 $stage exit $rc (records only)"
   head="$(git rev-parse HEAD)"
@@ -173,6 +179,7 @@ run_stage() {
   at_commit "$head" || stop "the checkout changed after the $stage commit: nothing pushed"
   git push -q origin "$head:refs/heads/$BRANCH"
   at_commit "$head" || stop "$BRANCH moved while the $stage record was pushed (rerun)"
+  EXPECTED_HEAD=$head
   say "$stage: recorded and pushed (exit $rc)"
 }
 

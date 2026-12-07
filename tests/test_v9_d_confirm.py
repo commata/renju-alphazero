@@ -464,6 +464,7 @@ class E1BuildRecordTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             self._check(self.READY, self.MANIFEST, link=True)
         for rec in ({**self.INVALID, 'batches_used': 1}, {**self.INVALID, 'e1_p_found': 5},
+                    {**self.INVALID, 'e1_p_found': -1}, {**self.INVALID, 'e1_p_found': True},
                     {**self.INVALID, 'verdict': None}, {**self.INVALID, 'manifest_path': 'm.json'}):
             with self.subTest(rec=rec), self.assertRaises(ValueError):
                 self._check(rec)
@@ -475,7 +476,8 @@ class RunnerRetryTest(unittest.TestCase):
     """Implementation re-reviews of 93343f1 and 9848347: the start-up push publishes a local commit only when it is
     one stage's record commit (its record, that stage's outputs and log pairs, only added) and the record verifies."""
 
-    def _run(self, commits, *, verify_exit: int = 0, on_verify: str = '', pre_commit=None) -> tuple[str, str, str]:
+    def _run(self, commits, *, verify_exit: int = 0, on_verify: str = '', pre_commit=None, pre_push: str = '',
+             last: str = 'prepare') -> tuple[str, str, str]:
         with tempfile.TemporaryDirectory() as td:
             tmp = Path(td)
             local, remote, bindir = tmp / 'checkout', tmp / 'remote.git', tmp / 'bin'
@@ -511,8 +513,13 @@ class RunnerRetryTest(unittest.TestCase):
                             f'-c) exec "{sys.executable}" "$@" ;;\n*) exit 99 ;;\nesac\n', encoding='utf-8')
             shim.chmod(0o755)
             env = {**os.environ, 'PATH': f'{bindir}:{os.environ["PATH"]}'}
-            subprocess.run(['bash', str(ROOT / 'scripts/v9_d_confirm_run.sh'), 'prepare'], cwd=local, env=env,
-                           check=False, capture_output=True)
+            if pre_push:
+                hook = local / '.git' / 'hooks' / 'pre-push'
+                hook.write_text('#!/bin/sh\nrm -- "$0"\n' + pre_push, encoding='utf-8')
+                hook.chmod(0o755)
+            done = subprocess.run(['bash', str(ROOT / 'scripts/v9_d_confirm_run.sh'), last], cwd=local, env=env,
+                                  check=False, capture_output=True, text=True)
+            self.last_output = done.stdout + done.stderr
             return base, git('rev-parse', 'HEAD'), git('--git-dir', str(remote), 'rev-parse', 'refs/heads/feat/v9')
 
     D = vc.D
@@ -543,6 +550,14 @@ class RunnerRetryTest(unittest.TestCase):
         base, head, published = self._run([self.PREP], on_verify=sneak)
         self.assertEqual(published, base)
         self.assertNotEqual(head, self.last_local_tip)
+
+    def test_a_commit_made_during_the_retry_push_stops_the_run(self):
+        # the retry publishes the checked tip only, and no later stage is built on the moved HEAD (7th review)
+        sneak = 'echo y = 1 > src/sneak.py && git add src/sneak.py && git commit -qm sneak\n'
+        _, head, published = self._run([self.PREP], pre_push=sneak, last='unit')
+        self.assertEqual(published, self.last_local_tip)
+        self.assertNotEqual(head, self.last_local_tip)
+        self.assertIn('moved while its local records were pushed', self.last_output)
 
     def test_a_record_commit_may_add_only_regular_files(self):
         with tempfile.TemporaryDirectory() as td:

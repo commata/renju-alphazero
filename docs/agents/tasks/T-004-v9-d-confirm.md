@@ -6,7 +6,7 @@
 | Reviewer | codex (implementation, before the user runs it; user decision 19:41 after both quota stops) / user (decision) |
 | Base branch | `feat/v9` |
 | Work branch | `agent/claude/T-004-v9-d-confirm` (branched from `agent/claude/T-003-d-arena-result` at `102c80e`, which carries the approved draft) |
-| Status | review (sixth review BLOCK fixed by a redesign of the publication path; Codex review and the user's re-approval pending) |
+| Status | review (seventh review majors fixed; scoped Codex check and the user's re-approval pending) |
 | Created | 2026-12-07 by claude (the user approved the V9-D-CONFIRM-1 draft revision 2 with every §12 item as recommended) |
 
 ## Goal
@@ -182,5 +182,14 @@ registry, tests and the contract JSON, so the user can run the confirmation on t
   $ bash -n scripts/v9_d_confirm_run.sh
   (ok)
   ```
+
+- 2026-12-07 claude: Codex seventh review BLOCK (`e5bfe37`, on `5d15cb2`): two majors about a concurrent git
+  commit in the same checkout. By the user's decision only these and the negative-count minor were fixed (draft
+  §13.9): the runner keeps the last checked SHA (`EXPECTED_HEAD`), starts each stage only at it and pushes a record
+  commit only when its parent is it; after the retry push HEAD must still be the fixed tip. `e1_p_found` /
+  `batches_used` must be non-negative ints. The hand-edited prepare JSON minor is accepted, not fixed (user
+  decision). Codex's two seventh-review reproductions and the new `RunnerRetryTest` case fail on `5d15cb2` and pass
+  now. Contract regenerated, `approved` all false: experiment SHA `8b0ad00d9a10c65148b8ed23db8ffab45eac6efad834083e1133cc7c644a939c`. Verification (cloud container, no torch),
+  with Codex's review files as local copies: 2 failed (both torch), 65 passed, 1 skipped; ruff E,F clean; `bash -n` ok.
 
 ## Review
