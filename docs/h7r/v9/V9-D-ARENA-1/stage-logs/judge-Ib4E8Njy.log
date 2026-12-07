@@ -1,0 +1,379 @@
+[v9-d-arena] judge: STRONGER P {'estimate': 0.034583, 'lower_one_sided': 0.02646, 'upper_one_sided': 0.04313}
+{
+  "format": "v9-d-arena-judge-v1",
+  "log_name": "judge-Ib4E8Njy.log",
+  "contract_id": "V9-D-ARENA-1",
+  "experiment_sha256": "0cf01c8621453497cc686a194cc47d6e09ab4ed6aca5aa51c178f6be22269288",
+  "contract_file_sha256": "98b53fd3de7839b2961b3db39af46830d1b9f3b826132c60971b4eac050370d5",
+  "git": {
+    "commit": "41e1a3fad4656cb12009f15f88baa04ce12e7c43",
+    "dirty": false
+  },
+  "P": {
+    "estimate": 0.034583,
+    "lower_one_sided": 0.02646,
+    "upper_one_sided": 0.04313
+  },
+  "reading": "STRONGER",
+  "units": {
+    "O1-v9-a": 600,
+    "O1-v9-b": 600
+  },
+  "sensitivity_class_level": {
+    "P": {
+      "estimate": 0.034583,
+      "lower_one_sided": 0.02646,
+      "upper_one_sided": 0.04313
+    },
+    "reading": "STRONGER",
+    "units": {
+      "O1-v9-a": 600,
+      "O1-v9-b": 600
+    }
+  },
+  "tested_illegal": 0,
+  "opponent_illegal_pairs": 0,
+  "items": {
+    "strength: P lower bound > 0": true,
+    "illegal: V9-D1 0 and opponent illegal pairs 0": true,
+    "E1 gate": true,
+    "time: mean and p95 ratio <= 1.5": true
+  },
+  "cost_exceeded": false,
+  "verdict": "STRONGER",
+  "next_step": "independent confirmation contract on a fresh sample",
+  "e1_gate": {
+    "items": {
+      "unsound_witness == 0 (V9-D1)": true,
+      "rescue_rate V9-D1 >= TB-V3": true,
+      "veto_recall V9-D1 >= TB-V3": true,
+      "false_veto V9-D1 <= TB-V3": true
+    },
+    "verdict": "PASS",
+    "compare": {
+      "rescue_rate": {
+        "v9_d1": {
+          "value": 0.571,
+          "n": "12/21"
+        },
+        "tb_v3": {
+          "value": 0.286,
+          "n": "6/21"
+        }
+      },
+      "veto_recall": {
+        "v9_d1": {
+          "value": 0.8,
+          "n": "12/15"
+        },
+        "tb_v3": {
+          "value": 0.6,
+          "n": "9/15"
+        }
+      },
+      "false_veto": {
+        "v9_d1": 0,
+        "tb_v3": 0
+      }
+    },
+    "reported": {
+      "rescue_pool_coverage": {
+        "v9_d1": {
+          "value": 1.0,
+          "n": "21/21"
+        },
+        "tb_v3": {
+          "value": 1.0,
+          "n": "21/21"
+        }
+      },
+      "rescue_k4_coverage": {
+        "v9_d1": {
+          "value": 0.714,
+          "n": "15/21"
+        },
+        "tb_v3": {
+          "value": 0.714,
+          "n": "15/21"
+        }
+      },
+      "conditional_escape_rate": {
+        "v9_d1": {
+          "value": 1.0,
+          "n": "9/9"
+        },
+        "tb_v3": {
+          "value": 1.0,
+          "n": "3/3"
+        }
+      },
+      "unknown_replacement_rate": {
+        "v9_d1": {
+          "value": 0.0,
+          "n": "0/9"
+        },
+        "tb_v3": {
+          "value": 0.0,
+          "n": "0/3"
+        }
+      },
+      "unsound_witness": {
+        "v9_d1": 0,
+        "tb_v3": 0
+      },
+      "inconsistent_runs": {
+        "v9_d1": 39,
+        "tb_v3": 39
+      }
+    }
+  },
+  "times": {
+    "tested_v9_d1": {
+      "moves": 47835,
+      "mean_seconds": 3.6872,
+      "p95_seconds": 11.923
+    },
+    "opponent_tb_v3_s400": {
+      "moves": 47750,
+      "mean_seconds": 3.5699,
+      "p95_seconds": 11.7176
+    },
+    "ratio": {
+      "mean": 1.0329,
+      "p95": 1.0175
+    },
+    "ratio_exact": {
+      "mean": 1.0328750125373307,
+      "p95": 1.0175292467032384
+    },
+    "cap": 1.5,
+    "by_route": {
+      "tested_v9_d1": {
+        "other": {
+          "moves": 16150,
+          "mean_seconds": 0.3157,
+          "p95_seconds": 0.2734
+        },
+        "stage4": {
+          "moves": 8756,
+          "mean_seconds": 0.7396,
+          "p95_seconds": 1.8514
+        },
+        "stage5": {
+          "moves": 1123,
+          "mean_seconds": 1.2914,
+          "p95_seconds": 4.3036
+        },
+        "tree": {
+          "moves": 21806,
+          "mean_seconds": 7.4912,
+          "p95_seconds": 13.1612
+        }
+      },
+      "opponent_tb_v3_s400": {
+        "other": {
+          "moves": 15672,
+          "mean_seconds": 0.2621,
+          "p95_seconds": 0.1594
+        },
+        "stage4": {
+          "moves": 9021,
+          "mean_seconds": 0.3795,
+          "p95_seconds": 0.8755
+        },
+        "stage5": {
+          "moves": 1020,
+          "mean_seconds": 0.6642,
+          "p95_seconds": 1.9924
+        },
+        "tree": {
+          "moves": 22037,
+          "mean_seconds": 7.3627,
+          "p95_seconds": 13.0083
+        }
+      }
+    },
+    "note": "the cap is applied to ratio_exact (unrounded); ratio and the seconds are rounded for display"
+  },
+  "per_suite": {
+    "O1-v9-a": {
+      "pairs": 600,
+      "results": {
+        "loss": 533,
+        "win": 613,
+        "draw": 54
+      },
+      "tested_illegal": 0,
+      "opponent_illegal_pairs": [],
+      "valid": true,
+      "mean_length": 44.57,
+      "summary": {
+        "pairs": 600,
+        "valid": true,
+        "opponent_illegal_pairs": [],
+        "tested_illegal": 0,
+        "move_split": 223,
+        "score_split": 69,
+        "score_split_positive": 57,
+        "score_split_negative": 12,
+        "distinct_classes": 600,
+        "score": 0.53333,
+        "improvement": 0.03333,
+        "ci95": [
+          0.02125,
+          0.04625
+        ],
+        "lower_one_sided": 0.02125,
+        "alpha_one_sided": 0.025,
+        "pair_sd": 0.15456,
+        "score_by_tested_colour": {
+          "black": 0.54083,
+          "white": 0.52583
+        },
+        "bootstrap": {
+          "samples": 20000,
+          "seed": 20261271,
+          "method": "percentile",
+          "unit": "opening pair",
+          "strata": "suite (O1-v9-a, O1-v9-b), equal weight"
+        }
+      }
+    },
+    "O1-v9-b": {
+      "pairs": 600,
+      "results": {
+        "win": 616,
+        "loss": 530,
+        "draw": 54
+      },
+      "tested_illegal": 0,
+      "opponent_illegal_pairs": [],
+      "valid": true,
+      "mean_length": 45.08,
+      "summary": {
+        "pairs": 600,
+        "valid": true,
+        "opponent_illegal_pairs": [],
+        "tested_illegal": 0,
+        "move_split": 224,
+        "score_split": 69,
+        "score_split_positive": 60,
+        "score_split_negative": 9,
+        "distinct_classes": 600,
+        "score": 0.53583,
+        "improvement": 0.03583,
+        "ci95": [
+          0.025,
+          0.04708
+        ],
+        "lower_one_sided": 0.025,
+        "alpha_one_sided": 0.025,
+        "pair_sd": 0.13907,
+        "score_by_tested_colour": {
+          "black": 0.5225,
+          "white": 0.54917
+        },
+        "bootstrap": {
+          "samples": 20000,
+          "seed": 20261271,
+          "method": "percentile",
+          "unit": "opening pair",
+          "strata": "suite (O1-v9-a, O1-v9-b), equal weight"
+        }
+      }
+    }
+  },
+  "descriptive": {
+    "d": {
+      "tested_moves_by_route": {
+        "tree": 21806,
+        "stage4": 8756,
+        "other": 16150,
+        "stage5": 1123
+      },
+      "stage": {
+        "moves": 9926,
+        "by_route": {
+          "stage4": 8756,
+          "stage5": 1170
+        },
+        "first_proven_lost": 2809,
+        "switched": 516,
+        "switch_tier": {
+          "widened": 251,
+          "forced": 265
+        },
+        "switch_status": {
+          "UNKNOWN": 285,
+          "SAFE": 231
+        },
+        "covered_by_e4": 47,
+        "order_errors": 0,
+        "checks": 12196,
+        "replay_attempts": 17762765,
+        "replay_hits": 16205961,
+        "per_check": {
+          "nodes_mean": 11065.3,
+          "calls_mean": 73.6,
+          "seconds_mean": 0.30337
+        }
+      },
+      "tree": {
+        "moves": 22406,
+        "by_route": {
+          "tree": 22406
+        },
+        "first_proven_lost": 400,
+        "switched": 183,
+        "switch_tier": {
+          "rank2": 129,
+          "rank4": 19,
+          "rank3": 35
+        },
+        "switch_status": {
+          "UNKNOWN": 65,
+          "SAFE": 118
+        },
+        "covered_by_e4": 600,
+        "order_errors": 0,
+        "checks": 22782,
+        "replay_attempts": 24926209,
+        "replay_hits": 22709232,
+        "per_check": {
+          "nodes_mean": 8707.7,
+          "calls_mean": 71.6,
+          "seconds_mean": 0.27653
+        }
+      },
+      "tb_v3_tree_veto": {
+        "moves": 22548,
+        "switched": 95,
+        "checks": 22703,
+        "per_check_nodes_mean": 12107.7,
+        "seconds_mean": 0.16701
+      }
+    },
+    "g0": {
+      "times_descriptive": {
+        "all": {
+          "moves": 7288,
+          "mean_seconds": 2.5309,
+          "replay_mean_seconds": 1.5563,
+          "mean_ratio": 1.6263,
+          "p95_ratio": 1.6933
+        },
+        "checked": {
+          "moves": 4904,
+          "mean_seconds": 3.761,
+          "replay_mean_seconds": 2.3127,
+          "mean_ratio": 1.6263,
+          "p95_ratio": 1.5364
+        }
+      },
+      "d_switched": 209,
+      "e4_over_d": 0
+    },
+    "d0_offline_time_ratio_s400": "V9-D0-1 report G_C (mean 1.098, p95 1.139)"
+  }
+}
+__EXIT__ 0
