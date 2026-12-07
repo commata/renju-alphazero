@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "unit-hzXIFkbz.log",
+ "logs": [
+  {
+   "original": "runs/h7r/V9-D-CONFIRM-1/logs/unit-hzXIFkbz.log",
+   "copy": "docs/h7r/v9/V9-D-CONFIRM-1/stage-logs/unit-hzXIFkbz.log",
+   "bytes": 2711,
+   "sha256": "6a22b5113310489371c033496d6d7f1abeb5b603ecc53d4744557dffe561fa37"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}
