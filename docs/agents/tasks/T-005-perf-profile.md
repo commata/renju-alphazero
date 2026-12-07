@@ -209,3 +209,52 @@ FAILED tests/test_selfplay_perf_profile_review.py::test_cross_thread_boundary_ex
 $ /home/tack/renju-wt/codex/runs/agents/codex/ruff/bin/ruff check --no-cache --select E,F --line-length 120 tests/test_selfplay_perf_profile_review.py
 All checks passed!
 ```
+
+### 2026-12-07 · antigravity · PASS (re-review, reviewed 764b458)
+
+#### 판정 요약
+
+`PASS` — 1차 리뷰(`959f2cd`)의 **blocker 1건과 minor 4건이 모두 근본적으로 해결**되었고, 2-패스(`run_pass` / `merge_passes`) 재설계에서도 새로운 결함이 발견되지 않았다. V9-D-CONFIRM-1 종료 후 사용자 승인을 거쳐 `feat/v9` 병합 및 데스크톱 실행으로 진행해도 된다.
+
+#### 기존 발견 사항 수정 및 재설계 검증
+
+- **blocker #1 (공유 캐시 오염) → 해결 확인 (`scripts/selfplay_perf_profile.py:261-308, 337-390`):**
+  - `run()`이 `MODES = ('baseline', 'timed')`에 대해 `run_pass()`를 각각 호출하며, 각 패스가 `ProcessPoolExecutor(max_workers=1, mp_context=get_context('spawn'))`로 완전히 새 워커 프로세스를 띄워 `s400.load_s400(*model_args)`를 동일하게 초기화한다.
+  - 두 패스 모두 같은 `tasks`(`game_index` 0..N-1)를 같은 순서로 실행하고, 각 대국의 비시간 필드 SHA-256(`record_digest`, `h7c_throughput.untimed`의 canonical JSON)이 일치해야 통과하므로, 대국 `k` 시작 시점에 `ValueLeaf._cache`(워밍업 1국면 + 대국 `0..k-1` 누적, eviction 시점 포함)·에이전트/솔버 캐시·모듈 전역 상태가 두 패스에서 완전히 동일하다.
+  - **단일 워커 실행 순서 보장 및 검출:** CPython `ProcessPoolExecutor(max_workers=1)`는 단일 FIFO 큐에서 순차 실행하므로 정상 시 역전이 발생하지 않으며, 설령 역전이나 워커 재기동이 발생해도 `_play_in_worker`가 기록하는 `worker_order`를 `run_pass`에서 `list(range(len(tasks)))`와 대조하고(`line 362-363`), `merge_passes`에서도 양 패스의 `game_index` 순서·`mode`·`digest`를 재검증(`lines 281-291`)해 fail-closed로 차단한다.
+  - `baseline` 패스의 `_init_worker`도 `boundary_codes()`와 `unresolved(codes)`를 먼저 검증하되 `play_task(..., 'baseline')`는 `timer=None`으로 `monitoring()`에 진입하지 않으므로, 베이스라인 측정에 계측 오버헤드를 주지 않으면서 경계 누락은 패스 1 시작 직후 즉시 실패한다.
+  - `method`(`lines 385-389`)에 두 패스 간 드리프트(항상 `baseline` 우선)를 정직하게 명시했다.
+  - `tests/test_selfplay_perf_profile_review.py`의 첫 번째 테스트가 `profile_passes` API로 이식되었는데, 패스당 `FakeValueLeaf` 1개 공유·`boundary_calls == 1`·총 `misses == 2`·`h6_value_leaf >= 0.004` 검증 의미가 원안 그대로 보존되어 통과한다.
+- **minor #2 (`BoundaryTimer._selected`, `scripts/selfplay_perf_profile.py:102-110`) → 해결 확인:** `while` 탐색 루프를 제거하고 `sys._getframe(2).f_code is not code`일 때 즉시 `RuntimeError`를 발생시켜 `start()`가 오류로 기록하도록 fail-closed 처리했다(`test_caller_restricted_boundary_off_its_frame_is_an_error` 통과).
+- **minor #3 (`BoundaryTimer.start`/`end`, `scripts/selfplay_perf_profile.py:112-154`) → 해결 확인:** `start`·`end` 본문 전체를 `try ... except Exception`으로 감싸 엔진으로 예외가 탈출하지 않게 했고, `end`가 타 스레드 종료 시 `boundary ... exited on another thread`를 기록한다(`test_callback_failure_is_recorded_not_raised`, 그리고 수정 없이 유지된 `test_cross_thread_boundary_exit_after_reset_raises` 모두 통과).
+- **minor #4 (`_init_worker`, `scripts/selfplay_perf_profile.py:341-344`) → 해결 확인:** `unresolved(codes)`가 하나라도 있으면(`solver_safety` 12개 포함) 즉시 `RuntimeError`를 발생시키며, `run()`의 불필요한 `unresolved_sets` 분기도 정리되었다.
+- **minor #5 (단위 테스트 보강, `tests/test_selfplay_perf_profile.py:208-341`) → 해결 확인:** `CachedLeaf` 패스별 캐시 격리, `merge_passes` 거부 경로, `record_digest` 시간 필드 제외, 자기 재귀, 비대칭/미닫힘 스택, 콜백 실패 기록, 프레임 불일치 테스트가 모두 추가되어 통과한다.
+- **기타 점검:** `run_pass`의 두 패스 모두 `run_chunks` + `Progress(f's400-perf-{mode}', ...)`로 `AGENTS.md` 1절(stdout `flush=True`, 1분 하트비트)을 충족하고, `spawn` 인자/반환값 피클링과 임포트 순서도 정상이다.
+
+#### 발견 사항
+
+- 없음 (참고 `nit`: 병합 정리 시 `tests/test_selfplay_perf_profile_review.py`의 독스트링 문구 `"Failing proof tests..."`를 회귀 테스트 설명으로 다듬거나 본 테스트 파일로 합쳐도 무방하다 — 병합 차단 사유 아님).
+
+#### 실행한 검증 명령과 출력
+
+공유 `.venv`(`Python 3.12.3`)에 `pytest`/`ruff`가 없어 1차 리뷰와 동일하게 `~/renju-wt/codex/runs/agents/codex/`의 읽기 전용 복사본(`-p no:cacheprovider`, `--no-cache`)을 사용했다. GPU·엔진 대국·`~/renju-h6` 수정 없음.
+
+```text
+$ . /home/tack/renju-h6/.venv/bin/activate && PYTHONPATH=src:/home/tack/renju-wt/codex/runs/agents/codex/test-deps python -m pytest -q -p no:cacheprovider tests/test_selfplay_perf_profile.py tests/test_selfplay_perf_profile_review.py
+...................                                                      [100%]
+19 passed in 0.37s
+
+$ . /home/tack/renju-h6/.venv/bin/activate && PYTHONPATH=src:/home/tack/renju-wt/codex/runs/agents/codex/test-deps python -m pytest -q -p no:cacheprovider tests/test_selfplay_cprofile.py
+.........                                                                [100%]
+9 passed in 0.12s
+
+$ /home/tack/renju-wt/codex/runs/agents/codex/ruff/bin/ruff check --no-cache --select E,F --line-length 120 scripts/selfplay_perf_profile.py tests/test_selfplay_perf_profile*.py
+All checks passed!
+
+$ . /home/tack/renju-h6/.venv/bin/activate && python scripts/agents_pinned.py --changed origin/feat/v9
+free    docs/agents/tasks/T-002-selfplay-scale-research.md
+free    docs/agents/tasks/T-005-perf-profile.md
+free    scripts/selfplay_perf_profile.py
+free    tests/test_selfplay_perf_profile.py
+free    tests/test_selfplay_perf_profile_review.py
+```
