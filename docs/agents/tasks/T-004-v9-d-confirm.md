@@ -6,7 +6,7 @@
 | Reviewer | codex (implementation, before the user runs it; user decision 19:41 after both quota stops) / user (decision) |
 | Base branch | `feat/v9` |
 | Work branch | `agent/claude/T-004-v9-d-confirm` (branched from `agent/claude/T-003-d-arena-result` at `102c80e`, which carries the approved draft) |
-| Status | review (fourth review BLOCK fixed; Codex review of the fix and the user's re-approval pending) |
+| Status | review (fifth review BLOCK fixed; Codex review of the fix and the user's re-approval pending) |
 | Created | 2026-12-07 by claude (the user approved the V9-D-CONFIRM-1 draft revision 2 with every §12 item as recommended) |
 
 ## Goal
@@ -154,6 +154,14 @@ registry, tests and the contract JSON, so the user can run the confirmation on t
   $ bash -n scripts/v9_d_confirm_run.sh
   (ok)
   ```
+
+- 2026-12-07 claude: Codex fifth review BLOCK (`4115a3c`, on `64964a9`): two new majors, both fixed (draft
+  §13.7). The runner fixes the local tip before checking, checks and pushes exactly that SHA (also in the normal
+  stage push) and stops if the branch moved; a retried suites / READY e1-build record must carry its outputs as new
+  files in the same commit, and `verify --stage e1-build` requires `manifest_path` to be the contract's path. Two
+  new `RunnerRetryTest` cases fail on `64964a9`; Codex's review and re-review files pass here except the torch test.
+  Contract regenerated, `approved` all false: experiment SHA `814dca299e2824887b4515685e8140f5fe2bb25490273b2433468575015dd29e`. Verification (cloud container, no torch):
+  `tests/test_v9_d_confirm.py` 1 failed (torch), 27 passed, 1 skipped; ruff E,F clean; `bash -n` ok.
 
 ## Review
 

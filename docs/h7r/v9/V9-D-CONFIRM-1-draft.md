@@ -399,3 +399,15 @@ E1 두 건은 해결로 확인됐다. 남은 major 1건(R3의 허용 경로가 �
 - 회귀 테스트 `RunnerRetryTest`를 정상 2건(prepare, suites와 READY e1-build), verify 실패 1건, 거부 10건으로 넓혔다. 거부 10건 중 8건이 `9848347`의 러너에서 실패한다. Codex의 재현 4건도 고친 러너에서 통과한다.
 - 동작 변경: 재시도 push는 이제 각 기록을 `verify`한다. Codex의 이전 테스트 `test_runner_retries_publication_of_a_stage_that_was_committed_locally`(Codex 브랜치)는 도구 호출을 모두 실패시키는 대역을 써서 이 verify에서 멈춘다. 대역에서 `scripts/v9_d_confirm.py`를 허용하면 통과한다(이 브랜치의 `test_local_record_commits_are_pushed`가 같은 경우).
 - 계약은 다시 만들었고 실험 SHA가 바뀌었다(T-004 Log). 승인 표시는 계속 `false`다.
+
+### 13.7 5차 리뷰 반영 (Codex `BLOCK`, `4115a3c`, 검토 대상 `64964a9`)
+
+4차 재현 4건과 정상 9단계 커밋 형식은 통과로 확인됐다. 새 major 2건을 받아들여 고쳤다.
+
+| 지적 | 고친 내용 |
+|---|---|
+| R4 검사 뒤 브랜치에 생긴 커밋까지 push | 검사 전에 로컬 tip SHA를 고정하고, 그 SHA까지의 커밋만 검사하고, 그 SHA만 `origin`의 `feat/v9`로 push한다. 그 사이 브랜치가 움직였으면 멈춘다. 정상 단계 흐름의 push도 방금 만든 기록 커밋의 SHA를 밝혀 push한다 |
+| R5 READY e1-build가 미추적 manifest로 검증·push를 통과 | 재시도 검사에서 그 단계의 출력(suites의 suite 두 개, READY인 e1-build의 E1 manifest)이 같은 커밋에 새 파일로 들어 있어야 한다. `verify --stage e1-build`는 기록의 `manifest_path`가 계약 경로와 같아야 통과한다 |
+
+- `RunnerRetryTest`에 tip 고정과 필수 출력 테스트 2개를 더했다. 둘 다 `64964a9`에서 실패한다. Codex의 5차 재현 3건과 기존 테스트도 고친 코드에서 통과한다(torch가 필요한 1건은 데스크톱에서).
+- 계약은 다시 만들었고 실험 SHA가 바뀌었다(T-004 Log). 승인 표시는 계속 `false`다.

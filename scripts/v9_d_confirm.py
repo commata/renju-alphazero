@@ -1619,6 +1619,8 @@ def verify(args, root=ROOT) -> dict:
     elif stage == 'suites':
         check_suites_record(root, rec, c)
     elif stage == 'e1-build' and rec.get('status') == 'READY':
+        require(rec.get('manifest_path') == c['output']['e1_manifest'],
+                f"e1-build: manifest_path {rec.get('manifest_path')!r} is not {c['output']['e1_manifest']}")
         mpath = root / rec['manifest_path']
         require(mpath.is_file() and file_sha256(mpath) == rec['manifest_sha256'], 'E1 manifest missing or changed')
         prep = json.loads((root / c['output']['prepare']).read_text(encoding='utf-8'))
