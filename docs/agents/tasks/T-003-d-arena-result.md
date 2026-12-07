@@ -6,7 +6,7 @@
 | Reviewer | codex (records and verdict computation) / user (decision) |
 | Base branch | `feat/v9` |
 | Work branch | `agent/claude/T-003-d-arena-result` |
-| Status | review (results written; Codex recomputation and the user's decision pending) |
+| Status | review (results written; Codex recomputation PASS with minors, fixed; the user's decision pending) |
 | Created | 2026-12-06 by claude |
 
 ## Goal
@@ -44,5 +44,12 @@ When the user's run reaches `judge` (or stops at a gate): check every committed 
   E1 gate PASS, time ratio 1.033, illegal 0. All nine records pass `check_stamp` here; the E1 gate and P recompute.
   Section 14.2 written. Open: Codex recomputes the judge from `~/renju-h6/runs` (read-only, desktop); the user decides
   on the independent confirmation contract.
+
+- 2026-12-07 claude: Codex review PASS with minors (`afeb702` on `agent/codex/T-003-review`): all nine `verify`
+  stages exit 0, `check_track_b_frozen.py` PASS, and an independent recomputation from the game JSONL (contract
+  bootstrap seed 20261271, 20,000 resamples) reproduces P +3.4583%p, lower +2.646%p, a +3.333 / b +3.583%p,
+  1229-108-1063, illegal 0, E1 PASS, `ratio_exact` 1.0329, `STRONGER`. Both minors (section 14.2 wording of
+  `inconsistent_runs` and of the `verify` scope) fixed in section 14.2. The STRONGER verdict stands; the user decides
+  on V9-D-CONFIRM-1.
 
 ## Review
