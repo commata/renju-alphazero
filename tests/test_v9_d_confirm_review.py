@@ -245,6 +245,7 @@ def test_runner_retries_publication_of_a_stage_that_was_committed_locally(tmp_pa
     python_shim = bindir / 'python'
     python_shim.write_text('#!/bin/sh\ncase "$1" in\n'
                            '-m|scripts/check_track_b_frozen.py) exit 0 ;;\n'
+                           'scripts/v9_d_confirm.py) exit 0 ;;\n'
                            f'-c) exec "{sys.executable}" "$@" ;;\n'
                            '*) exit 99 ;;\nesac\n', encoding='utf-8')
     python_shim.chmod(0o755)

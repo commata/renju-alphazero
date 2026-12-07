@@ -368,3 +368,57 @@ def test_retry_leaves_unrelated_local_files_unpublished(commits):
 - `python -m pytest -q runs/agents/codex/t004-review4/test_retry_records.py --tb=short` — 1 passed, 4 failed.
   위 재현 테스트와 정상 게시 대조 테스트다. pytest와 Ruff는 작업 트리의 설치본을 사용했다.
 - 리뷰 변경은 이 문서의 Review 절이다. GPU와 실제 계약 단계는 실행하지 않았다.
+
+### 2026-12-07 · codex · BLOCK (5차 리뷰, 구현 64964a9)
+
+`git fetch origin`과 `git ls-remote --heads`에서 `64964a94b542dc96a9a57eed8651f2f8c4edfe80`을 확인했다.
+리뷰 브랜치의 병합 커밋은 `e0fdd6f`다. 4차 재현 4건은 모두 해결됐다. 재시도 push에서 새 major 두 건을 재현했다.
+
+#### 발견
+
+- **major** `scripts/v9_d_confirm_run.sh:46`, `:79`, `:153`, `:156` — `rev-list`에서 검사할 커밋 목록을
+  정한 뒤 `git push`에서 로컬 브랜치 이름을 다시 해석한다. 임시 체크아웃에서 보류 중인 prepare 기록이
+  실제 `verify`를 통과한 직후 `src/local-notes`를 별도 커밋하자, 검사 목록에 없던 커밋도 임시 원격에
+  게시됐다. 검사 시작 전에 로컬 tip SHA를 고정하고 그 SHA까지의 목록을 검증할 것. 푸시에도 고정 SHA를
+  명시하고 브랜치가 움직였으면 후속 단계 실행을 중단할 것.
+  `test_retry_does_not_publish_a_commit_added_while_verifying`에서 재현했다.
+- **major** `scripts/v9_d_confirm_run.sh:59`, `:63`, `:79`, `scripts/v9_d_confirm.py:1622`, `:1443` — READY
+  e1-build의 manifest 경로를 허용 목록에 넣지만 그 커밋에 실제 추가됐는지는 검사하지 않는다. `verify`는
+  기록의 `manifest_path`에서 작업 트리 파일을 읽고 해시가 맞으면 통과한다. READY 기록만 커밋하고
+  manifest를 정규 경로나 별도 경로에 미추적 파일로 남긴 두 경우 모두 기록만 원격에 게시됐다. 이후
+  `e1-eval`은 정규 경로에 커밋된 manifest를 요구하므로 멈춘다. 재시도에서 READY 커밋에 정규 manifest가
+  새 일반 파일로 들어 있어야 하며, `verify`에서도 `manifest_path`와 계약 경로가 일치해야 한다. suites의
+  두 정규 출력도 해당 커밋의 필수 추가 파일로 검사할 것.
+  `test_retry_does_not_publish_ready_e1_with_only_an_untracked_manifest`의 `canonical`과 `alternate`에서 재현했다.
+
+#### 이전 지적 대조
+
+- 4차 재현 4건을 `tests/test_v9_d_confirm_rereview.py`에 추가했다. 중첩 로그, 다른 단계 로그, 기록과
+  별도로 커밋한 suite 및 E1 manifest는 모두 게시가 차단됐다. 본문 변경과 두 단계 기록의 동시 추가도
+  기존 테스트에서 차단됐다.
+- GNU `mktemp`로 만든 `<stage>-XXXXXXXX.log`와 대응 manifest를 쓴 정상 커밋 형식은 prepare부터 judge까지
+  9개 모두 통과했다. suites의 두 출력과 READY e1-build의 manifest를 넣었다. manifest 없는
+  `INVALID_INSUFFICIENT_E1P`까지의 5개 커밋도 통과했다. 이 두 검사는 임시 원격에서 `verify`를 대역으로
+  바꿔 파일 구성을 확인했다. 새 실패 테스트는 실제 `verify` 함수와 합성 기록을 사용했다.
+- push 전 `verify`는 의도된 변경이다. 기존 `test_runner_retries_publication_of_a_stage_that_was_committed_locally`의
+  Python 대역이 새 호출을 종료 코드 99로 거부하는 것을 확인했고 `scripts/v9_d_confirm.py) exit 0 ;;`를 추가했다.
+  재시도 시 `runs/`에서 G0 manifest가 사라진 prepare는 실제 `verify`에서 실패하고 원격은 그대로였다.
+  equiv, 두 arena, e1-eval, judge도 해당 원본이 누락되거나 해시가 달라지면 재검증에서 멈춘다.
+
+#### 검증
+
+- 공유 venv에서 `python -m rt30.vcfcore.build --if-stale` (`src/`) — `native VCF core up to date`.
+- 데스크톱의 실험 프로세스가 없음을 확인하고 테스트를 파일별로 실행했다. 공유 venv에 작업 트리의
+  pytest와 Ruff 설치본을 연결했다. GPU와 실제 계약 단계는 실행하지 않았다.
+- `python -m pytest -q tests/test_v9_d_confirm.py` — 27 passed (48.01초).
+- `python -m pytest -q tests/test_v9_d_confirm_review.py` — 10 passed (1.17초).
+- `python -m pytest -q tests/test_v9_d_confirm_rereview.py --tb=short` — 8 passed, 3 failed (1.08초).
+  실패 3개는 위 두 major의 재현이다.
+- `python -m pytest -q tests/test_v9_d1.py` — 11 passed (106.74초).
+- `python scripts/check_track_b_frozen.py` — `Track B frozen checks PASS`.
+- `ruff check --select E,F --line-length 120` (`scripts/v9_d_confirm.py`, `src/hybrid/h7r_suite_seeds_v9c.py`,
+  위 확인용 Python 테스트 3개) — 통과. `bash -n scripts/v9_d_confirm_run.sh`와 `git diff --check` — 종료 코드 0.
+- `load_contract()`의 실험 SHA는 `93573061bb16940ff3de49a14e6e6b9409917efeb0467501661e98380c9da35b`다.
+  소스 38개와 제외 파일 28개의 SHA가 일치했고 단계 승인 9개는 모두 `false`였다.
+- `python scripts/agents_pinned.py --changed HEAD`와 Claude 리뷰 대상 기준 검사에서 이 Review 절과 Codex의
+  테스트 두 파일이 모두 `free`였다. `origin/feat/v9` 기준에는 병합으로 상속한 고정 파일 다섯 개가 표시됐다.
