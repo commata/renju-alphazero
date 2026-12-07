@@ -1,4 +1,4 @@
-"""Failing proof tests for the T-005 code review (scripts/selfplay_perf_profile.py)."""
+"""Regression tests from the T-005 code review (scripts/selfplay_perf_profile.py): they failed before 764b458."""
 import sys
 import threading
 from time import perf_counter_ns

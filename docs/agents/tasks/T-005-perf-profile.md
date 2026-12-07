@@ -6,7 +6,7 @@
 | Reviewer | antigravity (code; the user's decision 2026-12-07, Codex not used for this task) / user |
 | Base branch | `feat/v9` |
 | Work branch | `agent/claude/T-005-perf-profile` |
-| Status | review (Antigravity BLOCK fixed; Antigravity re-review pending; desktop run after V9-D-CONFIRM-1) |
+| Status | review PASS (Antigravity re-review `8e55e07`); merge into `feat/v9` and desktop run after V9-D-CONFIRM-1 |
 | Created | 2026-12-07 by claude (user request: work to do while the V9-D-CONFIRM-1 runner is busy) |
 
 ## Goal
@@ -39,7 +39,7 @@ same boundaries without per-call hooks, so the choice between batched inference 
       report gives the per-route overhead.
 - [x] Progress to stdout through `run_chunks` (AGENTS.md section 1); JSON report like the cProfile tool.
 - [x] CPU unit tests with fake boundaries; ruff clean.
-- [ ] Review PASS (Antigravity).
+- [x] Review PASS (Antigravity re-review `8e55e07` on `764b458`).
 - [ ] Desktop run after V9-D-CONFIRM-1, result recorded here and in the plan's section 6.
 
 ## Context
@@ -127,6 +127,10 @@ All checks passed!
 
   - The desktop command above is unchanged; the run now takes two passes of 10 games (each pass loads the models
     once).
+
+- 2026-12-07 claude: Antigravity re-review PASS (`8e55e07`, on `764b458`), no new findings. Its nit is applied: the
+  review test file's docstring now calls the tests regression tests. Waiting for the end of the V9-D-CONFIRM-1 run
+  and the user's OK to merge into `feat/v9` (with `agent/claude/T-003-closeout`).
 
 ## Review
 
