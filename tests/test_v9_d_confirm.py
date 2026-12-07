@@ -426,7 +426,7 @@ class RunnerRetryTest(unittest.TestCase):
     """Implementation re-reviews of 93343f1 and 9848347: the start-up push publishes a local commit only when it is
     one stage's record commit (its record, that stage's outputs and log pairs, only added) and the record verifies."""
 
-    def _run(self, commits, *, verify_exit: int = 0) -> tuple[str, str, str]:
+    def _run(self, commits, *, verify_exit: int = 0, on_verify: str = '') -> tuple[str, str, str]:
         with tempfile.TemporaryDirectory() as td:
             tmp = Path(td)
             local, remote, bindir = tmp / 'checkout', tmp / 'remote.git', tmp / 'bin'
@@ -453,9 +453,10 @@ class RunnerRetryTest(unittest.TestCase):
                     (local / rel).write_text(text, encoding='utf-8')
                 git('add', '-A')
                 git('commit', '-qm', 'local commit')
+            self.last_local_tip = git('rev-parse', 'HEAD')
             shim = bindir / 'python'  # verify of the tool stubbed; -c runs for real; anything else fails
             shim.write_text('#!/bin/sh\ncase "$1" in\n-m|scripts/check_track_b_frozen.py) exit 0 ;;\n'
-                            f'scripts/v9_d_confirm.py) exit {verify_exit} ;;\n'
+                            f'scripts/v9_d_confirm.py) {on_verify} exit {verify_exit} ;;\n'
                             f'-c) exec "{sys.executable}" "$@" ;;\n*) exit 99 ;;\nesac\n', encoding='utf-8')
             shim.chmod(0o755)
             env = {**os.environ, 'PATH': f'{bindir}:{os.environ["PATH"]}'}
@@ -484,6 +485,18 @@ class RunnerRetryTest(unittest.TestCase):
     def test_local_record_commits_are_pushed(self):
         self.assert_pushed([self.PREP])
         self.assert_pushed([self.SUITES, self.e1('READY')])
+
+    def test_only_the_checked_tip_is_pushed(self):
+        # a commit made while the records are verified is neither checked nor published, and the run stops
+        sneak = 'echo y = 1 > src/sneak.py; git add src/sneak.py; git commit -qm sneak;'
+        _, head, published = self._run([self.PREP], on_verify=sneak)
+        self.assertEqual(published, self.last_local_tip)
+        self.assertNotEqual(head, self.last_local_tip)
+
+    def test_stage_outputs_must_be_in_the_record_commit(self):
+        no_suites = {k: v for k, v in self.SUITES.items() if 'O1-v9c-b' not in k}
+        self.assert_held([no_suites])
+        self.assert_held([{f'{vc.D}/e1-build.json': json.dumps({'status': 'READY'})}])
 
     def test_a_record_that_does_not_verify_is_not_pushed(self):
         self.assert_held([self.PREP], verify_exit=1)

@@ -42,8 +42,8 @@ extra_paths() {
 # verify (experiment SHA, contract file and approval at its commit). Anything else is someone's unpublished work,
 # so the runner stops instead of pushing it (implementation re-reviews of 93343f1 and 9848347).
 check_local_records() {
-  local c changes st f s stage allowed n
-  for c in $(git rev-list --reverse "origin/$BRANCH..HEAD"); do
+  local tip=$1 c changes st f s stage allowed required n
+  for c in $(git rev-list --reverse "origin/$BRANCH..$tip"); do
     [ "$(git rev-list --parents -n 1 "$c" | wc -w)" -eq 2 ] \
       || stop "local commit ${c:0:12} is a merge, not a stage record commit (publish or drop it by hand, then rerun)"
     changes="$(git diff-tree --no-commit-id --no-renames --name-status -r "$c")" \
@@ -56,14 +56,20 @@ check_local_records() {
       fi
     done
     [ -n "$stage" ] || stop "local commit ${c:0:12} ($(git log -1 --format=%s "$c")) adds no stage record: publish or drop it by hand, then rerun"
-    allowed="$DOCS/$stage.json"
+    # required: the outputs this stage publishes with its record (they must be added in this same commit)
+    required=
     case "$stage" in
-      suites) allowed+=$'\n'"docs/h7r/suites/O1-v9c-a.json"$'\n'"docs/h7r/suites/O1-v9c-b.json" ;;
+      suites) required="docs/h7r/suites/O1-v9c-a.json"$'\n'"docs/h7r/suites/O1-v9c-b.json" ;;
       e1-build)
         if [ "$(git show "$c:$DOCS/e1-build.json" | python -c 'import json, sys; print(json.load(sys.stdin).get("status"))')" = READY ]; then
-          allowed+=$'\n'"$DOCS/e1_v9d1c_manifest.json"
+          required="$DOCS/e1_v9d1c_manifest.json"
         fi ;;
     esac
+    while IFS= read -r f; do
+      [ -z "$f" ] || grep -qxF -- "A	$f" <<<"$changes" \
+        || stop "local commit ${c:0:12}: the $stage record without its output $f in the same commit"
+    done <<<"$required"
+    allowed="$DOCS/$stage.json"$'\n'"$required"
     while IFS=$'\t' read -r st f; do
       [ "$st" = A ] || stop "local commit ${c:0:12} changes $f ($st): a record commit only adds files"
       grep -qxF -- "$f" <<<"$allowed" && continue
@@ -120,7 +126,9 @@ run_stage() {
   git add -- "${paths[@]}"
   python scripts/h7r_d4_records.py verify-staged "${expect[@]}"
   git commit -q -m "v9 D confirm: V9-D-CONFIRM-1 $stage exit $rc (records only)"
-  git push -q origin "$BRANCH"
+  local head
+  head="$(git rev-parse HEAD)"
+  git push -q origin "$head:refs/heads/$BRANCH"
   say "$stage: recorded and pushed (exit $rc)"
 }
 
@@ -150,10 +158,15 @@ main() {
   git pull -q --ff-only origin "$BRANCH"
   # A record committed here whose push failed (the run stopped after the commit): publish it before going on, so a
   # rerun never skips a stage whose record is only local (implementation review M7).
-  if [ -n "$(git rev-list "origin/$BRANCH..HEAD")" ]; then
-    check_local_records
-    say "local stage record commits not on origin/$BRANCH: pushing them first"
-    git push -q origin "$BRANCH" || stop "push of the local records failed (fix the remote, then rerun)"
+  # The tip is fixed before the check: exactly the commits checked are pushed, and a commit added meanwhile stops
+  # the run instead of being published (implementation review of 64964a9).
+  local tip
+  tip="$(git rev-parse HEAD)"
+  if [ -n "$(git rev-list "origin/$BRANCH..$tip")" ]; then
+    check_local_records "$tip"
+    say "local stage record commits not on origin/$BRANCH: pushing them first (up to ${tip:0:12})"
+    git push -q origin "$tip:refs/heads/$BRANCH" || stop "push of the local records failed (fix the remote, then rerun)"
+    [ "$(git rev-parse HEAD)" = "$tip" ] || stop "$BRANCH moved while its local records were checked (rerun)"
   fi
   (cd src && python -m rt30.vcfcore.build --if-stale)
   python scripts/check_track_b_frozen.py
