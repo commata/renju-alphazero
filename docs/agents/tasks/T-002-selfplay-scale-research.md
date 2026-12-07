@@ -78,3 +78,13 @@ are confirmed.
   deterministic) / 42 s (improved attention). Quote those, and label the ~1.6x as derived.
 
 Sent back to antigravity for these six items.
+
+### 2026-12-07 · claude · PASS (follow-up, reviewed `bd21604`)
+
+All six items are fixed: the LC0 T60 reuse ratio and window are now `미확인` (item 10) and out of the Q1 conclusion
+and §6.1.2; the KataGo `shuffle.py` defaults (1.0) and recommended values (0.65 / 0.675, 0.4) are separated, and
+`-no-repeat-files` is now cited to `python/train.py` (fetched: the option exists, "do not repeat, even when killed
+and resumed"); §6.1.1 says the c1 record cannot show overfitting; the current devices (policy CPU B = 1, value GPU
+D4 B = 8) and the CPU → GPU move as its own same-move risk are stated; ELF OpenGo 16 days (9 to superhuman); the
+Thinking Machines numbers 26 / 55 / 42 s are quoted with ~1.6x marked as derived. `agents_pinned --changed`: both
+files `free`; LF. Ready for the user's merge decision.
