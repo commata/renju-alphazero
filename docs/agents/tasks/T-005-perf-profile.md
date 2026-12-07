@@ -3,10 +3,10 @@
 | Field | Value |
 |---|---|
 | Owner | claude |
-| Reviewer | codex (code) / user |
+| Reviewer | antigravity (code; the user's decision 2026-12-07, Codex not used for this task) / user |
 | Base branch | `feat/v9` |
 | Work branch | `agent/claude/T-005-perf-profile` |
-| Status | review (implementation done; Codex review pending; desktop run after V9-D-CONFIRM-1) |
+| Status | review (implementation done; Antigravity review pending; desktop run after V9-D-CONFIRM-1) |
 | Created | 2026-12-07 by claude (user request: work to do while the V9-D-CONFIRM-1 runner is busy) |
 
 ## Goal
@@ -38,7 +38,7 @@ same boundaries without per-call hooks, so the choice between batched inference 
       two records must be identical (`h7c_throughput.compare_runs`); the report gives the per-route overhead.
 - [x] Progress to stdout through `run_chunks` (AGENTS.md section 1); JSON report like the cProfile tool.
 - [x] CPU unit tests with fake boundaries; ruff clean.
-- [ ] Codex review PASS.
+- [ ] Review PASS (Antigravity).
 - [ ] Desktop run after V9-D-CONFIRM-1, result recorded here and in the plan's section 6.
 
 ## Context
@@ -88,5 +88,9 @@ python -u scripts/selfplay_perf_profile.py --games 10 --device cuda \
   --policy-checkpoint runs/h3_policy_64x4/best.pt --value-checkpoint runs/h7c/c5/value/best.pt \
   --output runs/agents/claude/t005/perf.json
 ```
+
+- 2026-12-07 claude: the user chose Antigravity as this task's reviewer instead of Codex. T-005 is a measurement
+  tool, not a pinned or contract source, so the Codex-review rule for experiment sources does not apply. The review
+  is read-only plus the CPU unit tests of this task (no GPU, no engine runs, AGENTS.md 2.2).
 
 ## Review
