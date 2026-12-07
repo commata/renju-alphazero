@@ -283,14 +283,14 @@
 - 경로별 수당 시간(V9-D1 / TB-V3): tree 7.49 / 7.36초, stage4 0.74 / 0.38초, stage5 1.29 / 0.66초, 그 밖 0.32 / 0.26초. D의 추가 비용은 stage 경로에서 두 배쯤이지만 시간 대부분이 tree라 전체 비는 1.03이다.
 - stage 경로 D 처리: 9,926수, 검사 12,196회, 교체 516수(forced 265, widened 251; 교체 수의 상태 SAFE 231, UNKNOWN 285), E4 공격에 덮인 처리 47, 방어 순서 오류 0. 검사당 노드 11,065, 0.30초.
 - tree 경로 D veto: 22,406수, 교체 183수(2순위 129, 3순위 35, 4순위 19; SAFE 118, UNKNOWN 65), E4에 덮인 처리 600. 같은 대국에서 TB-V3의 tree veto 교체는 95수. 검사당 노드 8,708(TB-V3 veto 12,108).
-- E1-P 결과(V9-D1): RESCUED 9, TREE_AVOIDED 3, K4_MISS 6, DETECT_MISS 3. E1-C 120회 모두 NO_VETO. 세 seed의 결과가 엇갈린 국면 수(`inconsistent_runs`)는 두 엔진 모두 39로 같다(서술).
+- E1-P 결과(V9-D1): RESCUED 9, TREE_AVOIDED 3, K4_MISS 6, DETECT_MISS 3. E1-C 120회 모두 NO_VETO. `inconsistent_runs`(veto 전 착수가 E1 구축 때의 착수와 달랐던 실행 수)는 두 엔진 모두 141회 중 39회(13국면)로 같다. seed별 결과 분류가 엇갈린 국면은 0이다(서술; 정의는 `scripts/h7r_budget2.py`의 `consistent`, 수는 Codex 재계산, T-003 Review).
 - G0에서 잰 시간 비 1.626은 실행 부하가 다른 replay 기록과의 비교였고(§14.1), 같은 부하에서 잰 아레나의 비는 1.033이다. `V9-D0-1`의 오프라인 추정(평균 1.098)보다 낮다.
 
 **검증**
 
-- 러너는 단계마다 `verify`(기록을 games / rows JSONL에서 다시 계산)를 통과해야 커밋한다. 아홉 기록이 모두 커밋됐으므로 데스크톱에서 모두 통과했다.
+- 러너는 단계마다 `verify`를 통과해야 커밋한다. 아홉 기록이 모두 커밋됐으므로 데스크톱에서 모두 통과했다. `verify`가 확인하는 범위는 단계마다 다르다. prepare·unit은 기록의 SHA와 승인 정보, e1-build는 manifest SHA, e1-eval은 JSONL SHA와 기록의 arm 지표로 다시 계산한 gate를 확인한다(E1 원본 JSONL에서 지표를 다시 만들지는 않는다). E1 원본 집계는 아래 Codex 독립 재계산의 결과로 인용한다.
 - 이 checkout에서 다시 확인한 것(2026-12-07): 아홉 기록의 실험 SHA `0cf01c86…`, clean commit, 그 커밋의 계약 파일 SHA와 단계 승인(`check_stamp`) 모두 통과. e1-eval의 gate를 `e1_gate`로 다시 계산해 `PASS`. P가 두 suite 개선치의 평균(0.03458)과 같음. `verdict_of(STRONGER, 반칙 통과, E1 통과, 시간 통과) = STRONGER`.
-- JSONL(`runs/`)이 필요한 전체 재계산은 데스크톱에서만 할 수 있다(T-003의 Codex 재계산 항목).
+- Codex 독립 재계산(2026-12-07, T-003 Review, `PASS with minors`): 아홉 단계 `verify` 모두 종료 0, `check_track_b_frozen.py` PASS. 게임 JSONL에서 계약의 부트스트랩(seed 20261271, 20,000회, 단측 α 0.025, suite 50:50)으로 P +3.4583%p, 단측 하한 +2.646%p, a +3.333 / b +3.583%p, 1,229승 108무 1,063패, 반칙 0, E1 PASS(rescue 12/21 대 6/21, recall 12/15 대 9/15, 양쪽 false veto·unsound witness 0), `ratio_exact` 평균 1.0329 / p95 1.0175, 판정 `STRONGER`를 재현했다. 지적된 문구 두 건(`inconsistent_runs`의 단위, `verify`의 범위)은 위에서 고쳤다.
 
 **운영 기록**
 
