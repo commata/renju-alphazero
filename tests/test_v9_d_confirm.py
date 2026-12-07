@@ -423,9 +423,10 @@ class E1TruthOrderTest(unittest.TestCase):
 
 
 class RunnerRetryTest(unittest.TestCase):
-    """Implementation re-review 93343f1, major 3: the start-up push publishes local stage record commits only."""
+    """Implementation re-reviews of 93343f1 and 9848347: the start-up push publishes a local commit only when it is
+    one stage's record commit (its record, that stage's outputs and log pairs, only added) and the record verifies."""
 
-    def _run(self, commits) -> tuple[str, str, str]:
+    def _run(self, commits, *, verify_exit: int = 0) -> tuple[str, str, str]:
         with tempfile.TemporaryDirectory() as td:
             tmp = Path(td)
             local, remote, bindir = tmp / 'checkout', tmp / 'remote.git', tmp / 'bin'
@@ -452,8 +453,9 @@ class RunnerRetryTest(unittest.TestCase):
                     (local / rel).write_text(text, encoding='utf-8')
                 git('add', '-A')
                 git('commit', '-qm', 'local commit')
-            shim = bindir / 'python'
+            shim = bindir / 'python'  # verify of the tool stubbed; -c runs for real; anything else fails
             shim.write_text('#!/bin/sh\ncase "$1" in\n-m|scripts/check_track_b_frozen.py) exit 0 ;;\n'
+                            f'scripts/v9_d_confirm.py) exit {verify_exit} ;;\n'
                             f'-c) exec "{sys.executable}" "$@" ;;\n*) exit 99 ;;\nesac\n', encoding='utf-8')
             shim.chmod(0o755)
             env = {**os.environ, 'PATH': f'{bindir}:{os.environ["PATH"]}'}
@@ -461,20 +463,46 @@ class RunnerRetryTest(unittest.TestCase):
                            check=False, capture_output=True)
             return base, git('rev-parse', 'HEAD'), git('--git-dir', str(remote), 'rev-parse', 'refs/heads/feat/v9')
 
+    D = vc.D
     PREP = {f'{vc.D}/prepare.json': json.dumps({'verdict': 'IDENTITY_FAIL', 'workers': 6, 'g0_manifest': None,
                                                 'environment': {'digest': ENV}})}
+    SUITES = {f'{vc.D}/suites.json': '{}\n', 'docs/h7r/suites/O1-v9c-a.json': '{}\n',
+              'docs/h7r/suites/O1-v9c-b.json': '{}\n', f'{vc.D}/stage-logs/suites-Ab12Cd34.log': 'log\n',
+              f'{vc.D}/stage-logs/suites-Ab12Cd34.manifest.json': '{}\n'}
 
-    def test_a_local_record_commit_is_pushed(self):
-        _, head, published = self._run([self.PREP])
+    def e1(self, status):
+        return {f'{vc.D}/e1-build.json': json.dumps({'status': status}), f'{vc.D}/e1_v9d1c_manifest.json': '{}\n'}
+
+    def assert_pushed(self, commits, **kw):
+        _, head, published = self._run(commits, **kw)
         self.assertEqual(published, head)
 
-    def test_an_unrelated_commit_below_a_record_is_not_pushed(self):
-        base, _, published = self._run([{'src/other.py': 'y = 1\n'}, self.PREP])
+    def assert_held(self, commits, **kw):
+        base, _, published = self._run(commits, **kw)
         self.assertEqual(published, base)
 
-    def test_a_record_commit_that_also_changes_a_source_is_not_pushed(self):
-        base, _, published = self._run([{**self.PREP, 'src/keep.py': 'x = 1\n'}])
-        self.assertEqual(published, base)
+    def test_local_record_commits_are_pushed(self):
+        self.assert_pushed([self.PREP])
+        self.assert_pushed([self.SUITES, self.e1('READY')])
+
+    def test_a_record_that_does_not_verify_is_not_pushed(self):
+        self.assert_held([self.PREP], verify_exit=1)
+
+    def test_unrelated_or_detached_files_are_not_pushed(self):
+        d = vc.D
+        for commits in ([{'src/other.py': 'y = 1\n'}, self.PREP],                       # a source change below
+                        [{**self.PREP, 'src/keep.py': 'x = 1\n'}],                       # a source change inside
+                        [{f'{d}/stage-logs/notes/draft.log': 'notes\n'}, self.PREP],     # a stray log
+                        [{**self.PREP, f'{d}/stage-logs/arena-a-Ab12Cd34.log': 'log\n',  # another stage's log
+                          f'{d}/stage-logs/arena-a-Ab12Cd34.manifest.json': '{}\n'}],
+                        [{**self.PREP, f'{d}/stage-logs/prepare-Ab12Cd34.log': 'log\n'}],  # a log without manifest
+                        [{'docs/h7r/suites/O1-v9c-a.json': '{}\n'}, self.PREP],          # a suite without suites
+                        [{**self.PREP, 'docs/h7r/suites/O1-v9c-a.json': '{}\n'}],        # a suite in prepare
+                        [{f'{d}/e1_v9d1c_manifest.json': '{}\n'}, self.PREP],            # a manifest alone
+                        [self.e1('INVALID_INSUFFICIENT_E1P')],                            # a manifest, not READY
+                        [{**self.PREP, f'{d}/unit.json': '{}\n'}]):                       # two records
+            with self.subTest(files=[sorted(c) for c in commits]):
+                self.assert_held(commits)
 
 
 class StagesInTempRepoTest(unittest.TestCase):
