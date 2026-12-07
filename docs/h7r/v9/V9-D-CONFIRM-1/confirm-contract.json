@@ -64,7 +64,7 @@
   },
   "draft": {
    "path": "docs/h7r/v9/V9-D-CONFIRM-1-draft.md",
-   "sha256": "bb68272c7d2c646eaff6a605cc73ccf2dc89187e3cd705fccdde75f0e4038009"
+   "sha256": "0d87f9361eb8344d18448c0c005c8ab32ec9640d98905b65a7341ae2aad0df6f"
   }
  },
  "prior": {
@@ -764,11 +764,11 @@
  "sources": [
   {
    "path": "scripts/v9_d_confirm.py",
-   "sha256": "00afedcf0aa7053a171ec38d74e561ff6f3df612c519f78157f3c162624f0e13"
+   "sha256": "1b981a2bda5cb227ad24966604b32476b06d3e7f6bc4aa4cafc0ec17a61fa6be"
   },
   {
    "path": "scripts/v9_d_confirm_run.sh",
-   "sha256": "f34e21ba2f01bed5fce598c5938db49c14979c29f897c9389ec81162b8facde9"
+   "sha256": "f7a550990d461a44013816eb12ff9f6f5a48b8e876380e60d7ba1e6dc4fe6648"
   },
   {
    "path": "src/hybrid/h7r_suite_seeds_v9c.py",
@@ -776,7 +776,7 @@
   },
   {
    "path": "tests/test_v9_d_confirm.py",
-   "sha256": "2812dd4d29b454bc350c192333aacde4b2fa1e3a714b3c5c5b515df8b1ab6bed"
+   "sha256": "561741c1da32cf2d9fbfc1e8a4eae3aed8c1cc9906515ad4ac6a2d1d37697df3"
   },
   {
    "path": "scripts/v9_d_arena.py",

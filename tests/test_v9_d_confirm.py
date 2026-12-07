@@ -422,11 +422,60 @@ class E1TruthOrderTest(unittest.TestCase):
         self._refused(lambda row: row['runs'][0].update(checked=[[[2, 2], 'CLEAR']]))
 
 
+class E1BuildRecordTest(unittest.TestCase):
+    """Implementation review of 33a8f7e: an e1-build record is one of the two ends the tool writes."""
+
+    def _check(self, rec, manifest=None, *, link=False):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            c = {'output': {'prepare': 'prepare.json', 'e1_manifest': 'm.json'}}
+            (root / 'prepare.json').write_text(json.dumps({'workers': 6, 'environment': {'digest': ENV}}),
+                                               encoding='utf-8')
+            if manifest is not None:
+                body = root / ('real.json' if link else 'm.json')
+                body.write_text(json.dumps(manifest), encoding='utf-8')
+                if link:
+                    (root / 'm.json').symlink_to(body)
+                rec = {**rec, 'manifest_sha256': p1.file_sha256(body)}
+            vc.check_e1_build_record(root, c, {'workers': 6, 'env_digest': ENV, **rec})
+
+    READY = {'status': 'READY', 'verdict': None, 'batches_used': 2, 'e1_p_found': 5, 'e1_c_count': 1,
+             'manifest_path': 'm.json'}
+    MANIFEST = {'batches_used': 2, 'summary': {'classes': {'E1-P': 5, 'E1-C': 1}},
+                'positions': [{'class': 'E1-P'}] * 5 + [{'class': 'E1-C'}]}
+    INVALID = {'status': 'INVALID_INSUFFICIENT_E1P', 'verdict': 'INVALID_INSUFFICIENT_E1P', 'batches_used': 10,
+               'e1_p_found': 4, 'e1_c_count': 0, 'manifest_path': None, 'manifest_sha256': None}
+
+    def test_the_two_ends_pass(self):
+        self._check(self.READY, self.MANIFEST)
+        self._check(self.INVALID)
+
+    def test_wrong_ends_are_refused(self):
+        bad_ready = [({**self.READY, 'status': 'READYY'}, self.MANIFEST),
+                     ({**self.READY, 'e1_p_found': 4}, self.MANIFEST),
+                     ({**self.READY, 'manifest_path': 'other.json'}, self.MANIFEST),
+                     (self.READY, {**self.MANIFEST, 'positions': self.MANIFEST['positions'][:-1]}),
+                     (self.READY, {**self.MANIFEST, 'batches_used': 3}),
+                     ({**self.READY, 'workers': 8}, self.MANIFEST),
+                     (self.READY, None)]
+        for rec, manifest in bad_ready:
+            with self.subTest(rec=rec, manifest=manifest is not None), self.assertRaises(ValueError):
+                self._check(rec, manifest)
+        with self.assertRaises(ValueError):
+            self._check(self.READY, self.MANIFEST, link=True)
+        for rec in ({**self.INVALID, 'batches_used': 1}, {**self.INVALID, 'e1_p_found': 5},
+                    {**self.INVALID, 'verdict': None}, {**self.INVALID, 'manifest_path': 'm.json'}):
+            with self.subTest(rec=rec), self.assertRaises(ValueError):
+                self._check(rec)
+        with self.assertRaises(ValueError):  # INVALID while a manifest file lies at the output path
+            self._check(self.INVALID, self.MANIFEST)
+
+
 class RunnerRetryTest(unittest.TestCase):
     """Implementation re-reviews of 93343f1 and 9848347: the start-up push publishes a local commit only when it is
     one stage's record commit (its record, that stage's outputs and log pairs, only added) and the record verifies."""
 
-    def _run(self, commits, *, verify_exit: int = 0, on_verify: str = '') -> tuple[str, str, str]:
+    def _run(self, commits, *, verify_exit: int = 0, on_verify: str = '', pre_commit=None) -> tuple[str, str, str]:
         with tempfile.TemporaryDirectory() as td:
             tmp = Path(td)
             local, remote, bindir = tmp / 'checkout', tmp / 'remote.git', tmp / 'bin'
@@ -451,6 +500,8 @@ class RunnerRetryTest(unittest.TestCase):
                 for rel, text in files.items():
                     (local / rel).parent.mkdir(parents=True, exist_ok=True)
                     (local / rel).write_text(text, encoding='utf-8')
+                if pre_commit:
+                    pre_commit(local)
                 git('add', '-A')
                 git('commit', '-qm', 'local commit')
             self.last_local_tip = git('rev-parse', 'HEAD')
@@ -486,12 +537,21 @@ class RunnerRetryTest(unittest.TestCase):
         self.assert_pushed([self.PREP])
         self.assert_pushed([self.SUITES, self.e1('READY')])
 
-    def test_only_the_checked_tip_is_pushed(self):
-        # a commit made while the records are verified is neither checked nor published, and the run stops
+    def test_a_commit_made_while_verifying_stops_the_push(self):
+        # verify ran on a checkout that is no longer the checked tip: nothing is published
         sneak = 'echo y = 1 > src/sneak.py; git add src/sneak.py; git commit -qm sneak;'
-        _, head, published = self._run([self.PREP], on_verify=sneak)
-        self.assertEqual(published, self.last_local_tip)
+        base, head, published = self._run([self.PREP], on_verify=sneak)
+        self.assertEqual(published, base)
         self.assertNotEqual(head, self.last_local_tip)
+
+    def test_a_record_commit_may_add_only_regular_files(self):
+        with tempfile.TemporaryDirectory() as td:
+            target = Path(td) / 'local.json'
+            target.write_text('{}', encoding='utf-8')
+            ready = {f'{vc.D}/e1-build.json': json.dumps({'status': 'READY'})}
+            base, _, published = self._run([ready], pre_commit=lambda local: (
+                (local / vc.D / 'e1_v9d1c_manifest.json').symlink_to(target)))
+        self.assertEqual(published, base)
 
     def test_stage_outputs_must_be_in_the_record_commit(self):
         no_suites = {k: v for k, v in self.SUITES.items() if 'O1-v9c-b' not in k}
