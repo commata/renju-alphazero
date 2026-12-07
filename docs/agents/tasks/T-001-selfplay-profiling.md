@@ -36,13 +36,13 @@ desktop only after the V9-D-ARENA-1 run has finished:
 
 ## Done criteria
 
-- [ ] Both tools follow AGENTS.md section 1 (progress to stdout with `flush=True`, results collected as they
+- [x] Both tools follow AGENTS.md section 1 (progress to stdout with `flush=True`, results collected as they
       complete).
-- [ ] The profiler output groups cumulative time by module families (`h6_value_leaf` / `h4_policy` / solver modules /
+- [x] The profiler output groups cumulative time by module families (`h6_value_leaf` / `h4_policy` / solver modules /
       rest) and per route, as JSON.
-- [ ] The sweep refuses to report a throughput when the games differ between worker counts.
-- [ ] Unit tests pass on CPU; `ruff check --select E,F --line-length 120` clean.
-- [ ] A desktop run command for each tool in this file, to run after the arena.
+- [x] The sweep refuses to report a throughput when the games differ between worker counts.
+- [x] Unit tests pass on CPU; `ruff check --select E,F --line-length 120` clean.
+- [x] A desktop run command for each tool in this file, to run after the arena.
 
 ## Context
 
@@ -95,5 +95,18 @@ python -u scripts/selfplay_throughput_s400.py --workers 6 8 10 12 14 --device cu
 ```
 
 - 열린 질문은 없다. Claude 리뷰와 데스크톱 측정이 남았다.
+
+- 2026-12-07 codex — 수정 커밋 `3a87dec949347c3a629d0ecfdcb4e7e0f9194edc`에서 route별 경계 호출 수를
+  JSON에 기록하고, `tree`에서 value 또는 policy 호출이 0이면 보고서 작성을 중단하도록 했다. 집계에 포함되는 경계
+  사이의 직접 호출도 오류로 처리한다. 기존 코드에서 회귀 테스트 3개의 실패를 확인한 뒤 아래 검증을 통과했다.
+  `method`에 cProfile의 Python 실행 시간 편향을 명시했다. 데스크톱 측정은 사용자 결정 대기 중이며 추가 질문은 없다.
+
+```text
+$ python -m pytest -q tests/test_selfplay_cprofile.py tests/test_selfplay_throughput_s400.py
+..........                                                               [100%]
+10 passed in 1.55s
+$ ruff check --select E,F --line-length 120 scripts/selfplay_cprofile.py tests/test_selfplay_cprofile.py
+All checks passed!
+```
 
 ## Review
