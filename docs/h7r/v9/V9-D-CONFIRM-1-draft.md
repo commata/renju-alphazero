@@ -7,6 +7,11 @@
   - major 3: worker 수를 prepare에서 한 번 정하고 모든 단계와 재개에 강제한다(§4).
   - major 4: E1 재개 journal을 실험 SHA와 입력에 묶는다(§5).
   - minor 4건: seed 충돌 검사 범위(§2), 선행 suite 집합의 완전성(§2, §9), 빈 suite의 무판정(§7), E1 미증명 처리 문구(§5).
+- 개정 2 (2026-12-07): Codex 재검토 `BLOCK`(`1b7e8ac`, 검토 대상 `a4186b3`)을 반영했다. 개정 1의 여덟 건 가운데 여섯은 해소로 확인됐다.
+  - major: 모든 GPU 단계와 재개의 시작에서 실행 환경을 다시 수집해 prepare와 대조한다(§1-8, §4).
+  - major: 예산 검사를 `budget(8)` 값이 아니라 arena·E1이 실제로 쓰는 factory 경로의 조립 결과로 한다(§1-3).
+  - major: e1-eval journal에 arm·seed·환경·worker를 묶고, verify가 원본으로 gate를 다시 계산한다(§5).
+  - minor: `h7c_targets.py`의 실제 경로와 equiv 실행 커밋 `80143db`(§1-4), §9.2 표의 누락 함수, G0 verify의 게임 키·ply 대조(§3).
 - 근거: `V9-D-ARENA-1` §14.2 판정 `STRONGER`.
   - judge 기록 `7812ffc`, 실험 SHA `0cf01c86…`.
   - P +3.46%p, 단측 하한 +2.65%p, 반칙 0, E1 PASS, `ratio_exact` 1.033.
@@ -36,19 +41,31 @@ prepare는 아래를 모두 확인하고, 하나라도 다르면 `IDENTITY_FAIL`
 
 1. **이전 계약과 증거:** `V9-D-ARENA-1/arena-contract.json`, `equiv.json`, `judge.json`의 SHA-256이 계약에 고정한 값과 같다.
 2. **엔진:** V9-D1 `engine_hash()`와 TB-V3 engine hash가 위 값과 같다. `V9-D-ARENA-1` 계약의 sources 31개의 SHA-256이 그 계약에 고정된 값과 같다.
-3. **대국 경로:**
-   - 상대 factory가 받는 factor가 8이다.
-   - 조립된 상대의 예산(`h7c_budget.budget(8)`: 시뮬레이션 400 / 800과 솔버 한도)이 `V9-D-ARENA-1` 계약에 기록된 값과 같다. V9-D1 쪽도 같은 검사를 한다.
+3. **대국 경로 (실제 조립 결과로 검사):**
+   - 예산의 출처:
+     - 트리 예산 400 / 800은 `h7c_budget.BASE`(50 / 100)에 factor 8을 곱한 값이다(`h7c_budget.py:64–71`).
+     - 솔버 한도와 엔진 옵션은 동결 `tb_v2_value.TB_V2_VALUE`·`ENGINE_OPTIONS`에서 온다. `make_budget_agent`가 `MCTSV8Agent`를 조립할 때 주입한다(`h7c_budget.py:96–98`).
+     - `budget(8)`은 400 / 800 두 값만 돌려주고, 이전 계약의 상대 항목도 hash·factor·factory만 기록했다. 그래서 그 값끼리 비교해서는 실제 계산량을 확인할 수 없다.
+   - 검사 방법:
+     - arena(`_chunk`)와 E1(`_e1_task`)이 실제로 쓰는 **같은 factory 경로**로 양쪽 agent를 만든다.
+     - 첫 수 전에 조립된 base agent의 `simulations` = 400, `tactical_simulations` = 800, 솔버 설정 = `TB_V2_VALUE`, 엔진 옵션 = `ENGINE_OPTIONS`인지 확인한다. 다르면 그 판을 두지 않고 멈춘다.
+     - 대국 행에는 고정 상수가 아니라 **조립된 agent에서 읽은 예산**을 기록한다. 판 기록 검사가 그 값을 대조한다(이전 `v9_d_arena.py:572`, `615`는 상수 factor 8을 썼다).
+   - prepare는 같은 검사를 한 번 해서 결과를 기록한다. arena·E1 worker는 판마다 다시 한다.
+   - 이 검사가 상대 factor 7 같은 경로 변경을 막는다. G0는 V9-D1 쪽만 다시 계산하므로 상대 경로를 확인하지 않는다(§3).
 4. **seed 파생·샘플링 파일:**
-   - 대상: `scripts/run_mcts_v8_benchmark.py`, `scripts/h7c_selfplay.py`, `scripts/h7c_targets.py`. 이 세 파일은 이전 계약의 31개 목록 밖이다.
-   - 이 확인 계약의 sources에 고정하고, `V9-D-ARENA-1` 단계가 실제로 돈 커밋(기록의 `git.commit`: arena-a `33cd85d`, arena-b `5031f04`, e1-build `bcf63ac`)의 같은 파일과 SHA-256이 같은지 대조한다.
+   - 대상: `scripts/run_mcts_v8_benchmark.py`, `scripts/h7c_selfplay.py`, `src/hybrid/h7c_targets.py`(`h7r_budget2.py:431`이 import). 이 세 파일은 이전 계약의 31개 목록 밖이다.
+   - 이 확인 계약의 sources에 고정하고, `V9-D-ARENA-1` 단계가 실제로 돈 커밋(기록의 `git.commit`: equiv `80143db`, arena-a `33cd85d`, arena-b `5031f04`, e1-build `bcf63ac`)의 같은 파일과 SHA-256이 같은지 대조한다.
    - Codex 리뷰가 `79a1e7c` 기준으로 세 파일이 그 커밋들과 같음을 확인했다.
 5. **모델:** 네 파일 SHA가 `tb_v3.MODELS`와 같다.
 6. **runtime:** fast5가 결속돼 있고(`tb_v3_fast5`), CUDA runtime hash가 위 값과 같다.
 7. **수치 설정:** `CUBLAS_WORKSPACE_CONFIG`가 설정돼 있으면 거부한다(`h7r_budget.py:219`와 같은 규칙).
-8. **실행 환경 기록:** GPU 이름, 드라이버, Python, PyTorch, CUDA, cuDNN 버전과 네이티브 바이너리(fast4·fast5)의 SHA-256, `build_info.json`을 기록한다.
-   - 이전 실행에는 이 값이 다 남아 있지 않으므로 대조 기준으로 쓰지 않는다.
-   - **현재 환경에서의 동등성은 §3의 G0가 직접 증명한다.**
+8. **실행 환경 기록과 고정:** GPU 이름, 드라이버, Python, PyTorch, CUDA, cuDNN 버전과 네이티브 바이너리(fast4·fast5)의 SHA-256, `build_info.json`을 모아 digest를 만들어 prepare에 기록한다.
+   - 이전 실행에는 이 값이 다 남아 있지 않으므로, **이전 실행과의 대조 기준으로는 쓰지 않는다.** 이전 실행과의 동등성은 §3의 G0가 직접 증명한다.
+   - 대신 **prepare 이후의 모든 단계가 이 digest에 묶인다.**
+     - equiv, e1-build, arena-a, arena-b, e1-eval은 시작할 때와 재개할 때마다 현재 프로세스에서 환경을 **다시 수집**해 prepare의 digest와 대조한다.
+     - `CUBLAS_WORKSPACE_CONFIG` 검사도 다시 한다. 다르면 계산 전에 멈춘다.
+     - journal에 적힌 digest를 복사해 쓰지 않고, 늘 현재 값을 잰다.
+   - 환경이 바뀌었으면(예: PyTorch 업데이트) 그 단계는 진행할 수 없다. 새 prepare와 G0부터 다시 해야 하며, 이는 새 실험 SHA와 재승인을 뜻한다.
 
 ## 2. 새 표본
 
@@ -84,7 +101,13 @@ prepare는 아래를 모두 확인하고, 하나라도 다르면 `IDENTITY_FAIL`
 - 표본: V9-OBSERVE-1 S400-A 300판 + S400-B 218판(518판), 강제 replay.
 - 검사: G0-a base 불변, G0-b `V9-D0-1` D 결정 동일, G0-c 나머지 경로 동일, 대국마다 모델 SHA. 규칙과 비교 필드는 `V9-D-ARENA-1` §3·§13.2 그대로다.
 - 하나라도 어긋나면 **`G0_FAIL`**로 멈춘다.
-- **목적:** 이전 실행 이후 바뀌었을 수 있는 PyTorch, CUDA, 드라이버, 네이티브 빌드가 V9-D1의 수를 바꾸지 않았음을, 대국을 두기 전에 같은 518판 / 7,288수로 보인다. §1-8의 환경 기록은 G0와 짝을 이루는 서술이다.
+- **완결성:**
+  - G0 manifest는 SHA로 고정된 이전 계약의 입력(OBSERVE samples·replay, `V9-D0-1` normal 행)에서 만든다.
+  - verify는 행 수만 세지 않고 다음을 대조한다: 정확한 게임 키 집합(중복 없음), 게임마다 비교 대상 ply 목록, 합계 518판 / 7,288수.
+  - 이전 `judge_equiv`와 verify는 행 수로만 완결을 정한다(`v9_d_arena.py:527`, `1344–1350`). 그래서 같은 키 두 개와 빈 ply 목록이 `G0_PASS`가 될 수 있다.
+- **목적과 범위:**
+  - G0가 증명하는 것: 이전 실행 이후 바뀌었을 수 있는 PyTorch, CUDA, 드라이버, 네이티브 빌드가, 보관된 518판 / 7,288수에서 **V9-D1 쪽의 수를** 바꾸지 않았다.
+  - G0는 기록된 수를 강제로 두며 진 쪽 agent만 부른다(`v9_d_arena.py:427–449`). 그래서 상대 TB-V3 S400의 새 대국 수열은 G0의 범위 밖이다. 상대 경로는 §1-3의 조립 검사가 맡고, G0 뒤의 환경 변화는 §1-8의 단계별 재수집이 막는다.
 
 ## 4. 아레나
 
@@ -98,7 +121,7 @@ prepare는 아래를 모두 확인하고, 하나라도 다르면 `IDENTITY_FAIL`
 - **worker 수 (고정 방식):**
   - 값은 운영 값이다. 기본 6이고, T-001 처리량 스윕(`SWEEP_PASS`)이 prepare 전에 나오면 그 선택값(6–8)을 쓴다.
   - **prepare에서 한 번 정해 기록하고, equiv, e1-build, arena-a, arena-b, e1-eval, 그리고 모든 재개에 강제한다.** 다른 값으로 실행하면 그 단계가 거부한다.
-  - worker 수와 §1-8 환경 기록의 digest를 대국 journal의 identity(signature)에 넣는다. 그래서 다른 부하에서 둔 행은 재개 때 섞이지 않는다.
+  - worker 수와 §1-8 환경 digest(재개 때 다시 잰 현재 값)를 대국 journal의 identity(signature)에 넣는다. 그래서 다른 부하나 환경에서 둔 행은 재개 때 섞이지 않는다.
   - 이전 도구는 signature에 worker 수가 없고 이번 실행의 값만 기록한다(`v9_d_arena.py:714–724`, `1178`, `1195`).
   - 시간비(§6)는 이 고정 부하에서 얻은 측정값으로 해석한다.
 - 재개:
@@ -121,6 +144,10 @@ prepare는 아래를 모두 확인하고, 하나라도 다르면 `IDENTITY_FAIL`
   - 마지막 줄이 잘렸으면 그 줄을 버리고 다시 계산한다.
   - E1 truth의 360초 벽시계 제한(`h7r_budget2.py:330–345`)이 부하에 민감하므로, worker 수는 §4의 고정 값을 쓴다.
 - **평가:** 국면마다 3 seed로, V9-D1 S400과 TB-V3 S400을 `h7r_budget2.evaluate_position_b2`로 평가한다.
+- **e1-eval journal과 verify:**
+  - 이전 도구는 두 arm의 partial이 같은 실험 SHA·manifest SHA·position key를 공유하고, 로더가 arm을 보지 않는다(`v9_d_arena.py:1258–1273`, `v9_d0.py:1135–1139`). 그래서 상대 partial을 후보 파일로 잘못 복사하면 후보 결과가 상대 결과로 집계돼 비교가 동률 PASS가 될 수 있다.
+  - 각 행에 arm, 엔진 ID와 engine hash, 국면별 seed, 실험 SHA, manifest SHA, worker 수, 환경 digest를 적는다. 로더는 그 arm·조건과 다른 행을 거부한다.
+  - verify는 기록의 집계끼리 비교하지 않는다(이전 `v9_d_arena.py:1360–1363`). **manifest와 두 arm의 원본 행에서 지표와 gate를 다시 계산해** 기록과 대조한다.
 - **기준 (모두 만족):**
   - `unsound_witness == 0`
   - `rescue_rate`(V9-D1) ≥ `rescue_rate`(TB-V3)
@@ -198,20 +225,36 @@ prepare는 아래를 모두 확인하고, 하나라도 다르면 `IDENTITY_FAIL`
 - **설정 객체:** 확인 계약의 값(계약 ID·형식, seed registry, bootstrap `stats`, suite 이름, 선행 집합, E1 제외 다섯 개, 출력·journal 경로, worker 수)을 하나의 설정으로 모은다. 모든 단계 함수가 이것을 인자로 받는다.
 - **`scripts/v9_d_confirm.py` (신규):** 계약 작성(`write-contract`), 9단계, `verify`.
   - `scripts/v9_d_arena.py`(끝난 계약의 고정 source)는 import만 한다.
-  - **모듈 상수를 읽지 않는 함수만** 그대로 쓴다: 대국 실행, 판 기록 검사, 시간 집계, `e1_gate`, D 서술. 구현 때 함수마다 확인해 목록을 계약에 적는다.
-  - 다음은 새 파일에서 설정을 받는 형태로 다시 쓴다. 이전 함수는 모듈 상수에 묶여 있다.
+  - 이전 함수는 아래 세 부류로 나눈다. 구현 때 함수마다 확인해 목록을 계약에 적는다.
+  - **(가) 그대로 쓴다. 묶인 상수가 두 계약에서 같은 값이다(불변 상수로 명시):**
+
+    | 이전 코드 (`v9_d_arena.py`) | 읽는 상수 |
+    |---|---|
+    | `e1_gate`, D 서술 `d_descriptive`(673) | 경로 분류(`CHECKED_ROUTES` 등) |
+    | `times_summary`(637, 658–665), `check_times`(614–627) | 경로 분류, 시간 한도 1.5, 엔진 라벨 |
+
+  - **(나) 새 파일에서 설정을 받는 형태로 다시 쓴다. 상수가 이전 계약에 묶여 있다:**
 
     | 이전 코드 (`v9_d_arena.py`) | 묶인 상수 |
     |---|---|
     | `judge_body`(813–818), `games_summary`(703–711) | `STATS`, 이전 bootstrap seed `20261271` |
     | `arena_identity`(714–724), arena 단계(1152, 1170–1216) | `CONTRACT_ID`, `ARENA`, `RUNS` |
-    | E1 구축(1066–1099), `_load_excluded_d4`(746) | E1 seed와 이전 제외 네 개 |
-    | suite 선행 집합(68, 960, 1034) | `SOURCE_SUITES` (O1-v9-a/b 없음) |
+    | E1 구축(1066–1099), `_load_excluded_d4`(746), e1-eval(1255–1275) | E1 seed, 이전 제외 네 개, arm 없는 partial |
+    | suite 선행 집합(68, 960, 1034), `build_suites`(977), `suite_checks`(1000) | `SOURCE_SUITES`(O1-v9-a/b 없음), `SUITE_ORDER`(확인 suite 이름을 넣으면 `KeyError('v9-a')`) |
+    | `stamp`, `record_format`, `committed_record`, `_begin`, `check_stamp`(280–309, 1318) | 이전 계약 ID·형식·단계 순서 |
+    | `_load_g0_manifest`(906), `build_g0_manifest`(483), `judge_equiv`(523) | 이전 prepare 경로, 이전 계약의 `inputs.observe/d0` 구조, 행 수만 보는 완결성 |
     | 계약 경로(134, 1259, 1321) | `CONTRACT` |
+
+  - **(다) 다시 쓰고 조립 검사를 넣는다:** `play_game`(554–572), `check_game`(615), `_chunk`(595), `_e1_task`(766). factory 기본값과 상수 factor 8을 읽으므로, §1-3대로 조립된 agent의 예산을 확인하고 그 값을 기록한다.
 - `scripts/v9_d_confirm_run.sh` (신규): `v9_d_arena_run.sh`와 같은 방식이다. `bash scripts/v9_d_confirm_run.sh [마지막 단계]`로 실행한다.
 - `src/hybrid/h7r_suite_seeds_v9c.py` (신규): §2의 seed 등록과 넓힌 `conflicts(root)`.
 - **`tests/test_v9_d_confirm.py` (신규), 리뷰가 요구한 fixture를 포함한다:**
-  - 식별: 상대 factor 7, 예산 변경, `CUBLAS_WORKSPACE_CONFIG` 설정, seed 파생 파일 SHA 변경 → 각각 `IDENTITY_FAIL`.
+  - 식별:
+    - arena·E1의 정상 호출 경로에 factor 7을 주입하면 첫 수 전에 거부된다.
+    - 예산 변경, `CUBLAS_WORKSPACE_CONFIG` 설정, seed 파생 파일 SHA 변경 → 각각 `IDENTITY_FAIL`.
+  - 환경: 코드와 worker는 같고 환경 digest만 다른 상태로 equiv·arena·e1-build·e1-eval을 시작하거나 재개하면 계산 전에 거부된다.
+  - e1-eval: 다른 arm의 행, 다른 환경 digest의 행을 로더가 거부한다. 원본 행을 바꾸면 verify가 다시 계산한 gate와 기록이 어긋나 실패한다.
+  - G0 verify: 같은 게임 키 두 개, 빈 ply 목록, 합계가 518 / 7,288이 아닌 입력 → `G0_FAIL`.
   - bootstrap: 두 seed(20261271 / 20261273)에서 하한이 갈리는 합성 입력에서, 확인 계약 judge가 새 seed의 값과 확인 계약의 verdict·next step 문자열을 낸다. `V9-D-ARENA-1` 기록으로 이전 judge 값을 재현하는 회귀 검사도 함께 둔다.
   - worker: 다른 worker 수로 arena 재개·E1 재개를 시도하면 거부한다.
   - E1 journal: 이전 E1 기록을 둔 채 실험 SHA를 바꾼 fixture에서 옛 행을 거부한다. 같은 SHA의 중단·재개, 잘린 마지막 줄 처리도 검사한다.
@@ -265,7 +308,8 @@ prepare는 아래를 모두 확인하고, 하나라도 다르면 `IDENTITY_FAIL`
 
 ## 12. 승인 때 정할 것
 
-1. **G0:** 현재 환경에서 다시 한다(약 1시간, §3). §1의 식별 검사와 함께 쓴다.
+1. **G0와 환경 고정:** G0를 현재 환경에서 다시 한다(약 1시간, §3). 그리고 prepare의 환경 digest를 모든 단계와 재개에서 다시 재서 대조한다(§1-8).
+   - 실행 도중 PyTorch나 드라이버를 바꾸면 그 단계는 멈추고, 새 prepare·G0와 재승인이 필요하다.
    - 개정 전 초안의 "G0 생략"안은 이전 환경 기록이 부족해 철회했다(Codex major 1).
 2. **새 표본과 seed:**
    - suite `202612091`·`202612092`(`O1-v9c-a` / `-b`), 대국 9132·9133

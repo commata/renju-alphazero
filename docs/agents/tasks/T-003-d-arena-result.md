@@ -66,6 +66,13 @@ When the user's run reaches `judge` (or stops at a gate): check every committed 
   widens the identity checks, adds a confirmation-only bootstrap seed path, fixes the worker count for every stage
   and resume, binds the E1 resume journals to the experiment SHA, and covers the four minors. Sent back to codex.
 
+- 2026-12-07 claude: Codex re-review of revision 1: BLOCK (3 major, 3 minor, `1b7e8ac`); six of the eight earlier
+  findings confirmed fixed. All six new findings checked against the code and accepted. Revision 2 re-collects the
+  run environment at every GPU stage and resume, checks the budget on the agents the arena and E1 factories really
+  assemble, binds the e1-eval journal to arm, seed and environment with a verify that recomputes the gate from raw
+  rows, fixes the `h7c_targets.py` path, adds the equiv run commit, completes the reuse table, and makes G0 verify
+  check exact game keys and plies. Sent back to codex.
+
 ## Review
 
 ### 2026-12-07 · codex · PASS with minors
