@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "e1-build-VtjEoijP.log",
+ "logs": [
+  {
+   "original": "runs/h7r/V9-D-CONFIRM-1/logs/e1-build-VtjEoijP.log",
+   "copy": "docs/h7r/v9/V9-D-CONFIRM-1/stage-logs/e1-build-VtjEoijP.log",
+   "bytes": 29208,
+   "sha256": "93b9104b5db06e5504a2fb67a6aabf39fb46132a0dd1e796973f19cdee696579"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}

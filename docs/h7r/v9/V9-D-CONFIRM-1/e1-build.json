@@ -1,0 +1,114 @@
+{
+ "format": "v9-d-confirm-e1-build-v1",
+ "log_name": "e1-build-VtjEoijP.log",
+ "contract_id": "V9-D-CONFIRM-1",
+ "experiment_sha256": "8b0ad00d9a10c65148b8ed23db8ffab45eac6efad834083e1133cc7c644a939c",
+ "contract_file_sha256": "fc3a4109b9c3f9f937387a9c542a18d49b0e20c042c48c756601039ac2043535",
+ "git": {
+  "commit": "ca5a5c14af6597397951786c6da488669f5aa347",
+  "dirty": false
+ },
+ "status": "READY",
+ "verdict": null,
+ "workers": 6,
+ "env_digest": "d382e7f0a8db54e72e5b3568940fbd81c033fa147c00e1b64cb90d29e1523dcc",
+ "binding": {
+  "experiment_sha256": "8b0ad00d9a10c65148b8ed23db8ffab45eac6efad834083e1133cc7c644a939c",
+  "exclude_sha256": "3c11147d38060b7e4ca805820a57405957504f29d415a52973874211fa014335",
+  "models": "e0d88f7544c37c50d891fe77204b5193747891a9bff5913ad0ebffe89dd51422",
+  "workers": 6,
+  "env_digest": "d382e7f0a8db54e72e5b3568940fbd81c033fa147c00e1b64cb90d29e1523dcc"
+ },
+ "batches_used": 4,
+ "e1_p_found": 6,
+ "e1_c_count": 40,
+ "other_loss_found": 2,
+ "dropped": {
+  "same_episode": 0,
+  "d4_duplicate": 0
+ },
+ "manifest_path": "docs/h7r/v9/V9-D-CONFIRM-1/e1_v9d1c_manifest.json",
+ "manifest_sha256": "1e522f80958a91b9c353026c78bd1675106c56f87673604c83a178eb65a5deed",
+ "fast5_runtime": {
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "vcf_binding": "rt30.fast5.find_vcf_with_stats",
+  "native_build": {
+   "python": "3.12.3",
+   "soabi": "cpython-312-x86_64-linux-gnu",
+   "ext_suffix": ".cpython-312-x86_64-linux-gnu.so",
+   "flags": [
+    "-O2",
+    "-shared",
+    "-fPIC"
+   ],
+   "sources": {
+    "threat_windows.c": "2a1e309ca5d34b2d313cd86d3adc412613fc8b5ae671181a055315f8400fefe5",
+    "forbidden.c": "211fd89d65db9963b8d1c31f09c4d235f927ad6744010672b0ae6c70d3435822"
+   },
+   "executable": "/home/tack/renju-h6/.venv/bin/python",
+   "platform": "Linux-6.18.54.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+   "compiler": "x86_64-linux-gnu-gcc",
+   "compiler_version": "x86_64-linux-gnu-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+   "modules": {
+    "_threat_windows.cpython-312-x86_64-linux-gnu.so": "2c855e2ac4f15b729bc8c1088da73acaecd8e283da67938cab1421de73b3942b",
+    "_forbidden.cpython-312-x86_64-linux-gnu.so": "5e0112d8f4f063075841ab2e3d186ff38c34f67a60a16536e150318e84536adc"
+   }
+  },
+  "vcf_build": {
+   "python": "3.12.3",
+   "soabi": "cpython-312-x86_64-linux-gnu",
+   "ext_suffix": ".cpython-312-x86_64-linux-gnu.so",
+   "flags": [
+    "-O2",
+    "-shared",
+    "-fPIC"
+   ],
+   "sources": {
+    "vcf_core.c": "c9fcfec0751b6f3b8286d694f925a854b6c5e307e2ab47d4ea1149ac46d474d5",
+    "forbidden.c": "211fd89d65db9963b8d1c31f09c4d235f927ad6744010672b0ae6c70d3435822"
+   },
+   "executable": "/home/tack/renju-h6/.venv/bin/python",
+   "platform": "Linux-6.18.54.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+   "compiler": "gcc",
+   "compiler_version": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+   "modules": {
+    "_vcf_core.cpython-312-x86_64-linux-gnu.so": "ace8e26e1bdddb3d5c21703143dd08b49cc0405c9259f65095c371a4506e950e"
+   }
+  }
+ },
+ "batches": [
+  {
+   "batch": 1,
+   "seed": 202612101,
+   "games": 100,
+   "tree_positions": 2174,
+   "games_sha256": "292d5cd2a136587d4f69613fa836553af144b6992869ec90dfeb7d399efb723b",
+   "screen_sha256": "2846575a918c621af5091f02edd9a70b74a29e3b07c748357d6794256b5698ad"
+  },
+  {
+   "batch": 2,
+   "seed": 202612102,
+   "games": 100,
+   "tree_positions": 2395,
+   "games_sha256": "02fb0b5925d9309c46af61cf3ce6832600d4347424d376b473d50d9803e1562c",
+   "screen_sha256": "1483705d94f2937d515f823cebe244d128c0cce2ea78679014ed014f41affc49"
+  },
+  {
+   "batch": 3,
+   "seed": 202612103,
+   "games": 100,
+   "tree_positions": 1405,
+   "games_sha256": "cea02c25643eda3b05d3720c9d8905c66337c4b966af56fe13d4ff4e64a3839d",
+   "screen_sha256": "59d754918a5ab74216d65b1b85a64c3983b6fed332c89153197720a2780ad610"
+  },
+  {
+   "batch": 4,
+   "seed": 202612104,
+   "games": 100,
+   "tree_positions": 2016,
+   "games_sha256": "0a9c8d484340cf85543ec20739a4027d7734247f34b7595e0fa4c285cb2d555b",
+   "screen_sha256": "79acac3ba56a03e404e8a85f317045cdfb638ca065cdaf972f7abf78b7354412"
+  }
+ ]
+}
