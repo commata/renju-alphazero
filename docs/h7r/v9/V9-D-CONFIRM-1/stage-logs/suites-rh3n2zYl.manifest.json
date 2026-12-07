@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "suites-rh3n2zYl.log",
+ "logs": [
+  {
+   "original": "runs/h7r/V9-D-CONFIRM-1/logs/suites-rh3n2zYl.log",
+   "copy": "docs/h7r/v9/V9-D-CONFIRM-1/stage-logs/suites-rh3n2zYl.log",
+   "bytes": 6453,
+   "sha256": "c969224c128dff0052d66eb928d70bfaaaa015e5ba08374fc47a2613d3a6c66f"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}
