@@ -580,3 +580,39 @@ Claude 브랜치의 원격 HEAD가 `5d15cb242ac67b82507353b5e505f038d896e23e`임
   `9d997183c4e2eeb7aecd561683eb17211ad09e73f374c6dc38317ad4d9f9e487`이다. 고정 소스 38개와 suite
   제외 파일 28개의 SHA-256을 리뷰 대상 커밋과 작업 트리에서 각각 대조했다. 단계 승인 9개는 모두 `false`다.
 - GPU 사용과 실제 계약 단계 실행은 없었다.
+
+### 2026-12-07 · codex · PASS (8차 최종 확인, 구현 4443816)
+
+원격 HEAD `4443816690756a77587e7e18b39c544cce22d2d9`를 확인하고 리뷰 브랜치에 `69b7ef8`로 병합했다.
+사용자 결정에 따라 7차의 major 2건과 음수 개수 minor 1건, 그리고 정상 러너 흐름을 확인했다.
+
+- `scripts/v9_d_confirm_run.sh:135`, `:169` — 마지막으로 확인한 `EXPECTED_HEAD`를 단계 시작과 기록
+  커밋의 부모에 적용한다. 검증 직후 별도 커밋이 생기는 7차 재현에서 러너가 멈추고 원격 HEAD가 그대로였다.
+- `scripts/v9_d_confirm_run.sh:110`, `:122`, `:123`, `:182` — 재시도 push 직후 고정 tip과 작업 트리를
+  대조한다. push 도중 별도 커밋이 생기는 7차 재현에서 검증한 prepare만 게시했고 unit을 실행하기 전에
+  멈췄다. 정상 단계에서는 게시 직후 확인한 기록 커밋으로 `EXPECTED_HEAD`를 갱신한다.
+- `scripts/v9_d_confirm.py:1601` — `batches_used`와 `e1_p_found`가 음이 아닌 정수인지 검사하고 bool을
+  거부한다. 합성 기록의 `e1_p_found=-1`을 실제 verify가 거부했고 해당 기록은 게시되지 않았다.
+- 임시 체크아웃과 임시 원격에서 단계 실행을 대역으로 바꾸고 Bash 러너와 Git을 실행했다. 정상 9단계,
+  e1-build push 실패 뒤 재시도, 원격이 suites까지 앞선 경우가 모두 judge까지 완료됐다.
+  `IDENTITY_FAIL`, `G0_FAIL`, `INVALID_INSUFFICIENT_E1P`는 각각 해당 기록을 게시하고 후속 단계 없이
+  성공 종료했다.
+- **minor (7차에서 이월)** `scripts/v9_d_confirm_run.sh:150`, `:165` — verify 직후 prepare JSON을 손으로
+  바꾸면 수정된 바이트가 게시될 수 있다. 게시할 후보 트리의 바이트를 검증하면 이 경우도 막을 수 있다.
+  실행 중 수동 변경에 해당하므로 사용자 결정에 따라 PASS 판정에 영향을 주지 않는다.
+
+#### 검증
+
+- `load_contract()`의 실험 SHA는 `8b0ad00d9a10c65148b8ed23db8ffab45eac6efad834083e1133cc7c644a939c`다.
+  고정 소스 38개와 suite 제외 파일 28개의 SHA-256이 구현 커밋과 작업 트리 모두에서 일치했다.
+  단계 승인 9개는 모두 `false`다.
+- 공유 venv에서 `python -m rt30.vcfcore.build --if-stale` (`src/`) — `native VCF core up to date`.
+  pytest와 Ruff는 리뷰 작업 트리의 설치본을 사용했다.
+- `python -m pytest -q tests/test_v9_d_confirm.py tests/test_v9_d_confirm_review.py tests/test_v9_d_confirm_rereview.py`
+  — 68 passed, 23 subtests passed. 공유 venv에 NumPy가 없다는 PyTorch 경고 1건이 있었다.
+- `python -m pytest -q tests/test_v9_d1.py` — 11 passed.
+- 7차 재현 2건, 음수 거부, 정상·재시도·원격 선행 및 조기 종료 3종을 선별해 다시 실행했다 — 9 passed.
+- `python scripts/check_track_b_frozen.py` — `Track B frozen checks PASS`.
+  `ruff check --select E,F --line-length 120` (바뀐 Python 파일 5개), `bash -n scripts/v9_d_confirm_run.sh`,
+  `git diff --check` — 통과.
+- 이번 리뷰의 편집은 이 Review 절에 한정했다. GPU 사용과 실제 계약 단계 실행은 없었다.
