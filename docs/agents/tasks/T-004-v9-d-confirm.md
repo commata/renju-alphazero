@@ -505,3 +505,69 @@ def test_retry_leaves_unrelated_local_files_unpublished(commits):
 - `ruff check --select E,F --line-length 120` (`scripts/v9_d_confirm.py`, `src/hybrid/h7r_suite_seeds_v9c.py`,
   위 확인용 Python 테스트 3개) — 통과. `bash -n scripts/v9_d_confirm_run.sh`, `git diff --check` — 종료 코드 0.
 - Review 절과 `tests/test_v9_d_confirm_rereview.py`를 리뷰 브랜치에 기록했다. GPU와 실제 계약 단계는 실행하지 않았다.
+
+### 2026-12-07 · codex · BLOCK (7차 리뷰, 구현 5d15cb2)
+
+Claude 브랜치의 원격 HEAD가 `5d15cb242ac67b82507353b5e505f038d896e23e`임을 확인하고
+`430e480`으로 리뷰 브랜치에 병합했다. 6차 재현 6건과 이전 회귀는 모두 통과했다. 단독 실행의 모의 흐름도
+통과했다. 같은 체크아웃에서 다른 작업이 정상적인 Git 커밋을 만들면, 러너가 그 커밋을 함께 게시하는 두 상황을 재현했다.
+
+#### 정상 기록에서 발생할 수 있는 동시 작업 결함
+
+- **major** `scripts/v9_d_confirm_run.sh:145`, `:165–175` — 단계 검증 이후 별도 터미널에서
+  `src/local-notes`를 커밋하면, 러너는 뒤늦게 읽은 HEAD를 부모로 삼는다. 기록 커밋 자체의 변경은 정상이라
+  부모·트리 대조와 `check_record_commit`이 통과하고, 원격에는 prepare와 그 앞의 무관한 커밋이 모두 게시된다.
+  `test_normal_push_does_not_adopt_a_new_parent_after_verify`에서 재현했다. 시작 시 확인한 HEAD를
+  단계의 예상 부모로 전달하고 검증·커밋 전후 그 값에 묶을 것. push할 SHA의 부모가 예상대로인지 확인할 것.
+- **major** `scripts/v9_d_confirm_run.sh:118–121`, `:207–215` — 실패한 prepare push를 재시도하는 동안
+  별도 커밋이 생기면, 재시도 push 자체는 확인한 prepare SHA만 게시한다. 그러나 push가 끝난 뒤 HEAD를
+  재확인하지 않아 unit이 새 로컬 HEAD 위에 기록되고, 다음 push에서 무관한 커밋까지 게시된다.
+  `test_retry_stops_when_head_moves_during_the_push`에서 재현했다. 재시도 push 직후에도
+  `at_commit "$tip"`을 확인하고, 이후 단계의 부모를 마지막으로 확인한 SHA에 계속 묶을 것.
+  두 재현의 훅과 대역은 임시 저장소에서 별도 Git 커밋의 타이밍을 고정했다. 생성된 단계 기록은 수정하지 않았다.
+
+#### 합성 기록 또는 수동 변경에서만 확인한 결함
+
+- **minor** `scripts/v9_d_confirm_run.sh:145–169` — verify 직후 prepare JSON의 verdict를 수동으로
+  `UNKNOWN`으로 바꾸면, 러너가 바뀐 JSON을 stage한 뒤 그 트리를 그대로 게시한다. 현재 대조는 인덱스와
+  커밋 트리가 같은지만 확인한다. 실제 verify가 검사한 파일 바이트와 게시 후보를 묶을 것. 예를 들어 후보
+  커밋의 트리에서 단계 기록과 정규 출력을 읽어 verify한 뒤 그 SHA로 push할 수 있다.
+- **minor** `scripts/v9_d_confirm.py:1600–1601`, `:1619–1620` — 수동으로 만든 10묶음 INVALID 기록에
+  `e1_p_found=-1`을 넣으면 실제 verify가 승인하고 러너가 종료 기록으로 게시한다. 정상 산출기의 개수는
+  음수가 될 수 없다. 일반 정수 여부와 `0 <= found < E1_MIN_E1P`를 검사할 것.
+
+#### 재설계 대조
+
+- 정상 경로와 재시도 모두 `check_record_commit`을 사용한다. 커밋의 변경에서 부모 하나, 추가 전용,
+  mode `100644`, 단계 JSON 하나, 해당 단계의 필수 출력과 같은 단계의 직하 로그 쌍을 검사한다.
+  READY 상태도 커밋의 JSON에서 읽는다. 중첩·다른 단계 로그, 단독 출력, 누락 출력과 symlink는 차단됐다.
+- 재시도는 고정한 tip을 `at_commit`으로 verify 전후 대조하고 그 SHA만 push한다. 이전 검증 중 amend와
+  새 커밋 재현은 차단됐다. 정상 경로의 post-commit 후속 커밋 재현도 차단됐다. 위 두 major는 그 검사
+  범위 밖에서 새 부모를 받아들일 때 생긴다.
+- suites의 기록 경로는 정규 경로에 고정됐다. READY e1-build는 정규 manifest의 해시·배치·클래스 수를
+  확인하고, INVALID는 상태·verdict·10묶음·manifest 부재를 확인한다. 두 경우 prepare의 worker와
+  환경값을 대조한다. prepare는 허용 verdict와 identity 일치를, unit은 양수 실행 수와 무실패를 요구한다.
+- 임시 체크아웃·원격에서 Bash 러너, Git, 로그 복사 및 staging 도구를 사용했다. Python 단계 실행을
+  대역으로 바꾼 정상 9단계, e1-build push 실패 후 재시도, 원격이 suites까지 앞선 경우는 모두 judge에
+  도달했다. `IDENTITY_FAIL`, `G0_FAIL`, `INVALID_INSUFFICIENT_E1P`는 각 단계에서 성공 종료했고
+  후속 기록이 생기지 않았다. 일부 입력은 별도로 실제 verify 함수로 대조했다.
+
+#### 검증
+
+- 데스크톱에 실행 중인 실험 프로세스가 없음을 확인했다. 공유 venv와 작업 트리에 설치된 pytest·Ruff를
+  사용했다. `python -m rt30.vcfcore.build --if-stale` (`src/`) — `native VCF core up to date`.
+- `python -m pytest -q tests/test_v9_d_confirm.py` — 32 passed, 21 subtests passed.
+  `python -m pytest -q tests/test_v9_d_confirm_review.py` — 10 passed.
+  두 파일에서 PyTorch가 NumPy를 찾지 못한다는 경고가 각각 1건 발생했다.
+- `python -m pytest -q tests/test_v9_d_confirm_rereview.py` — 기존 23 passed, 신규 2 failed.
+  실패 2건은 위 major의 회귀 테스트다. 이 Review 절과 함께 리뷰 브랜치에 기록했다.
+- `python -m pytest -q runs/agents/codex/t004-review7/test_terminal_paths.py --tb=short` — 6 passed, 2 failed.
+  종료 흐름 3건과 prepare·unit의 잘못된 기록 거부 3건이 통과했다. 실패 2건은 위 minor의 재현이다.
+- `python -m pytest -q tests/test_v9_d1.py` — 11 passed.
+  `python scripts/check_track_b_frozen.py` — `Track B frozen checks PASS`.
+- `ruff check --select E,F --line-length 120` (구현과 리뷰에서 바뀐 Python 파일 5개) — 통과.
+  `bash -n scripts/v9_d_confirm_run.sh`와 `git diff --check` — 종료 코드 0.
+- `load_contract()`가 반환한 실험 SHA는
+  `9d997183c4e2eeb7aecd561683eb17211ad09e73f374c6dc38317ad4d9f9e487`이다. 고정 소스 38개와 suite
+  제외 파일 28개의 SHA-256을 리뷰 대상 커밋과 작업 트리에서 각각 대조했다. 단계 승인 9개는 모두 `false`다.
+- GPU 사용과 실제 계약 단계 실행은 없었다.

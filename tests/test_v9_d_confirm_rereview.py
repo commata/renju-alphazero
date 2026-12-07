@@ -399,6 +399,7 @@ import json
 import os
 from pathlib import Path
 import runpy
+import subprocess
 import sys
 
 cmd, *args = sys.argv[1:]
@@ -426,6 +427,8 @@ if cmd == "-u":
         (docs / "e1_v9d1c_manifest.json").write_text("{}", encoding="utf-8")
 elif cmd == "scripts/v9_d_confirm.py" and args[:2] == ["verify", "--stage"]:
     json.loads((docs / (args[2] + ".json")).read_text(encoding="utf-8"))
+    if after_verify := os.environ.get("REVIEW_AFTER_VERIFY"):
+        subprocess.run([after_verify], check=True)
 elif cmd == "scripts/h7r_d4_records.py":
     root = os.environ["REVIEW_ROOT"]
     sys.path.insert(0, root + "/src")
@@ -444,8 +447,9 @@ elif cmd not in ("-m", "scripts/check_track_b_frozen.py"):
         path.chmod(0o755)
         return path
 
-    def run(last='judge'):
-        env = {**os.environ, 'PATH': f'{bindir}:{os.environ["PATH"]}', 'REVIEW_ROOT': str(ROOT)}
+    def run(last='judge', *, after_verify=None):
+        env = {**os.environ, 'PATH': f'{bindir}:{os.environ["PATH"]}', 'REVIEW_ROOT': str(ROOT),
+               'REVIEW_AFTER_VERIFY': str(after_verify or '')}
         return subprocess.run(['bash', str(ROOT / 'scripts/v9_d_confirm_run.sh'), last],
                               cwd=local, env=env, check=False, capture_output=True, text=True)
 
@@ -512,4 +516,39 @@ git -c core.hooksPath=/dev/null commit -qm "Unrelated local change"
     result = repo.run(last='prepare')
 
     assert repo.published() in {repo.base, repo.git('rev-parse', 'HEAD^')}, result.stdout + result.stderr
+    assert result.returncode != 0
+
+
+def test_normal_push_does_not_adopt_a_new_parent_after_verify(stage_runner):
+    repo = stage_runner
+    concurrent_commit = repo.hook('review-commit', '''
+touch src/local-notes
+git add src/local-notes
+git commit -qm "Unrelated local change"
+''')
+
+    result = repo.run(last='prepare', after_verify=concurrent_commit.resolve())
+
+    assert repo.published() == repo.base, result.stdout + result.stderr
+    assert result.returncode != 0
+
+
+def test_retry_stops_when_head_moves_during_the_push(stage_runner):
+    repo = stage_runner
+    reject = repo.hook('pre-push', 'exit 1\n')
+    stopped = repo.run(last='prepare')
+    assert stopped.returncode != 0
+    assert repo.published() == repo.base
+    pending = repo.git('rev-parse', 'HEAD')
+    reject.unlink()
+    repo.hook('pre-push', '''
+rm -- "$0"
+touch src/local-notes
+git add src/local-notes
+git commit -qm "Unrelated local change"
+''')
+
+    result = repo.run(last='unit')
+
+    assert repo.published() == pending, result.stdout + result.stderr
     assert result.returncode != 0
