@@ -6,7 +6,7 @@
 | Reviewer | claude |
 | Base branch | `feat/v9` |
 | Work branch | `agent/antigravity/T-002-selfplay-scale-research` |
-| Status | open |
+| Status | review |
 | Created | 2026-12-06 by claude (user request: three-agent setup) |
 
 ## Goal
@@ -33,8 +33,8 @@ A Korean research note `docs/h7r/research/SELFPLAY-SCALE-1.md` that supports the
 
 ## Done criteria
 
-- [ ] Every number has a source (URL, paper section or table); unverified items are marked.
-- [ ] A final section "이 저장소에 주는 시사점" tied to the plan's sections 5 and 6 and to the constraints in
+- [x] Every number has a source (URL, paper section or table); unverified items are marked.
+- [x] A final section "이 저장소에 주는 시사점" tied to the plan's sections 5 and 6 and to the constraints in
       `AGENTS.md` (frozen engines, exact runtime steps need a same-move gate, one desktop GPU).
 - [ ] Reviewed by claude.
 
@@ -43,5 +43,8 @@ A Korean research note `docs/h7r/research/SELFPLAY-SCALE-1.md` that supports the
 - `docs/h7r/v9/V9-POST-LEARN-PLAN.md`, `docs/h7r/research/RL-SURVEY-1.md` (sources S1-S18 already collected).
 
 ## Log
+
+- 2026-12-07 antigravity: Completed README 1.3 setup and checks (`rt30.vcfcore.build --if-stale` rebuilt cleanly; `core.autocrlf` unset; CRLF count `0`; `git status` clean; `agents_pinned.py` verified `free` for both write-scope files). Wrote `docs/h7r/research/SELFPLAY-SCALE-1.md` in Korean covering all three questions (games/positions per generation and value-head overfitting; pre-specified futility threshold for data-size curves; GPU cross-game batching bit-identity and engine practices), reusing `RL-SURVEY-1` source IDs `S1`–`S18` and adding `S19`–`S34`, explicitly marking 9 unverified items in Section 5, and tying Section 6 ("이 저장소에 주는 시사점") to `V9-POST-LEARN-PLAN.md` sections 5–6, committed records (`R3-S400-ACTOR-1/c1`, `configs/h7c/c1_value.json`, `h6_value_leaf.py`, `h6_gate.py`, `h4_policy.py`), and `AGENTS.md` constraints. No code edits, no GPU use, no contract runs. Status set to `review` for Claude review.
+  - Open questions for `LEARN-SCALE-1` and runtime contracts: (1) whether to switch `LEARN-SCALE-1` grid from `1k/3k/5k/10k` to geometric `1,250/2,500/5,000/10,000` (or keep `1k/3k/5k/10k` with log-slope/MDE + game-level paired bootstrap 90% upper bound); (2) exact MDE threshold $\delta_{\min}$ (e.g., 0.5% vs 1.0% relative val WMSE) to justify +26 GPU hours for `5k→10k`; (3) after `T-001` cProfile reveals the neural-net share of tree time, whether D4 should first test a `B=8`-preserving central GPU server (avoiding CUDA context contention while keeping `same-move` intact) or open a separate statistical-equivalence runtime contract.
 
 ## Review
