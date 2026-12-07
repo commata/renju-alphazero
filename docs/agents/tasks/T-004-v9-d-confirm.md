@@ -147,3 +147,78 @@ registry, tests and the contract JSON, so the user can run the confirmation on t
 - `python -m pytest -q tests/test_v9_d_confirm_review.py --tb=short` — 위 문제를 재현하는 테스트 10건이 예상대로 실패했다. `ruff check --select E,F --line-length 120 tests/test_v9_d_confirm_review.py`는 통과했다.
 - `python scripts/agents_pinned.py --changed origin/feat/v9` — 이 분기가 상속한 확인 계약의 고정 파일 다섯 개로 종료 코드 1. 이번 리뷰의 작업 파일과 추가 테스트는 모두 `free`로 확인했다.
 - 처음 확인할 때 T-001 프로파일이 실행 중이었다. 테스트는 파일별로 실행했고, GPU와 실제 계약 단계는 실행하지 않았다. CPU 조립과 spawn 환경 비교는 GPU를 숨긴 별도 프로세스에서 수행했다.
+
+### 2026-12-07 · codex · BLOCK (re-review 93343f1)
+
+`96eb942..93343f1`을 재검토했다. 이전 회귀 테스트 10개는 모두 통과했다. 수정된 계약은 실험 SHA `8a8dd2d1c087377fc955dd0f62aac21e823adb0f9580730c8087a06df91eb9a1`, 소스 38개, 커밋된 제외 파일 28개이며 승인 항목 9개는 모두 `false`다.
+
+#### 발견
+
+- **major** `scripts/v9_d_confirm.py:1485`, `:1519`, `scripts/h7r_budget2.py:805` — 평가기는 seed 순서대로 그 seed의 `pre`와 `played`에 필요한 truth를 추가한 뒤 분류한다. verify는 뒤 seed에서 얻은 truth까지 앞 seed에 적용한다. 실제 평가기를 호출하는 합성 케이스에서 첫 seed의 `POOL_MISS`가 두 번째 seed가 증명한 CLEAR 수 때문에 `BUDGET_AMBIGUITY`로 바뀌었다. 올바른 JSONL도 e1-eval 발행 뒤 verify에서 거부되어 러너가 judge 전에 멈추고, 재실행해도 기존 기록을 다시 거부한다. manifest truth에서 시작하고, seed 순서에 따라 해당 시점의 `pre`·`played` truth를 추가한 뒤 outcome과 unsound를 대조할 것. `test_e1_verification_uses_the_truths_available_at_each_seed`에서 재현했다. 이전 아레나의 보관된 양쪽 47개 행에서는 이 차이가 없었다.
+- **major** `scripts/v9_d_confirm.py:1491`, `:1519`, `:1523` — verify에서 `truths_added`가 manifest truth를 덮어쓴다. 실제 평가기는 manifest에 이미 있는 수를 다시 계산하거나 `truths_added`에 넣지 않는다. 합성 E1-C 행에서 `VCT2_CLEAR`를 `PROVEN_LOSS`로 덮고 해당 `UNSAFE` 판정을 `VETO_ON_LOSS`로 적으면, false veto와 unsound가 모두 0인 gate `PASS`로 검증된다. 추가 truth의 키가 manifest와 겹치지 않고 seed별 `pre`·`played` 중 manifest에 없던 키와 정확히 같은지 검증할 것. `test_e1_verification_rejects_overwriting_a_manifest_truth`에서 재현했다.
+- **major** `scripts/v9_d_confirm_run.sh:105` — 시작 시 origin보다 앞선 커밋이 하나라도 있으면 검증 전에 로컬 `feat/v9` 전체를 푸시한다. 임시 원격에서 미공개 소스 변경 뒤에 prepare 기록 커밋을 둔 결과, 재실행으로 두 커밋이 함께 올라갔다. 비강제 push는 원격의 갈라진 이력을 덮어쓰지 않지만, 원격 위에 쌓인 다른 사람의 로컬 커밋까지 공개한다. 재시도 전 원격 이후 커밋 전체가 해당 확인 계약의 검증 가능한 records-only 단계 커밋인지 검사하고, 기타 커밋이 있으면 푸시 전에 중단할 것. `test_runner_does_not_publish_unrelated_local_commits`에서 재현했다.
+
+#### 이전 지적 대조
+
+- M1 — 계약 작성 시 제외 파일의 경로와 SHA를 저장하고, prepare 항목 1b·suites·verify가 승인 목록을 사용한다 (`scripts/v9_d_confirm.py:322`, `:828`, `:881`, `:1058`). 28개 모두 현재 커밋과 SHA가 일치했다.
+- M2 — `environment.epoch`는 실험 SHA에 포함되고, worker는 계산 전에 prepare의 digest와 대조한다 (`scripts/v9_d_confirm.py:335`, `:457`, `:495`, `:643`, `:691`, `:918`). 부모와 spawn worker 모두 실제 canonical 모델을 읽는 두 CPU factory로 확인했다. 양쪽 스레드 수는 로딩 전 `(8, 8)`, 환경 수집 시 `(1, 8)`, factory 조립 뒤 `(1, 8)`이었고 digest도 일치했다. 부모의 설정은 CLI 프로세스에 국한되며 prepare의 모델 로더도 intra-op 1을 쓴다. GPU 경로는 실행하지 않았다.
+- M3 — bound loader와 arena가 append 전에 마지막 완전한 JSON 객체의 줄바꿈을 복구한다. 잘린 JSON은 기존 로더가 제거한다 (`scripts/v9_d_confirm.py:536`, `:566`, `:1371`). 두 회귀 테스트가 통과했다.
+- M4 — screen은 원천 국면 digest, pool은 screen 행 digest를 비교한다 (`scripts/v9_d_confirm.py:592`, `:1281`, `:1295`). 두 batch 합성 재개에서 동일 cache는 재계산 없이 썼고, 두 번째 batch의 screen 입력이 달라지자 pool 재사용을 거부했다.
+- M5 — 기존 E1 manifest 또는 suite의 JSON이 재구성 결과와 같으면 같은 파일을 두고 단계 기록을 완성한다. 다르면 예외를 내며 파일을 보존한다 (`scripts/v9_d_confirm.py:607`, `:1229`, `:1317`). 같은 clean HEAD에서 suite A만 발행된 재개와, 다른 내용의 suite A를 그대로 둔 채 중단하는 경로까지 합성 테스트했다.
+- M6 — 이전 실험의 binding은 거부되고, manifest class와 각 seed의 outcome·unsound도 대조한다 (`scripts/v9_d_confirm.py:1505`, `:1518`). 이 재계산에서 확인한 두 major는 위에 적었다.
+- M7 — 누락된 로컬 기록의 재시도는 이전 테스트를 통과했다 (`scripts/v9_d_confirm_run.sh:108`). 재시도 대상 범위의 major는 위에 적었다.
+- 이전 minor 두 건 — `load_contract`의 소스 불일치 중단을 초안 §13.4에 명시했고 seed 변경 fixture가 식별 항목 4의 실패를 확인한다 (`tests/test_v9_d_confirm.py:435`). 계약의 `reuse`에는 공통 상수, 입력을 주입하는 함수, 새 구현 경계가 기록됐다 (`scripts/v9_d_confirm.py:115`, `:344`).
+
+#### 검증 출력
+
+공유 venv를 활성화하고 작업 트리의 pytest와 Ruff를 사용했다. 테스트는 파일별로 실행했다. 시작과 모델 조립 전 `pgrep`에는 점검 명령 자신 외 실행 중인 작업이 없었다. 실제 계약 단계는 실행하지 않았다.
+
+```text
+$ python -m pytest -q tests/test_v9_d_confirm_review.py
+..........                                                               [100%]
+=============================== warnings summary ===============================
+tests/test_v9_d_confirm_review.py::test_environment_digest_observes_effective_torch_threads
+  /home/tack/renju-h6/.venv/lib/python3.12/site-packages/torch/_subclasses/functional_tensor.py:368: UserWarning: Failed to initialize NumPy: No module named 'numpy' (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:84.)
+    cpu = _conversion_method_template(device=torch.device("cpu"))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+10 passed, 1 warning in 1.53s
+$ python -m pytest -q tests/test_v9_d_confirm.py
+....................                                                     [100%]
+=============================== warnings summary ===============================
+tests/test_v9_d_confirm.py::AssemblyTest::test_factor_7_injected_into_the_normal_factory_path_is_refused_before_a_move
+  /home/tack/renju-h6/.venv/lib/python3.12/site-packages/torch/_subclasses/functional_tensor.py:368: UserWarning: Failed to initialize NumPy: No module named 'numpy' (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:84.)
+    cpu = _conversion_method_template(device=torch.device("cpu"))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+20 passed, 1 warning in 49.31s
+$ python -m pytest -q tests/test_v9_d1.py
+...........                                                              [100%]
+11 passed in 116.14s (0:01:56)
+$ ruff check --select E,F --line-length 120 scripts/v9_d_confirm.py tests/test_v9_d_confirm.py tests/test_v9_d_confirm_review.py src/hybrid/h7r_suite_seeds_v9c.py
+All checks passed!
+$ bash -n scripts/v9_d_confirm_run.sh
+$ python scripts/check_track_b_frozen.py
+PASS  code                      56 files
+PASS  engine                    256e5abe028c
+PASS  runtime sources
+PASS  runtime binding           fast4 bound
+PASS  policy checkpoint         efee483284df
+PASS  value checkpoint          a0fcccc401a8 + best.json 51fd3fa46233
+PASS  e4-v1 candidate sources   5e359f421293
+PASS  tb-v3 code                63 files
+PASS  tb-v3 identity            TB-V3 Resolve d0ef0da6b8b9
+PASS  tb-v3 promotion           canonical, promotion replay PASS
+PASS  tb-v3 fast5 runtime       bound, runtime 7c727150922d (cuda)
+PASS  canonical runtime         fast5, evidence PASS (G0 4,587,616 calls, G1 3201 moves, SER5_CERTIFIED, CPU cert PASS 200 games low +0.000; cuda 7c727150922d, cpu 669c79992529)
+Track B frozen checks PASS
+$ PYTHONPATH=src:scripts python -c "import v9_d_confirm as vc; print(vc.load_contract()[2])"
+8a8dd2d1c087377fc955dd0f62aac21e823adb0f9580730c8087a06df91eb9a1
+```
+
+- 폴더 재탐색 없이 읽은 계약 SHA 목록 검증 결과는 `38 28 0`(소스, 제외 파일, 승인 수)이다.
+- 메모리에서 승인 플래그만 바꾸면 실험 SHA가 같고, `environment.epoch`를 바꾸면 실험 SHA가 달라졌다.
+- `python -m pytest -q runs/agents/codex/t004-rereview/test_resume_paths.py` — `2 passed in 4.98s`.
+- `python -m pytest -q tests/test_v9_d_confirm_rereview.py --tb=short` — 신규 세 문제 재현, `3 failed in 0.26s`. 해당 파일의 `ruff check --select E,F --line-length 120`은 통과했다.
+- `bash -n`은 출력 없이 종료 코드 0이었다. 원문 로그는 작업 트리의 `runs/agents/codex/t004-rereview/`에 있다.
+- `python scripts/agents_pinned.py --changed origin/feat/v9` — 상속한 고정 파일 다섯 개로 종료 코드 1. 이번 리뷰 변경 파일 두 개는 `free`다.
