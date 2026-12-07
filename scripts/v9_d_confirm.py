@@ -896,6 +896,8 @@ def check_suites_record(root: Path, rec: dict, c: dict) -> None:
     require(not bad, f'suite check failed: {bad}')
     require(set(rec['suites']) == {label_ for label_, _ in seeds.SUITE_ORDER}, 'the record has other suites')
     for label_, meta in rec['suites'].items():
+        require(meta.get('path') == suite_path(label_),
+                f"suites: {label_} is recorded at {meta.get('path')!r}, not its output {suite_path(label_)}")
         disk = json.loads((root / meta['path']).read_text(encoding='utf-8'))
         require(file_sha256(root / meta['path']) == meta['sha256'] and disk == rebuilt['suites'][label_],
                 f"{meta['path']}: differs from the record or the deterministic rebuild")
@@ -1586,6 +1588,42 @@ def check_stamp(c: dict, eid: str, rec: dict, stage: str, root, contract_rel: st
             f'{rel}: {stage} was not approved at its commit')
 
 
+def check_e1_build_record(root: Path, c: dict, rec: dict) -> None:
+    """An e1-build record is one of the two ends the tool writes (implementation review of 33a8f7e): READY with the
+    contract's manifest, whose class counts and batches agree with the record, after at least one and at most all
+    batches, or INVALID_INSUFFICIENT_E1P after every batch with E1-P below the minimum and no manifest anywhere. Both
+    ran with prepare's worker count and environment."""
+    status, mrel = rec.get('status'), c['output']['e1_manifest']
+    require(status in ('READY', 'INVALID_INSUFFICIENT_E1P'), f'e1-build: unknown status {status!r}')
+    if status == 'READY':
+        require(rec.get('manifest_path') == mrel, f"e1-build: manifest_path {rec.get('manifest_path')!r} is not {mrel}")
+    used, found = rec.get('batches_used'), rec.get('e1_p_found')
+    require(isinstance(used, int) and isinstance(found, int), 'e1-build: batches_used / e1_p_found missing')
+    prep = json.loads((root / c['output']['prepare']).read_text(encoding='utf-8'))
+    require(rec.get('workers') == prep['workers'] and rec.get('env_digest') == prep['environment']['digest'],
+            'e1-build ran with another worker count or environment than prepare')
+    if status == 'READY':
+        require(rec.get('verdict') is None, 'e1-build: a READY record carries a verdict')
+        require(1 <= used <= E1_MAX_BATCHES and found >= E1_MIN_E1P,
+                f'e1-build: READY with {found} E1-P after {used} batches')
+        mpath = root / mrel
+        require(mpath.is_file() and not mpath.is_symlink() and file_sha256(mpath) == rec.get('manifest_sha256'),
+                'E1 manifest missing, not a regular file, or changed')
+        m = json.loads(mpath.read_text(encoding='utf-8'))
+        classes = [p.get('class') for p in m.get('positions', [])]
+        require(m.get('batches_used') == used and classes.count('E1-P') == found
+                and classes.count('E1-C') == rec.get('e1_c_count') and len(classes) == found + rec.get('e1_c_count')
+                and m.get('summary', {}).get('classes') == {'E1-P': found, 'E1-C': rec.get('e1_c_count')},
+                'e1-build: the manifest does not match the record (batches or class counts)')
+    else:
+        require(rec.get('verdict') == 'INVALID_INSUFFICIENT_E1P', 'e1-build: INVALID record without its verdict')
+        require(used == E1_MAX_BATCHES == len(seeds.E1_SOURCE_SEED_LIST) and found < E1_MIN_E1P,
+                f'e1-build: INVALID_INSUFFICIENT_E1P with {found} E1-P after {used} of {E1_MAX_BATCHES} batches')
+        require(rec.get('manifest_path') is None and rec.get('manifest_sha256') is None
+                and not (root / mrel).exists() and not (root / mrel).is_symlink(),
+                'e1-build: INVALID_INSUFFICIENT_E1P with a manifest')
+
+
 def verify(args, root=ROOT) -> dict:
     root = Path(root)
     c, _, eid = load_contract(args.contract, root)
@@ -1595,6 +1633,7 @@ def verify(args, root=ROOT) -> dict:
     crel = contract_path(args.contract, root).relative_to(root).as_posix()
     check_stamp(c, eid, rec, stage, root, contract_rel=crel)
     if stage == 'prepare':
+        require(rec.get('verdict') in (None, 'IDENTITY_FAIL'), f"prepare: unknown verdict {rec.get('verdict')!r}")
         require((rec['verdict'] is None) == all(rec['identity'].values()), 'prepare verdict does not match its items')
         if rec['verdict'] is None:
             mpath = root / rec['g0_manifest']['path']
@@ -1618,14 +1657,11 @@ def verify(args, root=ROOT) -> dict:
         require(all(_same(rec[k], v) for k, v in body.items()), 'equiv record does not match its rows')
     elif stage == 'suites':
         check_suites_record(root, rec, c)
-    elif stage == 'e1-build' and rec.get('status') == 'READY':
-        require(rec.get('manifest_path') == c['output']['e1_manifest'],
-                f"e1-build: manifest_path {rec.get('manifest_path')!r} is not {c['output']['e1_manifest']}")
-        mpath = root / rec['manifest_path']
-        require(mpath.is_file() and file_sha256(mpath) == rec['manifest_sha256'], 'E1 manifest missing or changed')
-        prep = json.loads((root / c['output']['prepare']).read_text(encoding='utf-8'))
-        require(rec['workers'] == prep['workers'] and rec['env_digest'] == prep['environment']['digest'],
-                'e1-build ran with another worker count or environment than prepare')
+    elif stage == 'unit':
+        require(rec.get('passed') is True and isinstance(rec.get('tests_run'), int) and rec['tests_run'] > 0
+                and rec.get('failures') == 0 and rec.get('errors') == 0, 'unit: not a passing test run')
+    elif stage == 'e1-build':
+        check_e1_build_record(root, c, rec)
     elif stage in ARENA:
         games, openings, _ = load_arena_games(root, c, eid, stage, require_committed=False)
         prep = json.loads((root / c['output']['prepare']).read_text(encoding='utf-8'))

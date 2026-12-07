@@ -6,7 +6,7 @@
 | Reviewer | codex (implementation, before the user runs it; user decision 19:41 after both quota stops) / user (decision) |
 | Base branch | `feat/v9` |
 | Work branch | `agent/claude/T-004-v9-d-confirm` (branched from `agent/claude/T-003-d-arena-result` at `102c80e`, which carries the approved draft) |
-| Status | review (fifth review BLOCK fixed; Codex review of the fix and the user's re-approval pending) |
+| Status | review (sixth review BLOCK fixed by a redesign of the publication path; Codex review and the user's re-approval pending) |
 | Created | 2026-12-07 by claude (the user approved the V9-D-CONFIRM-1 draft revision 2 with every §12 item as recommended) |
 
 ## Goal
@@ -162,6 +162,26 @@ registry, tests and the contract JSON, so the user can run the confirmation on t
   new `RunnerRetryTest` cases fail on `64964a9`; Codex's review and re-review files pass here except the torch test.
   Contract regenerated, `approved` all false: experiment SHA `814dca299e2824887b4515685e8140f5fe2bb25490273b2433468575015dd29e`. Verification (cloud container, no torch):
   `tests/test_v9_d_confirm.py` 1 failed (torch), 27 passed, 1 skipped; ruff E,F clean; `bash -n` ok.
+
+- 2026-12-07 claude: Codex sixth review BLOCK (`3a66314`, on `33a8f7e`): three majors. Reviews three to six all
+  hit the record publication path, so it was redesigned rather than patched (draft §13.8): one commit checker
+  (`check_record_commit`, read from the commit: added regular files only, one stage record, its required outputs,
+  its log pairs) for the normal and the retry path; the retry verifies only while HEAD and the checkout are the
+  fixed tip (checked before and after) and pushes that SHA; the normal path checks that the new commit's parent and
+  tree are the verified ones before pushing it. verify now accepts only the tool's own ends: e1-build READY (contract
+  path, regular file, manifest counts and batches equal to the record) or INVALID_INSUFFICIENT_E1P (all 10 batches,
+  E1-P below 5, no manifest), suites at their output paths, prepare verdict None / IDENTITY_FAIL, unit a passing run.
+  New `E1BuildRecordTest` and `RunnerRetryTest` cases. Contract regenerated, `approved` all false: experiment SHA
+  `9d997183c4e2eeb7aecd561683eb17211ad09e73f374c6dc38317ad4d9f9e487`. Verification (cloud container, no torch), with Codex's review and re-review files as local copies:
+
+  ```text
+  $ PYTHONPATH=src:scripts python -m pytest -q tests/test_v9_d_confirm.py tests/test_v9_d_confirm_review.py tests/test_v9_d_confirm_rereview.py
+  2 failed, 62 passed, 1 skipped, 21 subtests passed   (both failures: ModuleNotFoundError torch)
+  $ ruff check --select E,F --line-length 120 scripts/v9_d_confirm.py tests/test_v9_d_confirm.py
+  All checks passed!
+  $ bash -n scripts/v9_d_confirm_run.sh
+  (ok)
+  ```
 
 ## Review
 

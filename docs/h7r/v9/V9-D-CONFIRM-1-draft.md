@@ -411,3 +411,19 @@ E1 두 건은 해결로 확인됐다. 남은 major 1건(R3의 허용 경로가 �
 
 - `RunnerRetryTest`에 tip 고정과 필수 출력 테스트 2개를 더했다. 둘 다 `64964a9`에서 실패한다. Codex의 5차 재현 3건과 기존 테스트도 고친 코드에서 통과한다(torch가 필요한 1건은 데스크톱에서).
 - 계약은 다시 만들었고 실험 SHA가 바뀌었다(T-004 Log). 승인 표시는 계속 `false`다.
+
+### 13.8 6차 리뷰 반영 (Codex `BLOCK`, `3a66314`, 검토 대상 `33a8f7e`): 기록 게시 경로 재설계
+
+3–6차 리뷰가 모두 같은 영역(러너가 기록 커밋을 게시하는 경로와 e1-build·suites 검증)에서 나왔으므로, 지적 3건만 막지 않고 그 경로를 다음 원칙으로 다시 짰다.
+
+1. **커밋 검사는 하나, 커밋 자체에서 읽는다.** `check_record_commit`이 정상 경로와 재시도 경로 모두에서 쓰인다. merge가 아니고, 새 일반 파일(mode `100644`, 링크 불가)만 추가하고, 단계 기록 하나와 그 단계의 필수 출력(suites의 suite 두 개, READY e1-build의 manifest)과 `stage-logs/` 바로 아래 그 단계의 로그 쌍만 담아야 한다.
+2. **검증한 것만 게시한다.**
+   - 재시도: tip을 고정하고, 모든 커밋을 검사하고, HEAD와 작업 트리가 정확히 그 tip일 때 verify하고, verify 뒤에도 그대로인지 다시 확인한 다음 그 SHA만 push한다. 도중에 amend나 새 커밋이 생기면 아무것도 push하지 않고 멈춘다.
+   - 정상 경로: 커밋 전 부모 SHA와 검증된 인덱스 트리를 잡고, 만든 커밋의 부모·트리가 그대로인지 확인한 뒤 그 SHA만 push한다. hook이나 다른 프로세스가 커밋하면 push 전에 멈춘다.
+3. **verify는 도구가 쓰는 결과만 받는다.**
+   - e1-build: 상태는 `READY`와 `INVALID_INSUFFICIENT_E1P` 둘뿐이다. READY는 계약 경로의 일반 파일 manifest, SHA, manifest의 묶음 수·E1-P/E1-C 수·요약이 기록과 같아야 한다. INVALID는 verdict 일치, 10개 묶음 전부, E1-P 5 미만, manifest 필드가 비어 있고 출력 경로에 파일이 없어야 한다. 두 경우 모두 prepare의 worker 수·환경과 같아야 한다.
+   - suites: 기록의 각 suite 경로가 그 suite의 정규 출력 경로여야 한다.
+   - prepare: verdict는 없음 또는 `IDENTITY_FAIL`만 허용한다. unit: 통과한 실행(실행 수 > 0, 실패·오류 0)이어야 한다.
+
+- 테스트: `E1BuildRecordTest`(두 정상 끝과 거부 13건), `RunnerRetryTest`(링크 manifest, 검증 중 커밋)를 더했다. Codex의 6차 재현 6건과 이전 리뷰 테스트도 모두 통과한다(torch가 필요한 2건은 데스크톱에서).
+- 계약은 다시 만들었고 실험 SHA가 바뀌었다(T-004 Log). 승인 표시는 계속 `false`다.
