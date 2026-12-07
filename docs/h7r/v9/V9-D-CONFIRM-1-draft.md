@@ -357,3 +357,21 @@ prepare는 아래를 모두 확인하고, 하나라도 다르면 `IDENTITY_FAIL`
 ### 13.3 계약
 
 - 실험 SHA와 sources 수는 `write-contract` 출력과 T-004 Log에 적는다. 구현 리뷰에서 고칠 점이 나오면 계약을 다시 만들고 재승인을 기록한다.
+
+### 13.4 구현 리뷰 반영 (Codex `BLOCK`, `6137136`, 검토 대상 `96eb942`)
+
+major 7건과 minor 2건을 모두 받아들여 고쳤다. Codex가 둔 실패 테스트 10개(`tests/test_v9_d_confirm_review.py`, Codex 브랜치)가 고친 코드에서 모두 통과한다.
+
+| 지적 | 고친 내용 |
+|---|---|
+| M1 제외 파일의 SHA가 계약에 없음 | 계약 `suites.exclude.sources`에 커밋된 제외 파일 28개의 경로와 SHA-256을 고정했다. suites·verify는 폴더를 다시 훑지 않고 이 목록만 쓰고, prepare 식별 항목 1b가 이 목록을 확인한다 |
+| M2 환경에 실제 스레드 수 없음, worker가 계산 뒤 검사 | 환경 수집 전에 intra-op 스레드를 1로 맞추고(모델 로더와 같음) 실제 intra/inter-op 수를 기록한다. 모든 worker 작업은 계산 전에 자기 digest를 prepare 값과 대조한다. 계약에 `environment.epoch`(바꾸면 새 실험 SHA)를 두었다 |
+| M3 줄바꿈 없는 완전한 마지막 행 | 재개 전에 줄바꿈을 복구한다(bound journal과 아레나 journal 모두) |
+| M4 screen·pool이 상위 입력에 묶이지 않음 | 행마다 입력 국면의 digest를 기록하고, 재개 때 지금 입력과 다르면 거부한다 |
+| M5 manifest·suite 발행 뒤, 기록 전 중단 | 커밋되지 않은 기존 출력이 다시 만든 결과와 같으면 그대로 두고 기록을 발행한다. 다르면 거부한다 |
+| M6 e1-eval verify가 binding을 믿고 결과를 재계산하지 않음 | binding 전체를 계약과 단계 기록에서 다시 만들고, 행의 class와 run마다 outcome·unsound를 truth에서 다시 계산해 대조한다 |
+| M7 로컬 커밋 뒤 push 실패 | 러너가 시작할 때 origin보다 앞선 커밋이 있으면 먼저 push한다. 실패하면 멈춘다 |
+| minor 소스 변경과 IDENTITY_FAIL | 계약 sources에 고정된 파일이 바뀌면 `load_contract`가 기록 없이 멈춘다(더 엄격한 정지). 그 밖의 식별 실패는 `IDENTITY_FAIL` 기록이다. 테스트에 seed 파생 파일 변경 시 항목 4 실패를 추가했다 |
+| minor 재사용 목록 | 계약 `reuse`에 그대로 쓰는 함수(공통 상수), 이 계약 입력을 넣는 함수, 다시 쓴 함수를 적었다 |
+
+- 계약은 다시 만들었고 실험 SHA가 바뀌었다(T-004 Log). **승인 표시는 `false`로 두었다.** 사용자의 재승인 뒤에 `approved`만 `true`로 바꾼다(`approved`는 실험 SHA에 들어가지 않는다). 그 전에는 어느 단계도 돌지 않는다.

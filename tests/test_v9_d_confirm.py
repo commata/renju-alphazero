@@ -269,6 +269,19 @@ class JournalTest(unittest.TestCase):
             vc.check_stage_conditions(SimpleNamespace(**{**vars(args), 'env_digest_for_tests': 'f' * 64}), ROOT, prep)
 
 
+class WorkerEnvTest(unittest.TestCase):
+    def test_worker_refuses_another_environment_before_computing(self):
+        self.assertEqual(vc.worker_env({'fixed': ENV, 'expected': ENV}), ENV)
+        self.assertEqual(vc.worker_env(ENV), ENV)
+        with self.assertRaises(ValueError):
+            vc.worker_env({'fixed': 'f' * 64, 'expected': ENV})
+        called = []
+        with mock.patch.object(da, '_equiv_worker', lambda t: called.append(t)):
+            with self.assertRaises(ValueError):
+                vc._equiv_task(({}, str(ROOT), 'cpu', True, {'fixed': 'f' * 64, 'expected': ENV}))
+        self.assertEqual(called, [])
+
+
 class G0Test(unittest.TestCase):
     def manifest(self, task):
         return {'games': 1, 'loser_plies': 2, 'checked_plies': 1, 'tasks': [task]}
@@ -317,7 +330,8 @@ class E1Test(unittest.TestCase):
                                                                                     'engine_hash': 'h2'}}}
             (tr / 'm.json').write_text(json.dumps({'positions': positions}), encoding='utf-8')
             msha = p1.file_sha256(tr / 'm.json')
-            rec = {'manifest_sha256': msha, 'workers': 6, 'env_digest': ENV, 'files': {}, 'bindings': {}, 'arms': {}}
+            rec = {'experiment_sha256': 'a' * 64, 'manifest_sha256': msha, 'workers': 6, 'env_digest': ENV,
+                   'files': {}, 'bindings': {}, 'arms': {}}
             for arm in ('v9_d1', 'tb_v3'):
                 b = vc.e1_eval_binding('a' * 64, msha, arm, c, 6, ENV)
                 rows = [{**e1_row(p, arm), 'binding': b, 'env_digest': ENV} for p in positions]
@@ -419,6 +433,18 @@ class StagesInTempRepoTest(unittest.TestCase):
             def verify(stage):
                 return vc.verify(SimpleNamespace(contract=None, stage=stage), root=tr)
 
+            # a seed-derivation file changed after approval: identity item 4 fails (prepare would record
+            # IDENTITY_FAIL; a changed file pinned in the contract sources stops earlier, in load_contract)
+            c_now, _, _ = vc.load_contract(None, tr)
+            seed_file = tr / vc.SEED_FILES[0]
+            original = seed_file.read_bytes()
+            seed_file.write_bytes(original + b'\n# changed\n')
+            items, _ = vc.identity_items(args(), c_now, tr)
+            self.assertFalse(items['4 seed-derivation files = the prior run commits'])
+            seed_file.write_bytes(original)
+            items, _ = vc.identity_items(args(), c_now, tr)
+            self.assertTrue(all(items.values()), items)
+
             prep = vc.prepare(args(cmd='prepare'), root=tr, log=quiet)
             self.assertIsNone(prep['verdict'], prep['identity'])
             self.assertEqual((prep['workers'], prep['environment']['digest']), (1, ENV))
@@ -432,7 +458,8 @@ class StagesInTempRepoTest(unittest.TestCase):
             self._commit(tr, 'unit')
 
             def worker(t):
-                task_, _root, _dev, _skip, env = t
+                task_, _root, _dev, _skip, cond = t
+                env = vc.worker_env(cond)  # the real workers check before they compute
                 row = da.equiv_game(task_, lambda it: tva.FakeG0Agent(task_, it['model_identity']))
                 return {**row, 'env_digest': env}
             with self.assertRaises(ValueError):  # another worker count than prepare
@@ -458,7 +485,7 @@ class StagesInTempRepoTest(unittest.TestCase):
             rec = json.loads((tr / vc.D / 'suites.json').read_text(encoding='utf-8'))
             short = {**rec, 'sources': [s for s in rec['sources'] if not s['path'].endswith('O1-v9-a.json')]}
             with self.assertRaises(ValueError):
-                vc.check_suites_record(tr, short)
+                vc.check_suites_record(tr, short, vc.load_contract(None, tr)[0])
 
             eid = su['experiment_sha256']
             (tr / vc.D / 'e1-build.json').write_text(json.dumps({'contract_id': vc.CONTRACT_ID,

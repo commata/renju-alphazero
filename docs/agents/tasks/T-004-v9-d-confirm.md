@@ -6,7 +6,7 @@
 | Reviewer | codex (implementation, before the user runs it; user decision 19:41 after both quota stops) / user (decision) |
 | Base branch | `feat/v9` |
 | Work branch | `agent/claude/T-004-v9-d-confirm` (branched from `agent/claude/T-003-d-arena-result` at `102c80e`, which carries the approved draft) |
-| Status | review (implemented; Codex implementation review pending) |
+| Status | review (BLOCK fixed; Codex re-review and the user's re-approval pending) |
 | Created | 2026-12-07 by claude (the user approved the V9-D-CONFIRM-1 draft revision 2 with every §12 item as recommended) |
 
 ## Goal
@@ -92,5 +92,24 @@ registry, tests and the contract JSON, so the user can run the confirmation on t
 - 2026-12-07 claude: Antigravity (Claude Opus 5.5) also hit its quota (about 5 h to reset) after setting up its
   branch, before any review; dispatch stopped. At 19:41 the user chose Codex again: the implementation review runs
   on `agent/codex/T-004-review` (gpt-6.2-sol, high), base `96eb942`. The cross-family review intent is restored.
+
+- 2026-12-07 claude: Codex implementation review BLOCK (`6137136`: 7 major, 2 minor, 10 failing tests in
+  `tests/test_v9_d_confirm_review.py`). All nine checked against the code and accepted; fixes listed in draft §13.4.
+  New contract (regenerated, `approved` all false until the user re-approves): experiment SHA
+  `8a8dd2d1c087377fc955dd0f62aac21e823adb0f9580730c8087a06df91eb9a1`, 38 sources, 28 pinned exclusion files.
+  Verification (desktop idle; the T-001 profile had finished):
+
+  ```text
+  $ ruff check --select E,F --line-length 120 scripts/v9_d_confirm.py tests/test_v9_d_confirm.py src/hybrid/h7r_suite_seeds_v9c.py
+  All checks passed!
+  $ python -m pytest -q tests/test_v9_d_confirm_review.py   (Codex's file, run from a local copy, not committed here)
+  10 passed
+  $ python -m pytest -q tests/test_v9_d_confirm.py
+  20 passed
+  $ python -m pytest -q tests/test_v9_d1.py
+  11 passed in 112.40s
+  $ bash -n scripts/v9_d_confirm_run.sh
+  (ok)
+  ```
 
 ## Review

@@ -110,8 +110,32 @@ NEW_SOURCES = (
     'tests/test_v9_d_confirm.py',
 )
 KEYS = {'format', 'contract_id', 'status', 'approved', 'purpose', 'draft', 'basis', 'prior', 'identity', 'inputs',
-        'engines', 'models', 'g0', 'suites', 'arena', 'workers', 'environment', 'e1', 'time', 'verdicts', 'seeds',
-        'stages', 'output', 'sources', 'scope'}
+        'engines', 'models', 'g0', 'suites', 'arena', 'workers', 'environment', 'reuse', 'e1', 'time', 'verdicts',
+        'seeds', 'stages', 'output', 'sources', 'scope'}
+ENV_EPOCH = 1
+# Draft §9.2: what this tool takes from scripts/v9_d_arena.py and on which terms (implementation review minor).
+REUSE = {
+    'unchanged (constants shared by both contracts)': {
+        'times_summary / within_time_cap': 'TIME_CAP 1.5, route groups (stage4, stage5, tree)',
+        'e1_gate': 'E1_HIGHER_IS_BETTER (rescue_rate, veto_recall), E1_LOWER_IS_BETTER (false_veto), keys v9_d1/tb_v3',
+        'd_descriptive': 'route groups',
+        'tested_move_info / opponent_move_info': 'none',
+        'compare_ply / equiv_game / judge_equiv (as a part)': 'CHECKED_ROUTES; FACTOR 8; plus exact keys and plies',
+        'make_tested / make_opponent': 'called with factor 8, then the assembly check',
+        'check_models': "this contract's models.identity (= tb_v3.MODELS)",
+        '_runtime / _pool': 'none',
+    },
+    'fed with this contract': {
+        'build_g0_manifest': 'inputs.g0 (the prior SHA-pinned observe / d0 inputs); totals = g0.expected',
+        '_equiv_worker': 'per-game models of the G0 manifest',
+    },
+    'rewritten here': ['contract / stamp / record_format / committed_record / _begin / check_stamp',
+                       'games_summary / judge_body (STATS bootstrap 20261273)', 'arena_identity / arena stage',
+                       'play_game / check_game / check_times / _chunk (assembly check)',
+                       'suite sources / build_suites / suite_checks (pinned exclusion files)',
+                       'E1 build / pool / screen journals (bound, input digests)',
+                       'e1-eval (_e1_eval_task, bound rows, recomputed verify)'],
+}
 VERDICTS = ('IDENTITY_FAIL', 'G0_FAIL', 'INVALID_INSUFFICIENT_E1P', 'INVALID_NO_PAIRS', 'CONFIRMED',
             'CONFIRMED (COST_EXCEEDED)', 'END_TACTICAL', 'WEAKER', 'NOT_CONFIRMED')
 
@@ -295,7 +319,11 @@ def contract_body(root=ROOT, *, approved_all: bool = True) -> dict:
                'max_mismatches': 0},
         'suites': {'order': [label for label, _ in seeds.SUITE_ORDER], 'seeds': dict(seeds.SUITE_ORDER),
                    'count': SUITE_COUNT, 'rule': SUITE_RULE, 'distinct_classes': True,
-                   'exclude': {'suites': list(SOURCE_SUITES), 'contract_dirs': list(CONTRACT_DIRS)},
+                   'exclude': {'suites': list(SOURCE_SUITES), 'contract_dirs': list(CONTRACT_DIRS),
+                               'sources': [{'path': rel, 'sha256': file_sha256(root / rel)}
+                                           for rel in suite_source_rels(root)],
+                               'rule': 'exactly these files at these SHA-256 (fixed at approval); the folders are '
+                                       'never listed again at run time'},
                    'paths': {label: suite_path(label) for label, _ in seeds.SUITE_ORDER}},
         'arena': {'stages': {k: {'suite': v[0], 'seed': v[1]} for k, v in ARENA.items()},
                   'pairs_per_suite': SUITE_COUNT, 'openings': 'the whole suite in its order, colours swapped',
@@ -304,11 +332,16 @@ def contract_body(root=ROOT, *, approved_all: bool = True) -> dict:
                               'class-unit bounds reported'},
         'workers': {'default': DEFAULT_WORKERS, 'rule': 'operational value fixed at prepare (default 6, or the T-001 '
                                                         'sweep choice); every later pool stage and resume must use it'},
-        'environment': {'fields': ['python', 'torch', 'cuda', 'cudnn', 'gpu', 'driver', 'torch flags', *ENV_FLAGS,
-                                   'native binaries (fast4, fast5) and build_info.json'],
+        'environment': {'epoch': ENV_EPOCH,
+                        'fields': ['python', 'torch', 'cuda', 'cudnn', 'gpu', 'driver', 'torch flags',
+                                   'torch intra-op / inter-op threads (intra-op pinned to 1 first, as the model '
+                                   'loaders do)', *ENV_FLAGS, 'native binaries (fast4, fast5) and build_info.json'],
                         'rule': 'digest recorded at prepare; equiv, e1-build, arena-a/b and e1-eval re-collect it at '
-                                'start, at resume and in every worker; a difference stops the stage (a changed '
-                                'environment needs a new prepare and G0: new experiment SHA and re-approval)'},
+                                'start and at resume, and every worker compares its own digest with it before its '
+                                'first computation; a difference stops the stage',
+                        'on_change': 'raise environment.epoch: a new experiment SHA, a recorded re-approval, a '
+                                     'fresh prepare and G0'},
+        'reuse': REUSE,
         'e1': {'sources': {'seeds': list(seeds.E1_SOURCE_SEED_LIST), 'games_per_batch': E1_BATCH_GAMES,
                            'max_batches': E1_MAX_BATCHES, 'engine': 'canonical S50, root_vct2_check=False'},
                'min_e1_p': E1_MIN_E1P, 'control_count': E1_CONTROL_COUNT, 'control_seed': seeds.E1_CONTROL_SEED,
@@ -409,7 +442,11 @@ _ENV: dict = {}
 
 
 def environment(root=ROOT) -> dict:
-    """The run environment of this process, collected once before any model is loaded (draft §1-8)."""
+    """The run environment of this process, collected once before any model is loaded (draft §1-8).
+
+    The intra-op thread count is first pinned to 1, as the policy and value loaders do (``threads=1``), so the
+    parent and every spawned worker report the count the engine really runs with; the effective intra-op and
+    inter-op counts are recorded (implementation review M2)."""
     if 'env' in _ENV:
         return _ENV['env']
     import platform
@@ -417,6 +454,7 @@ def environment(root=ROOT) -> dict:
 
     import torch
 
+    torch.set_num_threads(1)
     root = Path(root)
     suffix = sysconfig.get_config_var('EXT_SUFFIX') or '.so'
     native = {}
@@ -440,6 +478,7 @@ def environment(root=ROOT) -> dict:
                         'cudnn_allow_tf32': bool(torch.backends.cudnn.allow_tf32),
                         'matmul_allow_tf32': bool(torch.backends.cuda.matmul.allow_tf32),
                         'float32_matmul_precision': torch.get_float32_matmul_precision()},
+        'threads': {'intra_op': torch.get_num_threads(), 'inter_op': torch.get_num_interop_threads()},
         'env': {k: os.environ.get(k) for k in ENV_FLAGS},
         'native': native,
     }
@@ -453,8 +492,22 @@ def env_digest(args=None, root=ROOT) -> str:
     return fixed if fixed is not None else digest(environment(root))
 
 
-def worker_env(fixed: str | None) -> str:
-    return fixed if fixed is not None else digest(environment(ROOT))
+def worker_env(cond) -> str:
+    """A worker's own environment digest, compared with prepare's before its first computation.
+
+    ``cond``: ``{'fixed': <digest for tests or None>, 'expected': <prepare's digest or None>}`` (``None`` or a bare
+    digest is accepted for the fixed value alone)."""
+    if not isinstance(cond, dict):
+        cond = {'fixed': cond, 'expected': None}
+    env = cond.get('fixed') if cond.get('fixed') is not None else digest(environment(ROOT))
+    expected = cond.get('expected')
+    require(expected is None or env == expected,
+            f'worker environment mismatch ({env[:12]} != prepare {str(expected)[:12]}): nothing is computed')
+    return env
+
+
+def worker_cond(args, env: str) -> dict:
+    return {'fixed': getattr(args, 'env_digest_for_tests', None), 'expected': env}
 
 
 def check_stage_conditions(args, root: Path, prep: dict) -> tuple[int, str]:
@@ -480,6 +533,7 @@ def load_bound_rows(path: Path, key: str, binding: dict, *, valid_keys: set | No
     done: dict = {}
     if not path.is_file():
         return done
+    repair_final_newline(path, log)
     raw = path.read_bytes()
     lines = raw.split(b'\n')
     offset = 0
@@ -509,15 +563,56 @@ def load_bound_rows(path: Path, key: str, binding: dict, *, valid_keys: set | No
     return done
 
 
-def _bound_writer(handle, binding: dict, done: dict, key: str):
+def repair_final_newline(path: Path, log=print) -> None:
+    """A journal whose last JSON object was written but not its newline (a crash between the two): add the newline,
+    so the next append starts a new line (implementation review M3). A torn last line is left to the loaders."""
+    if not path.is_file() or path.stat().st_size == 0:
+        return
+    raw = path.read_bytes()
+    if raw.endswith(b'\n'):
+        return
+    tail = raw.rsplit(b'\n', 1)[-1]
+    try:
+        json.loads(tail)
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return
+    with path.open('ab') as handle:
+        handle.write(b'\n')
+    log(f'[v9-d-confirm] {path.name}: the complete last row had no newline; newline added', flush=True)
+
+
+def _bound_writer(handle, binding: dict, done: dict, key: str, inputs: dict | None = None):
+    """Append each finished row with its binding (and, with ``inputs``, the digest of the input it was computed
+    from, so a resume can refuse a row whose upstream input changed)."""
     def keep(_, row):
         require(row.get('env_digest') == binding['env_digest'],
                 f"a worker ran in another environment ({str(row.get('env_digest'))[:12]})")
         row = {**row, 'binding': binding}
+        if inputs is not None:
+            row['input_sha256'] = digest(inputs[row[key]])
         handle.write(json.dumps(row, separators=(',', ':')) + '\n')
         handle.flush()
         done[row[key]] = row
     return keep
+
+
+def check_inputs(rows: dict, inputs: dict, name: str) -> None:
+    """Resumed rows must have been computed from the inputs they would be computed from now."""
+    for k, row in rows.items():
+        if k in inputs:
+            require(row.get('input_sha256') == digest(inputs[k]),
+                    f'{name}: {k} was computed from another upstream input (it changed since): move the file away')
+
+
+def publish_or_match(path: Path, body: dict, log=print) -> None:
+    """Publish a stage output, or accept an uncommitted one an interrupted run already published when it equals
+    what this run rebuilds (the stage record was not written yet: implementation review M5)."""
+    if path.exists():
+        require(_same(json.loads(path.read_text(encoding='utf-8')), body),
+                f'{path} exists and differs from the rebuilt output: never overwritten')
+        log(f'[v9-d-confirm] {path.name}: already published by an interrupted run and identical, kept', flush=True)
+        return
+    p1.publish(path, body)
 
 
 def read_rows(path: Path) -> list[dict]:
@@ -546,9 +641,10 @@ def build_g0_manifest(c: dict, root: Path) -> dict:
 
 
 def _equiv_task(t) -> dict:
-    task, root, device, skip, env_fixed = t
+    task, root, device, skip, cond = t
+    env = worker_env(cond)  # before any model is loaded or move searched
     row = da._equiv_worker((task, root, device, skip))
-    return {**row, 'env_digest': worker_env(env_fixed)}
+    return {**row, 'env_digest': env}
 
 
 def g0_completeness(rows: list[dict], manifest: dict) -> dict:
@@ -592,6 +688,7 @@ def play_game(task: dict, make_agent=None) -> dict:
     from run_mcts_v8_benchmark import derive_seed
 
     ctx = task['context']
+    env = worker_env(ctx.get('env_cond'))  # before any agent is built
     make_agent = make_agent or (lambda side, s: make_side(side, ctx['policy'], ctx['value'], s, ctx['device']))
     seed, tested_color = task['seed'], task['tested_color']
     agents, assembly = {}, {}
@@ -631,7 +728,7 @@ def play_game(task: dict, make_agent=None) -> dict:
             'tested_color': 'black' if tested_color == BLACK else 'white', 'opening_id': task['opening_id'],
             'result': result, 'winner': game.winner, 'length': len(game.history),
             'moves': [list(m) for m in game.history], 'illegal': illegal, 'truncated': False, 'move_times': times,
-            'assembly': assembly, 'env_digest': worker_env(ctx.get('env_digest_for_tests')),
+            'assembly': assembly, 'env_digest': env,
             'game_seconds': round(perf_counter() - started_game, 2)}
 
 
@@ -717,17 +814,28 @@ def stage_openings(root: Path, srec: dict, label: str) -> tuple[dict, list[dict]
 # --- suites -------------------------------------------------------------------------------------------------------
 
 def suite_source_rels(root: Path) -> list[str]:
+    """The exclusion files at contract-writing time: the named suites and the committed JSON of the contract folders
+    (untracked files never enter). The contract pins this list with SHA-256; stages read only the pinned list."""
     rels = [f'{SUITE_DIR}/{name}.json' for name in SOURCE_SUITES]
     for folder in CONTRACT_DIRS:
         require((root / folder).is_dir(), f'{folder}: an exclusion folder of the contract is missing')
-        rels += [p.relative_to(root).as_posix() for p in sorted((root / folder).glob('*.json'))]
+        rels += [p.relative_to(root).as_posix() for p in sorted((root / folder).glob('*.json')) if committed(p, root)]
+    for rel in rels:
+        require(committed(root / rel, root), f'{rel}: an exclusion file is not committed')
     return rels
 
 
-def suite_sources(root: Path) -> list[dict]:
+def suite_sources(root: Path, c: dict) -> list[dict]:
+    """The exclusion sources: exactly the files the contract pinned, each at its pinned SHA-256 (the folders are not
+    listed again, so a file added or changed after approval cannot enter: implementation review M1)."""
     import h7r_dev_suites as ds
 
-    return [ds.source(root, rel) for rel in suite_source_rels(root)]
+    out = []
+    for ref in c['suites']['exclude']['sources']:
+        require(file_sha256(root / ref['path']) == ref['sha256'] and committed(root / ref['path'], root),
+                f"{ref['path']}: not the committed exclusion file the contract pinned")
+        out.append(ds.source(root, ref['path']))
+    return out
 
 
 def build_suites(srcs: list[dict], count: int = SUITE_COUNT) -> dict:
@@ -770,13 +878,13 @@ def suite_checks(srcs: list[dict], suites: dict, count: int = SUITE_COUNT) -> tu
     return overlaps, bad
 
 
-def check_suites_record(root: Path, rec: dict) -> None:
-    """The recorded exclusion sources are exactly the contract's (complete list), unchanged; the deterministic
-    rebuild gives the same suites and files."""
+def check_suites_record(root: Path, rec: dict, c: dict) -> None:
+    """The recorded exclusion sources are exactly the contract's pinned list (paths and SHA-256), unchanged; the
+    deterministic rebuild gives the same suites and files."""
     import h7r_dev_suites as ds
 
-    want = suite_source_rels(root)
-    got = [ref['path'] for ref in rec['sources']]
+    want = [(r['path'], r['sha256']) for r in c['suites']['exclude']['sources']]
+    got = [(r['path'], r['sha256']) for r in rec['sources']]
     require(got == want, f'the recorded exclusion sources are not the contract list (missing '
                          f'{sorted(set(want) - set(got))[:5]}, extra {sorted(set(got) - set(want))[:5]})')
     srcs = []
@@ -810,32 +918,36 @@ def _load_excluded_d4(root: Path, c: dict) -> set:
 def _e1_source_task(t) -> dict:
     import h7r_budget2 as b2
 
-    *task, env_fixed = t
-    return {**b2._play_e1_source_game(tuple(task)), 'env_digest': worker_env(env_fixed)}
+    *task, cond = t
+    env = worker_env(cond)
+    return {**b2._play_e1_source_game(tuple(task)), 'env_digest': env}
 
 
 def _e1_screen_task(t) -> dict:
     import h7r_budget2 as b2
 
-    pos, env_fixed = t
-    return {**b2._screen_task(pos), 'env_digest': worker_env(env_fixed)}
+    pos, cond = t
+    env = worker_env(cond)
+    return {**b2._screen_task(pos), 'env_digest': env}
 
 
 def _e1_pool_task(t) -> dict:
     import h7r_budget2 as b2
 
-    *task, env_fixed = t
-    return {**b2._pool_task(tuple(task)), 'env_digest': worker_env(env_fixed)}
+    *task, cond = t
+    env = worker_env(cond)
+    return {**b2._pool_task(tuple(task)), 'env_digest': env}
 
 
 def _e1_eval_task(t) -> dict:
     import h7r_budget2 as b2
 
-    position, arm, policy, value, device, env_fixed = t
+    position, arm, policy, value, device, cond = t
+    env = worker_env(cond)
     b2.install_and_verify_fast5()
     side = 'tested' if arm == 'v9_d1' else 'opponent'
     row = b2.evaluate_position_b2(position, lambda s: make_side(side, policy, value, s, device), arm)
-    return {**row, 'env_digest': worker_env(env_fixed)}
+    return {**row, 'env_digest': env}
 
 
 def e1_eval_binding(eid: str, msha: str, arm: str, c: dict, workers: int, env: str) -> dict:
@@ -943,6 +1055,9 @@ def identity_items(args, c: dict, root: Path) -> tuple[dict, dict]:
     for ref in prior['records'].values():
         ok = ok and file_sha256(root / ref['path']) == ref['sha256'] and committed(root / ref['path'], root)
     items['1 prior contract and evidence unchanged'] = bool(ok)
+    items['1b suite exclusion files = the pinned list'] = all(
+        (root / r['path']).is_file() and file_sha256(root / r['path']) == r['sha256']
+        and committed(root / r['path'], root) for r in c['suites']['exclude']['sources'])
     srcs_ok = all(file_sha256(root / s['path']) == s['sha256'] for s in c['identity']['prior_sources'])
     items['2 engine hashes and the prior 31 sources'] = (
         v9_d1.engine_hash(root) == c['identity']['tested_engine_hash'] == c['engines']['tested']['engine_hash']
@@ -1073,8 +1188,8 @@ def equiv(args, root=ROOT, log=print) -> dict:
     binding = {'stage': 'equiv', 'experiment_sha256': eid, 'manifest_sha256': msha, 'workers': workers,
                'env_digest': env}
     done = load_bound_rows(partial, 'game_key', binding, valid_keys={t['game_key'] for t in tasks}, log=log)
-    fixed = getattr(args, 'env_digest_for_tests', None)
-    todo = [(t, str(root), device, _skip(args), fixed) for t in tasks if t['game_key'] not in done]
+    cond = worker_cond(args, env)
+    todo = [(t, str(root), device, _skip(args), cond) for t in tasks if t['game_key'] not in done]
     log(f'[v9-d-confirm] equiv: {len(tasks)} games, {len(done)} resumed, {len(todo)} to run, {workers} workers',
         flush=True)
     worker = getattr(args, 'equiv_worker_for_tests', None) or _equiv_task
@@ -1102,15 +1217,16 @@ def suites_stage(args, root=ROOT, log=print) -> dict:
     require(prev.get('verdict') == 'G0_PASS', f"equiv ended {prev.get('verdict')}: the arena is not opened")
     guard = Guard(root, contract_path(args.contract, root), c, [c['output']['equiv']])
     for label_, _ in seeds.SUITE_ORDER:
-        require(not (root / suite_path(label_)).exists(), f'{suite_path(label_)} exists: never overwritten')
-    srcs = suite_sources(root)
+        require(not ((root / suite_path(label_)).exists() and committed(root / suite_path(label_), root)),
+                f'{suite_path(label_)} is already committed')
+    srcs = suite_sources(root, c)
     built = build_suites(srcs)
     overlaps, bad = suite_checks(srcs, built['suites'])
     require(not bad, f'suite checks failed: {bad}')
     meta = {}
     for label_, seed in seeds.SUITE_ORDER:
         rel = suite_path(label_)
-        p1.publish(root / rel, built['suites'][label_])
+        publish_or_match(root / rel, built['suites'][label_], log)
         meta[label_] = {'path': rel, 'sha256': file_sha256(root / rel), 'seed': seed,
                         'count': built['suites'][label_]['count']}
     rec = {'format': record_format('suites'), **log_field(args, 'suites'), **stamp(sha, eid, guard.check()),
@@ -1129,9 +1245,10 @@ def e1_build(args, root=ROOT, log=print) -> dict:
     c, sha, eid, _, out = _begin(args, root, 'e1-build')
     prep = _prepare_record(root, c, eid)
     mpath = root / c['output']['e1_manifest']
-    require(not mpath.exists(), f'{mpath} exists: never overwritten')
+    require(not (mpath.exists() and committed(mpath, root)), f'{mpath} is already committed')
     device = _device(args)
     workers, env = check_stage_conditions(args, root, prep)
+    cond = worker_cond(args, env)
     guard = Guard(root, contract_path(args.contract, root), c,
                   [MODELS['policy'], MODELS['value'], c['output']['suites'], *E1_EXCLUDE])
     da.check_models(c, root)
@@ -1150,7 +1267,7 @@ def e1_build(args, root=ROOT, log=print) -> dict:
         gfile = src_dir / f'batch-{b_idx}-seed{b_seed}.jsonl'
         gbind = {**base, 'kind': 'source', 'batch_seed': b_seed}
         done = load_bound_rows(gfile, 'game_index', gbind, valid_keys=set(range(E1_BATCH_GAMES)), log=log)
-        todo = [(b_seed, i, policy, value, device, None) for i in range(E1_BATCH_GAMES) if i not in done]
+        todo = [(b_seed, i, policy, value, device, cond) for i in range(E1_BATCH_GAMES) if i not in done]
         if todo:
             with gfile.open('a', encoding='utf-8') as fh, da._pool(args, workers) as pool:
                 run_chunks(pool, _e1_source_task, todo, Progress(f'v9c-e1src-b{b_idx}', len(todo), 'games'),
@@ -1159,23 +1276,29 @@ def e1_build(args, root=ROOT, log=print) -> dict:
         positions = [p for g in games for p in g['tree_positions']]
         sfile = src_dir / f'batch-{b_idx}-screen.jsonl'
         sbind = {**base, 'kind': 'screen', 'batch_seed': b_seed}
-        sdone = load_bound_rows(sfile, 'key', sbind, valid_keys={p['key'] for p in positions}, log=log)
-        stodo = [(p, None) for p in positions if p['key'] not in sdone]
+        by_key = {p['key']: p for p in positions}
+        sdone = load_bound_rows(sfile, 'key', sbind, valid_keys=set(by_key), log=log)
+        check_inputs(sdone, by_key, sfile.name)
+        stodo = [(p, cond) for p in positions if p['key'] not in sdone]
         if stodo:
             with sfile.open('a', encoding='utf-8') as fh, da._pool(args, workers) as pool:
                 run_chunks(pool, _e1_screen_task, stodo, Progress(f'v9c-e1scr-b{b_idx}', len(stodo), 'positions'),
-                           lambda _: 1, unit_name='positions', on_result=_bound_writer(fh, sbind, sdone, 'key'))
+                           lambda _: 1, unit_name='positions',
+                           on_result=_bound_writer(fh, sbind, sdone, 'key', by_key))
         sfile.touch()
         batches.append({'batch_seed': b_seed, 'screened': [sdone[p['key']] for p in positions]})
         batch_meta.append({'batch': b_idx, 'seed': b_seed, 'games': len(games), 'tree_positions': len(positions),
                            'games_sha256': file_sha256(gfile), 'screen_sha256': file_sha256(sfile)})
 
         def pool_batch(new_losses: list[dict], _b: int = b_idx) -> dict:
-            ptodo = [(pos, policy, value, device, None) for pos in new_losses if pos['key'] not in pcache]
+            wanted = {pos['key']: pos for pos in new_losses}
+            check_inputs({k: pcache[k] for k in wanted if k in pcache}, wanted, pfile.name)
+            ptodo = [(pos, policy, value, device, cond) for pos in new_losses if pos['key'] not in pcache]
             if ptodo:
                 with pfile.open('a', encoding='utf-8') as fh, da._pool(args, workers) as pool:
                     run_chunks(pool, _e1_pool_task, ptodo, Progress(f'v9c-e1pool-b{_b}', len(ptodo), 'positions'),
-                               lambda _: 1, unit_name='positions', on_result=_bound_writer(fh, pbind, pcache, 'key'))
+                               lambda _: 1, unit_name='positions',
+                               on_result=_bound_writer(fh, pbind, pcache, 'key', wanted))
             return {pos['key']: pcache[pos['key']] for pos in new_losses}
 
         built = b2.build_e1_manifest_from_batches(batches, excluded_d4=excluded_d4, pool_batch_fn=pool_batch,
@@ -1191,8 +1314,10 @@ def e1_build(args, root=ROOT, log=print) -> dict:
                     'policy': {k: c['models']['identity'][k]
                                for k in ('policy_checkpoint_sha256', 'policy_metadata_sha256')},
                     'git_commit': guard.start['git']['commit'], 'git_dirty': False}
-        p1.publish(mpath, manifest)
+        publish_or_match(mpath, manifest, log)
         manifest_sha = file_sha256(mpath)
+    else:
+        require(not mpath.exists(), f'{mpath} exists although the sample is not READY')
     status = built['status']
     rec = {'format': record_format('e1-build'), **log_field(args, 'e1-build'), **stamp(sha, eid, guard.check()),
            'status': status, 'verdict': 'INVALID_INSUFFICIENT_E1P' if status != 'READY' else None,
@@ -1243,12 +1368,13 @@ def arena_stage(args, root=ROOT, log=print) -> dict:
     jsonl = root / RUNS / f'{stage}.jsonl'
     jsonl.parent.mkdir(parents=True, exist_ok=True)
     assembly = c['identity']['assembly']
+    repair_final_newline(jsonl, log)
     finished = ar.load_finished(jsonl, set(by_key), sig, log=log)
     for g in finished.values():
         check_game(g, by_key, arm['name'], sig, assembly, env)
     ctx = {'policy': str(root / MODELS['policy']), 'value': str(root / MODELS['value']), 'device': device,
            'signature': sig, 'arm': arm['name'], 'skip_runtime': skip, 'assembly': assembly,
-           'env_digest_for_tests': getattr(args, 'env_digest_for_tests', None)}
+           'env_cond': worker_cond(args, env)}
     todo = [{**t, 'context': ctx} for t in tasks if t['key'] not in finished]
     log(f"[v9-d-confirm] {arm['name']}: {len(tasks)} games ({len(finished)} done), workers {workers}, "
         f'signature {sig[:12]}', flush=True)
@@ -1329,14 +1455,14 @@ def e1_eval(args, root=ROOT, log=print) -> dict:
     msha = erec['manifest_sha256']
     policy, value = str(root / MODELS['policy']), str(root / MODELS['value'])
     task_fn = getattr(args, 'e1_task_for_tests', None) or _e1_eval_task
-    fixed = getattr(args, 'env_digest_for_tests', None)
+    cond = worker_cond(args, env)
     results, files, bindings = {}, {}, {}
     for arm in ('v9_d1', 'tb_v3'):
         binding = e1_eval_binding(eid, msha, arm, c, workers, env)
         bindings[arm] = binding
         partial = root / RUNS / f'e1-{arm}.partial.jsonl'
         done = load_bound_rows(partial, 'key', binding, valid_keys={p['key'] for p in positions}, log=log)
-        todo = [(p, arm, policy, value, device, fixed) for p in positions if p['key'] not in done]
+        todo = [(p, arm, policy, value, device, cond) for p in positions if p['key'] not in done]
         log(f'[v9-d-confirm] e1-eval {arm}: {len(positions)} positions, {len(done)} resumed', flush=True)
         if todo:
             with partial.open('a', encoding='utf-8') as fh, da._pool(args, workers) as pool:
@@ -1356,25 +1482,44 @@ def e1_eval(args, root=ROOT, log=print) -> dict:
     return rec
 
 
+def recompute_run(position: dict, row: dict, run: dict) -> dict:
+    """A run's outcome and unsound witnesses computed again from the manifest truths and the run's own decisions
+    (``h7r_budget2.evaluate_position_b2``'s rule)."""
+    from e1_evaluate import _key, outcome
+    from scripts.e1_build_suite import CLEAR
+
+    truths = {**position['truths'], **row['truths_added']}
+    unsound = [m for m, s in run['checked'] if s == 'UNSAFE' and truths.get(_key(m), {}).get('status') == CLEAR]
+    return {'outcome': outcome(position['class'], truths, run), 'unsound': unsound}
+
+
 def recompute_e1(root: Path, c: dict, rec: dict) -> dict:
-    """e1-eval from its raw rows: the manifest positions, each arm's bound rows, metrics and gate."""
+    """e1-eval from its raw rows: each arm's binding rebuilt from the contract and the stage record (never taken from
+    the record), the manifest positions, the rows' classes, every run's outcome and unsound witnesses recomputed from
+    the truths, then metrics and gate (implementation review M6)."""
     mpath = root / c['output']['e1_manifest']
     require(file_sha256(mpath) == rec['manifest_sha256'], 'the E1 manifest changed')
     positions = json.loads(mpath.read_text(encoding='utf-8'))['positions']
     arms = {}
     for arm in ('v9_d1', 'tb_v3'):
+        binding = e1_eval_binding(rec['experiment_sha256'], rec['manifest_sha256'], arm, c, rec['workers'],
+                                  rec['env_digest'])
+        require(_same(rec['bindings'][arm], binding), f'{arm}: the recorded binding is not this stage\'s')
         ref = rec['files'][arm]
         path = root / ref['path']
         require(path.is_file() and file_sha256(path) == ref['sha256'], f"{ref['path']} changed")
         rows = read_rows(path)
         require(len({r['key'] for r in rows}) == len(rows), f'{arm}: duplicate rows')
-        binding = rec['bindings'][arm]
-        require(binding['arm'] == arm and binding['workers'] == rec['workers'] and binding['env_digest'] == rec[
-            'env_digest'], f'{arm}: the binding is not this stage record')
         for r in rows:
             require(_same(r.get('binding'), binding) and r.get('env_digest') == binding['env_digest'],
                     f"{arm}: {r.get('key')} has another binding or environment")
         ordered = check_e1_rows({r['key']: r for r in rows}, positions, arm)
+        for p, row in zip(positions, ordered):
+            require(row['class'] == p['class'], f"{arm}: {p['key']} has class {row['class']}, manifest {p['class']}")
+            for run in row['runs']:
+                again = recompute_run(p, row, run)
+                require(run['outcome'] == again['outcome'] and _same(run['unsound'], again['unsound']),
+                        f"{arm}: {p['key']} seed {run['seed']}: outcome / unsound witnesses differ from the truths")
         arms[arm] = summarize_arm(ordered, positions)
     return {'arms': arms, 'gate': da.e1_gate(arms['v9_d1'], arms['tb_v3'])}
 
@@ -1455,7 +1600,7 @@ def verify(args, root=ROOT) -> dict:
         body = judge_equiv(rows, manifest)
         require(all(_same(rec[k], v) for k, v in body.items()), 'equiv record does not match its rows')
     elif stage == 'suites':
-        check_suites_record(root, rec)
+        check_suites_record(root, rec, c)
     elif stage == 'e1-build' and rec.get('status') == 'READY':
         mpath = root / rec['manifest_path']
         require(mpath.is_file() and file_sha256(mpath) == rec['manifest_sha256'], 'E1 manifest missing or changed')
