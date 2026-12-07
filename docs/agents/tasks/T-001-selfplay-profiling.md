@@ -193,3 +193,34 @@ only their allowed caller edges, so shared helpers under another boundary are st
 `method` states the cProfile bias. Reviewer re-run in `~/renju-wt/codex`: pytest `10 passed in 1.57s`, ruff E,F
 `All checks passed!`, `agents_pinned --changed origin/feat/v9` all five files `free`, CRLF 0. Ready for the user's
 merge decision; the desktop GPU run waits for the user.
+
+### 2026-12-07 · claude · PASS (follow-up 2, reviewed `cb005da`, `f043ecc`; merged as `c1bc7e1` with the user's OK)
+
+Checked: shares now divide by the root `select_move` cumulative time (`root_stats[3]`), which is the measured move
+time, instead of `total_tt` (sum of self times, which `builtins=False` and missing native entries make smaller);
+`code.co_filename / co_firstlineno / co_name` of the bound method matches the pstats key; `builtins=False` keeps
+native time (torch, ctypes VCF core) inside the Python boundary that calls it, so the boundaries still partition the
+move; the root-missing, overlap and large-negative-residual checks still raise, and small negative residuals are
+clamped and documented in `method`. Reviewer run on `f043ecc`:
+`PYTHONPATH=src python -m pytest -q tests/test_selfplay_cprofile.py tests/test_selfplay_throughput_s400.py` →
+`14 passed`; `ruff check --select E,F --line-length 120` on the two changed files → `All checks passed!`;
+`agents_pinned --changed origin/feat/v9` → all `free`; LF only.
+
+Desktop profile (user run, `f043ecc`, cuda, run seed 8800 cycle 1, 10 games, one worker, H3 policy + H7-c c5 value,
+TB-V3 `d0ef0da6b8b9` fast5), 342 moves, 25.6 min:
+
+| route | moves | time share | s / move (profiled) | value | policy | solver / safety | rest |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| tree | 145 | 93.9% | 9.93 | 6.4% | 14.5% | 13.9% | 65.2% |
+| own_vct2 | 7 | 4.1% | 8.89 | 3.1% | 12.2% | 25.6% | 59.2% |
+| stage4 | 62 | 1.8% | 0.455 | 0 | 0 | 99.5% | 0.5% |
+| others (stage1-3, 5, own_vct, own_vcf) | 128 | 0.2% | ≤ 0.41 | 0 | 0 | ≥ 87% | ≤ 13% |
+
+Tree boundary calls over 145 moves: policy 68,721 (474 / move), `exact_leaf` 68,576, value 50,727 (350 / move);
+each once-per-move safety boundary 145. The route mix agrees with the plan's section 6.1.1 (tree 95.4%).
+
+Reading: under cProfile the network calls are about 21% of tree time and Python tree work ("rest") 65%, but cProfile
+inflates Python-heavy work, so 65% is an upper bound and 21% a lower bound for the network. Profiled tree moves take
+9.9 s against about 4.5 s un-profiled (6 workers, D arena), so the overhead is at least 2x and falls mostly on
+"rest". An unbiased split needs timing without cProfile (perf_counter around the same boundaries, or the same games
+with the network results cached); open as a follow-up before choosing between batched inference and a native tree.
