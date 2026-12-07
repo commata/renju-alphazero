@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Owner | claude |
-| Reviewer | antigravity with Claude Opus 5.5 in place of codex (user decision 2026-12-07) / user (decision) |
+| Reviewer | codex (implementation, before the user runs it; user decision 19:41 after both quota stops) / user (decision) |
 | Base branch | `feat/v9` |
 | Work branch | `agent/claude/T-004-v9-d-confirm` (branched from `agent/claude/T-003-d-arena-result` at `102c80e`, which carries the approved draft) |
 | Status | review (implemented; Codex implementation review pending) |
@@ -88,5 +88,9 @@ registry, tests and the contract JSON, so the user can run the confirmation on t
   The user decided to have Antigravity review instead, with the Claude Opus 5.5 model (high), in place of Codex
   (branch `agent/antigravity/T-004-review`). Note: the reviewer and the implementer are then the same model family,
   so this review is not the cross-family check AGENTS.md / README section 2 intend; recorded as the user's decision.
+
+- 2026-12-07 claude: Antigravity (Claude Opus 5.5) also hit its quota (about 5 h to reset) after setting up its
+  branch, before any review; dispatch stopped. At 19:41 the user chose Codex again: the implementation review runs
+  on `agent/codex/T-004-review` (gpt-6.2-sol, high), base `96eb942`. The cross-family review intent is restored.
 
 ## Review
