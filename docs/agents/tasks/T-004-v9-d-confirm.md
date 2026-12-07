@@ -6,7 +6,7 @@
 | Reviewer | codex (implementation, before the user runs it; user decision 19:41 after both quota stops) / user (decision) |
 | Base branch | `feat/v9` |
 | Work branch | `agent/claude/T-004-v9-d-confirm` (branched from `agent/claude/T-003-d-arena-result` at `102c80e`, which carries the approved draft) |
-| Status | review (BLOCK fixed; Codex re-review and the user's re-approval pending) |
+| Status | review (re-review BLOCK fixed; Codex review of the fix and the user's re-approval pending) |
 | Created | 2026-12-07 by claude (the user approved the V9-D-CONFIRM-1 draft revision 2 with every §12 item as recommended) |
 
 ## Goal
@@ -111,5 +111,26 @@ registry, tests and the contract JSON, so the user can run the confirmation on t
   $ bash -n scripts/v9_d_confirm_run.sh
   (ok)
   ```
+
+- 2026-12-07 claude: Codex re-review BLOCK (`d66e720`, repeated on the unchanged branch as `e87acf8`): three new
+  majors, all accepted and fixed (draft §13.5): e1-eval verify replays the evaluator's seed-ordered truths
+  (`recompute_row`), refuses `truths_added` that overwrite a manifest truth or hold keys no run needed, and checks
+  `pre`; the runner's start-up push checks that every local commit above origin only adds stage record files.
+  Regression tests `E1TruthOrderTest` and `RunnerRetryTest` (6 of 7 fail on `93343f1`, all pass now). Contract
+  regenerated, `approved` all false: experiment SHA
+  `b01570ef063a1f58c4abbaa51d23074eb1be6e8b3008b9dba64d108bd52ddcbc`, 38 sources (changed:
+  `scripts/v9_d_confirm.py`, `scripts/v9_d_confirm_run.sh`, `tests/test_v9_d_confirm.py`, the draft). Work moved off Orca to
+  the user's direct sessions. Verification (cloud container, no torch):
+
+  ```text
+  $ PYTHONPATH=src:scripts python -m pytest -q tests/test_v9_d_confirm.py tests/test_v9_d_confirm_review.py tests/test_v9_d_confirm_rereview.py
+  2 failed, 37 passed, 1 skipped   (both failures: ModuleNotFoundError torch; the skip needs runs/h7r)
+  $ ruff check --select E,F --line-length 120 scripts/v9_d_confirm.py tests/test_v9_d_confirm.py src/hybrid/h7r_suite_seeds_v9c.py
+  All checks passed!
+  $ bash -n scripts/v9_d_confirm_run.sh
+  (ok)
+  ```
+
+  The two torch tests, `tests/test_v9_d1.py` and `check_track_b_frozen.py` need the desktop (Codex review).
 
 ## Review

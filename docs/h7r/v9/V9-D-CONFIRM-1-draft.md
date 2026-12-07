@@ -375,3 +375,15 @@ major 7건과 minor 2건을 모두 받아들여 고쳤다. Codex가 둔 실패 �
 | minor 재사용 목록 | 계약 `reuse`에 그대로 쓰는 함수(공통 상수), 이 계약 입력을 넣는 함수, 다시 쓴 함수를 적었다 |
 
 - 계약은 다시 만들었고 실험 SHA가 바뀌었다(T-004 Log). **승인 표시는 `false`로 두었다.** 사용자의 재승인 뒤에 `approved`만 `true`로 바꾼다(`approved`는 실험 SHA에 들어가지 않는다). 그 전에는 어느 단계도 돌지 않는다.
+
+### 13.5 재리뷰 반영 (Codex `BLOCK`, `d66e720`·`e87acf8`, 검토 대상 `93343f1`)
+
+M6·M7을 고치면서 생긴 major 3건을 받아들여 고쳤다. Codex의 재현 테스트 3개(`tests/test_v9_d_confirm_rereview.py`, Codex 브랜치)와 이전 10개가 고친 코드에서 모두 통과한다. 같은 경우를 이 브랜치의 `tests/test_v9_d_confirm.py`(`E1TruthOrderTest`, `RunnerRetryTest`)에도 두었고, 고치기 전 코드에서는 실패한다.
+
+| 지적 | 고친 내용 |
+|---|---|
+| R1 뒤 seed의 truth가 앞 seed 판정에 쓰임 | verify가 평가기(`h7r_budget2.evaluate_position_b2`)와 같은 순서로 다시 계산한다: manifest truth에서 시작해, seed마다 그 run의 `pre`·`played` truth를 판정 직전에 더한다. metric은 평가기와 같이 최종 truth 합집합을 쓴다 |
+| R2 `truths_added`가 manifest truth를 덮어씀 | `truths_added`와 manifest truth의 키가 겹치면 거부한다. `truths_added`는 run들이 처음 필요로 한 키와 정확히 같아야 하고(`computed_in_eval` 표시 포함), `pre`는 첫 검사 수(검사가 없으면 둔 수)여야 한다 |
+| R3 재시도 push가 무관한 로컬 커밋까지 게시 | push 전에 origin 이후의 커밋을 하나씩 검사한다: merge가 아니고, 단계 기록 파일(단계 기록, 그 단계의 suite·E1 manifest, stage-logs)을 새로 추가하기만 해야 한다. 하나라도 아니면 push하지 않고 멈춘다. 이 기록들은 러너가 커밋 전에 이미 `verify`했다 |
+
+- 계약은 다시 만들었고 실험 SHA가 바뀌었다(T-004 Log). 승인 표시는 계속 `false`다.

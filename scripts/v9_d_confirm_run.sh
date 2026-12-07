@@ -35,6 +35,32 @@ extra_paths() {
   esac
 }
 
+# record_path PATH: true when PATH is one of the files a stage of this runner publishes
+record_path() {
+  local s
+  for s in "${STAGES[@]}"; do [ "$1" = "$DOCS/$s.json" ] && return 0; done
+  case "$1" in
+    "$DOCS"/stage-logs/*.log|"$DOCS"/stage-logs/*.manifest.json) return 0 ;;
+    docs/h7r/suites/O1-v9c-a.json|docs/h7r/suites/O1-v9c-b.json|"$DOCS/e1_v9d1c_manifest.json") return 0 ;;
+  esac
+  return 1
+}
+
+# check_local_records: every commit between origin/$BRANCH and HEAD is a plain (non-merge) commit that only adds
+# stage record files (the runner verified each record before committing it); anything else is someone's unpublished
+# work, so the runner stops instead of pushing it (implementation re-review 93343f1, major 3).
+check_local_records() {
+  local c st f
+  for c in $(git rev-list --reverse "origin/$BRANCH..HEAD"); do
+    [ "$(git rev-list --parents -n 1 "$c" | wc -w)" -eq 2 ] \
+      || stop "local commit ${c:0:12} is a merge, not a stage record commit (publish or drop it by hand, then rerun)"
+    while IFS=$'\t' read -r st f; do
+      [ "$st" = A ] && record_path "$f" \
+        || stop "local commit ${c:0:12} ($(git log -1 --format=%s "$c")) touches $f ($st), not only new stage records: publish or drop it by hand, then rerun"
+    done < <(git diff-tree --no-commit-id --no-renames --name-status -r "$c")
+  done
+}
+
 # run_stage STAGE [-- extra tool args]
 run_stage() {
   local stage=$1
@@ -106,7 +132,8 @@ main() {
   # A record committed here whose push failed (the run stopped after the commit): publish it before going on, so a
   # rerun never skips a stage whose record is only local (implementation review M7).
   if [ -n "$(git rev-list "origin/$BRANCH..HEAD")" ]; then
-    say "local commits not on origin/$BRANCH: pushing them first"
+    check_local_records
+    say "local stage record commits not on origin/$BRANCH: pushing them first"
     git push -q origin "$BRANCH" || stop "push of the local records failed (fix the remote, then rerun)"
   fi
   (cd src && python -m rt30.vcfcore.build --if-stale)
