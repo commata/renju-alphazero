@@ -430,3 +430,58 @@ def test_retry_leaves_unrelated_local_files_unpublished(commits):
   소스 38개와 제외 파일 28개의 SHA가 일치했고 단계 승인 9개는 모두 `false`였다.
 - `python scripts/agents_pinned.py --changed HEAD`와 Claude 리뷰 대상 기준 검사에서 이 Review 절과 Codex의
   테스트 두 파일이 모두 `free`였다. `origin/feat/v9` 기준에는 병합으로 상속한 고정 파일 다섯 개가 표시됐다.
+
+### 2026-12-07 · codex · BLOCK (6차 리뷰, 구현 33a8f7e)
+
+`git fetch origin`과 `git ls-remote --heads`에서 `33a8f7e2d76afa19f5173c138341dbbc01ca6d07`를 확인했다.
+리뷰 브랜치의 병합 커밋은 `32ccd84`다. 5차 재현 3건은 모두 통과했다.
+
+#### 발견
+
+- **major** `scripts/v9_d_confirm_run.sh:85`, `:128–131`, `:164–169` — 재시도가 고정 tip의 변경 파일
+  목록을 읽고도 `verify`에는 현재 작업 트리를 넘긴다. G0 manifest가 빠진 prepare 커밋을 검사하는 도중
+  prepare를 유효한 `IDENTITY_FAIL` 기록으로 amend하자, 교체본을 검증하고 원래의 잘못된 커밋을 게시했다.
+  HEAD 이동 감지는 push 뒤에 실행됐다. 정상 경로에서도 `post-commit` 직후 별도 로컬 커밋이 생기면
+  `rev-parse HEAD`가 그 커밋의 SHA를 잡아 함께 게시했다. 재시도는 검증이 고정 tip의 파일을 읽도록 하고
+  push 전에 브랜치와 작업 트리가 바뀌었는지 확인할 것. 정상 경로는 커밋 전 부모 SHA와 검증된 인덱스
+  트리를 잡고, push할 커밋의 부모와 트리가 일치하는지 확인할 것.
+  `test_retry_cannot_verify_a_replacement_record_then_push_the_original`과
+  `test_normal_push_does_not_publish_a_commit_added_after_the_stage_commit`에서 재현했다.
+- **major** `scripts/v9_d_confirm_run.sh:69`, `scripts/v9_d_confirm.py:898–901`, `:1622–1625` —
+  READY e1-build의 정규 manifest 경로에 로컬 미추적 파일을 가리키는 심볼릭 링크(mode `120000`)를
+  커밋하면 변경 유형 `A`와 파일 해시 검증을 통과한다. 원격에는 링크만 남는다. suites의 두 정규 경로에
+  빈 JSON을 커밋하고 `rec['suites']`가 로컬 미추적 suite를 가리키게 해도 verify가 그 로컬 파일을
+  읽고 통과한다. 다음 arena는 그 경로가 커밋돼 있어야 하므로 막힌다. 커밋 트리에서 정규 산출물의
+  일반 파일 모드를 검사하고 suites 검증에서 각 `meta['path']`를 해당 suite의 정규 경로에 묶을 것.
+  `test_retry_rejects_a_committed_e1_manifest_symlink`과
+  `test_retry_checks_the_committed_suite_outputs_instead_of_alternate_paths`에서 재현했다.
+- **major** `scripts/v9_d_confirm.py:1621`, `scripts/v9_d_confirm_run.sh:64`, `:188–190` —
+  `READY` 이외의 e1-build 기록은 stamp만 대조한다. `status=READYY`나 1개 묶음만 처리한
+  `INVALID_INSUFFICIENT_E1P`도 재시도로 게시되며, 러너는 10개 묶음을 모두 확인한 것처럼 성공 종료한다.
+  e1-build의 상태를 `READY`와 `INVALID_INSUFFICIENT_E1P`로 제한할 것. 후자는 verdict 일치,
+  계약의 전체 묶음 처리, E1-P 5 미만, manifest 경로와 SHA가 비어 있음을 대조할 것.
+  `test_retry_only_accepts_valid_terminal_e1_without_manifest`에서 두 오류와 정상 종료를 대조했다.
+
+#### 5차 지적 대조 및 실행 검증
+
+- 재시도는 `git pull --ff-only` 뒤에 tip을 고정하고 SHA를 push refspec에 넣는다. 5차 재현에서 verify
+  직후 추가된 커밋은 게시되지 않았고 러너는 중단했다. READY e1-build에서 정규 manifest가 미추적일 때와
+  별도 경로에만 있을 때 모두 게시를 거부했다. 정규 manifest를 커밋했어도 기록의 `manifest_path`가 별도
+  경로를 가리키면 실제 `verify`에서 거부했다. suites의 출력 하나가 커밋에 빠진 경우도 거부했다.
+- 임시 저장소에서 단계 실행과 일부 verify를 대역으로 바꾸고 실제 Bash 러너, Git, 로그 복사·staging
+  검사를 사용했다. 정상 9단계, READY e1-build push 실패 후 재시도, 원격이 suites까지 앞선 경우가
+  모두 judge까지 완료됐다. 브랜치가 갈라진 경우는 fast-forward에서 중단됐다. 별도 합성 기록에서 실제
+  e1-build `verify`가 manifest 없는 정상 `INVALID_INSUFFICIENT_E1P`를 허용했고 러너도 거기서 종료했다.
+- 실험 SHA `814dca299e2824887b4515685e8140f5fe2bb25490273b2433468575015dd29e`. 고정 소스 38개와
+  suite 제외 파일 28개의 SHA를 검토 커밋과 작업 트리에서 각각 대조했다. 승인 9개는 모두 `false`다.
+- 데스크톱 실험 프로세스가 없음을 확인하고 공유 venv와 작업 트리의 pytest·Ruff를 사용했다.
+  `python -m rt30.vcfcore.build --if-stale` (`src/`) — `native VCF core up to date`.
+- `python -m pytest -q tests/test_v9_d_confirm.py` — 29 passed, 10 subtests passed.
+  `python -m pytest -q tests/test_v9_d_confirm_review.py` — 10 passed. 두 파일 모두 공유 venv에서
+  NumPy를 찾지 못한다는 PyTorch 경고가 1건씩 있었다.
+- `python -m pytest -q tests/test_v9_d_confirm_rereview.py --tb=short` — 기존 11개 통과.
+  회귀와 대조 테스트를 추가한 뒤 17 passed, 6 failed. 실패 6개가 위 지적을 재현했다.
+- `python -m pytest -q tests/test_v9_d1.py` — 11 passed. `python scripts/check_track_b_frozen.py` — PASS.
+- `ruff check --select E,F --line-length 120` (`scripts/v9_d_confirm.py`, `src/hybrid/h7r_suite_seeds_v9c.py`,
+  위 확인용 Python 테스트 3개) — 통과. `bash -n scripts/v9_d_confirm_run.sh`, `git diff --check` — 종료 코드 0.
+- Review 절과 `tests/test_v9_d_confirm_rereview.py`를 리뷰 브랜치에 기록했다. GPU와 실제 계약 단계는 실행하지 않았다.
