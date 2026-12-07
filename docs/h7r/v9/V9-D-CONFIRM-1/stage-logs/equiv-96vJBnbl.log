@@ -1,0 +1,149 @@
+[v9-d-confirm] equiv: 518 games, 0 resumed, 518 to run, 6 workers
+[v9-d-confirm-equiv] 12/518 games  2.3%  1.1 min  ETA 46 min  12/518 games
+[v9-d-confirm-equiv] 30/518 games  5.8%  2.1 min  ETA 34 min  30/518 games
+[v9-d-confirm-equiv] 45/518 games  8.7%  3.3 min  ETA 34 min  45/518 games
+[v9-d-confirm-equiv] 59/518 games  11.4%  4.3 min  ETA 34 min  59/518 games
+[v9-d-confirm-equiv] 72/518 games  13.9%  5.3 min  ETA 33 min  72/518 games
+[v9-d-confirm-equiv] 93/518 games  18.0%  6.4 min  ETA 29 min  93/518 games
+[v9-d-confirm-equiv] 106/518 games  20.5%  7.5 min  ETA 29 min  106/518 games
+[v9-d-confirm-equiv] 118/518 games  22.8%  8.5 min  ETA 29 min  118/518 games
+[v9-d-confirm-equiv] 138/518 games  26.6%  9.6 min  ETA 26 min  138/518 games
+[v9-d-confirm-equiv] 153/518 games  29.5%  10.6 min  ETA 25 min  153/518 games
+[v9-d-confirm-equiv] 171/518 games  33.0%  11.7 min  ETA 24 min  171/518 games
+[v9-d-confirm-equiv] 189/518 games  36.5%  12.7 min  ETA 22 min  189/518 games
+[v9-d-confirm-equiv] 209/518 games  40.3%  13.7 min  ETA 20 min  209/518 games
+[v9-d-confirm-equiv] 222/518 games  42.9%  14.7 min  ETA 20 min  222/518 games
+[v9-d-confirm-equiv] 234/518 games  45.2%  15.8 min  ETA 19 min  234/518 games
+[v9-d-confirm-equiv] 248/518 games  47.9%  16.8 min  ETA 18 min  248/518 games
+[v9-d-confirm-equiv] 259/518 games  50.0%  18.0 min  ETA 18 min  259/518 games
+[v9-d-confirm-equiv] 275/518 games  53.1%  19.1 min  ETA 17 min  275/518 games
+[v9-d-confirm-equiv] 287/518 games  55.4%  20.1 min  ETA 16 min  287/518 games
+[v9-d-confirm-equiv] 302/518 games  58.3%  21.3 min  ETA 15 min  302/518 games
+[v9-d-confirm-equiv] 309/518 games  59.7%  22.4 min  ETA 15 min  309/518 games
+[v9-d-confirm-equiv] 322/518 games  62.2%  23.6 min  ETA 14 min  322/518 games
+[v9-d-confirm-equiv] 330/518 games  63.7%  24.6 min  ETA 14 min  330/518 games
+[v9-d-confirm-equiv] 343/518 games  66.2%  25.6 min  ETA 13 min  343/518 games
+[v9-d-confirm-equiv] 356/518 games  68.7%  26.8 min  ETA 12 min  356/518 games
+[v9-d-confirm-equiv] 371/518 games  71.6%  27.9 min  ETA 11 min  371/518 games
+[v9-d-confirm-equiv] 384/518 games  74.1%  28.9 min  ETA 10 min  384/518 games
+[v9-d-confirm-equiv] 396/518 games  76.4%  30.0 min  ETA 9 min  396/518 games
+[v9-d-confirm-equiv] 403/518 games  77.8%  31.0 min  ETA 9 min  403/518 games
+[v9-d-confirm-equiv] 416/518 games  80.3%  32.1 min  ETA 8 min  416/518 games
+[v9-d-confirm-equiv] 431/518 games  83.2%  33.2 min  ETA 7 min  431/518 games
+[v9-d-confirm-equiv] 442/518 games  85.3%  34.2 min  ETA 6 min  442/518 games
+[v9-d-confirm-equiv] 454/518 games  87.6%  35.4 min  ETA 5 min  454/518 games
+[v9-d-confirm-equiv] 466/518 games  90.0%  36.4 min  ETA 4 min  466/518 games
+[v9-d-confirm-equiv] 482/518 games  93.1%  37.4 min  ETA 3 min  482/518 games
+[v9-d-confirm-equiv] 496/518 games  95.8%  38.5 min  ETA 2 min  496/518 games
+[v9-d-confirm-equiv] 504/518 games  97.3%  39.8 min  ETA 1 min  504/518 games
+[v9-d-confirm-equiv] 511/518 games  98.6%  40.8 min  ETA 1 min  511/518 games
+[v9-d-confirm-equiv] 518/518 games  100.0%  42.1 min  ETA 0 min  518/518 games
+[v9-d-confirm] equiv: G0_PASS {'G0-a': 0, 'G0-b': 0, 'G0-c': 0, 'models': 0} complete=True
+{
+  "format": "v9-d-confirm-equiv-v1",
+  "log_name": "equiv-96vJBnbl.log",
+  "contract_id": "V9-D-CONFIRM-1",
+  "experiment_sha256": "8b0ad00d9a10c65148b8ed23db8ffab45eac6efad834083e1133cc7c644a939c",
+  "contract_file_sha256": "fc3a4109b9c3f9f937387a9c542a18d49b0e20c042c48c756601039ac2043535",
+  "git": {
+    "commit": "997fbf89373151bcc0f40bdb8ad0b0a5cc4f92a4",
+    "dirty": false
+  },
+  "device": "cuda",
+  "workers": 6,
+  "env_digest": "d382e7f0a8db54e72e5b3568940fbd81c033fa147c00e1b64cb90d29e1523dcc",
+  "fast5": {
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "python": "3.12.3",
+    "vcf_binding": "rt30.fast5.find_vcf_with_stats",
+    "native_build": {
+      "python": "3.12.3",
+      "soabi": "cpython-312-x86_64-linux-gnu",
+      "ext_suffix": ".cpython-312-x86_64-linux-gnu.so",
+      "flags": [
+        "-O2",
+        "-shared",
+        "-fPIC"
+      ],
+      "sources": {
+        "threat_windows.c": "2a1e309ca5d34b2d313cd86d3adc412613fc8b5ae671181a055315f8400fefe5",
+        "forbidden.c": "211fd89d65db9963b8d1c31f09c4d235f927ad6744010672b0ae6c70d3435822"
+      },
+      "executable": "/home/tack/renju-h6/.venv/bin/python",
+      "platform": "Linux-6.18.54.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+      "compiler": "x86_64-linux-gnu-gcc",
+      "compiler_version": "x86_64-linux-gnu-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "modules": {
+        "_threat_windows.cpython-312-x86_64-linux-gnu.so": "2c855e2ac4f15b729bc8c1088da73acaecd8e283da67938cab1421de73b3942b",
+        "_forbidden.cpython-312-x86_64-linux-gnu.so": "5e0112d8f4f063075841ab2e3d186ff38c34f67a60a16536e150318e84536adc"
+      }
+    },
+    "vcf_build": {
+      "python": "3.12.3",
+      "soabi": "cpython-312-x86_64-linux-gnu",
+      "ext_suffix": ".cpython-312-x86_64-linux-gnu.so",
+      "flags": [
+        "-O2",
+        "-shared",
+        "-fPIC"
+      ],
+      "sources": {
+        "vcf_core.c": "c9fcfec0751b6f3b8286d694f925a854b6c5e307e2ab47d4ea1149ac46d474d5",
+        "forbidden.c": "211fd89d65db9963b8d1c31f09c4d235f927ad6744010672b0ae6c70d3435822"
+      },
+      "executable": "/home/tack/renju-h6/.venv/bin/python",
+      "platform": "Linux-6.18.54.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+      "compiler": "gcc",
+      "compiler_version": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "modules": {
+        "_vcf_core.cpython-312-x86_64-linux-gnu.so": "ace8e26e1bdddb3d5c21703143dd08b49cc0405c9259f65095c371a4506e950e"
+      }
+    }
+  },
+  "g0_manifest_sha256": "a4a5ba142daf2dc989201b6532e9bc5d1f5cc25a385127452a2ab6234d8675b2",
+  "jsonl": "runs/h7r/V9-D-CONFIRM-1/equiv.jsonl",
+  "jsonl_sha256": "12def3b59442ea6fa71ad83593051b9b1088cc6b314a1e6f90495bb3d8014c08",
+  "wall_seconds": 2527.6,
+  "verdict": "G0_PASS",
+  "complete": true,
+  "games": 518,
+  "plies": 7288,
+  "mismatches": {
+    "G0-a": 0,
+    "G0-b": 0,
+    "G0-c": 0,
+    "models": 0
+  },
+  "first_mismatches": [],
+  "routes": {
+    "tree": 2287,
+    "stage4": 2383,
+    "stage5": 234,
+    "stage2": 2384
+  },
+  "d_switched": 209,
+  "e4_over_d": 0,
+  "times_descriptive": {
+    "all": {
+      "moves": 7288,
+      "mean_seconds": 2.0503,
+      "replay_mean_seconds": 1.5563,
+      "mean_ratio": 1.3174,
+      "p95_ratio": 1.3567
+    },
+    "checked": {
+      "moves": 4904,
+      "mean_seconds": 3.0468,
+      "replay_mean_seconds": 2.3127,
+      "mean_ratio": 1.3174,
+      "p95_ratio": 1.2568
+    }
+  },
+  "completeness": {
+    "complete": true,
+    "problems": [],
+    "games": 518,
+    "plies": 7288
+  }
+}
+__EXIT__ 0

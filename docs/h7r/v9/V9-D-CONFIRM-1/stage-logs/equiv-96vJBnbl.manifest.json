@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "equiv-96vJBnbl.log",
+ "logs": [
+  {
+   "original": "runs/h7r/V9-D-CONFIRM-1/logs/equiv-96vJBnbl.log",
+   "copy": "docs/h7r/v9/V9-D-CONFIRM-1/stage-logs/equiv-96vJBnbl.log",
+   "bytes": 6758,
+   "sha256": "7c4f29eb47813006d52eb55ea56af5134465d495147c6b09a5071b477425b511"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}

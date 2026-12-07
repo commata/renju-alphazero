@@ -1,0 +1,107 @@
+{
+ "format": "v9-d-confirm-equiv-v1",
+ "log_name": "equiv-96vJBnbl.log",
+ "contract_id": "V9-D-CONFIRM-1",
+ "experiment_sha256": "8b0ad00d9a10c65148b8ed23db8ffab45eac6efad834083e1133cc7c644a939c",
+ "contract_file_sha256": "fc3a4109b9c3f9f937387a9c542a18d49b0e20c042c48c756601039ac2043535",
+ "git": {
+  "commit": "997fbf89373151bcc0f40bdb8ad0b0a5cc4f92a4",
+  "dirty": false
+ },
+ "device": "cuda",
+ "workers": 6,
+ "env_digest": "d382e7f0a8db54e72e5b3568940fbd81c033fa147c00e1b64cb90d29e1523dcc",
+ "fast5": {
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "vcf_binding": "rt30.fast5.find_vcf_with_stats",
+  "native_build": {
+   "python": "3.12.3",
+   "soabi": "cpython-312-x86_64-linux-gnu",
+   "ext_suffix": ".cpython-312-x86_64-linux-gnu.so",
+   "flags": [
+    "-O2",
+    "-shared",
+    "-fPIC"
+   ],
+   "sources": {
+    "threat_windows.c": "2a1e309ca5d34b2d313cd86d3adc412613fc8b5ae671181a055315f8400fefe5",
+    "forbidden.c": "211fd89d65db9963b8d1c31f09c4d235f927ad6744010672b0ae6c70d3435822"
+   },
+   "executable": "/home/tack/renju-h6/.venv/bin/python",
+   "platform": "Linux-6.18.54.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+   "compiler": "x86_64-linux-gnu-gcc",
+   "compiler_version": "x86_64-linux-gnu-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+   "modules": {
+    "_threat_windows.cpython-312-x86_64-linux-gnu.so": "2c855e2ac4f15b729bc8c1088da73acaecd8e283da67938cab1421de73b3942b",
+    "_forbidden.cpython-312-x86_64-linux-gnu.so": "5e0112d8f4f063075841ab2e3d186ff38c34f67a60a16536e150318e84536adc"
+   }
+  },
+  "vcf_build": {
+   "python": "3.12.3",
+   "soabi": "cpython-312-x86_64-linux-gnu",
+   "ext_suffix": ".cpython-312-x86_64-linux-gnu.so",
+   "flags": [
+    "-O2",
+    "-shared",
+    "-fPIC"
+   ],
+   "sources": {
+    "vcf_core.c": "c9fcfec0751b6f3b8286d694f925a854b6c5e307e2ab47d4ea1149ac46d474d5",
+    "forbidden.c": "211fd89d65db9963b8d1c31f09c4d235f927ad6744010672b0ae6c70d3435822"
+   },
+   "executable": "/home/tack/renju-h6/.venv/bin/python",
+   "platform": "Linux-6.18.54.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+   "compiler": "gcc",
+   "compiler_version": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+   "modules": {
+    "_vcf_core.cpython-312-x86_64-linux-gnu.so": "ace8e26e1bdddb3d5c21703143dd08b49cc0405c9259f65095c371a4506e950e"
+   }
+  }
+ },
+ "g0_manifest_sha256": "a4a5ba142daf2dc989201b6532e9bc5d1f5cc25a385127452a2ab6234d8675b2",
+ "jsonl": "runs/h7r/V9-D-CONFIRM-1/equiv.jsonl",
+ "jsonl_sha256": "12def3b59442ea6fa71ad83593051b9b1088cc6b314a1e6f90495bb3d8014c08",
+ "wall_seconds": 2527.6,
+ "verdict": "G0_PASS",
+ "complete": true,
+ "games": 518,
+ "plies": 7288,
+ "mismatches": {
+  "G0-a": 0,
+  "G0-b": 0,
+  "G0-c": 0,
+  "models": 0
+ },
+ "first_mismatches": [],
+ "routes": {
+  "tree": 2287,
+  "stage4": 2383,
+  "stage5": 234,
+  "stage2": 2384
+ },
+ "d_switched": 209,
+ "e4_over_d": 0,
+ "times_descriptive": {
+  "all": {
+   "moves": 7288,
+   "mean_seconds": 2.0503,
+   "replay_mean_seconds": 1.5563,
+   "mean_ratio": 1.3174,
+   "p95_ratio": 1.3567
+  },
+  "checked": {
+   "moves": 4904,
+   "mean_seconds": 3.0468,
+   "replay_mean_seconds": 2.3127,
+   "mean_ratio": 1.3174,
+   "p95_ratio": 1.2568
+  }
+ },
+ "completeness": {
+  "complete": true,
+  "problems": [],
+  "games": 518,
+  "plies": 7288
+ }
+}
