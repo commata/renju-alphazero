@@ -103,6 +103,12 @@ main() {
   [ "$(git branch --show-current)" = "$BRANCH" ] || stop "not on $BRANCH (git checkout $BRANCH)"
   git diff --quiet && git diff --cached --quiet || stop "tracked changes in the checkout (commit or restore them first)"
   git pull -q --ff-only origin "$BRANCH"
+  # A record committed here whose push failed (the run stopped after the commit): publish it before going on, so a
+  # rerun never skips a stage whose record is only local (implementation review M7).
+  if [ -n "$(git rev-list "origin/$BRANCH..HEAD")" ]; then
+    say "local commits not on origin/$BRANCH: pushing them first"
+    git push -q origin "$BRANCH" || stop "push of the local records failed (fix the remote, then rerun)"
+  fi
   (cd src && python -m rt30.vcfcore.build --if-stale)
   python scripts/check_track_b_frozen.py
   local workers=(-- --workers "${V9_D_CONFIRM_WORKERS:-6}") stage
