@@ -50,6 +50,8 @@ RULE_PATTERNS = (
     ('src/rt30/vcfcore/*', 'fast5 VCF core (AGENTS.md 1)'),
     ('src/analysis/tb_v3*.py', 'TB-V3 / fast5 identity (AGENTS.md 1)'),
     ('src/analysis/tb_v2_value_e4*.py', 'H7-E4 candidates, frozen (AGENTS.md 1)'),
+    ('src/analysis/v9_d1*.py', 'V9-D1 frozen engine version and identity (AGENTS.md 1)'),
+    ('src/analysis/v9_relevance.py', 'V9-D1 frozen engine version (AGENTS.md 1)'),
     ('src/analysis/canonical.py', 'the canonical engine switch: user approval only (AGENTS.md 1)'),
     ('tests/*.sha256', 'frozen manifest (AGENTS.md 1)'),
 )

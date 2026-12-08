@@ -1,0 +1,225 @@
+{
+ "format": "v9-d1-freeze-replay-v1",
+ "engine_id": "V9-D1",
+ "engine_hash": "e0d5cb2ce39f4192d244cd5dcafba3eccb851f9e4233e8dad0687b0a88559a68",
+ "freeze_hash": "ce528667a651d7b2f0fda86d6b37e951baf615e37a062ba4b3f9b5dc82348f6d",
+ "code_manifest_sha256": "02e87dc8c697f2eab5184a58e27bacdc5449dd0a0fd579b4fa2185f174543176",
+ "identity_sha256": "483ac5e382da117114b6d1097e970762066851b727fc2fc3f58f673db062e54b",
+ "runtime_hash": "c4af2ef858203e02e1a457924284d08f512da9d3b75e9165f1b75d2fd31e06b2",
+ "device": "cuda",
+ "factor": 8,
+ "inputs": {
+  "arena-a": {
+   "record": "docs/h7r/v9/V9-D-CONFIRM-1/arena-a.json",
+   "record_sha256": "8d2e191507585ff5cfc8869266a279d744df0cc0ba9686c581fa80855f3a0b19",
+   "jsonl": "runs/h7r/V9-D-CONFIRM-1/arena-a.jsonl",
+   "jsonl_sha256": "83eaff202132113883d0a1b6ccc27839db649293279bfcd8dc1008634987f0db",
+   "games": 1200
+  },
+  "arena-b": {
+   "record": "docs/h7r/v9/V9-D-CONFIRM-1/arena-b.json",
+   "record_sha256": "6bfc4726055d5190a901a1ec1752813f12a6342fc7327adbf69e4b59f2b8da64",
+   "jsonl": "runs/h7r/V9-D-CONFIRM-1/arena-b.jsonl",
+   "jsonl_sha256": "43605a7763e2409e84de4dff52b230b8ff1d885ac2df23e6b016ae7a20ab117b",
+   "games": 1200
+  }
+ },
+ "tool_sha256": "365c66a95f744dd516c9055a2140aebb8d1f9a58e32c4ce08d49a293e83a97a9",
+ "sample": {
+  "rule": "5 smallest pairs per suite, both colours",
+  "keys": [
+   "arena-a_V9-D1_vs_TB-V3_S400_confirm/2542708ce33732a3ee44/black",
+   "arena-a_V9-D1_vs_TB-V3_S400_confirm/2542708ce33732a3ee44/white",
+   "arena-a_V9-D1_vs_TB-V3_S400_confirm/92e90fe942d51768e152/black",
+   "arena-a_V9-D1_vs_TB-V3_S400_confirm/92e90fe942d51768e152/white",
+   "arena-a_V9-D1_vs_TB-V3_S400_confirm/40bbf75735863714a5f0/black",
+   "arena-a_V9-D1_vs_TB-V3_S400_confirm/40bbf75735863714a5f0/white",
+   "arena-a_V9-D1_vs_TB-V3_S400_confirm/f15494aab1cde5b4551f/black",
+   "arena-a_V9-D1_vs_TB-V3_S400_confirm/f15494aab1cde5b4551f/white",
+   "arena-a_V9-D1_vs_TB-V3_S400_confirm/696e6dabf339ab9b92c2/black",
+   "arena-a_V9-D1_vs_TB-V3_S400_confirm/696e6dabf339ab9b92c2/white",
+   "arena-b_V9-D1_vs_TB-V3_S400_confirm/8142039c4f806cc32549/black",
+   "arena-b_V9-D1_vs_TB-V3_S400_confirm/8142039c4f806cc32549/white",
+   "arena-b_V9-D1_vs_TB-V3_S400_confirm/42f429f0c7c803f3a3a8/black",
+   "arena-b_V9-D1_vs_TB-V3_S400_confirm/42f429f0c7c803f3a3a8/white",
+   "arena-b_V9-D1_vs_TB-V3_S400_confirm/81dfe1acba5deefd76ba/black",
+   "arena-b_V9-D1_vs_TB-V3_S400_confirm/81dfe1acba5deefd76ba/white",
+   "arena-b_V9-D1_vs_TB-V3_S400_confirm/29064564537f8bb7410b/black",
+   "arena-b_V9-D1_vs_TB-V3_S400_confirm/29064564537f8bb7410b/white",
+   "arena-b_V9-D1_vs_TB-V3_S400_confirm/3972fdb28823fad6e784/black",
+   "arena-b_V9-D1_vs_TB-V3_S400_confirm/3972fdb28823fad6e784/white"
+  ]
+ },
+ "git": {
+  "commit": "aa497c1727093df152ee8948bd69dca05789580c",
+  "dirty": false
+ },
+ "env_digest": "d382e7f0a8db54e72e5b3568940fbd81c033fa147c00e1b64cb90d29e1523dcc",
+ "env_equal_to_arena": {
+  "arena-a": true,
+  "arena-b": true
+ },
+ "games": 20,
+ "tested_moves": 361,
+ "mismatch_count": 0,
+ "mismatches": [],
+ "d1_diffs": 0,
+ "routes": {
+  "tree": 131,
+  "stage4": 74,
+  "stage2": 77,
+  "stage5": 15,
+  "own_vct": 8,
+  "own_vcf": 30,
+  "stage3": 10,
+  "stage1": 10,
+  "own_vct2": 6
+ },
+ "runtime_hashes": [
+  "c4af2ef858203e02e1a457924284d08f512da9d3b75e9165f1b75d2fd31e06b2"
+ ],
+ "per_game": [
+  {
+   "key": "arena-a_V9-D1_vs_TB-V3_S400_confirm/2542708ce33732a3ee44/black",
+   "tested_moves": 42,
+   "mismatches": 0,
+   "d1_diffs": 0,
+   "certified": true
+  },
+  {
+   "key": "arena-a_V9-D1_vs_TB-V3_S400_confirm/2542708ce33732a3ee44/white",
+   "tested_moves": 17,
+   "mismatches": 0,
+   "d1_diffs": 0,
+   "certified": true
+  },
+  {
+   "key": "arena-a_V9-D1_vs_TB-V3_S400_confirm/92e90fe942d51768e152/black",
+   "tested_moves": 36,
+   "mismatches": 0,
+   "d1_diffs": 0,
+   "certified": true
+  },
+  {
+   "key": "arena-a_V9-D1_vs_TB-V3_S400_confirm/92e90fe942d51768e152/white",
+   "tested_moves": 37,
+   "mismatches": 0,
+   "d1_diffs": 0,
+   "certified": true
+  },
+  {
+   "key": "arena-a_V9-D1_vs_TB-V3_S400_confirm/40bbf75735863714a5f0/black",
+   "tested_moves": 10,
+   "mismatches": 0,
+   "d1_diffs": 0,
+   "certified": true
+  },
+  {
+   "key": "arena-a_V9-D1_vs_TB-V3_S400_confirm/40bbf75735863714a5f0/white",
+   "tested_moves": 11,
+   "mismatches": 0,
+   "d1_diffs": 0,
+   "certified": true
+  },
+  {
+   "key": "arena-a_V9-D1_vs_TB-V3_S400_confirm/f15494aab1cde5b4551f/black",
+   "tested_moves": 26,
+   "mismatches": 0,
+   "d1_diffs": 0,
+   "certified": true
+  },
+  {
+   "key": "arena-a_V9-D1_vs_TB-V3_S400_confirm/f15494aab1cde5b4551f/white",
+   "tested_moves": 26,
+   "mismatches": 0,
+   "d1_diffs": 0,
+   "certified": true
+  },
+  {
+   "key": "arena-a_V9-D1_vs_TB-V3_S400_confirm/696e6dabf339ab9b92c2/black",
+   "tested_moves": 14,
+   "mismatches": 0,
+   "d1_diffs": 0,
+   "certified": true
+  },
+  {
+   "key": "arena-a_V9-D1_vs_TB-V3_S400_confirm/696e6dabf339ab9b92c2/white",
+   "tested_moves": 14,
+   "mismatches": 0,
+   "d1_diffs": 0,
+   "certified": true
+  },
+  {
+   "key": "arena-b_V9-D1_vs_TB-V3_S400_confirm/8142039c4f806cc32549/black",
+   "tested_moves": 16,
+   "mismatches": 0,
+   "d1_diffs": 0,
+   "certified": true
+  },
+  {
+   "key": "arena-b_V9-D1_vs_TB-V3_S400_confirm/8142039c4f806cc32549/white",
+   "tested_moves": 16,
+   "mismatches": 0,
+   "d1_diffs": 0,
+   "certified": true
+  },
+  {
+   "key": "arena-b_V9-D1_vs_TB-V3_S400_confirm/42f429f0c7c803f3a3a8/black",
+   "tested_moves": 10,
+   "mismatches": 0,
+   "d1_diffs": 0,
+   "certified": true
+  },
+  {
+   "key": "arena-b_V9-D1_vs_TB-V3_S400_confirm/42f429f0c7c803f3a3a8/white",
+   "tested_moves": 16,
+   "mismatches": 0,
+   "d1_diffs": 0,
+   "certified": true
+  },
+  {
+   "key": "arena-b_V9-D1_vs_TB-V3_S400_confirm/81dfe1acba5deefd76ba/black",
+   "tested_moves": 10,
+   "mismatches": 0,
+   "d1_diffs": 0,
+   "certified": true
+  },
+  {
+   "key": "arena-b_V9-D1_vs_TB-V3_S400_confirm/81dfe1acba5deefd76ba/white",
+   "tested_moves": 11,
+   "mismatches": 0,
+   "d1_diffs": 0,
+   "certified": true
+  },
+  {
+   "key": "arena-b_V9-D1_vs_TB-V3_S400_confirm/29064564537f8bb7410b/black",
+   "tested_moves": 9,
+   "mismatches": 0,
+   "d1_diffs": 0,
+   "certified": true
+  },
+  {
+   "key": "arena-b_V9-D1_vs_TB-V3_S400_confirm/29064564537f8bb7410b/white",
+   "tested_moves": 13,
+   "mismatches": 0,
+   "d1_diffs": 0,
+   "certified": true
+  },
+  {
+   "key": "arena-b_V9-D1_vs_TB-V3_S400_confirm/3972fdb28823fad6e784/black",
+   "tested_moves": 13,
+   "mismatches": 0,
+   "d1_diffs": 0,
+   "certified": true
+  },
+  {
+   "key": "arena-b_V9-D1_vs_TB-V3_S400_confirm/3972fdb28823fad6e784/white",
+   "tested_moves": 14,
+   "mismatches": 0,
+   "d1_diffs": 0,
+   "certified": true
+  }
+ ],
+ "verdict": "F1_PASS",
+ "wall_seconds": 799.7
+}

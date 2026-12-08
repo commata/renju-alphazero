@@ -54,6 +54,14 @@ stop and ask the user.
   fast5 files or `tb_v3.py`: their SHA-256 is in the runtime hash the evidence was measured on. fast4 stays the
   rollback. CPU use of fast5 needs its own certification (seeds 8451 / 8452); a fast4 one does not carry over.
   Build it with `python -m rt30.vcfcore.build --if-stale` (in `src/`); `rt30/native/build.py` stays untouched.
+- V9-D1 (TB-V3 plus the D package, measured STRONGER by `V9-D-ARENA-1` and CONFIRMED by `V9-D-CONFIRM-1`) is a
+  frozen engine version, not the canonical (`CANONICAL = False`: the web, benchmarks and `analysis.canonical` keep
+  TB-V3). Do not edit `src/analysis/v9_d1.py`, `v9_relevance.py`, `v9_d1_frozen.py`, `v9_d1_runtime.py` or
+  `tests/v9_d1_frozen.sha256` outside a new engine-version step (`check_track_b_frozen.py --write-manifest v9-d1`
+  only there). The frozen engine is built only by `analysis.v9_d1_runtime.make_v9_d1_frozen_agent`, which checks
+  identity, the canonical models and the fast5 runtime; it is certified at S400 with a CUDA value and refuses other
+  budgets or devices unless called with `allow_uncertified=True` (marked uncertified on the agent). Its same-move
+  replay record is `docs/h7r/v9/V9-D1-FREEZE/replay.json` (`docs/h7r/v9/V9-D1-FREEZE-draft.md`).
 - H7-c candidate models run only through `analysis.tb_v3_net.make_tb_v3_net_agent` (the frozen TB-V3 engine and fast5
   runtime, models recorded by SHA-256, never canonical). Only `scripts/h7c_*` tools may use it: the web, benchmarks and
   `analysis.canonical` keep the frozen H3 policy / H6 value until a separate promotion step.
