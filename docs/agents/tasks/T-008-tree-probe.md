@@ -99,3 +99,85 @@ python -u scripts/selfplay_tree_probe.py --games 10 --device cuda \
 ```
 
 ## Review
+
+### 2026-12-09 Codex — BLOCK (`feat/v9..62a750d`)
+
+- **major** `scripts/selfplay_tree_probe.py:645`, `:657–661` — `estimates`의 절감률은 상한으로 쓸 수 없다. 예를 들어
+  timed 후보 생성 비중이 50%이고 계측 전 제거·유지 호출 비용이 각각 80·20 ns인데 유지 호출에만 중첩 `legal_moves`
+  콜백 비용 100 ns가 붙으면, 현재 D8 추정치는 20%이고 해당 호출을 제거할 때의 실제 후보 생성 절감은 40%다.
+  반대로 제거 호출에 오버헤드가 더 붙으면 과대 추정할 수 있다. 조합 추정은 D8이 두 번째 선택까지 확장을
+  늦추면서 같은 키의 첫 호출이 바뀌는 경우도 반영하지 않는다. 같은 범위에서 유지 호출이 모두 남으면 무제한
+  캐시의 적중 **수**는 그대로지만, 어느 호출 비용이 적중으로 빠지는지는 달라질 수 있다. 문서와 출력에서
+  이 값을 계측 기반 추정치로 명시하고, 상한이 필요하면 해당 timed 그룹 전체 비중을 별도로 제시한다.
+  또 `cache_stats`가 탐색 밖 호출을 `search`에서 제외하는 것은 맞지만, 절감률 계산의 분모는 timed 그룹과
+  같은 전체 policy 시간이어야 한다. 탐색 내 20 ns 중 적중 10 ns, 탐색 밖 80 ns, timed policy 비중 40%인
+  입력에서 `policy_cache_search`는 20%이고, 제거 확장이 없는 조합은 4%다. 이 입력에서 둘 다 4%여야 한다.
+  현 S400 설정은 탐색 밖 root policy를 끄므로 분모 차이는 이 실행 경로에서 드러나지 않는다.
+- **major** `scripts/selfplay_tree_probe.py:364–384` — `tree_route` 통계가 캐시를 시뮬레이션하기 전에 다른 최종
+  경로의 호출을 지운다. 실제 S400의 E4-v2는 `tree` 탐색을 마친 뒤 `own_vct2`로 경로를 바꿀 수 있다
+  (`src/analysis/tb_v2_value_e4v2.py:100–115`, `src/analysis/vct2_attack.py:37`). 그 수의 탐색에서 정책 키 A를
+  계산하고 같은 대국의 이후 `tree` 수에서 A를 조회하면, 게임 캐시는 적중해야 하지만 `tree_route`의 적중은
+  0건이어서 해당 절감이 추정치에서 빠진다. `all`의 캐시 이력은 이 호출을 포함한다. 대국 전체의 호출 순서로
+  캐시 상태를 갱신하고, 결과를 합산할 때만 최종 경로를 거른다. `cache_after_lazy`에도 같은 순서를 적용한다.
+- **minor** `docs/h7r/v9/research/V9-SPEED-RESEARCH.md:141` — D8에서 한 번만 선택된 잎의 자식과 prior는 생성이
+  생략되므로 전체 노드의 상태가 비트 단위로 같다는 문구를 공통으로 생성된 노드 및 루트 방문 분포의 일치로
+  좁힌다. 시뮬레이션 1회에서 비어 있지 않은 후보를 가진 첫 리프를 방문하는 경우에도 그 차이가 생긴다.
+
+#### 확인한 호출 경로와 검증
+
+- D8 판정은 현재 S400 PUCT 경로에 맞다. 루트는 무조건 확장된다. 합법적인 비종료 비루트 노드는 첫 선택 때
+  확장 후 `backup`으로 방문 1회가 되고, 다시 선택되면 자식으로 내려간 뒤 그 노드까지 역전파된다.
+  `_local_legal_candidates`는 지역 후보가 부족하면 전체 합법수를 확인하고, `Game.play`는 합법수가 없는 상태를
+  종료 처리한다. 따라서 이 경로에서 비종료 노드의 빈 후보로 인한 재확장은 없다. 종료 leaf는 애초에 확장하지
+  않는다. (`src/analysis/puct_value_v1.py:109–131`, `src/search/mcts_v3.py:57–85`, `src/renju/game.py:65–71`)
+- 후보 호출은 같은 프레임에서 비루트 `_expand`의 인자로 한 번 평가된다. 루트는 사전에 만든 리스트를 받고,
+  policy는 `_expand` 안의 `child_priors`에서 동기 호출된다. `pending_candidates`와 `expansion`의 귀속이 이
+  루프에서 어긋나는 경로를 찾지 못했다. S400은 `h7c_arena._loaded`의 실제 CPU `RootPolicy` 인스턴스를
+  `MCTSV8Agent.root_policy`에 연결한다. `puct_value`의 `policy` prior가 이를 직접 사용하며, fast5는 이 호출을
+  바꾸지 않는다. (`scripts/h7c_budget.py:76–100`, `scripts/h7c_arena.py:121–130`,
+  `src/analysis/mcts_v8.py:902–912`, `src/analysis/puct_v8.py:84–104`)
+- 3.12.3과 3.13.16에서 실제 PUCT 루프와 가짜 모델 어댑터를 쓴 테스트로 `PY_START`의 프레임 인자 읽기가
+  동작했다. 별도 게임 루프 확인에서도 두 버전 모두 `outside_moves`에 오프닝 합법수 조회 2회와 착수 검증
+  5회가 기록됐고, `summary()`까지 이벤트 스택이 균형을 유지했다. timed 패스는 T-005의 최외곽 경계 하나만
+  계측하며 후보 함수를 PUCT의 직접 호출로 제한한다. `rest`는 전체 수 시간에서 각 그룹의 합을 뺀 잔여다.
+- `PYTHONPATH=src python -m pytest -q tests/test_selfplay_tree_probe.py tests/test_selfplay_perf_profile.py tests/test_selfplay_perf_profile_review.py`
+  — 3.12.3, 3.13.16에서 각각 30개 통과. 작업 폴더 안의 가상 환경에서 RTK 래퍼를 우회해 실행했다.
+- `ruff check --select E,F --line-length 120 scripts/selfplay_tree_probe.py tests/test_selfplay_tree_probe.py`
+  — 통과. 아래 회귀 검사는 3.12.3에서 세 건 모두 실패를 재현했다. CUDA 대국과 실제 체크포인트 실행은 미검증이다.
+- 리뷰 커밋은 이 파일의 Review 절만 변경한다. 남은 작업은 절감 추정 및 캐시 이력 수정 후 재검토다.
+
+#### 실패 재현 pytest 코드
+
+```python
+from scripts import selfplay_tree_probe as probe
+
+
+def policy_call(key, ns, search, move):
+    call = probe.Call('policy', key, search, move, 0, context='tree_root' if search is not None else 'other')
+    call.ns, call.digest = ns, 1
+    return call
+
+
+def test_search_cache_savings_use_full_timed_policy_population():
+    calls = [policy_call('a', 10, 0, 0), policy_call('a', 10, 0, 0), policy_call('b', 80, None, 0)]
+    summary = probe._finish_calls(probe._call_summary(calls, [], None, 'tree', {0: 'tree'}))
+    result = probe.estimates({'tree': {'shares': {'candidates': 0, 'h4_policy': 0.4}}}, {'tree_route': summary})
+    assert result['policy_cache_search'] == result['lazy_plus_policy_cache_search'] == 0.4 * (10 / 100)
+
+
+def test_game_cache_can_be_warmed_by_a_search_whose_move_is_overridden():
+    calls = [policy_call('a', 10, 0, 0), policy_call('a', 10, 1, 1)]
+    moves = {0: 'own_vct2', 1: 'tree'}
+    summary = probe._call_summary(calls, [], None, 'tree', moves)
+    assert summary['policy']['cache']['game']['calls'] == 1
+    assert summary['policy']['cache']['game']['hits'] == 1
+
+
+def test_claimed_upper_bound_covers_savings_with_unequal_probe_overhead():
+    routes = {'tree': {'shares': {'candidates': 0.5, 'h4_policy': 0}}}
+    candidates = {'lazy_removed': {'share_of_tree_ns': 80 / (80 + 20 + 100)}}
+    zeros = dict.fromkeys(probe.SCOPES, {'hit_ns_share': 0, 'hit_ns': 0})
+    policy = {'ns': 0, 'lazy_removed': {'share_of_ns': 0}, 'cache': zeros, 'cache_after_lazy': zeros}
+    result = probe.estimates(routes, {'tree_route': {'policy': policy, 'candidates': candidates}})
+    assert result['lazy_expansion'] >= 0.5 * (80 / (80 + 20))
+```
