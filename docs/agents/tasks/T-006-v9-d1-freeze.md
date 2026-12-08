@@ -108,6 +108,63 @@ runtime steps, rules that protect it, and a same-move replay (F1) proving the fr
 
 ## Review
 
+### 2026-12-08 · Codex · BLOCK on `dcedce1` (`8aeb3bd..dcedce1`)
+
+- **major** `src/analysis/v9_d1_runtime.py:89` — Warm `v9_d1._loaded` with a compatible candidate policy at path P,
+  then install the canonical policy at P in the same process. The factory retrieves the cached candidate object by
+  path, `tb_v3_net.check_models` hashes the current file, and the assembled agent uses candidate weights while its
+  `models` reports canonical weights. The value loader carries its own checkpoint digest. The policy loader carries
+  only its path. Bind the frozen policy cache to the identity of the bytes actually loaded and either reload or
+  reject a stale entry. The pinned arena loader can stay as it is. Regression: `tests/test_v9_d1_frozen.py:465`.
+- **major** `scripts/v9_d1_freeze_replay.py:71` — Replace an arena stage record and its JSONL together, for example
+  with a 10-game smoke run and its correct SHA-256, and commit the replacement record. The clean-worktree and
+  adoption checks still pass, and `load_stage` accepts the new record as its own source of truth. F1 can then
+  certify a different sample. Pin the two adopted stage-record digests or their approved Git blobs, and compare the
+  byte buffers that will actually be parsed against the expected digests. Regression: `tests/test_v9_d1_frozen.py:508`.
+- **major** `scripts/check_track_b_frozen.py:139` — A replay record with the expected engine/runtime hashes,
+  `F1_PASS`, `games: 1`, `tested_moves: 1`, `mismatch_count: 1` and an empty mismatch list passes the checker.
+  Require the replay format, canonical input bindings, twenty distinct sample keys, the complete game count,
+  a positive move count consistent with the route totals, zero mismatches, and the recorded certified runtime.
+  Regression: `tests/test_v9_d1_frozen.py:515`.
+- **minor** `scripts/check_track_b_frozen.py:133` — Before the user's F1 run, the missing record appears as
+  `PASS ... pending` because the generic reporter assigns PASS to the returned message. Emit the specified
+  `PENDING` status and retain exit status 0 while the record is absent.
+- **minor** `src/analysis/v9_d1_frozen.py:111` — With `--root` pointing at another checkout, `check_identity(root)`
+  checks that checkout's manifest bytes, but `check_code` hashes entries under the imported checkout's root.
+  For example, changing `src/analysis/e3_arms.py` in the alternate checkout escapes its identity check. Either
+  require the code root to equal the imported checkout or check the requested root consistently.
+
+**Identity, assembly and cache.** The default-root identity check closes on engine/configuration, TB-V3, canonical
+model constants, both contract/judge pairs and the manifest plus its entries. On the ordinary fresh-process path,
+the factory runs identity → loaded models → runtime → certification → assembly after argument validation. The arena
+installs runtime earlier. Both use `v9_d1._loaded`, the same fast4/fast5 bindings and `v9_d1.assemble`, and F1 derives
+the same per-game `tested` seed. The SHA-verified arena inputs select pairs 0–4 in each suite, both colours, with
+233 and 128 tested turns respectively. Move and route comparisons and the one-worker `run_chunks` stdout heartbeat
+match the spec. The writer includes the required provenance and publishes atomically without overwriting.
+
+The arena's TB-V3 opponent uses `h7c_arena._MODELS`, a separate cache from V9-D1's `v9_d1._MODELS`. Both arena and
+F1 start the tested cache empty per worker and reuse it across games. Six arena workers per suite and one F1 worker
+across both suites produce different hit/eviction histories. `ValueLeaf` keys on board, side and last move. Its
+nonterminal PUCT calls therefore encode the same legal-mask input for a given key. A hit returns the memoized scalar,
+while a miss recomputes it with eval/inference mode and an effective batch of eight D4 transforms. The search uses
+simulation/node budgets and cache statistics affect telemetry. If a fresh CUDA evaluation returns a different float,
+PUCT backup can change mean values, selection and root visits, and V9-D1 can take a different move or veto path.
+The arena recorded both `deterministic_algorithms` and `cudnn_deterministic` as false. Static review cannot establish
+bitwise equality. A user-run F1 mismatch should be investigated at its first differing ply, including the environment
+digest and warm/cold leaf values on that position.
+
+**Desktop verification.** No active runner was found. Both requested native build commands succeeded in this
+worktree (the VCF core was current). `--print-closure v9-d1` matched all 73 manifest paths in order.
+`python scripts/check_track_b_frozen.py` with `--policy-checkpoint` and `--value-checkpoint` pointing to the
+shared desktop models passed, including V9-D1 code, identity and runtime. The replay was pending. Both original
+JSONL digests matched their arena records. `python -m pytest -q tests/test_v9_d1_frozen.py` had 37 passed before
+adding regressions, then 37 passed and 3 failed in the scenarios above. Pytest and Ruff were installed under this
+worktree's ignored `runs/agents/codex/` because the shared environment lacked them. `ruff check --select E,F
+--line-length 120` passed on the new Python files and `scripts/agents_pinned.py`. Including the checker reports its
+two pre-existing E501s (lines 17 and 77). No F1 stage, GPU search or stage publication was run.
+
+**BLOCK** `dcedce1`. The review branch adds only this review and the three CPU regression tests.
+
 ### 2026-12-08 · Codex re-review · BLOCK on `17cad72` (`dcedce1..17cad72`)
 
 The first review and its three regressions are in `e25eee7`, pushed to `origin/agent/codex/T-006-review`. All three

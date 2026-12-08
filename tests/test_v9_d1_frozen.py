@@ -599,3 +599,63 @@ def test_checker_rejects_twenty_games_from_outside_the_pinned_sample(tmp_path):
     path.write_text(json.dumps(rec), encoding='utf-8')
     with pytest.raises(RuntimeError, match='not an F1_PASS'):
         checker.check_v9_d1_replay(path)
+
+
+def test_regression_frozen_factory_uses_canonical_policy_bytes_after_path_replacement(tmp_path, monkeypatch):
+    from analysis import tb_v3_net
+    from hybrid import h4_policy, h6_value_leaf
+    from model.config import ModelConfig
+
+    policy_path, value_path = tmp_path / 'policy.pt', tmp_path / 'value.pt'
+    policy_path.write_bytes(b'candidate policy')
+    value_path.write_bytes(b'canonical value')
+    policy_path.with_suffix('.json').write_text(json.dumps({
+        'policy_trained': True, 'value_trained': False, 'config': tb_v3_net.ARCHITECTURE,
+    }), encoding='utf-8')
+    value_path.with_name('best.json').write_text(json.dumps({
+        'stage': 'H6-2a', 'value_trained': True, 'trunk_frozen': True, 'policy_head_frozen': True,
+        'parent_h3_checkpoint_sha256': vf.MODELS['policy_checkpoint_sha256'],
+        'model_config': tb_v3_net.ARCHITECTURE,
+    }), encoding='utf-8')
+
+    class Net:
+        def __init__(self, path, config: ModelConfig, device):
+            self.config = config
+            self.weights = Path(path).read_bytes()
+
+        def eval(self):
+            return self
+
+    monkeypatch.setattr(h4_policy, 'load_checkpoint', Net)
+    monkeypatch.setattr(h6_value_leaf, 'load_checkpoint', Net)
+    monkeypatch.setattr(v9_d1, '_MODELS', {})
+    monkeypatch.setattr(vf, 'check_identity', lambda: None)
+    monkeypatch.setattr(vr, 'check_runtime', lambda device: 'runtime')
+    monkeypatch.setattr(v9_d1, 'assemble', lambda policy, leaf, seed, factor: SimpleNamespace(policy=policy))
+
+    old_policy, _ = v9_d1._loaded(str(policy_path), str(value_path), 'cpu')
+    assert old_policy.model.weights == b'candidate policy'
+    policy_path.write_bytes(b'canonical policy')
+    monkeypatch.setattr(vf, 'MODELS', tb_v3_net.model_identity(policy_path, value_path))
+    try:
+        agent = vr.make_v9_d1_frozen_agent(str(policy_path), str(value_path), 1, device='cpu', allow_uncertified=True)
+    except (RuntimeError, ValueError):
+        return
+    assert agent.policy.model.weights == b'canonical policy'
+
+
+def test_regression_f1_input_rejects_replacement_stage_and_matching_jsonl(tmp_path):
+    rows = [_row(p, c) for p in range(5) for c in ('black', 'white')]
+    _write_stage(tmp_path, 'arena-a', rows)
+    with pytest.raises((RuntimeError, SystemExit)):
+        f1.load_stage(tmp_path, 'arena-a')
+
+
+def test_regression_f1_checker_rejects_incomplete_evidence(tmp_path):
+    rec = {'engine_hash': vf.ENGINE_HASH, 'freeze_hash': vf.FREEZE_HASH,
+           'code_manifest_sha256': vf.CODE_MANIFEST_SHA256, 'runtime_hash': vr.runtime_hash('cuda'),
+           'verdict': 'F1_PASS', 'mismatches': [], 'games': 1, 'tested_moves': 1, 'mismatch_count': 1}
+    path = tmp_path / 'replay.json'
+    path.write_text(json.dumps(rec), encoding='utf-8')
+    with pytest.raises(RuntimeError):
+        checker.check_v9_d1_replay(path)
