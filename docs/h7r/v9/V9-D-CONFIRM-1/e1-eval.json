@@ -1,0 +1,292 @@
+{
+ "format": "v9-d-confirm-e1-eval-v1",
+ "log_name": "e1-eval-C2XyMWKr.log",
+ "contract_id": "V9-D-CONFIRM-1",
+ "experiment_sha256": "8b0ad00d9a10c65148b8ed23db8ffab45eac6efad834083e1133cc7c644a939c",
+ "contract_file_sha256": "fc3a4109b9c3f9f937387a9c542a18d49b0e20c042c48c756601039ac2043535",
+ "git": {
+  "commit": "2d0fea13c916fc5f51ffa160420124d612c17293",
+  "dirty": false
+ },
+ "device": "cuda",
+ "workers": 6,
+ "env_digest": "d382e7f0a8db54e72e5b3568940fbd81c033fa147c00e1b64cb90d29e1523dcc",
+ "fast5": {
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "vcf_binding": "rt30.fast5.find_vcf_with_stats",
+  "native_build": {
+   "python": "3.12.3",
+   "soabi": "cpython-312-x86_64-linux-gnu",
+   "ext_suffix": ".cpython-312-x86_64-linux-gnu.so",
+   "flags": [
+    "-O2",
+    "-shared",
+    "-fPIC"
+   ],
+   "sources": {
+    "threat_windows.c": "2a1e309ca5d34b2d313cd86d3adc412613fc8b5ae671181a055315f8400fefe5",
+    "forbidden.c": "211fd89d65db9963b8d1c31f09c4d235f927ad6744010672b0ae6c70d3435822"
+   },
+   "executable": "/home/tack/renju-h6/.venv/bin/python",
+   "platform": "Linux-6.18.54.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+   "compiler": "x86_64-linux-gnu-gcc",
+   "compiler_version": "x86_64-linux-gnu-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+   "modules": {
+    "_threat_windows.cpython-312-x86_64-linux-gnu.so": "2c855e2ac4f15b729bc8c1088da73acaecd8e283da67938cab1421de73b3942b",
+    "_forbidden.cpython-312-x86_64-linux-gnu.so": "5e0112d8f4f063075841ab2e3d186ff38c34f67a60a16536e150318e84536adc"
+   }
+  },
+  "vcf_build": {
+   "python": "3.12.3",
+   "soabi": "cpython-312-x86_64-linux-gnu",
+   "ext_suffix": ".cpython-312-x86_64-linux-gnu.so",
+   "flags": [
+    "-O2",
+    "-shared",
+    "-fPIC"
+   ],
+   "sources": {
+    "vcf_core.c": "c9fcfec0751b6f3b8286d694f925a854b6c5e307e2ab47d4ea1149ac46d474d5",
+    "forbidden.c": "211fd89d65db9963b8d1c31f09c4d235f927ad6744010672b0ae6c70d3435822"
+   },
+   "executable": "/home/tack/renju-h6/.venv/bin/python",
+   "platform": "Linux-6.18.54.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+   "compiler": "gcc",
+   "compiler_version": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+   "modules": {
+    "_vcf_core.cpython-312-x86_64-linux-gnu.so": "ace8e26e1bdddb3d5c21703143dd08b49cc0405c9259f65095c371a4506e950e"
+   }
+  }
+ },
+ "manifest_sha256": "1e522f80958a91b9c353026c78bd1675106c56f87673604c83a178eb65a5deed",
+ "positions": 46,
+ "bindings": {
+  "v9_d1": {
+   "stage": "e1-eval",
+   "experiment_sha256": "8b0ad00d9a10c65148b8ed23db8ffab45eac6efad834083e1133cc7c644a939c",
+   "manifest_sha256": "1e522f80958a91b9c353026c78bd1675106c56f87673604c83a178eb65a5deed",
+   "arm": "v9_d1",
+   "engine_id": "V9-D1",
+   "engine_hash": "e0d5cb2ce39f4192d244cd5dcafba3eccb851f9e4233e8dad0687b0a88559a68",
+   "workers": 6,
+   "env_digest": "d382e7f0a8db54e72e5b3568940fbd81c033fa147c00e1b64cb90d29e1523dcc"
+  },
+  "tb_v3": {
+   "stage": "e1-eval",
+   "experiment_sha256": "8b0ad00d9a10c65148b8ed23db8ffab45eac6efad834083e1133cc7c644a939c",
+   "manifest_sha256": "1e522f80958a91b9c353026c78bd1675106c56f87673604c83a178eb65a5deed",
+   "arm": "tb_v3",
+   "engine_id": "TB-V3",
+   "engine_hash": "d0ef0da6b8b922cf3020acf6ff6090424a3f321079b658abd88833dd4ce5f85b",
+   "workers": 6,
+   "env_digest": "d382e7f0a8db54e72e5b3568940fbd81c033fa147c00e1b64cb90d29e1523dcc"
+  }
+ },
+ "arms": {
+  "v9_d1": {
+   "metrics": {
+    "rescue_rate": {
+     "value": 1.0,
+     "n": "18/18"
+    },
+    "veto_recall": {
+     "value": 1.0,
+     "n": "12/12"
+    },
+    "rescue_pool_coverage": {
+     "value": 1.0,
+     "n": "18/18"
+    },
+    "rescue_k4_coverage": {
+     "value": 1.0,
+     "n": "18/18"
+    },
+    "conditional_escape_rate": {
+     "value": 1.0,
+     "n": "12/12"
+    },
+    "unknown_replacement_rate": {
+     "value": 0.0,
+     "n": "0/12"
+    },
+    "false_veto": 0,
+    "unsound_witness": 0,
+    "inconsistent_runs": 39
+   },
+   "outcomes": {
+    "E1-P": {
+     "TREE_AVOIDED": 6,
+     "RESCUED": 12
+    },
+    "E1-C": {
+     "NO_VETO": 120
+    }
+   },
+   "cost": {
+    "vct2_seconds": {
+     "n": 138,
+     "p50": 0.019,
+     "p95": 0.867,
+     "max": 1.285
+    },
+    "move_seconds": {
+     "n": 138,
+     "p50": 4.777,
+     "p95": 8.282,
+     "max": 12.529
+    }
+   }
+  },
+  "tb_v3": {
+   "metrics": {
+    "rescue_rate": {
+     "value": 0.833,
+     "n": "15/18"
+    },
+    "veto_recall": {
+     "value": 1.0,
+     "n": "12/12"
+    },
+    "rescue_pool_coverage": {
+     "value": 1.0,
+     "n": "18/18"
+    },
+    "rescue_k4_coverage": {
+     "value": 1.0,
+     "n": "18/18"
+    },
+    "conditional_escape_rate": {
+     "value": 0.75,
+     "n": "9/12"
+    },
+    "unknown_replacement_rate": {
+     "value": 0.25,
+     "n": "3/12"
+    },
+    "false_veto": 0,
+    "unsound_witness": 0,
+    "inconsistent_runs": 39
+   },
+   "outcomes": {
+    "E1-P": {
+     "TREE_AVOIDED": 6,
+     "BUDGET_AMBIGUITY": 3,
+     "RESCUED": 9
+    },
+    "E1-C": {
+     "NO_VETO": 120
+    }
+   },
+   "cost": {
+    "vct2_seconds": {
+     "n": 138,
+     "p50": 0.018,
+     "p95": 0.579,
+     "max": 0.775
+    },
+    "move_seconds": {
+     "n": 138,
+     "p50": 4.484,
+     "p95": 7.558,
+     "max": 10.292
+    }
+   }
+  }
+ },
+ "files": {
+  "v9_d1": {
+   "path": "runs/h7r/V9-D-CONFIRM-1/e1-v9_d1.jsonl",
+   "sha256": "b1407875348ee2b931db86e3c23333c0a6c995f18f2c7951bbdab6fee721cd2f"
+  },
+  "tb_v3": {
+   "path": "runs/h7r/V9-D-CONFIRM-1/e1-tb_v3.jsonl",
+   "sha256": "77d53e1755facc7c476d6c4b8dab7c7daec21a8bfd7e660e5320732919572694"
+  }
+ },
+ "gate": {
+  "items": {
+   "unsound_witness == 0 (V9-D1)": true,
+   "rescue_rate V9-D1 >= TB-V3": true,
+   "veto_recall V9-D1 >= TB-V3": true,
+   "false_veto V9-D1 <= TB-V3": true
+  },
+  "verdict": "PASS",
+  "compare": {
+   "rescue_rate": {
+    "v9_d1": {
+     "value": 1.0,
+     "n": "18/18"
+    },
+    "tb_v3": {
+     "value": 0.833,
+     "n": "15/18"
+    }
+   },
+   "veto_recall": {
+    "v9_d1": {
+     "value": 1.0,
+     "n": "12/12"
+    },
+    "tb_v3": {
+     "value": 1.0,
+     "n": "12/12"
+    }
+   },
+   "false_veto": {
+    "v9_d1": 0,
+    "tb_v3": 0
+   }
+  },
+  "reported": {
+   "rescue_pool_coverage": {
+    "v9_d1": {
+     "value": 1.0,
+     "n": "18/18"
+    },
+    "tb_v3": {
+     "value": 1.0,
+     "n": "18/18"
+    }
+   },
+   "rescue_k4_coverage": {
+    "v9_d1": {
+     "value": 1.0,
+     "n": "18/18"
+    },
+    "tb_v3": {
+     "value": 1.0,
+     "n": "18/18"
+    }
+   },
+   "conditional_escape_rate": {
+    "v9_d1": {
+     "value": 1.0,
+     "n": "12/12"
+    },
+    "tb_v3": {
+     "value": 0.75,
+     "n": "9/12"
+    }
+   },
+   "unknown_replacement_rate": {
+    "v9_d1": {
+     "value": 0.0,
+     "n": "0/12"
+    },
+    "tb_v3": {
+     "value": 0.25,
+     "n": "3/12"
+    }
+   },
+   "unsound_witness": {
+    "v9_d1": 0,
+    "tb_v3": 0
+   },
+   "inconsistent_runs": {
+    "v9_d1": 39,
+    "tb_v3": 39
+   }
+  }
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "e1-eval-C2XyMWKr.log",
+ "logs": [
+  {
+   "original": "runs/h7r/V9-D-CONFIRM-1/logs/e1-eval-C2XyMWKr.log",
+   "copy": "docs/h7r/v9/V9-D-CONFIRM-1/stage-logs/e1-eval-C2XyMWKr.log",
+   "bytes": 8489,
+   "sha256": "28f451b93e4e876cf8ddae1183480fa360402c94e17d6d62ce4a087f981c8d3f"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}
