@@ -6,7 +6,7 @@
 | Reviewer | codex (implementation; Antigravity if Codex has no quota) / user (draft approval, F1 run, merge) |
 | Base branch | `feat/v9` |
 | Work branch | `agent/claude/T-006-v9-d1-freeze` |
-| Status | re-review BLOCK (codex, 2 major) fixed by antigravity (`b032ab0`); waiting for the third review, then F1 |
+| Status | third review PASS (codex, `bbe25dd`); waiting for the user's F1 run in the main checkout |
 | Created | 2026-12-08 by claude (user decision after `V9-D-CONFIRM-1` `CONFIRMED`; Antigravity proposal and review) |
 
 ## Goal
@@ -37,7 +37,7 @@ runtime steps, rules that protect it, and a same-move replay (F1) proving the fr
 
 - [x] The user approved the draft (decisions ①–⑥ in its section 10).
 - [x] Sections 2–5 implemented; CPU tests and ruff pass; the finished contracts' experiment SHAs are unchanged.
-- [ ] Codex (or Antigravity) review PASS.
+- [x] Codex (or Antigravity) review PASS (third review, `bbe25dd`, recorded in `24ebf56`).
 - [ ] F1 `F1_PASS` recorded by the user's run; `check_track_b_frozen.py` all PASS including `v9-d1 replay`.
 - [ ] Merged into `feat/v9` with the user's OK and no active run.
 
