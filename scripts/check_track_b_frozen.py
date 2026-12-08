@@ -15,14 +15,18 @@
                (fresh, bound by ``tb_v3_fast5.install``); not built is reported, not a failure. As the canonical
                runtime (``analysis.canonical.CANONICAL_RUNTIME``) its gate records must all hold for this checkout
                (``canonical.check_fast5_evidence``: G0 x2, G1, G2 desktop, G2 SER5_CERTIFIED, CPU certification PASS, same runtime)
+    v9-d1      the frozen engine version V9-D1 (docs/h7r/v9/V9-D1-FREEZE-draft.md, not canonical): its code manifest
+               ``tests/v9_d1_frozen.sha256`` against its import closure, its identity (``v9_d1_frozen.check_identity``),
+               its runtime hash on CUDA, and the same-move replay record ``docs/h7r/v9/V9-D1-FREEZE/replay.json``
+               (F1_PASS on this runtime; pending while it is not there)
 Exit status 1 on any FAIL. Run it before benchmark, web or self-play work on a machine with the models.
 
     python scripts/check_track_b_frozen.py
     python scripts/check_track_b_frozen.py --no-models   # code / engine / runtime only (no checkpoints here)
 
-``--write-manifest tb-v3`` regenerates TB-V3's manifest from its import closure: only in an explicit engine or
-runtime freeze step, after reviewing the behaviour change. TB-V2-Value's manifest is never rewritten (the
-E4-v2 candidate and TB-V3 lock its SHA-256).
+``--write-manifest tb-v3`` / ``v9-d1`` regenerates that engine's manifest from its import closure: only in an
+explicit engine or runtime freeze step, after reviewing the behaviour change. TB-V2-Value's manifest is never
+rewritten (the E4-v2 candidate and TB-V3 lock its SHA-256).
 """
 from __future__ import annotations
 
@@ -51,6 +55,20 @@ ENTRY_V3 = ENTRY + ('analysis.tb_v3_runtime', 'analysis.tb_v2_value_e4v2', 'anal
 EXCLUDE_V3 = EXCLUDE + ('src/analysis/tb_v3.py',)
 MANIFEST_V3 = ROOT / 'tests' / 'tb_v3_frozen.sha256'
 PROMOTION = ROOT / 'docs' / 'h7' / 'tb_v3_promotion.json'
+# V9-D1: the frozen factory and every module ``analysis/v9_d1.py`` imports inside a function (e3_arms, tb_v3_net,
+# tb_v3_fast5, rt30.fast5: a closure taken from sys.modules after import alone misses them); its identity file
+# holds the manifest's hash, so it is pinned by the runtime hash instead (``v9_d1_runtime.identity_sha256``).
+ENTRY_V9_D1 = ENTRY_V3 + ('analysis.v9_d1', 'analysis.v9_relevance', 'analysis.e3_arms', 'analysis.tb_v3_net',
+                          'analysis.tb_v3_fast5', 'rt30.fast5', 'analysis.tb_v3', 'analysis.v9_d1_runtime')
+EXCLUDE_V9_D1 = EXCLUDE + ('src/analysis/v9_d1_frozen.py',)
+MANIFEST_V9_D1 = ROOT / 'tests' / 'v9_d1_frozen.sha256'
+REPLAY_V9_D1 = ROOT / 'docs' / 'h7r' / 'v9' / 'V9-D1-FREEZE' / 'replay.json'
+HEADER_V9_D1 = """# V9-D1 (TB-V3 + the D package, fast5; docs/h7r/v9/V9-D1-FREEZE-draft.md): every file of the
+# import closure of its frozen factory (scripts/check_track_b_frozen.py --write-manifest v9-d1), the
+# modules analysis/v9_d1.py imports inside functions included, except src/analysis/v9_d1_frozen.py,
+# which holds this file's SHA-256.
+# Written at the V9-D1 freeze; do not update these hashes only to make a check pass.
+"""
 HEADER_V3 = """# TB-V3 Resolve (TB-V2-Value + E4-v2 150k/cd/killer, fast4): every file of the import closure of
 # its factory (scripts/check_track_b_frozen.py --write-manifest tb-v3), except src/analysis/tb_v3.py, which
 # holds this file's SHA-256 in the engine hash. Written at the TB-V3 freeze; do not update these hashes only
@@ -74,12 +92,17 @@ def closure(engine: str = 'tb-v2') -> list[str]:
 
 
 def _closure_here(engine: str = 'tb-v2') -> list[str]:
-    entry, exclude = (ENTRY_V3, EXCLUDE_V3) if engine == 'tb-v3' else (ENTRY, EXCLUDE)
+    entry, exclude = {'tb-v3': (ENTRY_V3, EXCLUDE_V3), 'v9-d1': (ENTRY_V9_D1, EXCLUDE_V9_D1)}.get(
+        engine, (ENTRY, EXCLUDE))
     for name in entry:
         importlib.import_module(name)
     from hybrid import h6_fast
     previous = h6_fast.installed_mode()
     h6_fast.install('fast4')
+    if engine == 'v9-d1':  # the runtime V9-D1 runs on: fast5 over fast4 (v9_d1.install_runtime)
+        from rt30 import fast5
+        fast5.install()
+        fast5.uninstall()
     h6_fast.install(previous)
     src = (ROOT / 'src').resolve()
     files = set()
@@ -94,6 +117,29 @@ def write_manifest_v3(path: Path = MANIFEST_V3) -> int:
     lines = [f'{hashlib.sha256((ROOT / f).read_bytes()).hexdigest()}  {f}' for f in closure('tb-v3')]
     path.write_text(HEADER_V3 + '\n'.join(lines) + '\n', encoding='utf-8')
     return len(lines)
+
+
+def write_manifest_v9_d1(path: Path = MANIFEST_V9_D1) -> int:
+    lines = [f'{hashlib.sha256((ROOT / f).read_bytes()).hexdigest()}  {f}' for f in closure('v9-d1')]
+    path.write_text(HEADER_V9_D1 + '\n'.join(lines) + '\n', encoding='utf-8')
+    return len(lines)
+
+
+def check_v9_d1_replay(path: Path = REPLAY_V9_D1) -> str:
+    """The F1 record, when there: F1_PASS on this engine, freeze, manifest and CUDA runtime, with no mismatch."""
+    import json
+    from analysis import v9_d1_frozen, v9_d1_runtime
+    if not path.is_file():
+        return f'pending: no F1 record ({path.relative_to(ROOT).as_posix()})'
+    r = json.loads(path.read_text(encoding='utf-8'))
+    want = {'engine_hash': v9_d1_frozen.ENGINE_HASH, 'freeze_hash': v9_d1_frozen.FREEZE_HASH,
+            'code_manifest_sha256': v9_d1_frozen.CODE_MANIFEST_SHA256,
+            'runtime_hash': v9_d1_runtime.runtime_hash('cuda'), 'verdict': 'F1_PASS'}
+    got = {k: r.get(k) for k in want}
+    if got != want or r.get('mismatches') != [] or not r.get('tested_moves'):
+        raise RuntimeError(f'{path.name} is not an F1_PASS of this V9-D1: '
+                           f'{sorted(k for k in want if got[k] != want[k]) or "mismatches / moves"}')
+    return f"F1_PASS, {r['games']} games, {r['tested_moves']} V9-D1 moves"
 
 
 def checks(models: bool, policy_checkpoint: Path, value_checkpoint: Path) -> list[tuple[str, str, str]]:
@@ -206,9 +252,33 @@ def checks(models: bool, policy_checkpoint: Path, value_checkpoint: Path) -> lis
                 f"CPU cert {c['verdict']} {c['games']} games low {c['ci95'][0]:+.3f}; "
                 f"cuda {e['runtime_hash_cuda'][:12]}, cpu {e['runtime_hash_cpu'][:12]})")
 
+    def v9_code():
+        bad = guard.check_code(MANIFEST_V9_D1)
+        missing = sorted(set(closure('v9-d1')) - set(guard.read_manifest(MANIFEST_V9_D1)))
+        if bad or missing:
+            raise RuntimeError(f'changed: {bad}; imported but not in the manifest: {missing}')
+        return f'{len(guard.read_manifest(MANIFEST_V9_D1))} files'
+
+    def v9_identity():
+        from analysis import v9_d1_frozen
+        v9_d1_frozen.check_identity()
+        return f'{v9_d1_frozen.ENGINE_ID} {v9_d1_frozen.ENGINE_HASH[:12]}, freeze {v9_d1_frozen.FREEZE_HASH[:12]}'
+
+    def v9_runtime():
+        from analysis import tb_v3_fast5, v9_d1_frozen, v9_d1_runtime
+        tb_v3_fast5.check_sources()
+        fast5 = tb_v3_fast5.runtime_hash('cuda')
+        if fast5 != v9_d1_frozen.CERTIFIED['fast5_runtime_hash_cuda']:
+            raise RuntimeError(f'fast5 runtime {fast5[:12]} is not the certified one')
+        return f"runtime {v9_d1_runtime.runtime_hash('cuda')[:12]} (cuda, S{50 * v9_d1_frozen.CERTIFIED['factor']})"
+
     run('tb-v3 promotion', v3_promotion)
     run('tb-v3 fast5 runtime', v3_fast5)
     run('canonical runtime', canonical_runtime)
+    run('v9-d1 code', v9_code)
+    run('v9-d1 identity', v9_identity)
+    run('v9-d1 runtime', v9_runtime)
+    run('v9-d1 replay', check_v9_d1_replay)
     return out
 
 
@@ -217,15 +287,18 @@ def main(argv=None) -> int:
     parser.add_argument('--policy-checkpoint', type=Path, default=ROOT / 'runs/h3_policy_64x4/best.pt')
     parser.add_argument('--value-checkpoint', type=Path, default=ROOT / 'runs/h6_value_head_v3/best.pt')
     parser.add_argument('--no-models', action='store_true', help='skip the checkpoint checks')
-    parser.add_argument('--write-manifest', choices=('tb-v3',), help='freeze step only (TB-V3 manifest)')
-    parser.add_argument('--print-closure', choices=('tb-v2', 'tb-v3'), help=argparse.SUPPRESS)
+    parser.add_argument('--write-manifest', choices=('tb-v3', 'v9-d1'), help='freeze step only (that engine)')
+    parser.add_argument('--print-closure', choices=('tb-v2', 'tb-v3', 'v9-d1'), help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
     if args.print_closure:
         import json
         print(json.dumps(_closure_here(args.print_closure)), flush=True)
         return 0
-    if args.write_manifest:
+    if args.write_manifest == 'tb-v3':
         print(f'wrote {write_manifest_v3()} files to {MANIFEST_V3}', flush=True)
+        return 0
+    if args.write_manifest == 'v9-d1':
+        print(f'wrote {write_manifest_v9_d1()} files to {MANIFEST_V9_D1}', flush=True)
         return 0
     results = checks(not args.no_models, args.policy_checkpoint, args.value_checkpoint)
     for name, status, detail in results:

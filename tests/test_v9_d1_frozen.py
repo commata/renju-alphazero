@@ -1,0 +1,462 @@
+"""V9-D1-FREEZE (docs/h7r/v9/V9-D1-FREEZE-draft.md §5): identity, manifest, certification, factory order, F1 tool."""
+from __future__ import annotations
+
+import ast
+import hashlib
+import json
+from pathlib import Path
+import shutil
+import sys
+from types import SimpleNamespace
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+for p in (ROOT / 'src', ROOT / 'scripts'):
+    if str(p) not in sys.path:
+        sys.path.insert(0, str(p))
+
+from analysis import track_b_guard, v9_d1, v9_d1_frozen as vf, v9_d1_runtime as vr  # noqa: E402
+import check_track_b_frozen as checker  # noqa: E402
+import v9_d1_freeze_replay as f1  # noqa: E402
+
+MANIFEST = ROOT / vf.CODE_MANIFEST
+
+
+def _sha(path: Path) -> str:
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def _refreeze(monkeypatch):
+    """Recompute FREEZE_HASH after a constant was patched, so the check reaches the part under test."""
+    monkeypatch.setattr(vf, 'FREEZE_HASH', vf.freeze_hash())
+
+
+def _tmp_root(tmp_path: Path) -> Path:
+    """The files ``check_identity(root)`` reads from ``root``: engine sources, adoption records, manifest."""
+    files = list(v9_d1.SOURCES) + [vf.CODE_MANIFEST]
+    for a in vf.ADOPTION.values():
+        files += [a['contract'], a['judge']]
+    for rel in files:
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / rel, tmp_path / rel)
+    return tmp_path
+
+
+# --- identity -----------------------------------------------------------------------------------------------------
+
+def test_identity_holds_in_this_checkout():
+    vf.check_identity()
+    assert vf.freeze_hash() == vf.FREEZE_HASH
+    assert vf.CANONICAL is False and vf.ENGINE_ID == v9_d1.ENGINE_ID == 'V9-D1'
+    assert _sha(MANIFEST) == vf.CODE_MANIFEST_SHA256
+
+
+def test_constants_match_the_engine_and_tb_v3():
+    from analysis import tb_v3, tb_v3_fast5
+
+    assert vf.ENGINE_HASH == v9_d1.engine_hash()
+    assert vf.TB_V3_ENGINE_HASH == tb_v3.ENGINE_HASH
+    assert vf.MODELS == dict(tb_v3.MODELS)
+    assert vf.CERTIFIED == {'factor': 8, 'device': 'cuda', 'fast5_runtime_hash_cuda': tb_v3_fast5.runtime_hash('cuda')}
+
+
+def test_a_changed_freeze_hash_is_refused(monkeypatch):
+    monkeypatch.setattr(vf, 'FREEZE_HASH', '0' * 64)
+    with pytest.raises(RuntimeError, match='freeze_hash'):
+        vf.check_identity()
+
+
+@pytest.mark.parametrize('name, value, match', [
+    ('ENGINE_HASH', '1' * 64, 'engine_hash'),
+    ('TB_V3_ENGINE_HASH', '2' * 64, 'base is not TB-V3'),
+    ('MODELS', {**vf.MODELS, 'value_checkpoint_sha256': '3' * 64}, 'model constants'),
+    ('CODE_MANIFEST_SHA256', '4' * 64, 'frozen code manifest'),
+])
+def test_a_changed_constant_is_refused_even_with_a_matching_freeze_hash(monkeypatch, name, value, match):
+    monkeypatch.setattr(vf, name, value)
+    _refreeze(monkeypatch)
+    with pytest.raises(RuntimeError, match=match):
+        vf.check_identity()
+
+
+def test_a_changed_adoption_verdict_is_refused(monkeypatch):
+    adoption = json.loads(json.dumps(vf.ADOPTION))
+    adoption['V9-D-CONFIRM-1']['verdict'] = 'NOT_CONFIRMED'
+    monkeypatch.setattr(vf, 'ADOPTION', adoption)
+    _refreeze(monkeypatch)
+    with pytest.raises(RuntimeError, match='does not give NOT_CONFIRMED'):
+        vf.check_identity()
+
+
+@pytest.mark.parametrize('which', ['contract', 'judge'])
+def test_a_changed_adoption_record_is_refused(tmp_path, which):
+    root = _tmp_root(tmp_path)
+    path = root / vf.ADOPTION['V9-D-ARENA-1'][which]
+    path.write_bytes(path.read_bytes() + b'\n')
+    with pytest.raises(RuntimeError, match=f'is not the V9-D-ARENA-1 {which}'):
+        vf.check_adoption(root)
+
+
+def test_a_changed_engine_source_is_refused(tmp_path):
+    root = _tmp_root(tmp_path)
+    vf.check_identity(root)  # the copy is the frozen engine
+    path = root / 'src/analysis/v9_relevance.py'
+    path.write_bytes(path.read_bytes() + b'\n')
+    with pytest.raises(RuntimeError, match='engine_hash'):
+        vf.check_identity(root)
+
+
+def test_a_changed_manifest_is_refused(tmp_path):
+    root = _tmp_root(tmp_path)
+    path = root / vf.CODE_MANIFEST
+    text = path.read_text(encoding='utf-8')
+    path.write_text(text.replace('src/analysis/e3_arms.py\n', ''), encoding='utf-8')
+    with pytest.raises(RuntimeError, match='frozen code manifest'):
+        vf.check_identity(root)
+
+
+def test_check_code_reports_a_changed_or_missing_file(tmp_path):
+    lines = MANIFEST.read_text(encoding='utf-8').splitlines()
+    body = [x for x in lines if x and not x.startswith('#')]
+    digest, name = body[0].split(maxsplit=1)
+    changed = tmp_path / 'changed.sha256'
+    changed.write_text('\n'.join([f'{"0" * 64}  {name}'] + body[1:]) + '\n', encoding='utf-8')
+    assert track_b_guard.check_code(changed) == [name]
+    missing = tmp_path / 'missing.sha256'
+    missing.write_text('\n'.join(body + [f'{digest}  src/analysis/no_such_file.py']) + '\n', encoding='utf-8')
+    assert track_b_guard.check_code(missing) == ['src/analysis/no_such_file.py']
+
+
+# --- manifest -----------------------------------------------------------------------------------------------------
+
+def _manifest_files() -> list[str]:
+    return list(track_b_guard.read_manifest(MANIFEST))
+
+
+def test_manifest_holds_the_lazy_imports_and_not_the_identity_file():
+    files = set(_manifest_files())
+    for rel in ('src/analysis/v9_d1.py', 'src/analysis/v9_relevance.py', 'src/analysis/e3_arms.py',
+                'src/analysis/tb_v3_net.py', 'src/analysis/tb_v3_fast5.py', 'src/rt30/fast5.py',
+                'src/analysis/tb_v3.py', 'src/analysis/v9_d1_runtime.py', 'src/analysis/track_b_guard.py'):
+        assert rel in files, rel
+    assert 'src/analysis/v9_d1_frozen.py' not in files
+    assert set(track_b_guard.read_manifest(ROOT / 'tests/tb_v3_frozen.sha256')) - {'src/analysis/tb_v3.py'} <= files
+
+
+def _module_file(module: str) -> str | None:
+    base = ROOT.joinpath('src', *module.split('.'))
+    for candidate in (base.with_suffix('.py'), base / '__init__.py'):
+        if candidate.is_file():
+            return candidate.relative_to(ROOT).as_posix()
+    return None
+
+
+def imported_modules(rel: str) -> set[str]:
+    """Every module a file imports, at the top or inside a function, relative imports resolved."""
+    parts = list(Path(rel).relative_to('src').with_suffix('').parts)
+    package = parts[:-1]
+    out = set()
+    for node in ast.walk(ast.parse((ROOT / rel).read_text(encoding='utf-8'))):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                names = alias.name.split('.')
+                out |= {'.'.join(names[:i]) for i in range(1, len(names) + 1)}
+        elif isinstance(node, ast.ImportFrom):
+            base = (package[:len(package) - (node.level - 1)] if node.level else []) + \
+                (node.module.split('.') if node.module else [])
+            out |= {'.'.join(base[:i]) for i in range(1, len(base) + 1)}
+            out |= {'.'.join(base + [alias.name]) for alias in node.names}
+    return out
+
+
+def test_no_manifest_file_imports_a_repository_module_left_out_of_the_manifest():
+    """The gap the freeze closed: a module imported only inside a function (``e3_arms``) was in no hash."""
+    files = set(_manifest_files())
+    allowed = set(checker.EXCLUDE_V9_D1)
+    missing = {}
+    for rel in sorted(files):
+        if not rel.endswith('.py'):
+            continue
+        for module in imported_modules(rel):
+            target = _module_file(module)
+            if target and target not in files and target not in allowed:
+                missing.setdefault(target, []).append(rel)
+    assert missing == {}
+
+
+def test_the_ast_scan_sees_imports_inside_functions():
+    found = imported_modules('src/analysis/v9_d1.py')
+    assert {'analysis.e3_arms', 'analysis.tb_v3_net', 'analysis.tb_v3_fast5', 'rt30.fast5'} <= found
+
+
+def test_manifest_equals_the_import_closure():
+    pytest.importorskip('torch')
+    try:
+        closure = checker.closure('v9-d1')
+    except Exception as exc:  # the native build is needed for the fast4 / fast5 install
+        pytest.skip(f'closure not computable here: {exc}')
+    assert sorted(closure) == sorted(_manifest_files())
+
+
+# --- runtime and certification ------------------------------------------------------------------------------------
+
+def test_runtime_hash_binds_the_identity_file(tmp_path, monkeypatch):
+    before = vr.runtime_hash('cuda')
+    assert before != vr.runtime_hash('cpu')
+    copy = tmp_path / 'v9_d1_frozen.py'
+    copy.write_bytes((ROOT / 'src/analysis/v9_d1_frozen.py').read_bytes() + b' ')
+    monkeypatch.setattr(vr, '_IDENTITY_FILE', copy)
+    assert vr.runtime_hash('cuda') != before
+
+
+@pytest.mark.parametrize('factor, device', [(8, 'cuda'), (8, 'cuda:0')])
+def test_certified_scope(factor, device):
+    assert vr.certification(factor, device, allow_uncertified=False) == {'certified': True, 'factor': 8,
+                                                                          'device': 'cuda'}
+
+
+@pytest.mark.parametrize('factor, device', [(1, 'cuda'), (8, 'cpu'), (2, 'cpu')])
+def test_outside_the_certified_scope_is_refused_unless_opted_in(factor, device):
+    with pytest.raises(ValueError, match='allow_uncertified=True'):
+        vr.certification(factor, device, allow_uncertified=False)
+    cert = vr.certification(factor, device, allow_uncertified=True)
+    assert cert['certified'] is False and cert['factor'] == factor
+
+
+def test_allow_uncertified_must_be_a_bool():
+    with pytest.raises(TypeError):
+        vr.certification(8, 'cuda', allow_uncertified=1)
+    with pytest.raises(TypeError):
+        vr.make_v9_d1_frozen_agent('p', 'v', 1, allow_uncertified='yes')
+
+
+def _fake_factory(monkeypatch, *, models=None, runtime_fails=False):
+    calls = []
+    monkeypatch.setattr(vf, 'check_identity', lambda *a: calls.append('identity'))
+
+    def loaded(p, v, device):
+        calls.append(('load', p, v, device))
+        return 'POLICY', 'LEAF'
+
+    def check_models(policy, leaf, p, v):
+        calls.append('models')
+        return dict(vf.MODELS) if models is None else models
+
+    def check_runtime(device):
+        calls.append('runtime')
+        if runtime_fails:
+            raise RuntimeError('runtime refused')
+        return 'R' * 64
+
+    def assemble(policy, leaf, seed, factor):
+        calls.append(('assemble', policy, leaf, seed, factor))
+        return SimpleNamespace()
+
+    from analysis import tb_v3_net
+    monkeypatch.setattr(v9_d1, '_loaded', loaded)
+    monkeypatch.setattr(tb_v3_net, 'check_models', check_models)
+    monkeypatch.setattr(vr, 'check_runtime', check_runtime)
+    monkeypatch.setattr(v9_d1, 'assemble', assemble)
+    return calls
+
+
+def test_factory_checks_in_order_and_records_its_identity(monkeypatch):
+    calls = _fake_factory(monkeypatch)
+    agent = vr.make_v9_d1_frozen_agent('p.pt', 'v.pt', 77)
+    assert calls == ['identity', ('load', 'p.pt', 'v.pt', 'cuda'), 'models', 'runtime',
+                     ('assemble', 'POLICY', 'LEAF', 77, 8)]
+    assert agent.engine_id == 'V9-D1' and agent.engine_hash == vf.ENGINE_HASH and agent.freeze_hash == vf.FREEZE_HASH
+    assert agent.models == vf.MODELS and agent.runtime_hash == 'R' * 64
+    assert agent.certification == {'certified': True, 'factor': 8, 'device': 'cuda'}
+
+
+def test_factory_refuses_other_models_before_the_runtime(monkeypatch):
+    calls = _fake_factory(monkeypatch, models={**vf.MODELS, 'policy_checkpoint_sha256': '5' * 64})
+    with pytest.raises(ValueError, match='canonical pair'):
+        vr.make_v9_d1_frozen_agent('p.pt', 'v.pt', 1)
+    assert 'runtime' not in calls
+
+
+def test_factory_refuses_a_bad_runtime_before_assembly(monkeypatch):
+    calls = _fake_factory(monkeypatch, runtime_fails=True)
+    with pytest.raises(RuntimeError, match='runtime refused'):
+        vr.make_v9_d1_frozen_agent('p.pt', 'v.pt', 1)
+    assert not any(isinstance(c, tuple) and c[0] == 'assemble' for c in calls)
+
+
+def test_factory_refuses_uncertified_scope_unless_opted_in(monkeypatch):
+    calls = _fake_factory(monkeypatch)
+    with pytest.raises(ValueError, match='certified at S400 on cuda only'):
+        vr.make_v9_d1_frozen_agent('p.pt', 'v.pt', 1, device='cpu')
+    assert not any(isinstance(c, tuple) and c[0] == 'assemble' for c in calls)
+    agent = vr.make_v9_d1_frozen_agent('p.pt', 'v.pt', 1, device='cpu', factor=1, allow_uncertified=True)
+    assert agent.certification == {'certified': False, 'factor': 1, 'device': 'cpu'}
+
+
+def test_factory_has_no_candidate_model_path():
+    import inspect
+
+    params = inspect.signature(vr.make_v9_d1_frozen_agent).parameters
+    assert 'require_canonical_models' not in params
+    assert params['allow_uncertified'].default is False and params['factor'].default == 8
+
+
+# --- checker ------------------------------------------------------------------------------------------------------
+
+def _record(**over):
+    rec = {'engine_hash': vf.ENGINE_HASH, 'freeze_hash': vf.FREEZE_HASH,
+           'code_manifest_sha256': vf.CODE_MANIFEST_SHA256, 'runtime_hash': vr.runtime_hash('cuda'),
+           'verdict': 'F1_PASS', 'mismatches': [], 'games': 20, 'tested_moves': 430}
+    rec.update(over)
+    return rec
+
+
+def test_checker_accepts_only_an_f1_pass_of_this_runtime(tmp_path, monkeypatch):
+    monkeypatch.setattr(checker, 'ROOT', tmp_path)
+    path = tmp_path / 'replay.json'
+    assert checker.check_v9_d1_replay(path).startswith('pending')
+    path.write_text(json.dumps(_record()), encoding='utf-8')
+    assert checker.check_v9_d1_replay(path).startswith('F1_PASS')
+    for over in ({'verdict': 'F1_FAIL'}, {'runtime_hash': '6' * 64}, {'freeze_hash': '7' * 64},
+                 {'mismatches': [{'ply': 3}]}, {'tested_moves': 0}):
+        path.write_text(json.dumps(_record(**over)), encoding='utf-8')
+        with pytest.raises(RuntimeError):
+            checker.check_v9_d1_replay(path)
+
+
+# --- F1 replay tool -----------------------------------------------------------------------------------------------
+
+MOVES = [[7, 7], [0, 0], [7, 9], [0, 2], [9, 7], [0, 4], [11, 3], [0, 6]]
+
+
+def _row(pair: int, colour: str, key=None, moves=MOVES, first=2) -> dict:
+    tested_parity = 0 if colour == 'black' else 1
+    times = [{'ply': p, 'side': 'tested' if p % 2 == tested_parity else 'opponent', 'route': 'tree',
+              'd1': {'route': 'tree', 'final': moves[p]} if p % 2 == tested_parity else None}
+             for p in range(first, len(moves))]
+    return {'key': key or f'k{pair}{colour[0]}', 'pair': pair, 'tested_color': colour, 'seed': 1000 + pair,
+            'moves': moves, 'move_times': times, 'illegal': None, 'truncated': False}
+
+
+class _ScriptedAgent:
+    def __init__(self, moves, wrong_at=None, route='tree'):
+        self.moves, self.wrong_at, self.route = moves, wrong_at, route
+        self.diagnostics = SimpleNamespace(v8_route=route)
+        self.runtime_hash = 'H' * 64
+        self.certification = {'certified': True, 'factor': 8, 'device': 'cuda'}
+        self.calls = []
+
+    def select_move(self, game):
+        ply = len(game.history)
+        self.calls.append(ply)
+        return (14, 14) if ply == self.wrong_at else tuple(self.moves[ply])
+
+
+def test_select_sample_takes_the_smallest_pairs_both_colours():
+    rows = [_row(p, c) for p in (9, 3, 1, 7, 5, 2, 4) for c in ('white', 'black')]
+    sample = f1.select_sample(rows, 5)
+    assert [(r['pair'], r['tested_color']) for r in sample] == [(p, c) for p in (1, 2, 3, 4, 5)
+                                                                 for c in ('black', 'white')]
+    with pytest.raises(SystemExit, match='one game per colour'):
+        f1.select_sample([r for r in rows if not (r['pair'] == 2 and r['tested_color'] == 'white')], 5)
+
+
+def test_replay_game_calls_only_at_tested_turns_with_the_arena_seed():
+    from run_mcts_v8_benchmark import derive_seed
+
+    seeds, agents = [], []
+
+    def make(seed):
+        seeds.append(seed)
+        agents.append(_ScriptedAgent(MOVES))
+        return agents[-1]
+
+    out = f1.replay_game(_row(3, 'black'), make)
+    assert seeds == [derive_seed(1003, 'tested')]
+    assert agents[0].calls == [2, 4, 6]
+    assert out['tested_moves'] == 3 and out['mismatches'] == [] and out['routes'] == {'tree': 3}
+    out = f1.replay_game(_row(3, 'white'), lambda s: _ScriptedAgent(MOVES))
+    assert out['tested_moves'] == 3  # plies 3, 5, 7
+
+
+def test_replay_game_detects_a_move_or_route_mismatch():
+    out = f1.replay_game(_row(1, 'black'), lambda s: _ScriptedAgent(MOVES, wrong_at=4))
+    assert [(m['ply'], m['replayed']) for m in out['mismatches']] == [(4, [14, 14])]
+    out = f1.replay_game(_row(1, 'black'), lambda s: _ScriptedAgent(MOVES, route='stage4'))
+    assert len(out['mismatches']) == 3 and out['mismatches'][0]['replayed_route'] == 'stage4'
+
+
+def test_judge_needs_every_game_no_mismatch_one_runtime_and_certified():
+    good = {'tested_moves': 3, 'mismatches': [], 'd1_diffs': 0, 'routes': {'tree': 3}, 'runtime_hash': 'H',
+            'certification': {'certified': True}}
+    assert f1.judge([good] * 4, 4)['verdict'] == 'F1_PASS'
+    assert f1.judge([good] * 3, 4)['verdict'] == 'F1_FAIL'
+    assert f1.judge([good] * 3 + [{**good, 'mismatches': [{'ply': 1}]}], 4)['verdict'] == 'F1_FAIL'
+    assert f1.judge([good] * 3 + [{**good, 'runtime_hash': 'X'}], 4)['verdict'] == 'F1_FAIL'
+    assert f1.judge([good] * 3 + [{**good, 'certification': {'certified': False}}], 4)['verdict'] == 'F1_FAIL'
+
+
+def _write_stage(root: Path, stage: str, rows: list[dict], *, sha=None) -> None:
+    jsonl = root / f'runs/h7r/V9-D-CONFIRM-1/{stage}.jsonl'
+    jsonl.parent.mkdir(parents=True, exist_ok=True)
+    jsonl.write_text(''.join(json.dumps(r) + '\n' for r in rows), encoding='utf-8')
+    rec = {'env_digest': 'arena-env', 'games': {'jsonl': jsonl.relative_to(root).as_posix(),
+                                                'sha256': sha or _sha(jsonl), 'games': len(rows)}}
+    path = root / f1.CONFIRM / f'{stage}.json'
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(rec), encoding='utf-8')
+
+
+def test_load_stage_refuses_games_other_than_the_recorded_ones(tmp_path):
+    rows = [_row(p, c) for p in range(1, 6) for c in ('black', 'white')]
+    _write_stage(tmp_path, 'arena-a', rows, sha='8' * 64)
+    with pytest.raises(SystemExit, match='not the games the record counted'):
+        f1.load_stage(tmp_path, 'arena-a')
+
+
+def _args(root: Path, task) -> SimpleNamespace:
+    return SimpleNamespace(root=str(root), device='cuda', policy='p.pt', value='v.pt', out=f1.OUT, for_tests=True,
+                           task_for_tests=task)
+
+
+def test_run_writes_the_record_once(tmp_path, monkeypatch):
+    for stage in f1.STAGES:
+        _write_stage(tmp_path, stage, [_row(p, c, key=f'{stage}-{p}{c[0]}') for p in range(1, 8)
+                                       for c in ('black', 'white')])
+    monkeypatch.setattr(vf, 'check_identity', lambda *a: None)
+    monkeypatch.setattr(f1, 'git_state', lambda root: {'commit': 'c' * 40, 'dirty': False})
+    runtime = vr.runtime_hash('cuda')
+
+    def task(item):
+        row, ctx = item
+        out = f1.replay_game(row, lambda s: _ScriptedAgent(MOVES))
+        return {**out, 'runtime_hash': runtime}
+
+    rec = f1.run(_args(tmp_path, task))
+    assert rec['verdict'] == 'F1_PASS' and rec['games'] == 20 and rec['tested_moves'] == 60
+    assert rec['sample']['keys'][:2] == ['arena-a-1b', 'arena-a-1w'] and len(rec['sample']['keys']) == 20
+    saved = json.loads((tmp_path / f1.OUT).read_text(encoding='utf-8'))
+    assert saved['inputs']['arena-b']['jsonl_sha256'] == _sha(tmp_path / 'runs/h7r/V9-D-CONFIRM-1/arena-b.jsonl')
+    monkeypatch.setattr(checker, 'ROOT', tmp_path)
+    assert checker.check_v9_d1_replay(tmp_path / f1.OUT).startswith('F1_PASS')
+    with pytest.raises(SystemExit, match='never overwritten'):
+        f1.run(_args(tmp_path, task))
+
+
+def test_run_fails_on_one_mismatch(tmp_path, monkeypatch):
+    for stage in f1.STAGES:
+        _write_stage(tmp_path, stage, [_row(p, c, key=f'{stage}-{p}{c[0]}') for p in range(1, 6)
+                                       for c in ('black', 'white')])
+    monkeypatch.setattr(vf, 'check_identity', lambda *a: None)
+    monkeypatch.setattr(f1, 'git_state', lambda root: {'commit': 'c' * 40, 'dirty': False})
+    runtime = vr.runtime_hash('cuda')
+
+    def task(item):
+        row, _ = item
+        wrong = 5 if row['key'] == 'arena-b-3w' else None  # white: tested plies 3, 5, 7
+        return {**f1.replay_game(row, lambda s: _ScriptedAgent(MOVES, wrong_at=wrong)), 'runtime_hash': runtime}
+
+    rec = f1.run(_args(tmp_path, task))
+    assert rec['verdict'] == 'F1_FAIL' and rec['mismatch_count'] == 1
+    assert rec['mismatches'][0]['key'] == 'arena-b-3w' and rec['mismatches'][0]['ply'] == 5

@@ -1,6 +1,6 @@
 # V9-D1-FREEZE: V9-D1 엔진 버전 동결 (초안)
 
-- 상태: **초안, 미승인.** 사용자 승인 뒤 T-006에서 구현한다.
+- 상태: **승인됨 (2026-12-08), 구현 완료, 리뷰 대기.** 사용자가 Antigravity의 권장 피드백("앞선 결정 항목대로 승인·진행")을 전달해 §10의 ①–⑥과 AGENTS.md 문단을 승인했다. 구현 기록은 §11에 있다.
 - 근거:
   - `V9-D-ARENA-1` `STRONGER`
   - `V9-D-CONFIRM-1` `CONFIRMED` (`docs/h7r/v9/V9-D-CONFIRM-1-result.md`)
@@ -188,3 +188,18 @@
 | ④ | 구현 리뷰어 | Codex (쿼터가 없으면 Antigravity) |
 | ⑤ | F1 표본 | 각 suite에서 pair 번호가 가장 작은 5쌍, 합계 20판 (§4) |
 | ⑥ | AGENTS.md §1 문단, `agents_pinned.py` 규칙 추가 | §3 문안대로 |
+
+## 11. 구현 기록 (T-006, 2026-12-08)
+
+| 항목 | 값 |
+|---|---|
+| manifest | `tests/v9_d1_frozen.sha256`, 73개 파일 (TB-V3 manifest 63개 + `tb_v3.py`, `v9_d1.py`, `v9_relevance.py`, `e3_arms.py`, `tb_v3_net.py`, `tb_v3_fast5.py`, `rt30/fast5.py`, `rt30/vcfcore/__init__.py`, `rt30/vcfcore/build.py`, `v9_d1_runtime.py`) |
+| `CODE_MANIFEST_SHA256` | `db660722e28be9ac1b79c0ebbcf7d80894203f0da05e0c6ab7f89de54cbeec0b` |
+| `FREEZE_HASH` | `d7c3d67a6473a4db95c9c3a713284bcbe5d03ab710daf5376fe67d40a5695e55` |
+| `ENGINE_HASH` | `e0d5cb2ce39f…` (바뀌지 않음) |
+| V9-D1 `runtime_hash('cuda')` | `6622e74d7083…` (`check_track_b_frozen.py`가 전체 값을 보인다) |
+
+- **closure:** `--print-closure v9-d1`은 진입 모듈을 import한 뒤 fast4와 fast5를 설치했다가 되돌리고 `sys.modules`를 모은다.
+- **AST 검사:** manifest의 모든 파일이 함수 안까지 import하는 저장소 모듈이 manifest 또는 제외 목록에 있는지 본다. 제외 목록은 `EXCLUDE`와 `v9_d1_frozen.py`다. 지금 남는 것은 제외 목록의 학습용 파일(`h3_cache.py`, `h6_value_cache.py`)과 식별 파일뿐이다.
+- **확인 환경:** 컨테이너에 CPU torch를 설치하고 native core를 빌드했다. `check_track_b_frozen.py --no-models`는 기존 항목과 V9-D1 항목이 모두 PASS다. `v9-d1 replay`는 기록이 없어 pending이다. 데스크톱에서 다시 돌려 closure와 manifest가 같은지 확인해야 한다(Python 버전이 달라도 `src/` 파일 목록은 같아야 한다).
+- **F1 비교 범위:** 판정은 수와 route만 본다(§4). D 기록(검사 상태, 노드 수, final tier; 시간 제외)이 다른 수는 `d1_diffs`로 세어 보고하고 판정에는 쓰지 않는다.
