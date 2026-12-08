@@ -147,10 +147,11 @@ def checks(models: bool, policy_checkpoint: Path, value_checkpoint: Path) -> lis
 
     out = []
 
-    def run(name, fn):
+    def run(name, fn, *, allow_pending: bool = False):
         try:
-            detail = fn()
-            out.append((name, 'PASS', detail or ''))
+            detail = fn() or ''
+            status = 'PENDING' if allow_pending and detail.startswith('pending:') else 'PASS'
+            out.append((name, status, detail))
         except Exception as exc:  # every check reports, none stops the others
             out.append((name, 'FAIL', f'{type(exc).__name__}: {exc}'))
 
@@ -278,7 +279,7 @@ def checks(models: bool, policy_checkpoint: Path, value_checkpoint: Path) -> lis
     run('v9-d1 code', v9_code)
     run('v9-d1 identity', v9_identity)
     run('v9-d1 runtime', v9_runtime)
-    run('v9-d1 replay', check_v9_d1_replay)
+    run('v9-d1 replay', check_v9_d1_replay, allow_pending=True)
     return out
 
 

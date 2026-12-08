@@ -33,11 +33,11 @@ def _refreeze(monkeypatch):
 
 
 def _tmp_root(tmp_path: Path) -> Path:
-    """The files ``check_identity(root)`` reads from ``root``: engine sources, adoption records, manifest."""
-    files = list(v9_d1.SOURCES) + [vf.CODE_MANIFEST]
+    """The files ``check_identity(root)`` reads from ``root``: engine sources, adoption records, manifest and code."""
+    files = list(v9_d1.SOURCES) + [vf.CODE_MANIFEST] + list(track_b_guard.read_manifest(MANIFEST))
     for a in vf.ADOPTION.values():
         files += [a['contract'], a['judge']]
-    for rel in files:
+    for rel in dict.fromkeys(files):
         (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / rel, tmp_path / rel)
     return tmp_path
@@ -113,6 +113,19 @@ def test_a_changed_manifest_is_refused(tmp_path):
     text = path.read_text(encoding='utf-8')
     path.write_text(text.replace('src/analysis/e3_arms.py\n', ''), encoding='utf-8')
     with pytest.raises(RuntimeError, match='frozen code manifest'):
+        vf.check_identity(root)
+
+
+def test_a_changed_manifest_file_under_alternate_root_is_refused(tmp_path):
+    """Review minor 2: changing or deleting a manifest member under ``root`` must fail ``check_identity(root)``."""
+    root = _tmp_root(tmp_path)
+    vf.check_identity(root)
+    path = root / 'src/analysis/e3_arms.py'
+    path.write_bytes(path.read_bytes() + b'\n')
+    with pytest.raises(RuntimeError, match='src/analysis/e3_arms.py'):
+        vf.check_identity(root)
+    path.unlink()
+    with pytest.raises(RuntimeError, match='src/analysis/e3_arms.py'):
         vf.check_identity(root)
 
 
@@ -477,13 +490,20 @@ def test_load_stage_refuses_a_record_of_another_contract(tmp_path):
         f1.load_stage(tmp_path, 'arena-a', {'arena-a': pin})
 
 
-def _args(root: Path, task, inputs) -> SimpleNamespace:
+def _synthetic_sample() -> dict:
+    return {stage: tuple((f'{stage}-{p}{c[0]}', 3) for p in range(1, f1.PAIRS_PER_SUITE + 1)
+                         for c in ('black', 'white'))
+            for stage in f1.STAGES}
+
+
+def _args(root: Path, task, inputs, sample=None) -> SimpleNamespace:
     return SimpleNamespace(root=str(root), device='cuda', policy='p.pt', value='v.pt', out=f1.OUT, for_tests=True,
-                           task_for_tests=task, inputs=inputs)
+                           task_for_tests=task, inputs=inputs, sample=sample)
 
 
 def _passing_run(tmp_path, monkeypatch, wrong_key=None):
     pins = _stages(tmp_path)
+    sample = _synthetic_sample()
     monkeypatch.setattr(vf, 'check_identity', lambda *a: None)
     monkeypatch.setattr(f1, 'git_state', lambda root: {'commit': 'c' * 40, 'dirty': False})
     runtime = vr.runtime_hash('cuda')
@@ -493,28 +513,75 @@ def _passing_run(tmp_path, monkeypatch, wrong_key=None):
         wrong = 5 if row['key'] == wrong_key else None  # white: tested plies 3, 5, 7
         return {**f1.replay_game(row, lambda s: _ScriptedAgent(MOVES, wrong_at=wrong)), 'runtime_hash': runtime}
 
-    return f1.run(_args(tmp_path, task, pins)), pins
+    return f1.run(_args(tmp_path, task, pins, sample)), pins, sample
+
+
+def test_pinned_sample_has_twenty_distinct_games_and_361_moves():
+    assert set(f1.SAMPLE) == set(f1.STAGES)
+    assert len(f1.SAMPLE['arena-a']) == 10 and len(f1.SAMPLE['arena-b']) == 10
+    assert sum(n for _, n in f1.SAMPLE['arena-a']) == 233
+    assert sum(n for _, n in f1.SAMPLE['arena-b']) == 128
+    keys = [k for s in f1.STAGES for k, _ in f1.SAMPLE[s]]
+    assert len(keys) == len(set(keys)) == f1.GAMES == 20
+    assert sum(n for s in f1.STAGES for _, n in f1.SAMPLE[s]) == 361
+
+
+def test_load_stage_parses_the_pinned_record_bytes_and_carries_env_digest(tmp_path, monkeypatch):
+    stage = 'arena-a'
+    rows = [_row(p, c) for p in range(1, 6) for c in ('black', 'white')]
+    pin = _write_stage(tmp_path, stage, rows)
+    rec_path = tmp_path / pin['record']
+    replaced_rec = json.loads(rec_path.read_text(encoding='utf-8'))
+    replaced_rec['env_digest'] = 'swapped-env'
+    replacement = rec_path.with_suffix('.replacement')
+    replacement.write_text(json.dumps(replaced_rec), encoding='utf-8')
+    read_bytes = Path.read_bytes
+
+    def replace_after_read(path):
+        data = read_bytes(path)
+        if path == rec_path and replacement.exists():
+            replacement.replace(rec_path)
+        return data
+
+    monkeypatch.setattr(Path, 'read_bytes', replace_after_read)
+    inputs, loaded = f1.load_stage(tmp_path, stage, {stage: pin})
+    assert loaded == rows and inputs['env_digest'] == 'arena-env'
 
 
 def test_run_writes_the_record_once(tmp_path, monkeypatch):
-    rec, pins = _passing_run(tmp_path, monkeypatch)
+    rec, pins, sample = _passing_run(tmp_path, monkeypatch)
     assert rec['verdict'] == 'F1_PASS' and rec['games'] == 20 and rec['tested_moves'] == 60
     assert rec['sample']['keys'][:2] == ['arena-a-1b', 'arena-a-1w'] and len(rec['sample']['keys']) == 20
     assert [g['key'] for g in rec['per_game']] == rec['sample']['keys']
+    assert 'env_digest' not in rec['inputs']['arena-a']
     saved = json.loads((tmp_path / f1.OUT).read_text(encoding='utf-8'))
     assert saved['inputs']['arena-b']['jsonl_sha256'] == _sha(tmp_path / 'runs/h7r/V9-D-CONFIRM-1/arena-b.jsonl')
     assert saved['tool_sha256'] == f1.tool_sha256()
-    f1.check_record(saved, runtime_hash=vr.runtime_hash('cuda'), pinned=pins)
+    f1.check_record(saved, runtime_hash=vr.runtime_hash('cuda'), pinned=pins, sample=sample)
     with pytest.raises(SystemExit, match='never overwritten'):
-        f1.run(_args(tmp_path, None, pins))
+        f1.run(_args(tmp_path, None, pins, sample))
+
+
+def test_run_refuses_sample_mismatch(tmp_path, monkeypatch):
+    pins = _stages(tmp_path)
+    monkeypatch.setattr(vf, 'check_identity', lambda *a: None)
+    monkeypatch.setattr(f1, 'git_state', lambda root: {'commit': 'c' * 40, 'dirty': False})
+    bad_count = _synthetic_sample()
+    bad_count['arena-a'] = ((bad_count['arena-a'][0][0], 4),) + bad_count['arena-a'][1:]
+    with pytest.raises(SystemExit, match='pinned sample'):
+        f1.run(_args(tmp_path, None, pins, bad_count))
+    swapped = _synthetic_sample()
+    swapped['arena-b'] = (swapped['arena-b'][1], swapped['arena-b'][0]) + swapped['arena-b'][2:]
+    with pytest.raises(SystemExit, match='pinned sample'):
+        f1.run(_args(tmp_path, None, pins, swapped))
 
 
 def test_run_fails_on_one_mismatch(tmp_path, monkeypatch):
-    rec, pins = _passing_run(tmp_path, monkeypatch, wrong_key='arena-b-3w')
+    rec, pins, sample = _passing_run(tmp_path, monkeypatch, wrong_key='arena-b-3w')
     assert rec['verdict'] == 'F1_FAIL' and rec['mismatch_count'] == 1
     assert rec['mismatches'][0]['key'] == 'arena-b-3w' and rec['mismatches'][0]['ply'] == 5
     with pytest.raises(RuntimeError, match='format or verdict'):
-        f1.check_record(rec, runtime_hash=vr.runtime_hash('cuda'), pinned=pins)
+        f1.check_record(rec, runtime_hash=vr.runtime_hash('cuda'), pinned=pins, sample=sample)
 
 
 def _forged(rec: dict, **over) -> dict:
@@ -525,19 +592,28 @@ def _forged(rec: dict, **over) -> dict:
 
 def test_checker_rechecks_every_condition_not_only_the_verdict(tmp_path, monkeypatch):
     """Review major 3: a record that says F1_PASS but has 1 game, a mismatch count, other inputs or another tool,
-    runtime or tree is refused."""
-    rec, pins = _passing_run(tmp_path, monkeypatch)
+    runtime, sample or tree is refused."""
+    rec, pins, sample = _passing_run(tmp_path, monkeypatch)
     monkeypatch.setattr(f1, 'INPUTS', pins)
+    monkeypatch.setattr(f1, 'SAMPLE', sample)
     path = tmp_path / 'replay.json'
     assert checker.check_v9_d1_replay(path).startswith('pending')
     path.write_text(json.dumps(rec), encoding='utf-8')
     assert checker.check_v9_d1_replay(path) == 'F1_PASS, 20 games, 60 V9-D1 moves'
     one = _forged(rec, games=1, tested_moves=3, per_game=rec['per_game'][:1])
     one['sample'] = {**rec['sample'], 'keys': rec['sample']['keys'][:1]}
+    reordered = _forged(rec, per_game=[rec['per_game'][1], rec['per_game'][0]] + rec['per_game'][2:])
+    reordered['sample'] = {**rec['sample'], 'keys': [rec['sample']['keys'][1], rec['sample']['keys'][0]]
+                           + rec['sample']['keys'][2:]}
+    shifted_moves = _forged(rec, per_game=[{**rec['per_game'][0], 'tested_moves': 4},
+                                           {**rec['per_game'][1], 'tested_moves': 2}] + rec['per_game'][2:])
     other_inputs = json.loads(json.dumps(rec['inputs']))
     other_inputs['arena-a']['jsonl_sha256'] = '0' * 64
     forged = [
         one,
+        reordered,
+        shifted_moves,
+        _forged(rec, routes={'tree': 59}),
         _forged(rec, mismatch_count=1),
         _forged(rec, per_game=[{**rec['per_game'][0], 'mismatches': 1}] + rec['per_game'][1:]),
         _forged(rec, tested_moves=61),
@@ -554,6 +630,39 @@ def test_checker_rechecks_every_condition_not_only_the_verdict(tmp_path, monkeyp
         path.write_text(json.dumps(bad), encoding='utf-8')
         with pytest.raises(RuntimeError, match='not an F1_PASS'):
             checker.check_v9_d1_replay(path)
+
+
+def test_run_uses_verified_env_digest_without_rereading_record(tmp_path, monkeypatch):
+    pins = _stages(tmp_path)
+    sample = _synthetic_sample()
+    monkeypatch.setattr(vf, 'check_identity', lambda *a: None)
+    monkeypatch.setattr(f1, 'git_state', lambda root: {'commit': 'c' * 40, 'dirty': False})
+    runtime = vr.runtime_hash('cuda')
+    rec_a = tmp_path / pins['arena-a']['record']
+
+    def task(item):
+        row, _ = item
+        if rec_a.exists():  # mutate on disk after load_stage: run() must keep the verified env_digest
+            rec_a.write_text(json.dumps({'env_digest': 'tests'}), encoding='utf-8')
+        return {**f1.replay_game(row, lambda s: _ScriptedAgent(MOVES)), 'runtime_hash': runtime}
+
+    rec = f1.run(_args(tmp_path, task, pins, sample))
+    assert rec['verdict'] == 'F1_PASS'
+    assert rec['env_equal_to_arena'] == {'arena-a': False, 'arena-b': False}
+
+
+def test_checker_reports_pending_status_and_exit_zero_when_replay_missing(tmp_path, monkeypatch, capsys):
+    """Review minor 1: absent F1 record prints status PENDING (not PASS) and exits 0."""
+    missing = tmp_path / 'replay.json'
+    real_check = checker.check_v9_d1_replay
+    monkeypatch.setattr(checker, 'check_v9_d1_replay', lambda: real_check(missing))
+    rc = checker.main(['--no-models'])
+    out = capsys.readouterr().out
+    assert rc == 0
+    lines = [line for line in out.splitlines() if 'v9-d1 replay' in line]
+    assert len(lines) == 1 and lines[0].startswith('PENDING  v9-d1 replay')
+    assert 'pending: no F1 record' in lines[0]
+    assert out.splitlines()[-1] == 'Track B frozen checks PASS'
 
 
 def test_load_stage_parses_the_pinned_jsonl_bytes(tmp_path, monkeypatch):

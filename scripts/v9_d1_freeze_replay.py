@@ -27,6 +27,7 @@ from __future__ import annotations
 import argparse
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
+import hashlib
 import json
 from multiprocessing import get_context
 import os
@@ -57,6 +58,32 @@ INPUTS = {  # the V9-D-CONFIRM-1 arena records the freeze rests on, and the game
                 'jsonl': 'runs/h7r/V9-D-CONFIRM-1/arena-b.jsonl',
                 'jsonl_sha256': '43605a7763e2409e84de4dff52b230b8ff1d885ac2df23e6b016ae7a20ab117b'},
 }
+SAMPLE = {  # 5 smallest pairs per suite (black then white) from the pinned JSONLs: (key, V9-D1 moves), 361 total
+    'arena-a': (
+        ('arena-a_V9-D1_vs_TB-V3_S400_confirm/2542708ce33732a3ee44/black', 42),
+        ('arena-a_V9-D1_vs_TB-V3_S400_confirm/2542708ce33732a3ee44/white', 17),
+        ('arena-a_V9-D1_vs_TB-V3_S400_confirm/92e90fe942d51768e152/black', 36),
+        ('arena-a_V9-D1_vs_TB-V3_S400_confirm/92e90fe942d51768e152/white', 37),
+        ('arena-a_V9-D1_vs_TB-V3_S400_confirm/40bbf75735863714a5f0/black', 10),
+        ('arena-a_V9-D1_vs_TB-V3_S400_confirm/40bbf75735863714a5f0/white', 11),
+        ('arena-a_V9-D1_vs_TB-V3_S400_confirm/f15494aab1cde5b4551f/black', 26),
+        ('arena-a_V9-D1_vs_TB-V3_S400_confirm/f15494aab1cde5b4551f/white', 26),
+        ('arena-a_V9-D1_vs_TB-V3_S400_confirm/696e6dabf339ab9b92c2/black', 14),
+        ('arena-a_V9-D1_vs_TB-V3_S400_confirm/696e6dabf339ab9b92c2/white', 14),
+    ),
+    'arena-b': (
+        ('arena-b_V9-D1_vs_TB-V3_S400_confirm/8142039c4f806cc32549/black', 16),
+        ('arena-b_V9-D1_vs_TB-V3_S400_confirm/8142039c4f806cc32549/white', 16),
+        ('arena-b_V9-D1_vs_TB-V3_S400_confirm/42f429f0c7c803f3a3a8/black', 10),
+        ('arena-b_V9-D1_vs_TB-V3_S400_confirm/42f429f0c7c803f3a3a8/white', 16),
+        ('arena-b_V9-D1_vs_TB-V3_S400_confirm/81dfe1acba5deefd76ba/black', 10),
+        ('arena-b_V9-D1_vs_TB-V3_S400_confirm/81dfe1acba5deefd76ba/white', 11),
+        ('arena-b_V9-D1_vs_TB-V3_S400_confirm/29064564537f8bb7410b/black', 9),
+        ('arena-b_V9-D1_vs_TB-V3_S400_confirm/29064564537f8bb7410b/white', 13),
+        ('arena-b_V9-D1_vs_TB-V3_S400_confirm/3972fdb28823fad6e784/black', 13),
+        ('arena-b_V9-D1_vs_TB-V3_S400_confirm/3972fdb28823fad6e784/white', 14),
+    ),
+}
 
 
 def require(ok, message: str) -> None:
@@ -64,10 +91,12 @@ def require(ok, message: str) -> None:
         raise SystemExit(f'[v9-d1-f1] {message}')
 
 
-def file_sha256(path) -> str:
-    import hashlib
+def _sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
 
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+def file_sha256(path) -> str:
+    return _sha256_bytes(Path(path).read_bytes())
 
 
 def git_state(root: Path) -> dict:
@@ -79,14 +108,19 @@ def git_state(root: Path) -> dict:
 # --- inputs and sample --------------------------------------------------------------------------------------------
 
 def load_stage(root: Path, stage: str, pinned: dict | None = None) -> tuple[dict, list[dict]]:
-    """The pinned stage record of the adopted contract and the pinned games it counted (``INPUTS``)."""
+    """The pinned stage record of the adopted contract and the pinned games it counted (``INPUTS``).
+
+    Each file is read once into bytes, hashed, verified against ``INPUTS``, and parsed from those same bytes.
+    """
     from analysis import v9_d1_frozen
 
-    pin = (pinned or INPUTS)[stage]
+    pin = (INPUTS if pinned is None else pinned)[stage]
     rec_path = root / pin['record']
     require(rec_path.is_file(), f'{rec_path}: the V9-D-CONFIRM-1 stage record is missing')
-    require(file_sha256(rec_path) == pin['record_sha256'], f'{stage}: {rec_path.name} is not the pinned stage record')
-    rec = json.loads(rec_path.read_text(encoding='utf-8'))
+    rec_bytes = rec_path.read_bytes()
+    require(_sha256_bytes(rec_bytes) == pin['record_sha256'],
+            f'{stage}: {rec_path.name} is not the pinned stage record')
+    rec = json.loads(rec_bytes.decode('utf-8'))
     adopted = v9_d1_frozen.ADOPTION['V9-D-CONFIRM-1']['contract_sha256']
     require(rec.get('contract_id') == 'V9-D-CONFIRM-1' and rec.get('contract_file_sha256') == adopted,
             f'{stage}: the stage record is not of the adopted V9-D-CONFIRM-1 contract')
@@ -95,15 +129,20 @@ def load_stage(root: Path, stage: str, pinned: dict | None = None) -> tuple[dict
             f'{stage}: the stage record names other games than the pinned ones')
     jsonl = root / pin['jsonl']
     require(jsonl.is_file(), f'{jsonl}: the arena games are missing')
-    found = file_sha256(jsonl)
+    jsonl_bytes = jsonl.read_bytes()
+    found = _sha256_bytes(jsonl_bytes)
     require(found == pin['jsonl_sha256'], f'{stage}: {jsonl.name} SHA-256 {found[:12]} != pinned '
                                           f'{pin["jsonl_sha256"][:12]}: not the games the record counted')
-    rows = [json.loads(line) for line in jsonl.read_text(encoding='utf-8').splitlines() if line.strip()]
+    rows = [json.loads(line) for line in jsonl_bytes.decode('utf-8').splitlines() if line.strip()]
     require(len(rows) == games.get('games') and len({r['key'] for r in rows}) == len(rows),
             f'{stage}: {len(rows)} rows, not the {games.get("games")} distinct games of the record')
     inputs = {'record': pin['record'], 'record_sha256': pin['record_sha256'], 'jsonl': pin['jsonl'],
-              'jsonl_sha256': found, 'games': len(rows)}
+              'jsonl_sha256': found, 'games': len(rows), 'env_digest': rec.get('env_digest')}
     return inputs, rows
+
+
+def _tested_moves(row: dict) -> int:
+    return sum(1 for t in row['move_times'] if t.get('side') == 'tested')
 
 
 def select_sample(rows: list[dict], pairs: int = PAIRS_PER_SUITE) -> list[dict]:
@@ -205,16 +244,24 @@ def tool_sha256() -> str:
     return file_sha256(Path(__file__).resolve())
 
 
-def check_record(rec: dict, *, runtime_hash: str, pinned: dict | None = None) -> None:
-    """Raise unless ``rec`` is an F1_PASS of this freeze by this tool on the pinned inputs: every condition of
-    ``judge`` re-checked from the record itself, not only its verdict."""
+def check_record(rec: dict, *, runtime_hash: str, pinned: dict | None = None, sample: dict | None = None) -> None:
+    """Raise unless ``rec`` is an F1_PASS of this freeze by this tool on the pinned inputs and sample: every
+    condition of ``judge`` re-checked from the record itself, not only its verdict."""
     from analysis import v9_d1_frozen
 
     def need(ok, what):
         if not ok:
             raise RuntimeError(f'not an F1_PASS of this V9-D1: {what}')
 
-    pin = pinned or INPUTS
+    pin = INPUTS if pinned is None else pinned
+    expected_sample = SAMPLE if sample is None else sample
+    expected_pairs = [(k, n) for s in STAGES for k, n in expected_sample.get(s, ())]
+    expected_keys = [k for k, _ in expected_pairs]
+    expected_moves = sum(n for _, n in expected_pairs)
+    need(set(expected_sample) == set(STAGES) and len(expected_pairs) == GAMES
+         and len(set(expected_keys)) == GAMES
+         and all(type(n) is int and n > 0 for _, n in expected_pairs),
+         f'pinned sample must name {GAMES} distinct games with positive move counts')
     need(rec.get('format') == FORMAT and rec.get('verdict') == 'F1_PASS', 'format or verdict')
     need(rec.get('engine_hash') == v9_d1_frozen.ENGINE_HASH and rec.get('freeze_hash') == v9_d1_frozen.FREEZE_HASH
          and rec.get('code_manifest_sha256') == v9_d1_frozen.CODE_MANIFEST_SHA256, 'engine, freeze or manifest')
@@ -227,13 +274,19 @@ def check_record(rec: dict, *, runtime_hash: str, pinned: dict | None = None) ->
          'inputs other than the pinned arena records and games')
     keys = (rec.get('sample') or {}).get('keys') or []
     per_game = rec.get('per_game') or []
-    need(rec.get('games') == GAMES == len(keys) == len(set(keys)) == len(per_game)
-         and [g.get('key') for g in per_game] == keys, f'not the {GAMES} sampled games')
-    need(rec.get('mismatch_count') == 0 and rec.get('mismatches') == []
-         and all(g.get('mismatches') == 0 for g in per_game), 'a mismatch')
-    need(all(isinstance(g.get('tested_moves'), int) and g['tested_moves'] > 0 and g.get('certified') is True
-             for g in per_game) and rec.get('tested_moves') == sum(g['tested_moves'] for g in per_game),
+    need(type(rec.get('games')) is int and rec.get('games') == GAMES and keys == expected_keys
+         and isinstance(per_game, list) and len(per_game) == GAMES
+         and all(isinstance(g, dict) for g in per_game), f'not the {GAMES} pinned sample games')
+    need(type(rec.get('mismatch_count')) is int and rec.get('mismatch_count') == 0 and rec.get('mismatches') == []
+         and all(type(g.get('mismatches')) is int and g.get('mismatches') == 0 for g in per_game), 'a mismatch')
+    need(all(type(g.get('tested_moves')) is int and g['tested_moves'] > 0 and g.get('certified') is True
+             for g in per_game)
+         and [(g.get('key'), g.get('tested_moves')) for g in per_game] == expected_pairs
+         and type(rec.get('tested_moves')) is int and rec.get('tested_moves') == expected_moves,
          'V9-D1 move counts or certification')
+    routes = rec.get('routes')
+    need(isinstance(routes, dict) and all(type(v) is int and v >= 0 for v in routes.values())
+         and sum(routes.values()) == expected_moves, 'route totals')
 
 
 def run(args) -> dict:
@@ -251,10 +304,17 @@ def run(args) -> dict:
     git = git_state(root)
     require(not git['dirty'] or args.for_tests, 'the checkout has uncommitted changes: F1 runs on a committed tree')
     v9_d1_frozen.check_identity(root)
-    inputs, sample = {}, []
+    expected_sample = SAMPLE if getattr(args, 'sample', None) is None else args.sample
+    inputs, confirm_env, sample = {}, {}, []
     for stage in STAGES:
-        inputs[stage], rows = load_stage(root, stage, args.inputs)
-        sample += [(stage, r) for r in select_sample(rows)]
+        stage_inputs, rows = load_stage(root, stage, args.inputs)
+        confirm_env[stage] = stage_inputs.pop('env_digest', None)
+        inputs[stage] = stage_inputs
+        selected = select_sample(rows)
+        got = [(r['key'], _tested_moves(r)) for r in selected]
+        want = [(k, n) for k, n in expected_sample.get(stage, ())]
+        require(got == want, f'{stage}: selected sample does not match the pinned sample')
+        sample += [(stage, r) for r in selected]
     if args.for_tests:
         env = 'tests'
     else:
@@ -272,8 +332,6 @@ def run(args) -> dict:
         results = run_chunks(pool, task, [(r, ctx) for _, r in sample], Progress('v9-d1-f1', len(sample), 'games'),
                              lambda _: 1, unit_name='games')
     body = judge(results, GAMES)
-    confirm_env = {s: json.loads((root / inputs[s]['record']).read_text(encoding='utf-8')).get('env_digest')
-                   for s in STAGES}
     rec = {'format': FORMAT, 'engine_id': v9_d1_frozen.ENGINE_ID, 'engine_hash': v9_d1_frozen.ENGINE_HASH,
            'freeze_hash': v9_d1_frozen.FREEZE_HASH, 'code_manifest_sha256': v9_d1_frozen.CODE_MANIFEST_SHA256,
            'identity_sha256': v9_d1_runtime.identity_sha256(), 'runtime_hash': v9_d1_runtime.runtime_hash(args.device),
@@ -303,7 +361,7 @@ def main(argv=None) -> int:
     parser.add_argument('--value', default=da.MODELS['value'])
     parser.add_argument('--out', default=OUT)
     args = parser.parse_args(argv)
-    args.for_tests, args.task_for_tests, args.inputs = False, None, None
+    args.for_tests, args.task_for_tests, args.inputs, args.sample = False, None, None, None
     rec = run(args)
     return 0 if rec['verdict'] == 'F1_PASS' else 1
 

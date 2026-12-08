@@ -105,9 +105,11 @@ def check_identity(root: Path = _ROOT) -> None:
         raise RuntimeError(f'{ENGINE_ID}: the model constants are not TB-V3 canonical models')
     v9_d1.check_config()
     check_adoption(root)
-    manifest = Path(root) / CODE_MANIFEST
+    root = Path(root)
+    manifest = root / CODE_MANIFEST
     if not manifest.is_file() or _sha(manifest) != CODE_MANIFEST_SHA256:
         raise RuntimeError(f'{ENGINE_ID}: {CODE_MANIFEST} is not the frozen code manifest')
-    bad = track_b_guard.check_code(manifest)
+    bad = [name for name, digest in track_b_guard.read_manifest(manifest).items()
+           if not (root / name).is_file() or _sha(root / name) != digest]
     if bad:
         raise RuntimeError(f'{ENGINE_ID}: the code differs from {CODE_MANIFEST}: {bad}')

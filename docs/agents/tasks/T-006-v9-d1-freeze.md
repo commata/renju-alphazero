@@ -105,6 +105,41 @@ runtime steps, rules that protect it, and a same-move replay (F1) proving the fr
   - Verified: `python -m pytest -q tests/test_v9_d1_frozen.py` 42 passed (5 new: one or two per major);
     `python scripts/check_track_b_frozen.py --no-models` all PASS, `v9-d1 replay` pending; ruff clean on the new
     files (the checker's two older E501).
+- 2026-12-08 antigravity: the user assigned the F1 tool and remaining Codex re-review fixes (branch
+  `agent/antigravity/T-006-f1-fix` from `17cad72`); task Owner remains `claude`.
+- 2026-12-08 antigravity: merged `origin/agent/codex/T-006-rereview` (`cd46335`) and `origin/agent/codex/T-006-review`
+  (`e25eee7`) in `e092ecf` (all 5 Codex regression tests and both review entries preserved), then fixed all four
+  re-review findings (A–D) without changing any constants in `v9_d1_frozen.py` or touching `tests/v9_d1_frozen.sha256`
+  or `v9_d1_runtime.py`:
+  - A (`scripts/v9_d1_freeze_replay.py`): `load_stage` reads each stage record JSON and arena JSONL once into bytes,
+    verifies SHA-256 against `INPUTS`, parses from the same byte buffer, and carries `env_digest` so `run()` never
+    re-reads the stage JSON from disk.
+  - B (`scripts/v9_d1_freeze_replay.py`): pinned `SAMPLE` from the SHA-verified shared JSONLs (`arena-a` 10 games /
+    233 V9-D1 moves, `arena-b` 10 games / 128 V9-D1 moves; total 20 games / 361 moves); validated exact ordered keys
+    and per-game move counts in both `run()` (with test override `args.sample`) and `check_record(..., sample=...)`
+    (also verifying total `tested_moves` and `routes` totals).
+  - C (`scripts/check_track_b_frozen.py`): `v9-d1 replay` emits status `PENDING` (exit 0) when `replay.json` is
+    absent; all other checks' output and verdicts are unchanged.
+  - D (`src/analysis/v9_d1_frozen.py`): `check_identity(root)` verifies every manifest entry under `root` rather than
+    the imported checkout's `ROOT`. Constants are untouched (`ENGINE_HASH` `e0d5cb2ce39f`, `CODE_MANIFEST_SHA256`
+    `02e87dc8c697`, `FREEZE_HASH` `ce528667a651`). Because `v9_d1_runtime` hashes `src/analysis/v9_d1_frozen.py`,
+    `identity_sha256()` updated to `483ac5e382da117114b6d1097e970762066851b727fc2fc3f58f673db062e54b` and
+    `runtime_hash('cuda')` updated to `c4af2ef858203e02e1a457924284d08f512da9d3b75e9165f1b75d2fd31e06b2`
+    (Claude should update draft §11 before/after merge).
+  - Verified on desktop (no active runner; `~/renju-h6` read-only; no F1 or GPU run):
+    - `python scripts/agents_pinned.py --changed origin/agent/claude/T-006-v9-d1-freeze`: only
+      `src/analysis/v9_d1_frozen.py` is `PINNED` (authorized Fix D, constants unchanged); all other 4 files `free`;
+      0 CRLF files.
+    - `PYTHONPATH=src:/home/tack/renju-wt/codex/runs/agents/codex/test-deps python -m pytest -q -p no:cacheprovider tests/test_v9_d1_frozen.py`:
+      `53 passed in 10.33s` (all 5 Codex regression tests + 6 new tests for A–D).
+    - `python scripts/check_track_b_frozen.py --policy-checkpoint /home/tack/renju-h6/runs/h3_policy_64x4/best.pt --value-checkpoint /home/tack/renju-h6/runs/h6_value_head_v3/best.pt`:
+      exit 0 (`Track B frozen checks PASS`); `v9-d1 code` (73 files), `v9-d1 identity` (`e0d5cb2ce39f`, freeze
+      `ce528667a651`), `v9-d1 runtime` (`c4af2ef85820`, cuda, S400) `PASS`; `v9-d1 replay` `PENDING`.
+    - `ruff check --no-cache --select E,F --line-length 120 scripts/v9_d1_freeze_replay.py scripts/check_track_b_frozen.py src/analysis/v9_d1_frozen.py tests/test_v9_d1_frozen.py`:
+      0 errors in `v9_d1_freeze_replay.py`, `v9_d1_frozen.py`, `test_v9_d1_frozen.py`; only the 2 pre-existing E501s
+      in `scripts/check_track_b_frozen.py` (lines 17 and 77).
+    - Read-only check against `/home/tack/renju-h6/runs/h7r/V9-D-CONFIRM-1/arena-{a,b}.jsonl`: both SHA-256 matched
+      `INPUTS` and `select_sample` matched `SAMPLE` exactly (233 + 128 = 361 moves).
 
 ## Review
 
