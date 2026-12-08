@@ -6,8 +6,11 @@ step that only speeds V9-D1 up keeps the engine hash and takes this hash as its 
 
 ``make_v9_d1_frozen_agent`` is the versioned factory of V9-D1: its meaning never changes. It fails closed, in order:
     identity       ``v9_d1_frozen.check_identity`` (constants, engine, TB-V3, models, adoption, code manifest)
-    models         the real H3 ``RootPolicy`` / H6 ``ValueLeaf`` loaded from the given paths as the arenas loaded
-                   them (``v9_d1._loaded``), their four SHA-256 equal to the canonical pair; no other models
+    models         the real H3 ``RootPolicy`` / H6 ``ValueLeaf`` loaded from the given paths with the arenas'
+                   arguments (``v9_d1._loaded``), their four SHA-256 equal to the canonical pair before and after
+                   loading; no other models. The models are kept in this module's own cache, which only ever holds
+                   models loaded from canonical files: ``v9_d1._loaded`` caches by path alone, so a candidate it
+                   loaded earlier from the same path would otherwise be reused under the canonical file's SHA-256
     runtime        fast4 then fast5 installed (``v9_d1.install_runtime``), every runtime source, both native builds
                    bound and fresh; on CUDA, TB-V3's fast5 runtime hash equal to the certified one
     certification  S400 (factor 8) on a CUDA value device; anything else is refused unless
@@ -24,6 +27,7 @@ NAME = 'V9-D1/fast5'
 ENGINE_ID = 'V9-D1'
 FAST_MODE = 'fast5'
 _IDENTITY_FILE = Path(__file__).resolve().parent / 'v9_d1_frozen.py'
+_MODELS: dict = {}  # (policy path, value path, device) -> (RootPolicy, ValueLeaf), canonical files only
 
 
 def identity_sha256() -> str:
@@ -77,6 +81,28 @@ def check_runtime(device: str) -> str:
     return runtime_hash(device)
 
 
+def load_models(policy_path, value_path, device: str):
+    """The canonical pair from these paths, built as ``v9_d1._loaded`` builds them (one copy per process).
+
+    The four SHA-256 must be the canonical ones on every call, and right after a fresh load as well (a file swapped
+    while it loads is refused). A cached pair was loaded from canonical files, so reuse never serves other weights."""
+    from hybrid.h4_policy import RootPolicy
+    from hybrid.h6_value_leaf import ValueLeaf
+
+    from . import tb_v3_net, v9_d1_frozen
+
+    if tb_v3_net.model_identity(policy_path, value_path) != v9_d1_frozen.MODELS:
+        raise ValueError(f'{NAME}: the models are not the canonical pair ({policy_path}, {value_path})')
+    key = (str(Path(policy_path).resolve()), str(Path(value_path).resolve()), str(device))
+    if key not in _MODELS:
+        policy = RootPolicy(str(policy_path), threads=1)
+        leaf = ValueLeaf(str(value_path), device=device, threads=1, expected_sha256=None)
+        if tb_v3_net.model_identity(policy_path, value_path) != v9_d1_frozen.MODELS:
+            raise ValueError(f'{NAME}: a model file changed while it was loaded ({policy_path}, {value_path})')
+        _MODELS[key] = (policy, leaf)
+    return _MODELS[key]
+
+
 def make_v9_d1_frozen_agent(policy_path: str, value_path: str, seed: int, *, device: str = 'cuda', factor: int = 8,
                             allow_uncertified: bool = False):
     """Frozen V9-D1 at S(50 * factor) for one game, after every check (raises on the first failure)."""
@@ -86,7 +112,7 @@ def make_v9_d1_frozen_agent(policy_path: str, value_path: str, seed: int, *, dev
         raise TypeError('allow_uncertified must be given as a bool')
     v9_d1.budget(factor)
     v9_d1_frozen.check_identity()
-    policy, leaf = v9_d1._loaded(str(policy_path), str(value_path), device)
+    policy, leaf = load_models(policy_path, value_path, device)
     models = tb_v3_net.check_models(policy, leaf, policy_path, value_path)
     if models != v9_d1_frozen.MODELS:
         raise ValueError(f'{NAME}: the models are not the canonical pair ({policy_path}, {value_path})')

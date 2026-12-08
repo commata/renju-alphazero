@@ -126,19 +126,19 @@ def write_manifest_v9_d1(path: Path = MANIFEST_V9_D1) -> int:
 
 
 def check_v9_d1_replay(path: Path = REPLAY_V9_D1) -> str:
-    """The F1 record, when there: F1_PASS on this engine, freeze, manifest and CUDA runtime, with no mismatch."""
+    """The F1 record, when there: every condition of an F1_PASS of this V9-D1 re-checked from the record by the F1
+    tool's own ``check_record`` (pinned inputs, all 20 games, no mismatch, this engine, freeze, manifest, CUDA
+    runtime, tool and a committed tree), not only its verdict."""
     import json
-    from analysis import v9_d1_frozen, v9_d1_runtime
+    from analysis import v9_d1_runtime
+    if str(ROOT / 'scripts') not in sys.path:
+        sys.path.insert(0, str(ROOT / 'scripts'))
+    import v9_d1_freeze_replay as f1
     if not path.is_file():
-        return f'pending: no F1 record ({path.relative_to(ROOT).as_posix()})'
+        shown = path.relative_to(ROOT).as_posix() if path.is_relative_to(ROOT) else path.as_posix()
+        return f'pending: no F1 record ({shown})'
     r = json.loads(path.read_text(encoding='utf-8'))
-    want = {'engine_hash': v9_d1_frozen.ENGINE_HASH, 'freeze_hash': v9_d1_frozen.FREEZE_HASH,
-            'code_manifest_sha256': v9_d1_frozen.CODE_MANIFEST_SHA256,
-            'runtime_hash': v9_d1_runtime.runtime_hash('cuda'), 'verdict': 'F1_PASS'}
-    got = {k: r.get(k) for k in want}
-    if got != want or r.get('mismatches') != [] or not r.get('tested_moves'):
-        raise RuntimeError(f'{path.name} is not an F1_PASS of this V9-D1: '
-                           f'{sorted(k for k in want if got[k] != want[k]) or "mismatches / moves"}')
+    f1.check_record(r, runtime_hash=v9_d1_runtime.runtime_hash('cuda'))
     return f"F1_PASS, {r['games']} games, {r['tested_moves']} V9-D1 moves"
 
 

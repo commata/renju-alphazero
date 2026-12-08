@@ -6,7 +6,7 @@
 | Reviewer | codex (implementation; Antigravity if Codex has no quota) / user (draft approval, F1 run, merge) |
 | Base branch | `feat/v9` |
 | Work branch | `agent/claude/T-006-v9-d1-freeze` |
-| Status | implemented; waiting for the implementation review, then the user's F1 run |
+| Status | review BLOCK (codex, 3 major) fixed; waiting for the re-review, then the user's F1 run |
 | Created | 2026-12-08 by claude (user decision after `V9-D-CONFIRM-1` `CONFIRMED`; Antigravity proposal and review) |
 
 ## Goal
@@ -86,5 +86,24 @@ runtime steps, rules that protect it, and a same-move replay (F1) proving the fr
     is deterministic for the same input, which F1 is meant to show. (2) The AST lazy-import scan resolves only
     `src/` modules by file path; a dynamic `importlib.import_module(name)` would be missed. (3) Whether the
     desktop's closure equals the container's 73 files.
+- 2026-12-08 claude: Codex review BLOCK (3 major, 2 minor) reported by the user. The review commit `e25eee7` with
+  its three regression tests is local to Codex's worktree (not pushed), so the minors are not read yet. The three
+  majors, each confirmed in the code and fixed:
+  - `v9_d1_runtime.py`: `v9_d1._loaded` caches by path and `RootPolicy` keeps no SHA-256, so a candidate policy
+    loaded earlier from the same path was reused after the canonical file came back and passed the check. The
+    factory now uses its own `load_models`: the four SHA-256 must be canonical before and after a fresh load and on
+    every reuse, and its cache only ever holds models loaded from canonical files (`v9_d1._loaded` is not called).
+  - `v9_d1_freeze_replay.py`: the confirm judge pins no arena record, so a replaced stage record + JSONL pair was
+    accepted. The four input files are now pinned by SHA-256 (`INPUTS`), and each record must be of the adopted
+    `V9-D-CONFIRM-1` contract file.
+  - `check_track_b_frozen.py`: the replay check trusted the verdict. It now calls the tool's `check_record`, which
+    re-checks every condition from the record (20 games with per-game rows equal to the sample keys, no mismatch in
+    the count, the list or any game, move totals, certification, pinned inputs, tool SHA-256, runtime, clean tree).
+  - Draft §4: how to tell a wiring mistake from CUDA value nondeterminism if F1 fails (Codex's cache-history note);
+    the verdict stays F1_FAIL either way.
+  - Regenerated: manifest `02e87dc8…`, freeze `ce528667…`, V9-D1 CUDA runtime `39970e76…`.
+  - Verified: `python -m pytest -q tests/test_v9_d1_frozen.py` 42 passed (5 new: one or two per major);
+    `python scripts/check_track_b_frozen.py --no-models` all PASS, `v9-d1 replay` pending; ruff clean on the new
+    files (the checker's two older E501).
 
 ## Review

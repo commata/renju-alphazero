@@ -34,7 +34,7 @@ MODELS = {
     'value_metadata_sha256': '51fd3fa4623314d415e1c75140c048a88daf9526098bd38ef771e11929d306ea',
 }
 CODE_MANIFEST = 'tests/v9_d1_frozen.sha256'
-CODE_MANIFEST_SHA256 = 'db660722e28be9ac1b79c0ebbcf7d80894203f0da05e0c6ab7f89de54cbeec0b'
+CODE_MANIFEST_SHA256 = '02e87dc8c697f2eab5184a58e27bacdc5449dd0a0fd579b4fa2185f174543176'
 CERTIFIED = {'factor': 8, 'device': 'cuda',
              'fast5_runtime_hash_cuda': '7c727150922dc87207e61447e26f9348cec4a19d15a61d16d00e6f209d98ad0e'}
 ADOPTION = {
@@ -53,7 +53,7 @@ ADOPTION = {
         'verdict': 'CONFIRMED',
     },
 }
-FREEZE_HASH = 'd7c3d67a6473a4db95c9c3a713284bcbe5d03ab710daf5376fe67d40a5695e55'
+FREEZE_HASH = 'ce528667a651d7b2f0fda86d6b37e951baf615e37a062ba4b3f9b5dc82348f6d'
 _ROOT = Path(__file__).resolve().parents[2]
 
 
