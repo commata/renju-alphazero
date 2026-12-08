@@ -63,5 +63,24 @@ existing C path (fast5) and with Cython / mypyc / Numba / C++.
 ## Log
 
 - 2026-12-08 claude: task created at the user's request.
+- 2026-12-08 antigravity: completed research report `docs/h7r/v9/research/V9-SPEED-RESEARCH.md` on branch
+  `agent/antigravity/T-007-speed-research` (status: ready for review).
+  - Read all required repository docs (`V9-POST-LEARN-PLAN.md` §6, `T-005-perf-profile.md`, `V9-D1-FREEZE-draft.md`,
+    `V9-D-CONFIRM-1-result.md`, `SELFPLAY-SCALE-1.md` §4, `tb_v3_fast5_*.json`) and engine/runtime sources.
+  - Ran a short CPU-only micro-benchmark (`runs/agents/antigravity/t007_microbench.py`, git-ignored, zero GPU,
+    desktop idle, `fast5` active, PyTorch 2.14.0+cu130 1-thread) on i5-12600K WSL2: discovered that
+    `_search_candidates_v321` takes 7.37–8.01 ms/call (>2× `RootPolicy` 3.42 ms/call) while `Game.play()+undo()`
+    is only 3.4–5.2 us/call, and verified `policy_head(trunk(x))` is bit-identical (`0.000e+00`, Class A) whereas
+    `channels_last`, `TorchScript optimize_for_inference`, `B=8`, and `threads=2` all introduce `~1e-5` diffs
+    (Class B).
+  - Recommended staged Class A `fast6` roadmap first (D8 lazy expansion + `_search_candidates_v321`/`legal_mask`
+    pure-integer C port reusing `forbidden.c` + D6 policy cache & `policy_head`-only + leaf mask sharing, estimated
+    `tree` 2.5×–3.0× without any arena contract), followed by 12600K `taskset`/worker resweep, then conditional
+    Class B D4 GPU server only if post-`fast6` re-profiling shows `policy+value` >50%.
+  - Rust (`PyO3`+`maturin`) verdict: do not adopt now (use existing zero-dep C `fast5` pipeline); revisit only if
+    a future v10+ Class C rewrite moves to a multi-thousand-line native multithreaded MCTS engine.
+  - Open / unverified items recorded in §7 of the report (exact 10-game `visits==1` leaf ratio, post-D8 D6 cache
+    hit rate, WSL2 `taskset` throughput delta, ORT/OpenVINO/TRT/INT8 and GPU-batch measurements, SER5 speedup).
+  - Verification: `python scripts/agents_pinned.py --changed origin/feat/v9`, `git status --short`, LF check.
 
 ## Review
