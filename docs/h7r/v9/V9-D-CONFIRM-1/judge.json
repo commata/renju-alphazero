@@ -1,0 +1,377 @@
+{
+ "format": "v9-d-confirm-judge-v1",
+ "log_name": "judge-xFs5QIDW.log",
+ "contract_id": "V9-D-CONFIRM-1",
+ "experiment_sha256": "8b0ad00d9a10c65148b8ed23db8ffab45eac6efad834083e1133cc7c644a939c",
+ "contract_file_sha256": "fc3a4109b9c3f9f937387a9c542a18d49b0e20c042c48c756601039ac2043535",
+ "git": {
+  "commit": "115bd2228e396f3edf174783e166dbb2f5732ed0",
+  "dirty": false
+ },
+ "P": {
+  "estimate": 0.042708,
+  "lower_one_sided": 0.03396,
+  "upper_one_sided": 0.05167
+ },
+ "reading": "CONFIRMED",
+ "units": {
+  "O1-v9c-a": 600,
+  "O1-v9c-b": 600
+ },
+ "sensitivity_class_level": {
+  "P": {
+   "estimate": 0.042708,
+   "lower_one_sided": 0.03396,
+   "upper_one_sided": 0.05167
+  },
+  "reading": "CONFIRMED",
+  "units": {
+   "O1-v9c-a": 600,
+   "O1-v9c-b": 600
+  }
+ },
+ "tested_illegal": 0,
+ "opponent_illegal_pairs": 0,
+ "items": {
+  "strength: P lower bound > 0": true,
+  "illegal: V9-D1 0 and opponent illegal pairs 0": true,
+  "E1 gate": true,
+  "time: mean and p95 ratio <= 1.5": true
+ },
+ "cost_exceeded": false,
+ "verdict": "CONFIRMED",
+ "next_step": "a separate V9-D1 engine-version freeze step (own task, user approval); never promotion",
+ "e1_gate": {
+  "items": {
+   "unsound_witness == 0 (V9-D1)": true,
+   "rescue_rate V9-D1 >= TB-V3": true,
+   "veto_recall V9-D1 >= TB-V3": true,
+   "false_veto V9-D1 <= TB-V3": true
+  },
+  "verdict": "PASS",
+  "compare": {
+   "rescue_rate": {
+    "v9_d1": {
+     "value": 1.0,
+     "n": "18/18"
+    },
+    "tb_v3": {
+     "value": 0.833,
+     "n": "15/18"
+    }
+   },
+   "veto_recall": {
+    "v9_d1": {
+     "value": 1.0,
+     "n": "12/12"
+    },
+    "tb_v3": {
+     "value": 1.0,
+     "n": "12/12"
+    }
+   },
+   "false_veto": {
+    "v9_d1": 0,
+    "tb_v3": 0
+   }
+  },
+  "reported": {
+   "rescue_pool_coverage": {
+    "v9_d1": {
+     "value": 1.0,
+     "n": "18/18"
+    },
+    "tb_v3": {
+     "value": 1.0,
+     "n": "18/18"
+    }
+   },
+   "rescue_k4_coverage": {
+    "v9_d1": {
+     "value": 1.0,
+     "n": "18/18"
+    },
+    "tb_v3": {
+     "value": 1.0,
+     "n": "18/18"
+    }
+   },
+   "conditional_escape_rate": {
+    "v9_d1": {
+     "value": 1.0,
+     "n": "12/12"
+    },
+    "tb_v3": {
+     "value": 0.75,
+     "n": "9/12"
+    }
+   },
+   "unknown_replacement_rate": {
+    "v9_d1": {
+     "value": 0.0,
+     "n": "0/12"
+    },
+    "tb_v3": {
+     "value": 0.25,
+     "n": "3/12"
+    }
+   },
+   "unsound_witness": {
+    "v9_d1": 0,
+    "tb_v3": 0
+   },
+   "inconsistent_runs": {
+    "v9_d1": 39,
+    "tb_v3": 39
+   }
+  }
+ },
+ "times": {
+  "tested_v9_d1": {
+   "moves": 45627,
+   "mean_seconds": 2.717,
+   "p95_seconds": 8.9965
+  },
+  "opponent_tb_v3_s400": {
+   "moves": 45523,
+   "mean_seconds": 2.6138,
+   "p95_seconds": 8.8592
+  },
+  "ratio": {
+   "mean": 1.0395,
+   "p95": 1.0155
+  },
+  "ratio_exact": {
+   "mean": 1.0394713830064302,
+   "p95": 1.015503727215673
+  },
+  "cap": 1.5,
+  "by_route": {
+   "tested_v9_d1": {
+    "other": {
+     "moves": 15963,
+     "mean_seconds": 0.2239,
+     "p95_seconds": 0.203
+    },
+    "stage4": {
+     "moves": 8554,
+     "mean_seconds": 0.5526,
+     "p95_seconds": 1.441
+    },
+    "stage5": {
+     "moves": 1081,
+     "mean_seconds": 1.0072,
+     "p95_seconds": 3.2885
+    },
+    "tree": {
+     "moves": 20029,
+     "mean_seconds": 5.7205,
+     "p95_seconds": 10.0621
+    }
+   },
+   "opponent_tb_v3_s400": {
+    "other": {
+     "moves": 15528,
+     "mean_seconds": 0.1741,
+     "p95_seconds": 0.1103
+    },
+    "stage4": {
+     "moves": 8850,
+     "mean_seconds": 0.2753,
+     "p95_seconds": 0.6546
+    },
+    "stage5": {
+     "moves": 1019,
+     "mean_seconds": 0.5212,
+     "p95_seconds": 1.7003
+    },
+    "tree": {
+     "moves": 20126,
+     "mean_seconds": 5.6304,
+     "p95_seconds": 9.8974
+    }
+   }
+  },
+  "note": "the cap is applied to ratio_exact (unrounded); ratio and the seconds are rounded for display"
+ },
+ "per_suite": {
+  "O1-v9c-a": {
+   "pairs": 600,
+   "results": {
+    "loss": 527,
+    "win": 628,
+    "draw": 45
+   },
+   "tested_illegal": 0,
+   "opponent_illegal_pairs": [],
+   "valid": true,
+   "mean_length": 42.79,
+   "summary": {
+    "pairs": 600,
+    "valid": true,
+    "opponent_illegal_pairs": [],
+    "tested_illegal": 0,
+    "move_split": 225,
+    "score_split": 73,
+    "score_split_positive": 66,
+    "score_split_negative": 7,
+    "distinct_classes": 600,
+    "score": 0.54208,
+    "improvement": 0.04208,
+    "ci95": [
+     0.03042,
+     0.05417
+    ],
+    "lower_one_sided": 0.03042,
+    "alpha_one_sided": 0.025,
+    "pair_sd": 0.15069,
+    "score_by_tested_colour": {
+     "black": 0.53667,
+     "white": 0.5475
+    },
+    "bootstrap": {
+     "samples": 20000,
+     "seed": 20261273,
+     "method": "percentile",
+     "unit": "opening pair",
+     "strata": "suite (O1-v9c-a, O1-v9c-b), equal weight"
+    }
+   }
+  },
+  "O1-v9c-b": {
+   "pairs": 600,
+   "results": {
+    "win": 629,
+    "loss": 525,
+    "draw": 46
+   },
+   "tested_illegal": 0,
+   "opponent_illegal_pairs": [],
+   "valid": true,
+   "mean_length": 43.17,
+   "summary": {
+    "pairs": 600,
+    "valid": true,
+    "opponent_illegal_pairs": [],
+    "tested_illegal": 0,
+    "move_split": 243,
+    "score_split": 80,
+    "score_split_positive": 70,
+    "score_split_negative": 10,
+    "distinct_classes": 600,
+    "score": 0.54333,
+    "improvement": 0.04333,
+    "ci95": [
+     0.03083,
+     0.05667
+    ],
+    "lower_one_sided": 0.03083,
+    "alpha_one_sided": 0.025,
+    "pair_sd": 0.16072,
+    "score_by_tested_colour": {
+     "black": 0.57333,
+     "white": 0.51333
+    },
+    "bootstrap": {
+     "samples": 20000,
+     "seed": 20261273,
+     "method": "percentile",
+     "unit": "opening pair",
+     "strata": "suite (O1-v9c-a, O1-v9c-b), equal weight"
+    }
+   }
+  }
+ },
+ "descriptive": {
+  "d": {
+   "tested_moves_by_route": {
+    "tree": 20029,
+    "stage4": 8554,
+    "other": 15963,
+    "stage5": 1081
+   },
+   "stage": {
+    "moves": 9675,
+    "by_route": {
+     "stage4": 8554,
+     "stage5": 1121
+    },
+    "first_proven_lost": 2832,
+    "switched": 523,
+    "switch_tier": {
+     "widened": 246,
+     "forced": 277
+    },
+    "switch_status": {
+     "SAFE": 254,
+     "UNKNOWN": 269
+    },
+    "covered_by_e4": 40,
+    "order_errors": 0,
+    "checks": 11949,
+    "replay_attempts": 18373708,
+    "replay_hits": 16763941,
+    "per_check": {
+     "nodes_mean": 10817.2,
+     "calls_mean": 75.1,
+     "seconds_mean": 0.23126
+    }
+   },
+   "tree": {
+    "moves": 20592,
+    "by_route": {
+     "tree": 20592
+    },
+    "first_proven_lost": 347,
+    "switched": 173,
+    "switch_tier": {
+     "rank4": 24,
+     "rank3": 41,
+     "rank2": 108
+    },
+    "switch_status": {
+     "SAFE": 111,
+     "UNKNOWN": 62
+    },
+    "covered_by_e4": 563,
+    "order_errors": 0,
+    "checks": 20939,
+    "replay_attempts": 24092434,
+    "replay_hits": 21933812,
+    "per_check": {
+     "nodes_mean": 8604.8,
+     "calls_mean": 74.5,
+     "seconds_mean": 0.21144
+    }
+   },
+   "tb_v3_tree_veto": {
+    "moves": 20579,
+    "switched": 75,
+    "checks": 20698,
+    "per_check_nodes_mean": 12204.5,
+    "seconds_mean": 0.12437
+   }
+  },
+  "g0": {
+   "times_descriptive": {
+    "all": {
+     "moves": 7288,
+     "mean_seconds": 2.0503,
+     "replay_mean_seconds": 1.5563,
+     "mean_ratio": 1.3174,
+     "p95_ratio": 1.3567
+    },
+    "checked": {
+     "moves": 4904,
+     "mean_seconds": 3.0468,
+     "replay_mean_seconds": 2.3127,
+     "mean_ratio": 1.3174,
+     "p95_ratio": 1.2568
+    }
+   },
+   "d_switched": 209,
+   "e4_over_d": 0
+  },
+  "pooled_with_prior": "descriptive only (draft §8), computed in the result section"
+ }
+}

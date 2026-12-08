@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "judge-xFs5QIDW.log",
+ "logs": [
+  {
+   "original": "runs/h7r/V9-D-CONFIRM-1/logs/judge-xFs5QIDW.log",
+   "copy": "docs/h7r/v9/V9-D-CONFIRM-1/stage-logs/judge-xFs5QIDW.log",
+   "bytes": 8991,
+   "sha256": "878db52bbd4a2416f8e3c4b0b70252c52061d00edfada1a39c3e51e104fd489b"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}
