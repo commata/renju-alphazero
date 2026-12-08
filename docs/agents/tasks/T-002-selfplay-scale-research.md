@@ -6,7 +6,7 @@
 | Reviewer | claude |
 | Base branch | `feat/v9` |
 | Work branch | `agent/antigravity/T-002-selfplay-scale-research` |
-| Status | review |
+| Status | done (Claude review PASS; merged into feat/v9 as 82ac979) |
 | Created | 2026-12-06 by claude (user request: three-agent setup) |
 
 ## Goal
