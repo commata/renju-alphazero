@@ -554,3 +554,48 @@ def test_checker_rechecks_every_condition_not_only_the_verdict(tmp_path, monkeyp
         path.write_text(json.dumps(bad), encoding='utf-8')
         with pytest.raises(RuntimeError, match='not an F1_PASS'):
             checker.check_v9_d1_replay(path)
+
+
+def test_load_stage_parses_the_pinned_jsonl_bytes(tmp_path, monkeypatch):
+    stage = 'arena-a'
+    rows = [_row(p, c) for p in range(1, 6) for c in ('black', 'white')]
+    pin = _write_stage(tmp_path, stage, rows)
+    jsonl = tmp_path / pin['jsonl']
+    replacement = jsonl.with_suffix('.replacement')
+    replacement.write_text(''.join(json.dumps({**r, 'seed': r['seed'] + 1}) + '\n' for r in rows), encoding='utf-8')
+    read_bytes = Path.read_bytes
+
+    def replace_after_read(path):
+        data = read_bytes(path)
+        if path == jsonl and replacement.exists():
+            replacement.replace(jsonl)
+        return data
+
+    monkeypatch.setattr(Path, 'read_bytes', replace_after_read)
+    try:
+        _, loaded = f1.load_stage(tmp_path, stage, {stage: pin})
+    except (RuntimeError, SystemExit):
+        return
+    assert loaded == rows
+
+
+def test_checker_rejects_twenty_games_from_outside_the_pinned_sample(tmp_path):
+    runtime = vr.runtime_hash('cuda')
+    keys = [f'unrelated-{i}' for i in range(f1.GAMES)]
+    env = 'a' * 64
+    rec = {
+        'format': f1.FORMAT, 'verdict': 'F1_PASS', 'engine_id': vf.ENGINE_ID, 'engine_hash': vf.ENGINE_HASH,
+        'freeze_hash': vf.FREEZE_HASH, 'code_manifest_sha256': vf.CODE_MANIFEST_SHA256,
+        'identity_sha256': vr.identity_sha256(), 'runtime_hash': runtime, 'runtime_hashes': [runtime],
+        'device': 'cuda', 'factor': 8, 'tool_sha256': f1.tool_sha256(), 'env_digest': env,
+        'git': {**f1.git_state(ROOT), 'dirty': False},
+        'inputs': {stage: {**pin, 'games': 1200} for stage, pin in f1.INPUTS.items()},
+        'sample': {'keys': keys, 'rule': '5 smallest pairs per suite, both colours'},
+        'per_game': [{'key': k, 'tested_moves': 1, 'mismatches': 0, 'd1_diffs': 0, 'certified': True} for k in keys],
+        'games': f1.GAMES, 'tested_moves': f1.GAMES, 'routes': {'tree': f1.GAMES},
+        'mismatch_count': 0, 'mismatches': [], 'd1_diffs': 0,
+    }
+    path = tmp_path / 'replay.json'
+    path.write_text(json.dumps(rec), encoding='utf-8')
+    with pytest.raises(RuntimeError, match='not an F1_PASS'):
+        checker.check_v9_d1_replay(path)

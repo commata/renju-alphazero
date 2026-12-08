@@ -107,3 +107,43 @@ runtime steps, rules that protect it, and a same-move replay (F1) proving the fr
     files (the checker's two older E501).
 
 ## Review
+
+### 2026-12-08 · Codex re-review · BLOCK on `17cad72` (`dcedce1..17cad72`)
+
+The first review and its three regressions are in `e25eee7`, pushed to `origin/agent/codex/T-006-review`. All three
+original regression scenarios now pass on `17cad72`. The frozen factory's separate cache rejects noncanonical
+files before loading and checks the four hashes again after a fresh load. The replay tool rejects a consistently
+replaced stage record and JSONL on disk. The checker rejects the original one-game record with a mismatch.
+
+- **major** `scripts/v9_d1_freeze_replay.py:98` — When the pinned JSONL is atomically replaced after `file_sha256`
+  reads it and before `read_text` opens it, F1 parses the replacement under the original SHA. A replacement with
+  the same keys and row count but changed seeds passes `load_stage`; F1 then uses those seeds. The stage JSON also
+  has separate hash and parse reads. Read each file into a buffer once, hash that buffer, and parse it only after
+  the hash passes. Carry the environment digest from the verified stage record into the writer. Regression:
+  `tests/test_v9_d1_frozen.py:559`.
+- **major** `scripts/v9_d1_freeze_replay.py:230` — A record with the pinned SHA fields, 20 unrelated game keys,
+  and one certified move per key returns `F1_PASS`. The keys and move counts agree only within the record; the
+  pinned inputs actually prescribe 20 specific games and 361 V9-D1 turns. Bind the expected ordered keys and
+  per-game turn counts to the input pins, for example by deriving them from the verified JSONLs and retaining the
+  aggregates with the pins. Compare them in `check_record` so the checker also works where the JSONLs are absent.
+  Regression: `tests/test_v9_d1_frozen.py:582`.
+- **minor** `scripts/check_track_b_frozen.py:153` — Still prints `PASS ... pending` with no replay file. Report
+  `PENDING` while keeping exit status 0 for an absent record.
+- **minor** `src/analysis/v9_d1_frozen.py:111` — An alternate `--root` with a modified manifest member such as
+  `src/analysis/e3_arms.py` still passes that part of `check_identity(root)` if the imported checkout is clean.
+  Validate the manifest entries under the supplied root or reject a different root.
+
+Desktop verification with no active runner:
+
+- `python scripts/check_track_b_frozen.py --policy-checkpoint ~/renju-h6/runs/h3_policy_64x4/best.pt --value-checkpoint ~/renju-h6/runs/h6_value_head_v3/best.pt`
+  exited 0 with both models, V9-D1 code, identity and runtime `39970e765986` passing. Replay printed `PASS ... pending`.
+- `--print-closure v9-d1` exactly matched the manifest's 73 ordered paths. `load_stage` read both adopted JSONLs
+  through a temporary symlink to the shared `runs/` directory, verified all four input SHA-256 values, and selected
+  10 games per suite covering 233 and 128 V9-D1 turns. The shared directory was used for reads only.
+- `python -m pytest -q tests/test_v9_d1_frozen.py` on `17cad72` gave 42 passed. The three exact tests from
+  `e25eee7` ran separately against `17cad72` and gave 3 passed. With this review's two regressions, the full file
+  gave 42 passed and 2 failed in the scenarios above. Pytest was supplied from the worktree's ignored tooling venv.
+- `ruff check --select E,F --line-length 120` passed on the changed Python files except for the two pre-existing
+  E501s in `scripts/check_track_b_frozen.py` at lines 17 and 77. F1 and GPU search were not run.
+
+**BLOCK** `17cad72`. This review branch adds the review and two CPU regression tests.
