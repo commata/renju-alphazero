@@ -6,7 +6,7 @@
 | Reviewer | codex (implementation, before the user runs it; user decision 19:41 after both quota stops) / user (decision) |
 | Base branch | `feat/v9` |
 | Work branch | `agent/claude/T-004-v9-d-confirm` (branched from `agent/claude/T-003-d-arena-result` at `102c80e`, which carries the approved draft) |
-| Status | result written (`CONFIRMED`); independent recomputation PASS with minors (fixed); desktop re-verify and merge into `feat/v9` pending the user |
+| Status | done (`CONFIRMED`; desktop verify 9/9 exit 0; recomputation PASS; merged into `feat/v9`). Next: the user's decision on the V9-D1 freeze step |
 | Created | 2026-12-07 by claude (the user approved the V9-D-CONFIRM-1 draft revision 2 with every §12 item as recommended) |
 
 ## Goal
@@ -216,6 +216,10 @@ registry, tests and the contract JSON, so the user can run the confirmation on t
   and the section 7 verdict all match the records. Its minor (section 6.3 of the result said 2,400 pairs per
   contract; each contract has 1,200 pairs, 2,400 games) is fixed. Open: the user's desktop `verify` of all nine
   stages, then the merge into `feat/v9` with the user's OK.
+
+- 2026-12-08 claude: the user ran `verify` for all nine stages in the main checkout: all exit 0. With the user's OK
+  this branch is merged into `feat/v9` together with `agent/claude/T-003-closeout` and
+  `agent/claude/T-005-perf-profile`.
 
 ## Review
 
