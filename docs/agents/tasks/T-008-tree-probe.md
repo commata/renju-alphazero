@@ -6,7 +6,7 @@
 | Reviewer | codex (code) / user |
 | Base branch | `feat/v9` |
 | Work branch | `agent/claude/T-008-tree-probe` |
-| Status | merged into `feat/v9` (2026-12-09, Codex PASS `2d6509a`, user OK); desktop run pending |
+| Status | done: merged into `feat/v9` (2026-12-09, Codex PASS `2d6509a`, user OK); desktop run 2026-12-09, result recorded |
 | Created | 2026-12-08 by claude (user request: "둘 다 진행해줘", after the T-007 report) |
 
 ## Goal
@@ -50,7 +50,7 @@ runtime step after fast5 (`docs/h7r/v9/V9-POST-LEARN-PLAN.md` section 6.5 item 4
 - [x] Progress to stdout through `run_chunks` (AGENTS.md section 1).
 - [x] CPU tests on the real PUCT value tree with fake adapters; ruff clean.
 - [x] Codex review PASS (re-review `2d6509a` on `f27cff3`).
-- [ ] Desktop run; result recorded here and in the plan's section 6.5.
+- [x] Desktop run; result recorded here and in the plan's section 6.5.
 
 ## Context
 
@@ -123,6 +123,24 @@ $ PYTHONPATH=src python -m pytest -q tests/test_selfplay_tree_probe.py tests/tes
 $ ruff check --select E,F --line-length 120 scripts/selfplay_tree_probe.py tests/test_selfplay_tree_probe.py
 All checks passed!
 ```
+
+- 2026-12-09 claude: desktop run done (user, main checkout on `feat/v9` `ff05f6e`, 10 games, seed 8800, Python 3.12.3,
+  TB-V3 + fast5, value CUDA, 15 min per pass). Output `runs/agents/claude/t008/probe.json` (44,472 bytes, desktop
+  only, not committed); the user pasted a summary. Result in `docs/h7r/v9/V9-POST-LEARN-PLAN.md` section 6.5 item 4.
+  - Integrity: the three passes' game records were identical (`merge_passes` refuses otherwise); the four soft
+    cross-checks are all 0; timed overhead 4.1 %, probe overhead 16 %. Tree route: 145 moves, 730 s of 776 s.
+  - (a) Tree-move split: candidates 45.9 %, policy 27.9 %, value 10.8 %, solver/safety 13.4 %, rest 2.1 %.
+  - (b) Lazy expansion: 45,817 of 68,576 inner expansions (66.8 %) end with one visit; they hold 65.8 % of the tree
+    candidate time and 67.3 % of the policy time. Estimate 49.0 % of tree time (by calls 49.2 %, upper bound 73.8 %).
+  - (c) Policy cache, key (board, side to move, last move): 0 conflicts in every scope. Hit rate search = move 2.2 %,
+    agent 20.2 %, game 37.2 % (time estimates 0.6 / 5.6 / 10.5 %); after lazy expansion 1.4 / 20.0 / 38.9 %, so lazy
+    + agent 50.8 %, lazy + game 52.6 %. The tree candidate cache has the same shape (0 conflicts, game 37.1 %), so a
+    joint candidate + prior cache is worth more than a policy-only one (candidate cache after lazy not measured).
+  - (d) `legal_moves`: 154 k calls on the tree route, 29.8 % duplicates within a move, 46.7 % within a game;
+    `legal_moves_to_mask` 102 k calls, about 2 % of probe time.
+  - Recommendation (plan 6.5): lazy expansion first, then a joint candidate + policy cache (agent scope, or game scope
+    keyed by model identity and candidate settings); D7 drops; the candidate generator is the next lever. Each is a
+    new runtime step with its own identity, contract and same-move gate.
 
 ## Review
 
