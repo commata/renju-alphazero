@@ -207,3 +207,31 @@ def test_claimed_upper_bound_covers_savings_with_unequal_probe_overhead():
     result = probe.estimates(routes, {'tree_route': {'policy': policy, 'candidates': candidates}})
     assert result['lazy_expansion'] >= 0.5 * (80 / (80 + 20))
 ```
+
+### 2026-12-09 Codex 재리뷰 — PASS (`407abd7..f27cff3`)
+
+- **이전 major 1 해소** (`scripts/selfplay_tree_probe.py:220–311`, `:669–698`). 시작 콜백 누적값을 `left`와
+  함께 스택에 저장하고, 종료 콜백은 `now` 기준 시간을 먼저 확정한 후 자신의 비용을 누적한다. 따라서 각 호출의
+  자체 시작·종료 콜백은 원래 구간 밖에 있고, 구간 안쪽의 중첩 콜백 시간만 한 번 차감된다. 세 단계 재귀의
+  `PY_RETURN`과 `PY_UNWIND`를 각각 고정 간격 시계로 확인했다. 두 경우 모두 상위 policy 700 ns, 재귀 mask
+  3회 합계 900 ns였고 스택이 정상적으로 닫혔다. 이벤트 디스패치와 계측 구간 밖 콜백 비용이 남으므로 계측 기반
+  비율은 추정치로 해석한다.
+- `estimates_for`의 `upper_bounds`만 계측 그룹 전체를 상한으로 제시한다. D8은 후보·policy 그룹, D6는 policy
+  그룹이다. 이 범위는 계측된 그룹에 한정된다. 캐시 단독·D8 조합의 시간 추정은 해당 집계의 전체 policy 시간을
+  공통 분모로 쓴다. `*_by_calls`는 전체 policy 호출 수 또는 직접 호출된 트리 후보 생성 수를 분모로 쓰는
+  동일 비용 가정의 추정치다. 탐색 밖 policy와 트리 밖 후보 호출을 섞은 입력으로 수치를 검산했다.
+- **이전 major 2 해소** (`scripts/selfplay_tree_probe.py:346–421`). `keep`은 캐시 상태 갱신 전에 제외를 적용하고
+  `count`는 갱신 후 통계만 거른다. 따라서 `own_vct2`로 바뀐 수의 검색은 같은 대국의 이후 `tree` 수에 필요한
+  캐시 항목을 남긴다. 제거 대상으로 바꾸면 `cache_after_lazy`에서는 그 항목을 남기지 않는다. 혼합 경로에서
+  `all`의 호출·적중·충돌 집계가 전체 호출 순서를 유지하는 것도 확인했다. 시간 필드는 새 오버헤드 차감값을 쓴다.
+- **이전 minor 해소** (`docs/h7r/v9/research/V9-SPEED-RESEARCH.md:141`). D8 동치 설명은 공통으로 생성된 노드와
+  루트 방문 분포·착수로 범위를 좁혔으며 생략되는 노드도 명시한다.
+
+#### 검증
+
+- `PYTHONPATH=src python -m pytest -q tests/test_selfplay_tree_probe.py tests/test_selfplay_perf_profile.py tests/test_selfplay_perf_profile_review.py`
+  — 작업 폴더 안의 가상 환경에서 RTK 래퍼를 우회해 실행했다. Python 3.12.3과 3.13.16에서 각각 34개 통과.
+  재귀 반환·예외 종료, 혼합 경로 캐시, 추정식 추가 검증도 두 버전에서 각각 4개 통과했다.
+- `ruff check --select E,F --line-length 120 scripts/selfplay_tree_probe.py tests/test_selfplay_tree_probe.py`
+  — 통과.
+- 재리뷰 커밋은 이 파일의 Review 절만 변경한다. CUDA 대국과 실제 체크포인트 실행은 후속 데스크톱 단계에 남아 있다.
