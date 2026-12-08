@@ -635,3 +635,156 @@ Claude 브랜치의 원격 HEAD가 `5d15cb242ac67b82507353b5e505f038d896e23e`임
   `ruff check --select E,F --line-length 120` (바뀐 Python 파일 5개), `bash -n scripts/v9_d_confirm_run.sh`,
   `git diff --check` — 통과.
 - 이번 리뷰의 편집은 이 Review 절에 한정했다. GPU 사용과 실제 계약 단계 실행은 없었다.
+
+### 2026-12-08 · antigravity · PASS with minors (independent recomputation, records 5c0d7fd)
+
+#### 판정 요약
+
+`PASS with minors` — `/home/tack/renju-h6/runs/h7r/V9-D-CONFIRM-1/`의 원본 JSONL·manifest(읽기 전용)에서 계약·초안 명세만으로 독립 재검산 스크립트(`runs/agents/antigravity/t004/recompute.py`, git-ignored)를 작성해 5개 항목을 모두 다시 계산한 결과, 커밋된 기록(`judge.json`, `arena-a.json`, `arena-b.json`, `e1-eval.json`, `equiv.json`, `5c0d7fd`)과 **전 항목이 정확히 일치**하며 판정 **`CONFIRMED`**도 초안 §7 순서대로 재현된다. 커밋 기록과 판정에는 문제가 없고, 서술 문서 `docs/h7r/v9/V9-D-CONFIRM-1-result.md`의 §6.3 합산 쌍 수 표기에 사소한 오기(`minor`) 1건만 발견됐다.
+
+#### 원본 파일 무결성 (SHA-256 대조)
+
+원본·입력 9개 파일(`arena-a.jsonl`, `arena-b.jsonl`, `e1-v9_d1.jsonl`, `e1-tb_v3.jsonl`, `e1_v9d1c_manifest.json`, `equiv.jsonl`, `g0-manifest.json`, `O1-v9c-a.json`, `O1-v9c-b.json`)의 SHA-256이 커밋된 단계 기록과 모두 일치했다. 두 아레나 파일은 각각 고유 `key` 1,200판(600쌍, 600개 고유 `class_id`, 중도 종료 0, 단일 `env_digest`·`signature`)이며 `h7r_eval.pair_table`의 전 수 합법성·승패 재생 검증도 오류 없이 통과했다.
+
+#### 재검산 vs 기록 대조표
+
+##### 1. Suite별 아레나 결과
+
+| 항목 | O1-v9c-a (재검산) | O1-v9c-a (기록) | O1-v9c-b (재검산) | O1-v9c-b (기록) | 일치 |
+|---|---:|---:|---:|---:|---|
+| 쌍 (고유 class) | 600 (600) | 600 (600) | 600 (600) | 600 (600) | ✅ |
+| V9-D1 승–무–패 | 628–45–527 | 628–45–527 | 629–46–525 | 629–46–525 | ✅ |
+| 반칙 (V9-D1 / 상대 쌍) | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | ✅ |
+| score (정확 분수) | 1301/2400 (0.542083) | 0.54208 | 163/300 (0.543333) | 0.54333 | ✅ |
+| P (정확 분수) | +101/2400 (+0.042083) | +0.04208 | +13/300 (+0.043333) | +0.04333 | ✅ |
+| 색별 점수 (흑 / 백) | 0.53667 / 0.54750 | 0.53667 / 0.5475 | 0.57333 / 0.51333 | 0.57333 / 0.51333 | ✅ |
+| 평균 길이 / `pair_sd`(모표준편차) | 42.79 / 0.15069 | 42.79 / 0.15069 | 43.17 / 0.16072 | 43.17 / 0.16072 | ✅ |
+| move_split / score_split (+/−) | 225 / 73 (+66/−7) | 225 / 73 (+66/−7) | 243 / 80 (+70/−10) | 243 / 80 (+70/−10) | ✅ |
+
+##### 2. 양 Suite 합산 P 및 층화 Percentile Bootstrap (`B=20,000`, `seed=20261273`, 오프닝 쌍 단위, 50:50)
+
+| 항목 | 독립 재표집 코드 | 저장소 helper (`h7r_p1.stratified_bounds`) | `judge.json` 기록 | 일치 |
+|---|---:|---:|---:|---|
+| P 점추정 (정확 분수 `41/960`) | `0.04270833` (`0.042708`) | `0.042708` | `0.042708` | ✅ |
+| 단측 하한 (α=0.025) | `0.033958` (`0.03396`) | `0.03396` | `0.03396` | ✅ |
+| 단측 상한 (1−α=0.975) | `0.051667` (`0.05167`) | `0.05167` | `0.05167` | ✅ |
+| class 단위 민감도 (하한 / 상한) | (600개 고유 class, opening과 동일) | `0.03396` / `0.05167` | `0.03396` / `0.05167` | ✅ |
+| O1-v9c-a / O1-v9c-b 개별 95% CI | `[0.03042, 0.05417]` / `[0.03083, 0.05667]` | 동일 (`h7r_eval.arm_summary`) | `[0.03042, 0.05417]` / `[0.03083, 0.05667]` | ✅ |
+
+- 독립 재표집 코드는 백분위수 인덱스 관례 3종(`int(q*B)`, `ceil(q*B)-1`, `int(q*(B-1))`) 모두에서 동일한 하한 `0.033958`(반올림 `0.03396`)·상한 `0.051667`(반올림 `0.05167`)을 산출했으며, 저장소 자체 helper(`h7r_p1.stratified_bounds`, `v9_d_confirm.judge_body`) 역시 `judge.json`의 모든 필드와 정확히 같은 값을 냈다.
+
+##### 3. E1 전술 비퇴보 게이트 (`e1-v9_d1.jsonl`, `e1-tb_v3.jsonl`, `e1_v9d1c_manifest.json`)
+
+- manifest 46국면(`E1-P` 6, `E1-C` 40) × 3 seed = arm당 138실행. 각 행의 `checked`·`pre`·`played`·`switched`·`children`과 seed 순서별 truth 누적(`manifest.truths` + `truths_added`, 덮어쓰기 0건)으로 `outcome`과 `unsound`를 직접 재분류한 결과, 양 arm 모두 원본 행 대비 불일치 0건(`out=0`, `uns=0`, `ovw=0`).
+
+| 지표 | V9-D1 (재검산) | V9-D1 (기록) | TB-V3 (재검산) | TB-V3 (기록) | 게이트 기준 | 통과 |
+|---|---|---|---|---|---|---|
+| `rescue_rate` | `18/18` (`1.000`) | `18/18` (`1.0`) | `15/18` (`5/6 ≈ 0.833`) | `15/18` (`0.833`) | V9-D1 ≥ TB-V3 | ✅ |
+| `veto_recall` | `12/12` (`1.000`) | `12/12` (`1.0`) | `12/12` (`1.000`) | `12/12` (`1.0`) | V9-D1 ≥ TB-V3 | ✅ |
+| `false_veto` | `0` | `0` | `0` | `0` | V9-D1 ≤ TB-V3 | ✅ |
+| `unsound_witness` | `0` | `0` | `0` | `0` | V9-D1 = 0 | ✅ |
+| 게이트 판정 | **`PASS`** | **`PASS`** | | | 4개 모두 통과 | ✅ |
+
+- 서술 지표(`conditional_escape_rate` `12/12` vs `9/12`, `unknown_replacement_rate` `0/12` vs `3/12`, `rescue_pool/k4_coverage` `18/18`, `inconsistent_runs` `39`, outcomes 분포)도 `e1-eval.json`·`judge.json`·`v9_d_arena.e1_gate`와 모두 일치한다.
+
+##### 4. 수당 시간 비율 (전 아레나 수, 평균 및 nearest-rank p95, `V9-D1 / TB-V3`)
+
+| 범위 | V9-D1 수 / 평균(s) / p95(s) | TB-V3 수 / 평균(s) / p95(s) | 비율 mean (재검산 / 기록) | 비율 p95 (재검산 / 기록) | 일치 |
+|---|---|---|---:|---:|---|
+| **전체** | 45,627 / 2.7170 / 8.9965 | 45,523 / 2.6138 / 8.8592 | `1.0394713830064302` / 동일 | `1.015503727215673` / 동일 | ✅ |
+| `tree` | 20,029 / 5.7205 / 10.0621 | 20,126 / 5.6304 / 9.8974 | `1.0160` | `1.0166` | ✅ |
+| `stage4` | 8,554 / 0.5526 / 1.4410 | 8,850 / 0.2753 / 0.6546 | `2.0072` | `2.2014` | ✅ |
+| `stage5` | 1,081 / 1.0072 / 3.2885 | 1,019 / 0.5212 / 1.7003 | `1.9326` | `1.9341` | ✅ |
+| `other` | 15,963 / 0.2239 / 0.2030 | 15,528 / 0.1741 / 0.1103 | `1.2864` | `1.8401` | ✅ |
+
+- `ratio_exact.mean`과 `ratio_exact.p95`는 부동소수점 17자리까지 `judge.json`과 완전히 일치하며, 경로별 수·평균·p95도 모두 일치한다(`<= 1.5`, `cost_exceeded = False`).
+
+##### 5. 초안 §7 판정 순서 적용 (위에서 아래로)
+
+1. `IDENTITY_FAIL`: 아님 (`prepare.json` `verdict=null`, 식별 항목 8개 전부 `true`).
+2. `G0_FAIL`: 아님 (`equiv.json` `G0_PASS`; 원본 `equiv.jsonl` 직접 확인 결과 518판 키 완전 일치, 7,288수, `not_ok_plies=0`, `mismatches=0`).
+3. `INVALID_INSUFFICIENT_E1P`: 아님 (`e1-build.json` `READY`, `E1-P=6 >= 5`).
+4. `INVALID_NO_PAIRS`: 아님 (두 suite 모두 유효 쌍 `600 > 0`).
+5. 네 항목: 강도(`+0.03396 > 0`) 통과, 반칙(`0 / 0`) 통과, E1(`PASS`) 통과, 시간(`1.0395 <= 1.5`, `1.0155 <= 1.5`) 통과.
+6. 최종 판정: **`CONFIRMED`** (`cost_exceeded=False`) — `judge.json` 및 `v9_d_confirm.judge_body`와 일치.
+
+#### 발견 사항
+
+- **minor** `docs/h7r/v9/V9-D-CONFIRM-1-result.md:147` — §6.3 서술 문장이 "`V9-D-ARENA-1` 2,400쌍(a +3.333, b +3.583%p)과 이 계약 2,400쌍(a +4.208, b +4.333%p)의 네 suite를 같은 비중으로 합치면 **+3.86%p**다."라고 적혀 있다.
+  - **실패 시나리오:** 각 계약은 600쌍 × 2 suite = **1,200쌍(2,400판)**이고 두 계약의 합계가 **2,400쌍(4,800판)**인데(`judge.json` `units` 각 `600 + 600 = 1,200`, 초안 §8 "`V9-D-ARENA-1`과 이 계약의 2,400쌍을 합친 P"), 현재 문구는 각 계약을 2,400쌍(합계 4,800쌍)으로 오기해 판 수와 쌍 수를 혼동한다. 뒤따르는 합산 P `+3.86%p`(`3.8642%p`)와 정규 근사 95% 구간 `[+3.26, +4.47]%p`(`pair_sd/√600` 기준 `[3.2583, 4.4702]%p`) 계산 자체와 판정(`CONFIRMED`)에는 영향이 없다.
+  - **수정 제안:** "`V9-D-ARENA-1` 1,200쌍(a +3.333, b +3.583%p)과 이 계약 1,200쌍(a +4.208, b +4.333%p)의 네 suite(총 2,400쌍)를 같은 비중으로 합치면 **+3.86%p**다."로 정정한다.
+
+#### 실행한 명령과 출력
+
+분석 스크립트 `runs/agents/antigravity/t004/recompute.py`는 git-ignored 경로에만 작성했고, `/home/tack/renju-h6`는 읽기 전용으로만 접근했다(GPU·엔진 실행 없음).
+
+```text
+$ . /home/tack/renju-h6/.venv/bin/activate && python runs/agents/antigravity/t004/recompute.py
+=== 0. RAW FILE SHA-256 VERIFICATION ===
+  arena-a.jsonl            match=True (83eaff202132...)
+  arena-b.jsonl            match=True (43605a7763e2...)
+  e1-v9_d1.jsonl           match=True (b1407875348e...)
+  e1-tb_v3.jsonl           match=True (77d53e1755fa...)
+  e1_v9d1c_manifest.json   match=True (1e522f80958a...)
+  equiv.jsonl              match=True (12def3b59442...)
+  g0-manifest.json         match=True (a4a5ba142daf...)
+  O1-v9c-a.json            match=True (a224748d9431...)
+  O1-v9c-b.json            match=True (9d17fe886cda...)
+
+=== 1. PER-SUITE RECOMPUTATION ===
+Suite O1-v9c-a: pairs=600 (rec 600), W-D-L=628-45-527 (rec 628-45-527), illegal=0/0 (rec 0/0), score=0.542083 (1301/2400) (rec 0.54208), P=0.042083 (101/2400) (rec 0.04208), black=0.53667 white=0.54750, len=42.79 (rec 42.79), move_split=225 score_split=73 (+66/-7), pair_sd(samp=0.15082, pop=0.15069, rec=0.15069)
+Suite O1-v9c-b: pairs=600 (rec 600), W-D-L=629-46-525 (rec 629-46-525), illegal=0/0 (rec 0/0), score=0.543333 (163/300) (rec 0.54333), P=0.043333 (13/300) (rec 0.04333), black=0.57333 white=0.51333, len=43.17 (rec 43.17), move_split=243 score_split=80 (+70/-10), pair_sd(samp=0.16085, pop=0.16072, rec=0.16072)
+
+=== 2. POOLED P AND INDEPENDENT STRATIFIED BOOTSTRAP (B=20000, seed=20261273) ===
+Pooled P exact = 41/960 = 0.04270833 (judge rec: 0.042708)
+Independent bootstrap pooled (floor): lo=0.033958, hi=0.051667
+Independent bootstrap pooled (rank):  lo=0.033958, hi=0.051667
+Independent bootstrap pooled (n-1):   lo=0.033958, hi=0.051667
+Judge recorded:                       lo=0.03396, hi=0.05167
+Suite A indep boot (floor): [0.03042, 0.05417] (rec [0.03042, 0.05417])
+Suite B indep boot (floor): [0.03083, 0.05667] (rec [0.03083, 0.05667])
+
+=== 3. E1 GATE RECOMPUTATION ===
+Manifest classes: {'E1-P': 6, 'E1-C': 40}
+  v9_d1: rescue=18/18 (1.000000), veto_recall=12/12 (1.000000), false_veto=0, unsound_witness=0, cond_escape=12/12, unk_repl=0/12, pool_cov=18/18, k4_cov=18/18, inconsistent=39, outcomes={'E1-P': {'TREE_AVOIDED': 6, 'RESCUED': 12}, 'E1-C': {'NO_VETO': 120}}, recheck_mismatches=(out=0, uns=0, ovw=0)
+  tb_v3: rescue=15/18 (0.833333), veto_recall=12/12 (1.000000), false_veto=0, unsound_witness=0, cond_escape=9/12, unk_repl=3/12, pool_cov=18/18, k4_cov=18/18, inconsistent=39, outcomes={'E1-P': {'TREE_AVOIDED': 6, 'BUDGET_AMBIGUITY': 3, 'RESCUED': 9}, 'E1-C': {'NO_VETO': 120}}, recheck_mismatches=(out=0, uns=0, ovw=0)
+E1 gate items: {'unsound_witness == 0 (V9-D1)': True, 'rescue_rate V9-D1 >= TB-V3': True, 'veto_recall V9-D1 >= TB-V3': True, 'false_veto V9-D1 <= TB-V3': True} -> verdict=PASS (rec PASS)
+
+=== 4. TIME RATIO (NEAREST-RANK P95) ===
+All arena moves:
+  V9-D1: moves=45627 (rec 45627), mean=2.716957 (rec 2.717), p95=8.996510 (rec 8.9965)
+  TB-V3: moves=45523 (rec 45523), mean=2.613787 (rec 2.6138), p95=8.859160 (rec 8.8592)
+  Ratio exact: mean=1.0394713830064302 (rec 1.0394713830064302)
+               p95 =1.015503727215673 (rec 1.015503727215673)
+  route=tree  : V9-D1 n=20029(20029) mean=5.7205(5.7205) p95=10.0621(10.0621) | TB-V3 n=20126(20126) mean=5.6304(5.6304) p95=9.8974(9.8974) | ratio mean=1.0160 p95=1.0166
+  route=stage4: V9-D1 n=8554(8554) mean=0.5526(0.5526) p95=1.4410(1.441) | TB-V3 n=8850(8850) mean=0.2753(0.2753) p95=0.6546(0.6546) | ratio mean=2.0072 p95=2.2014
+  route=stage5: V9-D1 n=1081(1081) mean=1.0072(1.0072) p95=3.2885(3.2885) | TB-V3 n=1019(1019) mean=0.5212(0.5212) p95=1.7003(1.7003) | ratio mean=1.9326 p95=1.9341
+  route=other : V9-D1 n=15963(15963) mean=0.2239(0.2239) p95=0.2030(0.203) | TB-V3 n=15528(15528) mean=0.1741(0.1741) p95=0.1103(0.1103) | ratio mean=1.2864 p95=1.8401
+
+=== 5. DRAFT SECTION 7 VERDICT (TOP TO BOTTOM) ===
+  G0 raw check: {'manifest_games': 518, 'manifest_loser_plies': 7288, 'equiv_rows': 518, 'distinct_keys': 518, 'keys_match': True, 'total_plies': 7288, 'not_ok_plies': 0, 'mismatches': {}}
+  1. IDENTITY_FAIL=False
+  2. G0_FAIL=False
+  3. INVALID_INSUFFICIENT_E1P=False
+  4. INVALID_NO_PAIRS=False
+  5. items: strength=True, illegal=True, e1=True, time=True
+  6. VERDICT = CONFIRMED (judge recorded: CONFIRMED)
+
+=== 6. REPOSITORY HELPER CROSS-CHECK ===
+  repo stratified_bounds (opening): {'estimate': 0.042708, 'lower_one_sided': 0.03396, 'upper_one_sided': 0.05167} (matches judge: True)
+  repo stratified_bounds (class):   {'estimate': 0.042708, 'lower_one_sided': 0.03396, 'upper_one_sided': 0.05167} (matches judge: True)
+  repo times_summary matches judge: True
+  repo e1_gate matches judge:       True
+  repo judge_body verdict:          CONFIRMED (all fields match judge: True)
+
+=== 7. RESULT DOC (§6.3 POOLED APPROX & WALL HOURS) CROSS-CHECK ===
+  4-suite improvements: [0.03333, 0.03583, 0.04208, 0.04333], pair_sd: [0.15456, 0.13907, 0.15069, 0.16072]
+  4-suite pooled P = 3.8642%p (result.md: +3.86%p)
+  4-suite normal 95% CI (z=1.96): [3.2583, 4.4702]%p (result.md: [+3.26, +4.47]%p)
+  wall hours: arena-a=5.73h (result.md: 5.73 h), arena-b=5.68h (result.md: 5.68 h)
+  prior pairs={'O1-v9-a': 600, 'O1-v9-b': 600} (total 1200 pairs), confirm pairs={'O1-v9c-a': 600, 'O1-v9c-b': 600} (total 1200 pairs), combined=2400 pairs
+  repo d_descriptive matches judge['descriptive']['d']: True
+
+$ . /home/tack/renju-h6/.venv/bin/activate && python scripts/agents_pinned.py docs/agents/tasks/T-004-v9-d-confirm.md
+free    docs/agents/tasks/T-004-v9-d-confirm.md
+```
