@@ -6,7 +6,7 @@
 | Reviewer | codex (implementation, before the user runs it; user decision 19:41 after both quota stops) / user (decision) |
 | Base branch | `feat/v9` |
 | Work branch | `agent/claude/T-004-v9-d-confirm` (branched from `agent/claude/T-003-d-arena-result` at `102c80e`, which carries the approved draft) |
-| Status | approved (Codex eighth review PASS on `4443816`; user re-approval 2026-12-07; merged into `feat/v9`; desktop run pending) |
+| Status | result written (`CONFIRMED`); desktop re-verify of six runs-dependent stages and an independent recomputation pending |
 | Created | 2026-12-07 by claude (the user approved the V9-D-CONFIRM-1 draft revision 2 with every §12 item as recommended) |
 
 ## Goal
@@ -200,6 +200,16 @@ registry, tests and the contract JSON, so the user can run the confirmation on t
   the same experiment SHA (`approved` is outside it). Codex's review branch (review record and the two review test
   files) was merged into this branch, then the branch into `feat/v9`. The user runs
   `scripts/v9_d_confirm_run.sh` in the main checkout.
+
+- 2026-12-08 claude: the user's run finished at judge (`5c0d7fd`, prepare `343c152`, about 17.5 h): **`CONFIRMED`**,
+  P +4.27%p (one-sided lower +3.40%p), illegal 0 / 0, E1 gate PASS (rescue 18/18 vs 15/18, recall 12/12 vs 12/12,
+  false veto 0 / 0, unsound 0), time ratio mean 1.039 / p95 1.016. Result written in
+  `docs/h7r/v9/V9-D-CONFIRM-1-result.md` (the draft is pinned, so not edited). Checked here: all nine records carry
+  the experiment SHA and contract file SHA, clean commits, each recorded commit is the previous stage's record
+  commit; P and the E1 denominators agree across records. `verify` here: unit, suites, e1-build exit 0; the six
+  stages that rehash `runs/h7r/V9-D-CONFIRM-1/` (not committed) need the desktop. Open: desktop `verify` of all
+  nine stages and an independent recomputation of the judge from the game JSONL; then the user's decision on the
+  V9-D1 engine-version freeze step (draft §11).
 
 ## Review
 
