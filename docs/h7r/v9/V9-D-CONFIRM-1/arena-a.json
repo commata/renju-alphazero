@@ -1,0 +1,322 @@
+{
+ "format": "v9-d-confirm-arena-a-v1",
+ "log_name": "arena-a-ZxephnBZ.log",
+ "contract_id": "V9-D-CONFIRM-1",
+ "experiment_sha256": "8b0ad00d9a10c65148b8ed23db8ffab45eac6efad834083e1133cc7c644a939c",
+ "contract_file_sha256": "fc3a4109b9c3f9f937387a9c542a18d49b0e20c042c48c756601039ac2043535",
+ "git": {
+  "commit": "3ba6e6108a30fce8352fdb28b24d84ee073785b0",
+  "dirty": false
+ },
+ "device": "cuda",
+ "workers": 6,
+ "env_digest": "d382e7f0a8db54e72e5b3568940fbd81c033fa147c00e1b64cb90d29e1523dcc",
+ "fast5": {
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "vcf_binding": "rt30.fast5.find_vcf_with_stats",
+  "native_build": {
+   "python": "3.12.3",
+   "soabi": "cpython-312-x86_64-linux-gnu",
+   "ext_suffix": ".cpython-312-x86_64-linux-gnu.so",
+   "flags": [
+    "-O2",
+    "-shared",
+    "-fPIC"
+   ],
+   "sources": {
+    "threat_windows.c": "2a1e309ca5d34b2d313cd86d3adc412613fc8b5ae671181a055315f8400fefe5",
+    "forbidden.c": "211fd89d65db9963b8d1c31f09c4d235f927ad6744010672b0ae6c70d3435822"
+   },
+   "executable": "/home/tack/renju-h6/.venv/bin/python",
+   "platform": "Linux-6.18.54.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+   "compiler": "x86_64-linux-gnu-gcc",
+   "compiler_version": "x86_64-linux-gnu-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+   "modules": {
+    "_threat_windows.cpython-312-x86_64-linux-gnu.so": "2c855e2ac4f15b729bc8c1088da73acaecd8e283da67938cab1421de73b3942b",
+    "_forbidden.cpython-312-x86_64-linux-gnu.so": "5e0112d8f4f063075841ab2e3d186ff38c34f67a60a16536e150318e84536adc"
+   }
+  },
+  "vcf_build": {
+   "python": "3.12.3",
+   "soabi": "cpython-312-x86_64-linux-gnu",
+   "ext_suffix": ".cpython-312-x86_64-linux-gnu.so",
+   "flags": [
+    "-O2",
+    "-shared",
+    "-fPIC"
+   ],
+   "sources": {
+    "vcf_core.c": "c9fcfec0751b6f3b8286d694f925a854b6c5e307e2ab47d4ea1149ac46d474d5",
+    "forbidden.c": "211fd89d65db9963b8d1c31f09c4d235f927ad6744010672b0ae6c70d3435822"
+   },
+   "executable": "/home/tack/renju-h6/.venv/bin/python",
+   "platform": "Linux-6.18.54.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+   "compiler": "gcc",
+   "compiler_version": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+   "modules": {
+    "_vcf_core.cpython-312-x86_64-linux-gnu.so": "ace8e26e1bdddb3d5c21703143dd08b49cc0405c9259f65095c371a4506e950e"
+   }
+  }
+ },
+ "suite": {
+  "name": "O1-v9c-a",
+  "path": "docs/h7r/suites/O1-v9c-a.json",
+  "sha256": "a224748d9431f2004f3dd0f14249753b6b9a8800575948a8d2fcc06db5a615a9"
+ },
+ "seed": 9132,
+ "games": {
+  "jsonl": "runs/h7r/V9-D-CONFIRM-1/arena-a.jsonl",
+  "sha256": "83eaff202132113883d0a1b6ccc27839db649293279bfcd8dc1008634987f0db",
+  "identity": {
+   "format": "v9-d-confirm-games-v1",
+   "contract_id": "V9-D-CONFIRM-1",
+   "experiment_sha256": "8b0ad00d9a10c65148b8ed23db8ffab45eac6efad834083e1133cc7c644a939c",
+   "stage": "arena-a",
+   "suite": {
+    "name": "O1-v9c-a",
+    "path": "docs/h7r/suites/O1-v9c-a.json",
+    "sha256": "a224748d9431f2004f3dd0f14249753b6b9a8800575948a8d2fcc06db5a615a9"
+   },
+   "pairs": 600,
+   "seed": 9132,
+   "tested": {
+    "engine_id": "V9-D1",
+    "engine_hash": "e0d5cb2ce39f4192d244cd5dcafba3eccb851f9e4233e8dad0687b0a88559a68"
+   },
+   "opponent": {
+    "engine_id": "TB-V3",
+    "engine_hash": "d0ef0da6b8b922cf3020acf6ff6090424a3f321079b658abd88833dd4ce5f85b"
+   },
+   "assembly": {
+    "tested": {
+     "side": "tested",
+     "simulations": 400,
+     "tactical_simulations": 800,
+     "root_vct2_check": false,
+     "config_sha256": "d1cbdd1aa3baf3b09438b284f4e3e6943a4bf3775d27154d0e4950d479eec795",
+     "e4": {
+      "attack": true,
+      "config_sha256": "93ceb3ba0b83d3a9f67497dc43518bea38d50de6177d64b5390edb77d26ff0f9"
+     },
+     "d1": {
+      "check_budget": {
+       "node_limit": 20000,
+       "call_limit": 20000,
+       "node_budget": 50000
+      },
+      "replay_k": 4,
+      "max_children": 4,
+      "solver_cls": null
+     }
+    },
+    "opponent": {
+     "side": "opponent",
+     "simulations": 400,
+     "tactical_simulations": 800,
+     "root_vct2_check": true,
+     "config_sha256": "668108039801fbb44fa805036d15c11b7dac4313013b39c8066dc73d6aaf2a2b",
+     "e4": {
+      "attack": true,
+      "config_sha256": "93ceb3ba0b83d3a9f67497dc43518bea38d50de6177d64b5390edb77d26ff0f9"
+     }
+    }
+   },
+   "models": {
+    "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+    "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+    "value_checkpoint_sha256": "a0fcccc401a833a08994e21cd7e963d5e7adc7a7cff715de14259bbed733ceca",
+    "value_metadata_sha256": "51fd3fa4623314d415e1c75140c048a88daf9526098bd38ef771e11929d306ea"
+   },
+   "runtime_hash": "7c727150922dc87207e61447e26f9348cec4a19d15a61d16d00e6f209d98ad0e",
+   "device": "cuda",
+   "workers": 6,
+   "env_digest": "d382e7f0a8db54e72e5b3568940fbd81c033fa147c00e1b64cb90d29e1523dcc",
+   "git": {
+    "commit": "3ba6e6108a30fce8352fdb28b24d84ee073785b0",
+    "dirty": false
+   }
+  },
+  "signature": "14bc4a3b54d83da7f7ce85b7572880c5d3474e5054b54f5135c7dc0cecd05e6b",
+  "games": 1200
+ },
+ "wall_seconds_this_run": 20614.3,
+ "pairs": 600,
+ "results": {
+  "loss": 527,
+  "win": 628,
+  "draw": 45
+ },
+ "tested_illegal": 0,
+ "opponent_illegal_pairs": [],
+ "valid": true,
+ "mean_length": 42.79,
+ "summary": {
+  "pairs": 600,
+  "valid": true,
+  "opponent_illegal_pairs": [],
+  "tested_illegal": 0,
+  "move_split": 225,
+  "score_split": 73,
+  "score_split_positive": 66,
+  "score_split_negative": 7,
+  "distinct_classes": 600,
+  "score": 0.54208,
+  "improvement": 0.04208,
+  "ci95": [
+   0.03042,
+   0.05417
+  ],
+  "lower_one_sided": 0.03042,
+  "alpha_one_sided": 0.025,
+  "pair_sd": 0.15069,
+  "score_by_tested_colour": {
+   "black": 0.53667,
+   "white": 0.5475
+  },
+  "bootstrap": {
+   "samples": 20000,
+   "seed": 20261273,
+   "method": "percentile",
+   "unit": "opening pair",
+   "strata": "suite (O1-v9c-a, O1-v9c-b), equal weight"
+  }
+ },
+ "times": {
+  "tested_v9_d1": {
+   "moves": 22701,
+   "mean_seconds": 2.7223,
+   "p95_seconds": 9.0179
+  },
+  "opponent_tb_v3_s400": {
+   "moves": 22647,
+   "mean_seconds": 2.6311,
+   "p95_seconds": 8.8975
+  },
+  "ratio": {
+   "mean": 1.0347,
+   "p95": 1.0135
+  },
+  "ratio_exact": {
+   "mean": 1.0346673263377544,
+   "p95": 1.0135353083516998
+  },
+  "cap": 1.5,
+  "by_route": {
+   "tested_v9_d1": {
+    "other": {
+     "moves": 7895,
+     "mean_seconds": 0.228,
+     "p95_seconds": 0.2258
+    },
+    "stage4": {
+     "moves": 4313,
+     "mean_seconds": 0.5591,
+     "p95_seconds": 1.461
+    },
+    "stage5": {
+     "moves": 555,
+     "mean_seconds": 1.0028,
+     "p95_seconds": 3.5096
+    },
+    "tree": {
+     "moves": 9938,
+     "mean_seconds": 5.7388,
+     "p95_seconds": 10.1599
+    }
+   },
+   "opponent_tb_v3_s400": {
+    "other": {
+     "moves": 7664,
+     "mean_seconds": 0.1818,
+     "p95_seconds": 0.1155
+    },
+    "stage4": {
+     "moves": 4451,
+     "mean_seconds": 0.2823,
+     "p95_seconds": 0.6764
+    },
+    "stage5": {
+     "moves": 532,
+     "mean_seconds": 0.505,
+     "p95_seconds": 1.6428
+    },
+    "tree": {
+     "moves": 10000,
+     "mean_seconds": 5.6669,
+     "p95_seconds": 9.946
+    }
+   }
+  },
+  "note": "the cap is applied to ratio_exact (unrounded); ratio and the seconds are rounded for display"
+ },
+ "d_descriptive": {
+  "tested_moves_by_route": {
+   "tree": 9938,
+   "stage4": 4313,
+   "other": 7895,
+   "stage5": 555
+  },
+  "stage": {
+   "moves": 4884,
+   "by_route": {
+    "stage4": 4313,
+    "stage5": 571
+   },
+   "first_proven_lost": 1400,
+   "switched": 251,
+   "switch_tier": {
+    "widened": 118,
+    "forced": 133
+   },
+   "switch_status": {
+    "SAFE": 111,
+    "UNKNOWN": 140
+   },
+   "covered_by_e4": 16,
+   "order_errors": 0,
+   "checks": 6085,
+   "replay_attempts": 9379580,
+   "replay_hits": 8556674,
+   "per_check": {
+    "nodes_mean": 11031.6,
+    "calls_mean": 74.2,
+    "seconds_mean": 0.23078
+   }
+  },
+  "tree": {
+   "moves": 10228,
+   "by_route": {
+    "tree": 10228
+   },
+   "first_proven_lost": 173,
+   "switched": 91,
+   "switch_tier": {
+    "rank4": 15,
+    "rank3": 21,
+    "rank2": 55
+   },
+   "switch_status": {
+    "SAFE": 56,
+    "UNKNOWN": 35
+   },
+   "covered_by_e4": 290,
+   "order_errors": 0,
+   "checks": 10406,
+   "replay_attempts": 12391953,
+   "replay_hits": 11292840,
+   "per_check": {
+    "nodes_mean": 8921.4,
+    "calls_mean": 75.7,
+    "seconds_mean": 0.21771
+   }
+  },
+  "tb_v3_tree_veto": {
+   "moves": 10235,
+   "switched": 49,
+   "checks": 10314,
+   "per_check_nodes_mean": 12582.2,
+   "seconds_mean": 0.12818
+  }
+ }
+}
