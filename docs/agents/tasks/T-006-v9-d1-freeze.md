@@ -6,7 +6,7 @@
 | Reviewer | codex (implementation; Antigravity if Codex has no quota) / user (draft approval, F1 run, merge) |
 | Base branch | `feat/v9` |
 | Work branch | `agent/claude/T-006-v9-d1-freeze` |
-| Status | third review PASS (codex, `bbe25dd`); waiting for the user's F1 run in the main checkout |
+| Status | F1_PASS (user run, `345bc5b`); waiting for the user's OK to merge into `feat/v9` |
 | Created | 2026-12-08 by claude (user decision after `V9-D-CONFIRM-1` `CONFIRMED`; Antigravity proposal and review) |
 
 ## Goal
@@ -38,7 +38,7 @@ runtime steps, rules that protect it, and a same-move replay (F1) proving the fr
 - [x] The user approved the draft (decisions ①–⑥ in its section 10).
 - [x] Sections 2–5 implemented; CPU tests and ruff pass; the finished contracts' experiment SHAs are unchanged.
 - [x] Codex (or Antigravity) review PASS (third review, `bbe25dd`, recorded in `24ebf56`).
-- [ ] F1 `F1_PASS` recorded by the user's run; `check_track_b_frozen.py` all PASS including `v9-d1 replay`.
+- [x] F1 `F1_PASS` recorded by the user's run; `check_track_b_frozen.py` all PASS including `v9-d1 replay`.
 - [ ] Merged into `feat/v9` with the user's OK and no active run.
 
 ## Context
@@ -148,6 +148,11 @@ runtime steps, rules that protect it, and a same-move replay (F1) proving the fr
   `python scripts/check_track_b_frozen.py --no-models` PASS, `v9-d1 replay` PENDING.
   Left as nits: `check_adoption` and the manifest-SHA check in `check_identity` still hash a file and then read it
   again (committed docs, the same pattern TB-V3 uses); the PENDING line is three columns wider than the others.
+- 2026-12-08 claude: the user ran F1 in the main checkout at `aa497c1` and committed the record (`345bc5b`):
+  F1_PASS, 20 games, 361 V9-D1 moves, 0 move / route mismatches, 0 D-record differences, CUDA S400, runtime
+  `c4af2ef8…`, environment digest equal to both arena records, 800 s. Checked the record fields and re-ran
+  `python scripts/check_track_b_frozen.py --no-models` in the container: all PASS, `v9-d1 replay` F1_PASS. Result
+  written to draft §12.
 
 ## Review
 

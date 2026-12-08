@@ -1,6 +1,6 @@
 # V9-D1-FREEZE: V9-D1 엔진 버전 동결 (초안)
 
-- 상태: **승인됨 (2026-12-08), 구현 완료, 리뷰 대기.** 사용자가 Antigravity의 권장 피드백("앞선 결정 항목대로 승인·진행")을 전달해 §10의 ①–⑥과 AGENTS.md 문단을 승인했다. 구현 기록은 §11에 있다.
+- 상태: **승인됨 (2026-12-08), 구현·리뷰 PASS, F1_PASS. `feat/v9` 병합 대기.** 사용자가 Antigravity의 권장 피드백("앞선 결정 항목대로 승인·진행")을 전달해 §10의 ①–⑥과 AGENTS.md 문단을 승인했다. 구현 기록은 §11에 있다.
 - 근거:
   - `V9-D-ARENA-1` `STRONGER`
   - `V9-D-CONFIRM-1` `CONFIRMED` (`docs/h7r/v9/V9-D-CONFIRM-1-result.md`)
@@ -214,3 +214,25 @@
   - `check_identity(root)`는 manifest 파일을 `root` 기준으로 검사한다.
   - `v9_d1_frozen.py`의 검사 코드가 바뀌어 런타임 해시가 위 값으로 바뀌었다. 상수와 `FREEZE_HASH`는 그대로다.
 - **F1 비교 범위:** 판정은 수와 route만 본다(§4). D 기록(검사 상태, 노드 수, final tier; 시간 제외)이 다른 수는 `d1_diffs`로 세어 보고하고 판정에는 쓰지 않는다.
+
+## 12. F1 결과 (2026-12-08, 사용자 실행)
+
+- **판정: `F1_PASS`.** 기록은 `docs/h7r/v9/V9-D1-FREEZE/replay.json`이고, 커밋 `345bc5b`에서 사용자가 추가했다.
+- **재생:** 20판(각 suite 10판), V9-D1 착수 361수(arena-a 233, arena-b 128). 수와 route 불일치는 0건이다. D 기록 차이(검사 상태, 노드 수, final tier)도 0건이다.
+- **route 분포:**
+
+| tree | stage1 | stage2 | stage3 | stage4 | stage5 | own_vcf | own_vct | own_vct2 |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 131 | 10 | 77 | 10 | 74 | 15 | 30 | 8 | 6 |
+
+  D 패키지가 실제로 개입하는 tree 거부권과 stage4/5 검사가 모두 포함됐다.
+- **실행 조건:**
+  - 커밋 `aa497c1`, 커밋되지 않은 변경 없음
+  - CUDA, S400
+  - 런타임 `c4af2ef858203e02…`, 인증 범위 안
+  - 환경 digest `d382e7f0…`. 두 아레나 기록의 환경 digest와 같다
+  - 소요 시간 800초
+- **ValueLeaf 캐시 우려(§4):**
+  - 아레나(워커 6개, 상대와 같은 프로세스)와 캐시 이력이 달랐다.
+  - 그래도 361수의 수, route, D 기록이 모두 같았다. 이 범위에서는 CUDA value 재계산이 결과를 바꾸지 않았다.
+- **검사기:** `python scripts/check_track_b_frozen.py --no-models`는 모두 PASS다(컨테이너 재확인). `v9-d1 replay`는 `F1_PASS, 20 games, 361 V9-D1 moves`다.
