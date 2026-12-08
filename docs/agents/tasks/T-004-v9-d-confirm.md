@@ -6,7 +6,7 @@
 | Reviewer | codex (implementation, before the user runs it; user decision 19:41 after both quota stops) / user (decision) |
 | Base branch | `feat/v9` |
 | Work branch | `agent/claude/T-004-v9-d-confirm` (branched from `agent/claude/T-003-d-arena-result` at `102c80e`, which carries the approved draft) |
-| Status | result written (`CONFIRMED`); desktop re-verify of six runs-dependent stages and an independent recomputation pending |
+| Status | result written (`CONFIRMED`); independent recomputation PASS with minors (fixed); desktop re-verify and merge into `feat/v9` pending the user |
 | Created | 2026-12-07 by claude (the user approved the V9-D-CONFIRM-1 draft revision 2 with every §12 item as recommended) |
 
 ## Goal
@@ -210,6 +210,12 @@ registry, tests and the contract JSON, so the user can run the confirmation on t
   stages that rehash `runs/h7r/V9-D-CONFIRM-1/` (not committed) need the desktop. Open: desktop `verify` of all
   nine stages and an independent recomputation of the judge from the game JSONL; then the user's decision on the
   V9-D1 engine-version freeze step (draft §11).
+
+- 2026-12-08 claude: Antigravity's independent recomputation (`b57cf41`) is PASS with minors: per-suite results, P and
+  its bootstrap bounds (own code and the repository helper), the E1 gate from both arms' raw rows, the time ratios
+  and the section 7 verdict all match the records. Its minor (section 6.3 of the result said 2,400 pairs per
+  contract; each contract has 1,200 pairs, 2,400 games) is fixed. Open: the user's desktop `verify` of all nine
+  stages, then the merge into `feat/v9` with the user's OK.
 
 ## Review
 
