@@ -6,7 +6,7 @@
 | Reviewer | codex (code) / user |
 | Base branch | `feat/v9` |
 | Work branch | `agent/claude/T-008-tree-probe` |
-| Status | review |
+| Status | merged into `feat/v9` (2026-12-09, Codex PASS `2d6509a`, user OK); desktop run pending |
 | Created | 2026-12-08 by claude (user request: "둘 다 진행해줘", after the T-007 report) |
 
 ## Goal
@@ -49,7 +49,7 @@ runtime step after fast5 (`docs/h7r/v9/V9-POST-LEARN-PLAN.md` section 6.5 item 4
       `v8_puct_nn_calls`, one root expansion per search, no tree move without a search.
 - [x] Progress to stdout through `run_chunks` (AGENTS.md section 1).
 - [x] CPU tests on the real PUCT value tree with fake adapters; ruff clean.
-- [ ] Codex review PASS.
+- [x] Codex review PASS (re-review `2d6509a` on `f27cff3`).
 - [ ] Desktop run; result recorded here and in the plan's section 6.5.
 
 ## Context
