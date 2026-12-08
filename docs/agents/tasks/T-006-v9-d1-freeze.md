@@ -247,3 +247,32 @@ Desktop verification with no active runner:
   E501s in `scripts/check_track_b_frozen.py` at lines 17 and 77. F1 and GPU search were not run.
 
 **BLOCK** `17cad72`. This review branch adds the review and two CPU regression tests.
+
+### 2026-12-08 · Codex 3차 리뷰 · PASS (`bbe25dd`)
+
+- 재리뷰 major 2건 해결. `load_stage`는 stage JSON과 JSONL을 각각 한 번 읽고, SHA-256이 일치한 바이트를
+  파싱한다. 파일 교체 뒤에도 검증된 `env_digest`가 기록에 쓰인다. `check_record`는 20판의 키 순서와
+  판별 수, 총 361수, route 합계를 검사한다. 표본 밖 20판이나 총수가 같아도 판별 수가 바뀐 기록은 거부한다.
+- 1차 minor 2건 해결. 재생 기록이 없으면 검사기는 `PENDING`을 출력하고 0으로 종료한다. 별도 root에서
+  manifest에 등재된 `src/analysis/e3_arms.py`를 바꾸거나 삭제하면 `check_identity(root)`가 실패한다.
+- 공유 `~/renju-h6/runs`의 JSONL 두 개와 checkout의 stage JSON 두 개를 읽기 전용으로 검증했다. 네 SHA-256이
+  `INPUTS`와 일치했다. `select_sample`과 별개로 pair 0–4의 흑·백 경기에서 tested 차례를 세어
+  순서가 있는 (키, 수) 전체를 대조했다. `arena-a` 10판 233수, `arena-b` 10판 128수 모두 `SAMPLE`과 일치했다.
+- 검사기 진입점은 `check_v9_d1_replay`에서 JSON 객체와 계산한 CUDA 런타임 해시만 `check_record`에
+  전달한다. `pinned` / `sample` 재정의 인자는 명시적으로 호출한 테스트에서 사용되며 검사기는 기본
+  `INPUTS` / `SAMPLE`을 쓴다. 임시 합성 기록에 변경한 입력 해시와 `pinned` 값을 함께 넣은 경우,
+  표본 키와 표본 재정의 형태를 함께 넣은 경우를 실제 검사기 함수에서 각각 거부했다.
+  세 커밋에서 추가된 검사 우회 경로는 발견하지 않았다. 채택 문서와 manifest의 해시 확인과 파싱 사이에
+  파일을 다시 여는 기존 동작은 직전 Log에 기록되어 있다.
+
+데스크톱 검증 당시 실험 러너는 유휴 상태였다.
+
+- `python scripts/check_track_b_frozen.py --policy-checkpoint ~/renju-h6/runs/h3_policy_64x4/best.pt --value-checkpoint ~/renju-h6/runs/h6_value_head_v3/best.pt`
+  종료 코드 0. 두 체크포인트와 V9-D1 코드 73개, identity, CUDA S400 런타임 `c4af2ef85820`은 `PASS`,
+  `v9-d1 replay`는 `PENDING`.
+- `python -m pytest -q tests/test_v9_d1_frozen.py` 53개 통과. 이전 두 리뷰의 회귀 테스트 5개를 선별해
+  별도로 실행했고 모두 통과했다. 공유 가상환경에서 worktree의 `test-deps`를 `PYTHONPATH`에 추가했다.
+- `ruff check --no-cache --select E,F --line-length 120 scripts/check_track_b_frozen.py scripts/v9_d1_freeze_replay.py src/analysis/v9_d1_frozen.py tests/test_v9_d1_frozen.py`
+  기존 `scripts/check_track_b_frozen.py` 17, 77행의 `E501` 2건을 보고했다.
+
+**PASS** `bbe25dd`. 리뷰 브랜치의 변경은 이 Review 항목이다. F1은 실행하지 않았으며 재생 기록은 대기 중이다.
