@@ -198,7 +198,7 @@
 | `CODE_MANIFEST_SHA256` | `02e87dc8c697f2eab5184a58e27bacdc5449dd0a0fd579b4fa2185f174543176` |
 | `FREEZE_HASH` | `ce528667a651d7b2f0fda86d6b37e951baf615e37a062ba4b3f9b5dc82348f6d` |
 | `ENGINE_HASH` | `e0d5cb2ce39f…` (바뀌지 않음) |
-| V9-D1 `runtime_hash('cuda')` | `39970e765986…` (`check_track_b_frozen.py`가 전체 값을 보인다) |
+| V9-D1 `runtime_hash('cuda')` | `c4af2ef858203e02e1a457924284d08f512da9d3b75e9165f1b75d2fd31e06b2` (식별 파일 SHA `483ac5e382da…`) (`check_track_b_frozen.py`가 전체 값을 보인다) |
 
 - **closure:** `--print-closure v9-d1`은 진입 모듈을 import한 뒤 fast4와 fast5를 설치했다가 되돌리고 `sys.modules`를 모은다.
 - **AST 검사:** manifest의 모든 파일이 함수 안까지 import하는 저장소 모듈이 manifest 또는 제외 목록에 있는지 본다. 제외 목록은 `EXCLUDE`와 `v9_d1_frozen.py`다. 지금 남는 것은 제외 목록의 학습용 파일(`h3_cache.py`, `h6_value_cache.py`)과 식별 파일뿐이다.
@@ -207,4 +207,10 @@
   - 동결 factory는 `v9_d1._loaded`(경로만으로 캐시) 대신 자기 캐시(`load_models`)를 쓴다. 불러오기 전과 후에 네 SHA-256이 canonical이어야 하고, 캐시에는 canonical 파일에서 불러온 모델만 들어간다. 같은 경로에 후보를 불러온 적이 있어도 그 객체를 다시 쓰지 않는다.
   - F1 입력 네 파일(arena-a/b 기록과 JSONL)의 SHA-256을 도구에 고정했다(`INPUTS`). 기록이 채택된 confirm 계약의 것인지도 본다. 기록과 JSONL을 함께 바꿔도 통과하지 않는다.
   - 검사기는 판정 문자열만 보지 않는다. 도구의 `check_record`로 모든 조건을 기록에서 다시 확인한다: 20판과 대국별 요약, 불일치 0, 대국별 수 합계, 인증, 고정 입력, 도구 SHA, 런타임, 커밋된 트리.
+- **Codex 재리뷰 BLOCK 반영 (Antigravity, `b032ab0`):**
+  - F1 입력 파일은 바이트를 한 번만 읽고, 그 바이트로 SHA 검사와 파싱을 모두 한다.
+  - 승인된 표본을 상수 `SAMPLE`로 고정했다. 20판의 key와 대국별 V9-D1 착수 수이고, 합계 361수다(arena-a 233, arena-b 128). Codex와 Antigravity가 각각 고정 입력에서 계산해 같은 값을 얻었다. 실행할 때와 검사기 모두 이 값과 비교한다.
+  - 검사기는 F1 기록이 없으면 `PENDING`으로 표시한다(실패 아님).
+  - `check_identity(root)`는 manifest 파일을 `root` 기준으로 검사한다.
+  - `v9_d1_frozen.py`의 검사 코드가 바뀌어 런타임 해시가 위 값으로 바뀌었다. 상수와 `FREEZE_HASH`는 그대로다.
 - **F1 비교 범위:** 판정은 수와 route만 본다(§4). D 기록(검사 상태, 노드 수, final tier; 시간 제외)이 다른 수는 `d1_diffs`로 세어 보고하고 판정에는 쓰지 않는다.

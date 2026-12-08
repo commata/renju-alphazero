@@ -6,7 +6,7 @@
 | Reviewer | codex (implementation; Antigravity if Codex has no quota) / user (draft approval, F1 run, merge) |
 | Base branch | `feat/v9` |
 | Work branch | `agent/claude/T-006-v9-d1-freeze` |
-| Status | review BLOCK (codex, 3 major) fixed; waiting for the re-review, then the user's F1 run |
+| Status | re-review BLOCK (codex, 2 major) fixed by antigravity (`b032ab0`); waiting for the third review, then F1 |
 | Created | 2026-12-08 by claude (user decision after `V9-D-CONFIRM-1` `CONFIRMED`; Antigravity proposal and review) |
 
 ## Goal
@@ -140,6 +140,14 @@ runtime steps, rules that protect it, and a same-move replay (F1) proving the fr
       in `scripts/check_track_b_frozen.py` (lines 17 and 77).
     - Read-only check against `/home/tack/renju-h6/runs/h7r/V9-D-CONFIRM-1/arena-{a,b}.jsonl`: both SHA-256 matched
       `INPUTS` and `select_sample` matched `SAMPLE` exactly (233 + 128 = 361 moves).
+- 2026-12-08 claude: reviewed antigravity's `b032ab0` and fast-forwarded this branch to it. A (single read of each
+  input's bytes), B (`SAMPLE`, 20 keys and per-game V9-D1 moves, 361 in all, also derived by Codex), C (`PENDING`)
+  and D (manifest files checked under `root`) do what the re-review asked; no constant, manifest or engine file
+  changed. Draft §11 updated with the new V9-D1 CUDA runtime hash `c4af2ef8…` (identity file `483ac5e3…`).
+  Verified in the container: `python -m pytest -q tests/test_v9_d1_frozen.py` 53 passed;
+  `python scripts/check_track_b_frozen.py --no-models` PASS, `v9-d1 replay` PENDING.
+  Left as nits: `check_adoption` and the manifest-SHA check in `check_identity` still hash a file and then read it
+  again (committed docs, the same pattern TB-V3 uses); the PENDING line is three columns wider than the others.
 
 ## Review
 
