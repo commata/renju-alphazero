@@ -6,7 +6,7 @@
 | Reviewer | antigravity (code; the user's decision 2026-12-07, Codex not used for this task) / user |
 | Base branch | `feat/v9` |
 | Work branch | `agent/claude/T-005-perf-profile` |
-| Status | review PASS (Antigravity re-review `8e55e07`); merge into `feat/v9` and desktop run after V9-D-CONFIRM-1 |
+| Status | done (desktop run 2026-12-08: unbiased tree split recorded here and in the plan's section 6.1.2) |
 | Created | 2026-12-07 by claude (user request: work to do while the V9-D-CONFIRM-1 runner is busy) |
 
 ## Goal
@@ -40,7 +40,7 @@ same boundaries without per-call hooks, so the choice between batched inference 
 - [x] Progress to stdout through `run_chunks` (AGENTS.md section 1); JSON report like the cProfile tool.
 - [x] CPU unit tests with fake boundaries; ruff clean.
 - [x] Review PASS (Antigravity re-review `8e55e07` on `764b458`).
-- [ ] Desktop run after V9-D-CONFIRM-1, result recorded here and in the plan's section 6.
+- [x] Desktop run after V9-D-CONFIRM-1, result recorded here and in the plan's section 6.
 
 ## Context
 
@@ -131,6 +131,14 @@ All checks passed!
 - 2026-12-07 claude: Antigravity re-review PASS (`8e55e07`, on `764b458`), no new findings. Its nit is applied: the
   review test file's docstring now calls the tests regression tests. Waiting for the end of the V9-D-CONFIRM-1 run
   and the user's OK to merge into `feat/v9` (with `agent/claude/T-003-closeout`).
+
+- 2026-12-08 claude: the user's desktop run (`feat/v9` `3468d34`, 10 games, run seed 8800 cycle 1, H3 policy + H7-c
+  c5 value, cuda, one worker, baseline pass then timed pass): tree route 145 moves (the same games as T-001's
+  cProfile run, which also had 145), shares value 11.4%, policy 28.4%, solver / safety 13.2%, rest 47.0%; timed
+  over baseline overhead +1.85% (tree), +1.76% (all routes), so the split is close to unbiased. Against T-001's
+  cProfile split (6.4 / 14.5 / 13.9 / 65.2%) the network share roughly doubles (20.9% -> 39.8%) and the Python rest
+  falls from 65.2% to 47.0%, as the cProfile bias predicted. Reading and its consequences for the speed options are
+  in `docs/h7r/v9/V9-POST-LEARN-PLAN.md` section 6.1.2.
 
 ## Review
 
