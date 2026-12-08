@@ -15,8 +15,10 @@ Every game is played three times, each pass in a fresh single-worker process pla
 `candidates` group, outermost boundary only) and a probe pass that records the calls above from `sys.monitoring`
 events on those functions only. The three game records must be identical. The probe never calls into the engine:
 it reads the arguments and return values of the hooked calls and, when a tree search returns, the visit counts of
-the nodes it expanded. Cache results are simulated (unbounded caches; a hit whose result differs from the first one
-is counted as a conflict, which would make that cache inexact).
+the nodes it expanded. Its call times are inclusive with its own callback work inside the call subtracted. Cache
+results are simulated over each game's calls in call order (unbounded caches; a hit whose result differs from the
+first one is counted as a conflict, which would make that cache inexact) and tallied per final route. `estimates`
+combines the timed shares with these ratios; only its `upper_bounds` (whole timed groups) are bounds.
 """
 from __future__ import annotations
 
@@ -174,6 +176,7 @@ class TreeProbe:
         self.moves = {}        # move id -> {'agent', 'route', 'ns', 'searches', 'nn_calls'}
         self.mask = {'calls': 0, 'ns': 0}
         self.outside = {}      # hooked calls made between moves (the game loop), by label
+        self.overhead_ns = 0   # time spent inside the probe's own callbacks, subtracted from enclosing calls
         self.errors = []
         self.stack = []
         self.search = None
@@ -205,6 +208,7 @@ class TreeProbe:
             parent.f_code.co_filename == self.search_file
 
     def start(self, code, offset):
+        entered = None
         try:
             info = self.codes.get(id(code))
             if info is None or info[0] is not code:
@@ -213,10 +217,11 @@ class TreeProbe:
             if threading.get_ident() != self.thread:
                 self.errors.append(f'{info[1]} entered on another thread')
                 return
+            entered = self.clock()
             frame = sys._getframe(1)
             if frame.f_code is not code:
                 self.errors.append(f'{info[1]}: the starting frame is not where sys.monitoring puts it')
-                self.stack.append((code, None, None, 0))
+                self.stack.append((code, None, None, 0, 0))
                 return
             extra = None
             if self.move is None:
@@ -266,7 +271,9 @@ class TreeProbe:
                 self.calls.append(extra)
             elif kind == 'mask':
                 extra = 'mask'
-            self.stack.append((code, kind, extra, self.clock()))
+            left = self.clock()
+            self.overhead_ns += left - entered
+            self.stack.append((code, kind, extra, left, self.overhead_ns))
         except Exception as exc:  # never raise into the engine; end_move reports it
             self.errors.append(f'start callback failed: {exc!r}')
 
@@ -282,8 +289,9 @@ class TreeProbe:
             if not self.stack or self.stack[-1][0] is not code:
                 self.errors.append(f'unbalanced exit: {info[1]}')
                 return
-            _, kind, extra, started = self.stack.pop()
-            ns = now - started
+            _, kind, extra, started, overhead_at_start = self.stack.pop()
+            # Inclusive time without the probe's own callback work inside the call (nested hooked calls' callbacks).
+            ns = now - started - (self.overhead_ns - overhead_at_start)
             if kind == 'search':
                 self._finish_search()
             elif kind == 'expand':
@@ -300,6 +308,7 @@ class TreeProbe:
             elif kind == 'mask':
                 self.mask['calls'] += 1
                 self.mask['ns'] += ns
+            self.overhead_ns += self.clock() - now
         except Exception as exc:  # never raise into the engine; end_move reports it
             self.errors.append(f'end callback failed: {exc!r}')
 
@@ -334,8 +343,13 @@ class TreeProbe:
                 'checks': _checks(self.moves, self.searches), 'outside_moves': dict(self.outside)}
 
 
-def cache_stats(calls, scope, keep=None):
-    """Simulated unbounded cache over `calls` in order, reset at each `scope` id; skips calls outside the scope."""
+def cache_stats(calls, scope, keep=None, count=None):
+    """Simulated unbounded cache over `calls` in order, reset at each `scope` id; skips calls outside the scope.
+
+    `keep` removes calls from the simulation (the calls lazy expansion would not make); `count` only decides which
+    of the simulated calls are tallied, so a call on another route still fills the cache for later ones (Codex T-008
+    review: a tree search whose move E4-v2 turns into own_vct2 warms the game cache for later tree moves).
+    """
     seen = {}
     out = {'calls': 0, 'hits': 0, 'ns': 0, 'hit_ns': 0, 'conflicts': 0}
     for call in calls:
@@ -344,16 +358,19 @@ def cache_stats(calls, scope, keep=None):
         sid = 0 if scope == 'game' else getattr(call, scope)
         if sid is None:
             continue
+        slot = (sid, call.key)
+        hit = slot in seen
+        if not hit:
+            seen[slot] = call.digest
+        if count is not None and not count(call):
+            continue
         out['calls'] += 1
         out['ns'] += call.ns
-        slot = (sid, call.key)
-        if slot not in seen:
-            seen[slot] = call.digest
-            continue
-        out['hits'] += 1
-        out['hit_ns'] += call.ns
-        if seen[slot] != call.digest:
-            out['conflicts'] += 1
+        if hit:
+            out['hits'] += 1
+            out['hit_ns'] += call.ns
+            if seen[slot] != call.digest:
+                out['conflicts'] += 1
     return out
 
 
@@ -362,14 +379,20 @@ def _kept_after_lazy(call):
 
 
 def _call_summary(calls, searches, mask, route, routes):
+    """Counters of the calls made in moves whose final route is `route` (all moves when None). Caches are simulated
+    over every call of the game in call order and only tallied on the route."""
+    def on_route(call):
+        return route is None or routes.get(call.move) == route
+
     if route is not None:
-        calls = [c for c in calls if routes.get(c.move) == route]
         searches = [s for s in searches if routes.get(s['move']) == route]
-    by_kind = {'policy': [], 'candidates': [], 'legal': []}
+    game_calls = {'policy': [], 'candidates': [], 'legal': []}
     for call in calls:
-        by_kind[call.kind].append(call)
+        game_calls[call.kind].append(call)
+    by_kind = {kind: [c for c in rows if on_route(c)] for kind, rows in game_calls.items()}
     policy, candidates, legal = by_kind['policy'], by_kind['candidates'], by_kind['legal']
-    tree_candidates = [c for c in candidates if c.context == 'tree']
+    game_policy, game_legal = game_calls['policy'], game_calls['legal']
+    game_tree_candidates = [c for c in game_calls['candidates'] if c.context == 'tree']
     lazy_removed = [e for s in searches for e in s['expansions'] if e['removable']]
     out = {
         'searches': len(searches),
@@ -380,21 +403,22 @@ def _call_summary(calls, searches, mask, route, routes):
             'by_context': _count_ns(policy, lambda c: c.context),
             'lazy_removed': {'calls': sum(len(e['policy']) for e in lazy_removed),
                              'ns': sum(c.ns for e in lazy_removed for c in e['policy'])},
-            'cache': {scope: cache_stats(policy, scope) for scope in SCOPES},
-            'cache_after_lazy': {scope: cache_stats(policy, scope, _kept_after_lazy) for scope in SCOPES},
+            'cache': {scope: cache_stats(game_policy, scope, count=on_route) for scope in SCOPES},
+            'cache_after_lazy': {scope: cache_stats(game_policy, scope, _kept_after_lazy, on_route)
+                                 for scope in SCOPES},
         },
         'candidates': {
             'calls': len(candidates), 'ns': sum(c.ns for c in candidates),
             'by_context': _count_ns(candidates, lambda c: c.context),
             'lazy_removed': {'calls': sum(e['candidates'] is not None for e in lazy_removed),
                              'ns': sum(e['candidates'].ns for e in lazy_removed if e['candidates'] is not None)},
-            'cache': {scope: cache_stats(tree_candidates, scope) for scope in SCOPES},
+            'cache': {scope: cache_stats(game_tree_candidates, scope, count=on_route) for scope in SCOPES},
         },
         'legal': {
             'calls': len(legal), 'ns': sum(c.ns for c in legal),
             'by_caller': _count_ns(legal, lambda c: c.caller),
             'by_color': _count_ns(legal, lambda c: 'black' if c.color == 1 else 'white'),
-            'duplicates': {scope: cache_stats(legal, scope) for scope in SCOPES},
+            'duplicates': {scope: cache_stats(game_legal, scope, count=on_route) for scope in SCOPES},
         },
     }
     if mask is not None:
@@ -642,23 +666,46 @@ def summarize(games):
     return routes, total, probe
 
 
-def estimates(routes, probe):
-    """Upper-bound shares of tree-move time each stage-0 change would remove, from the timed split and the probe's
-    ratios (inclusive probe-clock times, so they carry the probe's own overhead; read them as estimates)."""
-    tree, calls = routes.get('tree'), probe.get('tree_route')
-    if tree is None or calls is None:
-        return None
-    share = tree['shares']
+def estimates_for(shares, calls):
+    """Shares of move time each stage-0 change would remove, for one part of the report (`shares`: the timed group
+    shares; `calls`: the probe's matching call summary).
+
+    `upper_bounds` are whole timed groups: lazy expansion can remove at most all candidate and policy time, a policy
+    cache at most all policy time. The other values are estimates, not bounds: they weight the timed groups by the
+    probe's time ratios (inclusive times with the probe's own callback work subtracted, so the hooks' dispatch cost
+    remains), or by call counts (`*_by_calls`, which assume an equal cost per call). The cache denominators are the
+    whole policy population of the part, as the timed group is; after lazy expansion the kept calls move to the second
+    selection, so an unbounded cache keeps its hit count per scope but which call's cost a hit saves may change.
+    """
     policy, candidates = calls['policy'], calls['candidates']
-    cand_lazy = candidates['lazy_removed']['share_of_tree_ns'] or 0.0
-    policy_lazy = policy['lazy_removed']['share_of_ns'] or 0.0
-    out = {'lazy_expansion': share['candidates'] * cand_lazy + share['h4_policy'] * policy_lazy}
-    for scope in ('search', 'move', 'agent', 'game'):
-        cache = policy['cache'][scope]['hit_ns_share'] or 0.0
+    cand_share, policy_share = shares.get('candidates') or 0.0, shares.get('h4_policy') or 0.0
+    tree_cand = candidates['by_context'].get('tree', {'calls': 0})
+    out = {
+        'upper_bounds': {'lazy_expansion': cand_share + policy_share, 'policy_cache': policy_share,
+                         'candidates': cand_share},
+        'lazy_expansion': cand_share * (candidates['lazy_removed']['share_of_tree_ns'] or 0.0)
+        + policy_share * (policy['lazy_removed']['share_of_ns'] or 0.0),
+        'lazy_expansion_by_calls': cand_share * (_ratio(candidates['lazy_removed']['calls'], tree_cand['calls']) or 0.0)
+        + policy_share * (_ratio(policy['lazy_removed']['calls'], policy['calls']) or 0.0),
+    }
+    for scope in SCOPES:
+        hit_ns = policy['cache'][scope]['hit_ns']
         after = policy['cache_after_lazy'][scope]
-        after_ns = (after['hit_ns'] / policy['ns']) if policy['ns'] else 0.0
-        out[f'policy_cache_{scope}'] = share['h4_policy'] * cache
-        out[f'lazy_plus_policy_cache_{scope}'] = out['lazy_expansion'] + share['h4_policy'] * after_ns
+        out[f'policy_cache_{scope}'] = policy_share * (_ratio(hit_ns, policy['ns']) or 0.0)
+        out[f'policy_cache_{scope}_by_calls'] = policy_share * (_ratio(policy['cache'][scope]['hits'],
+                                                                       policy['calls']) or 0.0)
+        out[f'lazy_plus_policy_cache_{scope}'] = out['lazy_expansion'] + \
+            policy_share * (_ratio(after['hit_ns'], policy['ns']) or 0.0)
+    return out
+
+
+def estimates(routes, probe, total=None):
+    """{'tree': tree-route estimates, 'all': every move's} (see `estimates_for`); a part without data is None."""
+    out = {'tree': None, 'all': None}
+    if routes.get('tree') is not None and probe.get('tree_route') is not None:
+        out['tree'] = estimates_for(routes['tree']['shares'], probe['tree_route'])
+    if total is not None and probe.get('all') is not None:
+        out['all'] = estimates_for(total['shares'], probe['all'])
     return out
 
 
@@ -710,7 +757,7 @@ def run(args, log=print):
     routes, total, probe = summarize(merge_passes(passes))
     return {'format': FORMAT, 'identity': identity, 'games': args.games, 'python': sys.version.split()[0],
             'pass_order': list(MODES), 'by_route': routes, 'total': total, 'probe': probe,
-            'estimates': estimates(routes, probe),
+            'estimates': estimates(routes, probe, total),
             'scope': 'S400 self-play with the T-005 measurement games; three passes (baseline, timed, probe), each a '
                      'fresh single-worker process playing the games in the same order, with identical game records',
             'method': __doc__.strip()}

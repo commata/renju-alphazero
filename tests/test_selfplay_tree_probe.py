@@ -197,9 +197,12 @@ def test_three_passes_play_the_same_games_and_summarize():
     assert 0 < calls['expansions']['removable_share_of_inner'] <= 1
     assert summary['checks']['nn_calls_mismatch'] == 0
     assert summary['moves']['tree']['moves'] == n
-    est = probe.estimates(routes, summary)
-    assert 0 < est['lazy_expansion'] < 1
-    assert est['lazy_plus_policy_cache_game'] >= est['lazy_expansion']
+    est = probe.estimates(routes, summary, total)
+    tree_est = est['tree']
+    assert 0 < tree_est['lazy_expansion'] <= tree_est['upper_bounds']['lazy_expansion'] < 1
+    assert 0 < tree_est['lazy_expansion_by_calls'] < 1
+    assert tree_est['lazy_plus_policy_cache_game'] >= tree_est['lazy_expansion']
+    assert est['all'] is not None
     assert total['moves'] == n
 
 
@@ -241,3 +244,69 @@ def test_callback_failure_is_recorded_not_raised():
 def test_merge_adds_numbers_recursively():
     out = probe.merge({'a': 1, 'b': {'c': 2.0}}, {'a': 2, 'b': {'c': 0.5, 'd': 1}, 'e': None})
     assert out == {'a': 3, 'b': {'c': 2.5, 'd': 1}, 'e': None}
+
+
+# Codex T-008 review (407abd7): regression cases, adapted to the fixed interface.
+
+def policy_call(key, ns, search, move):
+    call = probe.Call('policy', key, search, move, 0, context='tree_root' if search is not None else 'other')
+    call.ns, call.digest = ns, 1
+    return call
+
+
+def test_search_cache_savings_use_full_timed_policy_population():
+    calls = [policy_call('a', 10, 0, 0), policy_call('a', 10, 0, 0), policy_call('b', 80, None, 0)]
+    summary = probe._finish_calls(probe._call_summary(calls, [], None, 'tree', {0: 'tree'}))
+    result = probe.estimates({'tree': {'shares': {'candidates': 0, 'h4_policy': 0.4}}}, {'tree_route': summary})
+    tree = result['tree']
+    assert tree['policy_cache_search'] == pytest.approx(0.4 * (10 / 100))
+    assert tree['lazy_plus_policy_cache_search'] == pytest.approx(0.4 * (10 / 100))
+    assert result['all'] is None
+
+
+def test_game_cache_can_be_warmed_by_a_search_whose_move_is_overridden():
+    calls = [policy_call('a', 10, 0, 0), policy_call('a', 10, 1, 1)]
+    moves = {0: 'own_vct2', 1: 'tree'}
+    summary = probe._call_summary(calls, [], None, 'tree', moves)
+    assert summary['policy']['calls'] == 1
+    assert summary['policy']['cache']['game'] == {'calls': 1, 'hits': 1, 'ns': 10, 'hit_ns': 10, 'conflicts': 0}
+    assert summary['policy']['cache_after_lazy']['game']['hits'] == 1
+    assert summary['policy']['cache']['move']['hits'] == 0
+
+
+def test_upper_bounds_are_whole_timed_groups():
+    shares = {'candidates': 0.5, 'h4_policy': 0.2}
+    zeros = {'calls': 0, 'hits': 0, 'ns': 0, 'hit_ns': 0, 'conflicts': 0}
+    calls = {
+        'candidates': {'by_context': {'tree': {'calls': 2, 'ns': 200}},
+                       'lazy_removed': {'calls': 1, 'share_of_tree_ns': 80 / 200}},
+        'policy': {'calls': 0, 'ns': 0, 'lazy_removed': {'calls': 0, 'share_of_ns': None},
+                   'cache': dict.fromkeys(probe.SCOPES, zeros), 'cache_after_lazy': dict.fromkeys(probe.SCOPES, zeros)},
+    }
+    result = probe.estimates_for(shares, calls)
+    assert result['upper_bounds'] == {'lazy_expansion': 0.7, 'policy_cache': 0.2, 'candidates': 0.5}
+    assert result['lazy_expansion'] == pytest.approx(0.5 * 0.4)
+    assert result['lazy_expansion_by_calls'] == pytest.approx(0.5 * 0.5)
+    assert result['upper_bounds']['lazy_expansion'] >= 0.5 * (80 / (80 + 20))
+
+
+def nested_policy(game):
+    return {move: 1.0 for move in game.legal_moves()}
+
+
+NESTED = relocated(nested_policy, 'hybrid/h4_policy.py', '__call__')
+
+
+def test_probe_callback_work_is_subtracted_from_enclosing_calls():
+    """A clock that ticks 100 ns per read: every tick inside a callback is probe work, the rest is the call's own."""
+    ticks = iter(range(0, 10_000, 100))
+    legal = next(info for info in probe.probe_codes().values() if info[1] == 'renju/game.py:legal_moves')
+    codes = {id(NESTED.__code__): (NESTED.__code__, 'hybrid/h4_policy.py:__call__', 'policy'),
+             id(legal[0]): legal}
+    recorder = probe.TreeProbe(codes, clock=lambda: next(ticks))
+    probed_move(recorder, lambda: NESTED(position((7, 7))), route='stage2')
+    policy, legal_call = recorder.calls
+    assert (policy.kind, legal_call.kind) == ('policy', 'legal')
+    # policy: left 100, legal start 200-300, legal end 400-500, policy end 600 -> 600 - 100 - 200 of probe work.
+    assert legal_call.ns == 100
+    assert policy.ns == 300

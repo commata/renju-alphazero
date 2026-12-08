@@ -27,6 +27,7 @@ runtime step after fast5 (`docs/h7r/v9/V9-POST-LEARN-PLAN.md` section 6.5 item 4
 - `scripts/selfplay_tree_probe.py` (new)
 - `tests/test_selfplay_tree_probe.py` (new)
 - this task file; after the desktop run, the result in `docs/h7r/v9/V9-POST-LEARN-PLAN.md` section 6.5
+- `docs/h7r/v9/research/V9-SPEED-RESEARCH.md`: the D8 exactness sentence only (Codex review minor, 2026-12-09)
 
 ## Forbidden
 
@@ -73,8 +74,8 @@ runtime step after fast5 (`docs/h7r/v9/V9-POST-LEARN-PLAN.md` section 6.5 item 4
     no search scope. A hit whose result hash differs from the first call's is a conflict (an inexact cache). The
     same simulation gives the duplicate `legal_moves` calls (key: board, side to move, done, initial position) and
     a candidate-list cache over the tree's candidate calls.
-  - `estimates`: upper-bound shares of tree-move time, combining the timed group shares with the probe's removable
-    and hit time ratios (lazy expansion; policy cache per scope; both together).
+  - `estimates`: shares of tree-move time, combining the timed group shares with the probe's removable and hit time
+    ratios (lazy expansion; policy cache per scope; both together). Revised after the review: see below.
   - Hooked calls between moves (the game loop's `legal_moves`) are counted in `outside_moves`, not recorded.
 
 ### Verification
@@ -96,6 +97,31 @@ mkdir -p runs/agents/claude/t008
 python -u scripts/selfplay_tree_probe.py --games 10 --device cuda \
   --policy-checkpoint runs/h3_policy_64x4/best.pt --value-checkpoint runs/h7c/c5/value/best.pt \
   --output runs/agents/claude/t008/probe.json
+```
+
+- 2026-12-09 claude: fixed the Codex BLOCK (`407abd7`) in the commit after it.
+  - major 1 (estimates are not bounds; search-scope denominator): the probe now subtracts its own callback work from
+    every enclosing call (`overhead_ns`: each callback times itself; a call's time is its inclusive time minus the
+    callback work done while it was open), so nested `legal_moves` / mask hooks no longer inflate the kept calls.
+    The hooks' dispatch cost outside the callback bodies remains, so `estimates_for` now says plainly which values
+    are estimates and adds `upper_bounds` (whole timed groups: candidates + policy for lazy expansion, policy for a
+    cache), count-weighted variants (`*_by_calls`) as a second estimate, and uses the whole policy population of the
+    part as every cache denominator, as the timed group is. The doc states that after lazy expansion an unbounded
+    cache keeps its hit count but which call's cost a hit saves may change. `estimates` also gives the all-moves
+    part (`'all'`, from the total shares) next to the tree route.
+  - major 2 (route filter before the cache simulation): `cache_stats` takes `count` apart from `keep`; every cache
+    (policy, policy after lazy, tree candidates, legal duplicates) is simulated over the game's calls in call order
+    and only tallied on the route, so a tree search in a move E4-v2 turns into `own_vct2` warms later tree moves.
+  - minor (research report wording): the D8 exactness sentence now claims equality for the nodes both variants
+    create, the root visit distribution and the move, not for the whole node set.
+  - Codex's three regression cases are in the tests (adapted to `estimates` returning `{'tree', 'all'}` and to the
+    bound now being `upper_bounds`), plus a tick-clock test of the overhead subtraction.
+
+```
+$ PYTHONPATH=src python -m pytest -q tests/test_selfplay_tree_probe.py tests/test_selfplay_perf_profile.py tests/test_selfplay_perf_profile_review.py
+34 passed
+$ ruff check --select E,F --line-length 120 scripts/selfplay_tree_probe.py tests/test_selfplay_tree_probe.py
+All checks passed!
 ```
 
 ## Review

@@ -138,7 +138,7 @@
     1. 루트(`root`)는 기존처럼 시작 시 즉시 확장한다(`stats.root_prior` 동일).
     2. 1차 방문 잎(`node.visits == 0`, `not node.expanded`, `not state.done`)에서는 `_expand`를 **건너뛰고** 바로 `leaf_evaluation(state)` → `backup(node, value, player)`만 수행한다(`node.visits = 1`).
     3. 이후 시뮬레이션의 하강 루프에서 `_select`가 `node.visits >= 1`이면서 `not node.expanded`이고 `not state.done`인 노드를 선택했을 때, **그 자리에서 즉시 `_expand(node, state, ...)`를 실행한 뒤 곧바로 `_select(node, c_puct)`로 자식 노드로 계속 하강**한다.
-    4. 이 경우 `leaf_evaluation` 호출 순서·`ValueLeaf._cache` 내용·모든 노드의 `visits`/`value_sum`/`prior`·최종 착수가 100% 비트 단위 동일하다. (단, 진단용 카운터 `stats.nn_calls`만 줄어드는데, `fast5` G1 기준(`tb_v3_fast5.py:9`)과 마찬가지로 저수준 호출 횟수는 게이트 예외로 둔다.)
+    4. 이 경우 `leaf_evaluation` 호출 순서·`ValueLeaf._cache` 내용·**두 방식 모두에서 만들어지는 노드**의 `visits`/`value_sum`/`prior`·루트 방문 분포·최종 착수가 비트 단위로 같다. 한 번만 방문된 잎의 자식과 prior는 지연 확장에서 아예 만들어지지 않으므로, 트리 전체의 노드 집합은 같지 않다(Codex T-008 리뷰로 좁힘, 2026-12-09). (단, 진단용 카운터 `stats.nn_calls`만 줄어드는데, `fast5` G1 기준(`tb_v3_fast5.py:9`)과 마찬가지로 저수준 호출 횟수는 게이트 예외로 둔다.)
 - **대상 비중 및 기대 배율:**
   - 대상: `rest` 중 `_search_candidates_v321` 비중 + `policy` 28.4% = 최대 **~70–75%** (`tree` Amdahl 상한 ~3.3×–4.1×).
   - S400 트리에서 1회 방문 잎의 비율은 실측 전 `[미확인]`이나, PUCT 유효 분기 계수를 고려하면 통상 전체 확장 노드의 **60%–75%**가 1회 방문 잎이다(`[추정]`). 이 경우 `_search_candidates_v321`과 `RootPolicy` 호출이 각각 60%–75% 감소하여 **`tree` 1.6×–2.1×** (`[추정]`)가 기대된다.
