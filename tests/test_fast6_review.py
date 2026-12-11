@@ -1,0 +1,180 @@
+"""Regression cases from the independent review of V9-FAST6-1."""
+
+import json
+from random import Random
+
+import pytest
+
+from analysis import tb_v3, tb_v3_fast6, v9_d1_runtime
+from renju import Game
+from rt30 import fast6
+from rt30.treecore import build
+from scripts import fast6_g0 as g0, fast6_g1 as g1, fast6_g2 as g2
+from scripts.h7_timing import restore_fast_mode
+from tests import test_fast6 as fixtures
+
+
+def test_shadow_does_not_resume_dirty_rows_as_official(tmp_path, monkeypatch):
+    positions = tmp_path / 'input.json'
+    positions.write_text(json.dumps({'positions': [{'id': 'position', 'moves': [[7, 7]]}]}))
+    journal = tmp_path / 'resume.jsonl'
+    args = ['shadow', '--positions', str(positions), '--jsonl', str(journal)]
+    git = {'git_commit': 'a' * 40, 'git_dirty': True}
+    monkeypatch.setattr(g0, 'git_state', lambda: dict(git))
+    monkeypatch.setattr(fast6, 'available', lambda: True)
+    monkeypatch.setattr(g0, 'canonical_models', lambda *_: tb_v3.MODELS)
+    monkeypatch.setattr(g0, '_init_shadow', lambda *_: None)
+
+    def chunk(tasks):
+        return [{**g0.new_shadow_stats(), 'id': t['id'], 'positions': [], 'searches': 1, 'lazy_native': 1}
+                for t in tasks]
+
+    monkeypatch.setattr(g0, '_shadow_chunk', chunk)
+    assert g0.main([*args, '--allow-dirty', '--positions-out', str(tmp_path / 'dirty.gz')]) == 1
+    git['git_dirty'] = False
+    original_rows = journal.read_text()
+    try:
+        result = g0.main([*args, '--positions-out', str(tmp_path / 'clean.gz')])
+    except SystemExit as exc:
+        assert exc.code != 0
+    else:
+        assert result != 0 or journal.read_text() != original_rows
+
+
+def test_resume_after_torn_jsonl_tail(tmp_path):
+    journal = tmp_path / 'resume.jsonl'
+    fingerprint = {'tool': 'v1'}
+    row = {'id': 1, 'fingerprint': fingerprint}
+    g0.append_jsonl(journal, row)
+    with journal.open('a') as handle:
+        handle.write('{"id":')
+    resumed = {**row, 'id': 2}
+    g0.append_jsonl(journal, resumed)
+    assert g0.read_jsonl(journal, fingerprint, lambda item: item['id']) == {1: row, 2: resumed}
+
+
+def test_build_without_tree_binary_digest_is_stale(tmp_path, monkeypatch):
+    manifest = tmp_path / 'build_info.json'
+    manifest.write_text(json.dumps({**build._expected(), 'modules': {}}))
+    monkeypatch.setattr(build, 'INFO', manifest)
+    assert build.stale() is not None
+
+
+@pytest.mark.skipif(not fast6.available(), reason='requires the built tree core')
+def test_lazy_only_guard_rejects_partial_candidate_patch(monkeypatch):
+    from search import mcts_v321
+
+    with restore_fast_mode():
+        tb_v3_fast6.install(('lazy',))
+        with monkeypatch.context() as patch:
+            patch.setattr(mcts_v321, '_search_candidates_v321', fast6.search_candidates)
+            with pytest.raises(RuntimeError):
+                tb_v3_fast6.check_bound(('lazy',))
+
+
+@pytest.mark.skipif(not fast6.available(), reason='requires the built tree core')
+def test_v9_d1_runtime_guard_rejects_fast6_bindings():
+    with restore_fast_mode():
+        tb_v3_fast6.install()
+        with pytest.raises(RuntimeError):
+            v9_d1_runtime.check_runtime('cuda')
+
+
+def test_g0_checks_skipped_expansions_diagnostic_presence():
+    from analysis.puct_value_v1 import PUCTValueStats
+
+    tree = {'omitted': 1, 'omitted_policy_nodes': 0}
+    assert 'skipped_expansions' in g0.compare_stats(PUCTValueStats(), PUCTValueStats(), tree, 'uniform')
+
+
+def test_lazy_preserves_value_call_order_through_childless_reexpansion():
+    calls = []
+
+    def value(game):
+        calls.append((tuple(game.history), game.to_play))
+        return fixtures.fake_value(game)
+
+    game = fixtures.random_game(Random(9), 10)
+    candidates = fixtures.fake_candidates(empty_every=2)
+    roots = fixtures.fake_candidates()(game, 20, 2)
+    frozen, frozen_stats, lazy, lazy_stats = fixtures.both(game, roots, 400, 'policy', candidates, value=value)
+    assert lazy_stats.childless_reexpansions > 0
+    assert frozen_stats.value_calls == lazy_stats.value_calls > 0
+    assert calls[:frozen_stats.value_calls] == calls[frozen_stats.value_calls:]
+    assert frozen[0] == lazy[0]
+    assert g0.compare_trees(g0.root_of(frozen[1]), g0.root_of(lazy[1]))['mismatches'] == []
+
+
+@pytest.mark.parametrize('difference', ['null_field', 'non_integer_counter'])
+def test_g1_rejects_unapproved_record_differences(difference):
+    recorded = fixtures.G1ToolTest().record()
+    actual = fixtures.G1ToolTest().record()
+    if difference == 'null_field':
+        recorded['tree']['optional'] = None
+    else:
+        actual['tree']['nn_calls'] = float('nan')
+    assert g1.compare(recorded, actual)['record']
+
+
+@pytest.mark.parametrize('defect', ['missing_diagnostic', 'diagnostic_field_in_fast5', 'nonfinite_time'])
+def test_g2_rejects_incomplete_or_invalid_measurements(defect):
+    passes, identities = fixtures.G2ToolTest().passes()
+    for mode in ('lazy', 'candidates'):
+        identities[mode]['diagnostic_parts'] = [mode]
+        for row in passes[mode][0]:
+            row['diagnostic_parts'] = [mode]
+    if defect == 'missing_diagnostic':
+        del passes['candidates']
+    elif defect == 'diagnostic_field_in_fast5':
+        passes['fast5'][0][0]['diagnostic_parts'] = ['candidates']
+    else:
+        passes['fast6'][0][0]['plies'][0]['seconds'] = float('nan')
+    assert g2.analyze(passes, identities)['verdict'] == 'G2_FAIL'
+
+
+@pytest.mark.parametrize('defect', ['unknown_arena_runs', 'candidates_counts', 'nonfinite_ratio'])
+def test_certification_rejects_inconsistent_gate_evidence(defect):
+    fixture = fixtures.EvidenceTest()
+    fixture.setUp()
+    try:
+        records = fixture.records()
+        if defect == 'unknown_arena_runs':
+            records['g1']['runs'] = {'unrelated.json': '0' * 64}
+        elif defect == 'candidates_counts':
+            records['g0_candidates']['counts']['random']['items'] = 1
+        else:
+            records['g2']['tree_ratio'] = float('nan')
+        with pytest.raises(RuntimeError):
+            fixture.check(records)
+    finally:
+        fixture.tearDown()
+
+
+def test_random_position_preserves_the_sampled_stone_count(monkeypatch):
+    class ScriptedRandom(Random):
+        def randint(self, low, high):
+            return next(draws)
+
+    draws = iter((8, 0, 6, 0))
+    play = Game.play
+    abandoned = False
+
+    def early_win(game, *move):
+        nonlocal abandoned
+        play(game, *move)
+        if not abandoned and len(game.history) == 4:
+            game.done = abandoned = True
+
+    monkeypatch.setattr(Game, 'play', early_win)
+    assert len(g0.random_position(ScriptedRandom(3)).history) == 8
+
+
+def test_g0c_alternate_parameters_cover_exactly_ten_percent(monkeypatch):
+    game = Game()
+    game.play(7, 7)
+    monkeypatch.setattr(g0, 'random_position', lambda _: game)
+    chunk_size = 500
+    alternates = sum(item['kind'] == 'random_other'
+                     for chunk in range(g0.RANDOM_POSITIONS // chunk_size)
+                     for item in g0.random_items(chunk, chunk_size))
+    assert alternates == g0.RANDOM_POSITIONS // 10
