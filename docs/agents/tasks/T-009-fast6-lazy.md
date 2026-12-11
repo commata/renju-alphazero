@@ -6,7 +6,7 @@
 | Reviewer | codex (code) / user (contract) |
 | Base branch | `feat/v9` |
 | Work branch | `agent/claude/T-009-fast6-lazy` |
-| Status | approved (2026-12-11, draft v5 `5a182b5`); implementation in progress |
+| Status | approved (2026-12-11, draft v5 `5a182b5`); implemented, waiting for the Codex code review |
 | Created | 2026-12-09 by claude (user request: "merge하고 D8 계약 초안 진행해줘", after the T-008 result) |
 
 ## Goal
@@ -41,7 +41,7 @@ After the user's approval of the draft (section 7), and only then:
 ## Done criteria
 
 - [x] User approval of the draft v5 (section 7 items 2-7; item 1 decided), recorded in the draft's status line and here.
-- [ ] Implementation (L, then C, then the gate tools); G0-a tests and ruff clean.
+- [x] Implementation (L, then C, then the gate tools); G0-a tests and ruff clean.
 - [ ] Codex review PASS; merged into `feat/v9` with the user's OK and no active run.
 - [ ] Desktop G0-b, G0-c, G1, G2 run by the user in that order; records committed; `check_fast6_evidence()` passes;
       result section written.
@@ -107,5 +107,44 @@ After the user's approval of the draft (section 7), and only then:
 - 2026-12-11 claude: Codex document review of v5 (`5a182b5`): PASS (relayed by the user). The user then approved
   section 7 items 2-7 as written, item 3 as (가) ("②–⑦ 그대로 승인", asked directly). Recorded in the draft's status
   line and section 7. The approval covers the v5 text; a change to it during implementation needs a new approval.
+
+- 2026-12-11 claude: implemented the approved v5 on this branch (commits `06eda1c` L, `76d3729` C + installer +
+  identity, and the gate-tool commit after them).
+  - L `src/analysis/puct_value_lazy.py`: `_search_lazy` takes the candidate function; stats add
+    `deferred_expansions`, `childless_reexpansions` (the empty-candidate re-expansion of draft section 1.1, counted so
+    the G0-b counter rule is exact) and `skipped_expansions`.
+  - C `src/rt30/treecore/tree_core.c` (includes the frozen `rt30/native/forbidden.c`), builder, `src/rt30/fast6.py`
+    (`PATCH_SITES`: the `mcts_v8` call site and six candidate aliases; `install` refuses a stray alias outside the
+    list; `uninstall` raises unless `frozen_bindings()` holds afterwards). C returns None (the frozen Python answers)
+    for a finished or initial game, unusual arguments, no stones, or fewer local legal moves than twice the limit.
+  - Identity `src/analysis/tb_v3_fast6.py` (no certification constant; runtime hash on this checkout `638be475...`
+    for cuda), evidence `src/analysis/tb_v3_fast6_evidence.py` (outside the hash).
+  - Gate tools `scripts/fast6_g0.py` (`shadow` = G0-b, `candidates` = G0-c; G0-a is `tests/test_fast6.py`),
+    `scripts/fast6_g1.py`, `scripts/fast6_g2.py`. G0-c random positions use the fixed seed 8707 (the h7_timing / fast5
+    G0 seed, not a game seed; 8801-8999 are H7-c run seeds).
+  - Changed: `scripts/check_track_b_frozen.py` (checks `tb-v3 fast6 runtime` and `tb-v3 fast6 evidence`, the latter
+    PENDING until the records exist), `scripts/h7_timing.py` (`restore_fast_mode` also puts fast6 back),
+    `.gitignore`, `AGENTS.md` section 1 (the fast6 lock paragraph).
+  - Verified here (cloud container, CPU, no torch, no models):
+    - `PYTHONPATH=src:. python -m pytest -q tests/test_fast6.py`: 41 passed (L 14, C 12, runtime 8, gate tools and
+      evidence 11 with the stand-in models of `tests/test_h7_timing.py`, including an arena-style replay through
+      `fast6_g1.replay_game` and mutation cases: a wrong lazy loop, a generator not injected, reversed C lists, and
+      13 tampered evidence records).
+    - `tests/test_h7_timing.py` 4 passed, `tests/test_fast5.py` 13 passed (same as the base).
+    - `ruff check --select E,F --line-length 120` on every new file: clean (the two changed scripts keep their
+      pre-existing findings on lines not touched).
+    - `scripts/check_track_b_frozen.py --no-models`: `tb-v3 fast6 runtime` PASS (bound and put back), fast6 evidence
+      PENDING, every other identity, runtime and replay check PASS. The three `code` closure checks fail here and on
+      the base alike because their subprocess imports torch, which this container lacks; no frozen module imports a
+      fast6 file (grep), so the closures are unchanged. `tests/test_track_b_guard.py` 2 failures, same on the base,
+      same cause.
+    - Smoke runs on stand-in models (CPU): G0-b 12 searches 0 mismatches (lazy 767 C calls, policy calls 2983 -> 779);
+      G0-c 600 random + timing corpus + 2621 tree positions, 0 mismatches.
+    - C speed in this container: 11.4 ms (Python) vs 317 us (C) per candidate call, about 36x (the draft assumed
+      30-80 us per call from the research; the G2 threshold 0.60 still leaves room, to be measured on the desktop).
+  - Not run here: anything with CUDA or the real models (G0-b, G1, G2 are the user's desktop runs).
+  - Least sure of: (1) the C port on positions the tests and G0-c corpus do not reach (G0-c's 200k random positions
+    and G0-b's tree positions are the check); (2) the G2 worker setup (fresh spawn pool per pass, warm-up, budget
+    check) on the desktop, which only a real run shows.
 
 ## Review
