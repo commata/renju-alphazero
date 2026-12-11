@@ -25,7 +25,7 @@ ENGINE_ID = 'TB-V3'
 FAST_MODE = 'fast6'
 PARTS = ('lazy', 'candidates')
 FAST6_SOURCES = {
-    'src/analysis/puct_value_lazy.py': '4d25584061c1652acca29d74d176fb14a29b2061638cc3187b9ecfbe3836625e',
+    'src/analysis/puct_value_lazy.py': 'd53411f4d3f32dcdb39f04474b3ccea60d746b29bc74fadf14bb340063622934',
     'src/rt30/fast6.py': '55657c9fbbb2ed9ec490152d6435bc02d2597b9f06383c3a757cd66d4314293a',
     'src/rt30/treecore/tree_core.c': 'f0a665fd350287674f8dc4348e0cfc0c81b314ca87fc22182f42800e54b2211d',
     'src/rt30/native/forbidden.c': '211fd89d65db9963b8d1c31f09c4d235f927ad6744010672b0ae6c70d3435822',

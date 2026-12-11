@@ -588,5 +588,303 @@ class Fast6RuntimeTest(unittest.TestCase):
             tb_v3_fast6.check_build()
 
 
+
+# ---- the gate tools ----
+
+@unittest.skipUnless(NATIVE, 'the native tree core is not built (python -m rt30.treecore.build in src/)')
+class G0ToolTest(unittest.TestCase):
+    def search(self, acc, game, roots, sims=64):
+        search = fast6_g0.shadow_search(acc)
+        return search(game, roots, sims, c_puct=1.5, prior='policy', policy=fake_policy(), leaf_value=fake_value,
+                      candidate_limit=20, neighborhood_radius=2, priority_top_k=8)
+
+    def test_shadow_search_agrees_and_records(self):
+        rng = Random(41)
+        acc = fast6_g0.new_shadow_stats()
+        for game in positions(rng, 4, plies=(8, 40)):
+            roots = fast6.search_candidates(game, 20, 2)
+            chosen, children = self.search(acc, game, roots)
+            frozen = search_tree_puct_value(game, roots, 64, prior='policy', policy=fake_policy(),
+                                            leaf_value=fake_value, **ARGS)
+            self.assertEqual((chosen, [(c.move, c.visits) for c in children]),
+                             (frozen[0], [(c.move, c.visits) for c in frozen[1]]))  # the frozen loop answers
+        self.assertEqual(acc['mismatch_count'], 0, acc['mismatches'])
+        self.assertEqual(acc['searches'], 4)
+        self.assertGreater(acc['lazy_native'], 0)
+        self.assertEqual(acc['lazy_candidate_calls'], acc['lazy_native'] + acc['lazy_fallback'])
+        self.assertEqual(acc['nn_calls_frozen'] - acc['nn_calls_lazy'], acc['omitted_policy_nodes'])
+        self.assertEqual(len(acc['positions']), len({p for p in acc['positions']}))
+        self.assertGreater(len(acc['positions']), 0)
+        self.assertTrue(fast6.frozen_bindings())  # the frozen loop's generator was put back
+
+    def test_shadow_search_finds_a_wrong_lazy_loop(self):
+        game = positions(Random(42), 1, plies=(10, 30))[0]
+        roots = fast6.search_candidates(game, 20, 2)
+        real = lazy_mod._search_lazy
+
+        def other_c(*args, **kw):
+            return real(*args, **{**kw, 'c_puct': 2.5})
+
+        def python_only(*args, **kw):  # the injected generator is ignored: the counter sees no call
+            return real(*args, **{**kw, 'candidates': fast6.FROZEN_CANDIDATES})
+        for wrong, field in ((other_c, 'tree_mismatch'), (python_only, 'counter_mismatch')):
+            acc = fast6_g0.new_shadow_stats()
+            with mock.patch.object(lazy_mod, '_search_lazy', wrong):
+                self.search(acc, game, roots)
+            self.assertGreater(acc[field], 0, field)
+            self.assertEqual(fast6_g0.summarize_shadow([{**acc, 'positions': []}])['verdict'], 'G0B_FAIL')
+
+    def test_shadow_verdicts(self):
+        acc = {**fast6_g0.new_shadow_stats(), 'searches': 3, 'lazy_native': 5}
+        self.assertEqual(fast6_g0.summarize_shadow([acc])['verdict'], 'G0B_PASS')
+        self.assertEqual(fast6_g0.summarize_shadow([{**acc, 'lazy_native': 0}])['verdict'], 'G0B_FAIL')
+        self.assertEqual(fast6_g0.summarize_shadow([{**acc, 'searches': 0}])['verdict'], 'G0B_FAIL')
+        self.assertEqual(fast6_g0.summarize_shadow([{**acc, 'stats_mismatch': 1}])['verdict'], 'G0B_FAIL')
+
+    def test_shadow_run_end_to_end(self):
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        import json
+        with TemporaryDirectory() as tmp:
+            out, tree = Path(tmp) / 'shadow.json', Path(tmp) / 'tree.jsonl.gz'
+            code = fast6_g0.main(['shadow', '--stand-in', '--device', 'cpu', '--allow-dirty', '--limit', '2',
+                                  '--stride', '700', '--positions-out', str(tree), '--output', str(out)])
+            record = json.loads(out.read_text())
+            self.assertEqual(code, 1)  # NOT_OFFICIAL
+            self.assertEqual(record['verdict'], 'NOT_OFFICIAL')
+            self.assertEqual(record['mismatch_count'], 0)
+            self.assertGreater(record['searches'], 0)
+            self.assertEqual(record['tree_positions']['sha256'], fast6_g0.hashlib.sha256(tree.read_bytes()).hexdigest())
+            items = fast6_g0.candidate_tasks(mock.Mock(random=3, random_chunk=2, corpus=[]), [])
+            self.assertEqual([t['count'] for t in items], [2, 1])
+
+    def test_candidate_differential(self):
+        rng = Random(43)
+        items = [{'kind': 'tree', 'm': fast6_g0.encode(g.history), 'limit': 20, 'radius': 2}
+                 for g in positions(rng, 12)]
+        out = fast6_g0.compare_items(items)
+        self.assertEqual(out['mismatch_count'], 0, out['mismatches'])
+        self.assertEqual(out['counts']['tree']['items'], 12)
+        def reverse(g, limit, radius):
+            return list(reversed(fast6._native.candidates(g.board, g.to_play, limit, radius)))
+        with mock.patch.object(fast6, 'candidates_native', reverse):
+            self.assertGreater(fast6_g0.compare_items(items)['mismatch_count'], 0)
+        random_items = fast6_g0.random_items(0, 20)
+        self.assertEqual(random_items, fast6_g0.random_items(0, 20))  # fixed by the seed
+        self.assertEqual(sum(it['kind'] == 'random' for it in random_items), 20)
+        self.assertEqual(fast6_g0.compare_items(random_items)['mismatch_count'], 0)
+        rows = [fast6_g0.compare_items(random_items)]
+        self.assertEqual(fast6_g0.summarize_candidates(rows, 20, 0, [])['verdict'], 'G0C_PASS')
+        self.assertEqual(fast6_g0.summarize_candidates(rows, 21, 0, [])['verdict'], 'G0C_FAIL')
+        self.assertEqual(fast6_g0.summarize_candidates(rows, 20, 0, ['shadow'])['verdict'], 'G0C_FAIL')
+
+    def test_encoding(self):
+        moves = [(7, 7), (0, 14), (14, 0), (3, 9)]
+        self.assertEqual(fast6_g0.decode(fast6_g0.encode(moves)), moves)
+
+
+class G1ToolTest(unittest.TestCase):
+    def record(self, **tree):
+        base = {'ply': 9, 'seconds': 1.0, 'route': 'tree', 'changed': False, 'v7_move': None, 'played': [7, 8],
+                'tree': {'simulations': 50, 'nn_calls': 40, 'prior_fallbacks': 1, 'root_q': 0.25, 'seconds': 0.5}}
+        base['tree'] = {**base['tree'], **tree}
+        return base
+
+    def test_counters_may_only_go_down(self):
+        from scripts import fast6_g1 as g1
+        want = self.record()
+        self.assertEqual(g1.compare(want, self.record(seconds=9.0))['record'], [])
+        self.assertEqual(g1.compare(want, self.record(nn_calls=12, prior_fallbacks=0))['record'], [])
+        self.assertEqual(g1.compare(want, self.record(nn_calls=41))['record'], ['tree.nn_calls'])
+        self.assertEqual(g1.compare(want, self.record(prior_fallbacks=2))['record'], ['tree.prior_fallbacks'])
+        missing = self.record()
+        del missing['tree']['nn_calls']
+        self.assertEqual(g1.compare(want, missing)['record'], ['tree.nn_calls'])
+        self.assertEqual(g1.compare(want, self.record(root_q=0.5))['record'], ['tree.root_q'])
+        self.assertEqual(g1.compare(want, {**self.record(), 'changed': True})['decision'], ['changed'])
+        self.assertTrue(g1.compare(want, {**self.record(), 'played': [1, 1]})['move'])
+        self.assertEqual(g1.compare({**want, 'tree': None}, {**self.record(), 'tree': None})['record'], [])
+
+    @unittest.skipUnless(NATIVE, 'the native tree core is not built')
+    def test_replay_on_fast6_matches(self):
+        from analysis import tb_v2_runtime, tb_v3_fast6, tb_v3_runtime as v3rt
+        from hybrid.h6_fast import install
+        from rt30 import fast5
+        from scripts import fast6_g1 as g1
+        from tests.test_h7_timing import FACTORIES
+        from tests.test_tb_v3 import recorded_game
+        try:
+            tb_v2_runtime.install()
+            task = recorded_game(own=4)  # the candidate on fast4, as the arena recorded it
+            tb_v3_fast6.install()
+            row = g1.replay_game(task, lambda seed: v3rt._build(FACTORIES['policy'], FACTORIES['leaf'], seed))
+        finally:
+            fast6.uninstall()
+            fast5.uninstall()
+            install('off')
+        self.assertEqual((row['moves'], row['move_mismatch'], row['decision_mismatch'], row['record_mismatch']),
+                         (4, [], [], []))
+        self.assertLessEqual(row['nn_calls'], row['nn_calls_recorded'])
+        summary = g1.summarize([row])
+        self.assertEqual(g1.verdict(summary, 1, 4)['verdict'], 'G1_PASS')
+        self.assertEqual(g1.verdict(summary, 1, 5)['verdict'], 'G1_FAIL')
+        self.assertEqual(g1.verdict({**summary, 'record_mismatch_moves': 1}, 1, 4)['verdict'], 'G1_FAIL')
+
+
+class G2ToolTest(unittest.TestCase):
+    def passes(self, seconds=None, change=None):
+        from scripts import fast6_g2 as g2
+        seconds = seconds or {'fast5': 1.0, 'fast6': 0.4, 'lazy': 0.6, 'candidates': 0.7}
+        identities = {m: {'runtime': m, 'runtime_hash': m * 3, 'g2_pass': m} for m in g2.PASSES}
+        out = {}
+        for mode in g2.PASSES:
+            rows = []
+            for i in g2.INDICES:
+                plies = [{'ply': 4, 'route': 'tree', 'seconds': seconds[mode], 'visits': [[7, 7, 3, 0.1]]},
+                         {'ply': 5, 'route': 'stage2', 'seconds': 0.01, 'visits': []}]
+                row = {**identities[mode], 'game_index': i, 'moves': [[7, 7]], 'truncated': False, 'plies': plies,
+                       'game_seconds': 3.0}
+                if change and change[0] == mode and i == 30:
+                    row = change[1](row)
+                rows.append(row)
+            out[mode] = (rows, 100.0 * seconds[mode], {i: {'v8_tree_seconds': 0.5 * seconds[mode]}
+                                                       for i in g2.INDICES})
+        return out, identities
+
+    def test_verdicts(self):
+        from scripts import fast6_g2 as g2
+        passes, ids = self.passes()
+        r = g2.analyze(passes, ids)
+        self.assertEqual((r['verdict'], round(r['tree_ratio'], 6)), ('G2_PASS', 0.4))
+        self.assertEqual(r['passes']['fast6']['tree_plies'], 60)
+        self.assertAlmostEqual(r['ratios']['lazy']['tree'], 0.6)
+        slow, ids = self.passes({'fast5': 1.0, 'fast6': 0.61, 'lazy': 0.8, 'candidates': 0.9})
+        self.assertEqual((g2.analyze(slow, ids)['verdict'], g2.analyze(slow, ids)['failure']), ('G2_FAIL', 'speed'))
+        moved, ids = self.passes(change=('lazy', lambda r: {**r, 'moves': [[7, 8]]}))
+        r = g2.analyze(moved, ids)
+        self.assertEqual((r['verdict'], r['failure']), ('G2_FAIL', 'equality'))
+        self.assertEqual(r['passes']['lazy']['differences'], {'30': '.moves[0][1]'})
+        wrong_id, ids = self.passes(change=('fast6', lambda r: {**r, 'runtime_hash': 'x'}))
+        self.assertEqual(g2.analyze(wrong_id, ids)['failure'], 'identity')
+        short, ids = self.passes(change=('fast5', lambda r: {**r, 'truncated': True}))
+        self.assertEqual(g2.analyze(short, ids)['failure'], 'identity')
+        timed, ids = self.passes(change=('fast6', lambda r: {**r, 'game_seconds': 99.0}))
+        self.assertEqual(g2.analyze(timed, ids)['verdict'], 'G2_PASS')  # times are left out
+
+    def test_pass_identities(self):
+        from analysis import tb_v3_fast6
+        from scripts import fast6_g2 as g2
+        base = {'runtime': 'fast5', 'runtime_hash': 'h5'}
+        self.assertEqual(g2.pass_identity('fast5', base, 'cuda'), {**base, 'g2_pass': 'fast5'})
+        six = g2.pass_identity('fast6', base, 'cuda')
+        self.assertEqual((six['runtime'], six['runtime_hash']), ('fast6', tb_v3_fast6.runtime_hash('cuda')))
+        diag = g2.pass_identity('lazy', base, 'cuda')
+        self.assertEqual((diag['runtime'], diag['diagnostic_parts']), ('fast6-diagnostic', ['lazy']))
+        tasks = g2.tasks_of({})
+        self.assertEqual([t['game_index'] for t in tasks], list(range(10, 70)))
+        import h7c_selfplay as selfplay
+        self.assertEqual(tasks[0]['game_seed'], selfplay.game_seed(8800, 1, 10))
+
+
+class EvidenceTest(unittest.TestCase):
+    def setUp(self):
+        import shutil
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        self.tmp = TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        real = Path(__file__).resolve().parents[1]
+        for rel in ('docs/h7/h7_timing_positions.json', 'docs/h7/h7_e4v2_costtest_positions.json'):
+            (self.root / rel).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(real / rel, self.root / rel)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def write(self, records):
+        import json
+        from analysis import tb_v3_fast6_evidence as ev
+        for name, record in records.items():
+            path = self.root / ev.EVIDENCE[name]
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps(record))
+
+    def records(self):
+        from analysis import tb_v3, tb_v3_fast6, tb_v3_fast6_evidence as ev
+        h = tb_v3_fast6.runtime_hash('cuda')
+        src = tb_v3_fast6.FAST6_SOURCES
+        common = {'git_dirty': False, 'git_commit': 'c' * 40, 'runtime_hash': h, 'engine_hash': tb_v3.ENGINE_HASH,
+                  'fast6_sources': tb_v3_fast6.FAST6_SOURCES,
+                  'tree_core_build': {'sources': {'tree_core.c': src['src/rt30/treecore/tree_core.c'],
+                                                  'forbidden.c': src['src/rt30/native/forbidden.c']}}}
+        sha = ev._sha
+        shadow = {**common, 'format': ev.FORMATS['g0_shadow'], 'verdict': 'G0B_PASS',
+                  'fingerprint': {'tool_sha256': 'tool', 'stand_in': False, 'models': tb_v3.MODELS, 'device': 'cuda',
+                                  'stride': 1, 'limit': None, 'budgets': ['arena', 's400'],
+                                  'positions_sha256': sha(self.root / ev.TIMING_POSITIONS)},
+                  'move_mismatch': 0, 'tree_mismatch': 0, 'stats_mismatch': 0, 'counter_mismatch': 0,
+                  'candidate_mismatch': 0, 'searches': 10, 'lazy_native': 20,
+                  'tree_positions': {'sha256': 'f' * 64, 'count': 7}}
+        records = {'g0_shadow': shadow}
+        self.write(records)
+        records['g0_candidates'] = {
+            **common, 'format': ev.FORMATS['g0_candidates'], 'verdict': 'G0C_PASS',
+            'fingerprint': {'tool_sha256': 'tool'}, 'mismatches': 0, 'counts': {'random': {'items': 200000}},
+            'inputs': {'tree_positions_sha256': 'f' * 64, 'tree_positions': 7,
+                       'shadow_record_sha256': sha(self.root / ev.EVIDENCE['g0_shadow']), 'random': 200000,
+                       'corpus_sha256': {f'/elsewhere/{p}': sha(self.root / p) for p in ev.CORPUS}}}
+        records['g1'] = {**common, 'format': ev.FORMATS['g1'], 'verdict': 'G1_PASS',
+                         'fingerprint': {'tool_sha256': 'tool'}, 'arena_sha256': tb_v3.ADOPTION['arena_sha256'],
+                         'models': tb_v3.MODELS, 'device': 'cuda',
+                         'tb_v3_fast6': {'record_mismatch_moves': 0, 'move_mismatches': [], 'decision_mismatches': [],
+                                         'moves_matched': 3201}}
+        records['g2'] = {**common, 'format': ev.FORMATS['g2'], 'verdict': 'G2_PASS', 'tool_sha256': 'tool',
+                         'games': {'seed': 8800, 'cycle': 1, 'indices': [10, 69]}, 'workers': 6,
+                         'models': tb_v3.MODELS, 'device': 'cuda', 'threshold': 0.6, 'tree_ratio': 0.41,
+                         'failure': None, 'identities': {'fast6': {'runtime': 'fast6', 'runtime_hash': h}}}
+        return records
+
+    def check(self, records):
+        from analysis import tb_v3_fast6_evidence as ev
+        self.write(records)
+        with mock.patch.object(ev, '_git_blob_sha256', lambda root, commit, path: 'tool'):
+            return ev.check_fast6_evidence(self.root)
+
+    def test_passes_and_refuses(self):
+        import copy
+        good = self.records()
+        self.assertEqual(self.check(good)['g2_tree_ratio'], 0.41)
+        tampers = {
+            'other runtime hash': ('g1', lambda r: r.update(runtime_hash='0' * 64)),
+            'dirty tree': ('g0_candidates', lambda r: r.update(git_dirty=True)),
+            'no commit': ('g2', lambda r: r.update(git_commit=None)),
+            'stand-in models': ('g0_shadow', lambda r: r['fingerprint'].update(stand_in=True)),
+            'a sample of the positions': ('g0_shadow', lambda r: r['fingerprint'].update(stride=2)),
+            'no native call': ('g0_shadow', lambda r: r.update(lazy_native=0)),
+            'other tree input': ('g0_candidates', lambda r: r['inputs'].update(tree_positions_sha256='e' * 64)),
+            'fewer random positions': ('g0_candidates', lambda r: r['inputs'].update(random=1000)),
+            'record mismatch': ('g1', lambda r: r['tb_v3_fast6'].update(record_mismatch_moves=1)),
+            'too slow': ('g2', lambda r: r.update(tree_ratio=0.61)),
+            'other games': ('g2', lambda r: r['games'].update(indices=[0, 59])),
+            'fail verdict': ('g2', lambda r: r.update(verdict='G2_FAIL')),
+            'other tree core sources': ('g1', lambda r: r['tree_core_build']['sources'].update({'tree_core.c': 'x'})),
+        }
+        for why, (name, change) in tampers.items():
+            records = copy.deepcopy(good)
+            change(records[name])
+            with self.assertRaises(RuntimeError, msg=why):
+                self.check(records)
+        from analysis import tb_v3_fast6_evidence as ev
+        self.check(good)
+        (self.root / ev.EVIDENCE['g2']).unlink()
+        with mock.patch.object(ev, '_git_blob_sha256', lambda root, commit, path: 'tool'), \
+                self.assertRaises(RuntimeError):  # a missing record
+            ev.check_fast6_evidence(self.root)
+        self.write(good)
+        with mock.patch.object(ev, '_git_blob_sha256', lambda root, commit, path: 'other'), \
+                self.assertRaises(RuntimeError):  # the tool at that commit is not the one recorded
+            ev.check_fast6_evidence(self.root)
+
+
 if __name__ == '__main__':
     unittest.main()

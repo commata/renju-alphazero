@@ -35,8 +35,9 @@ Move = tuple[int, int]
 @dataclass
 class PUCTLazyStats(PUCTValueStats):
     """Diagnostics of the lazy loop (never in a move record)."""
-    deferred_expansions: int = 0  # non-root expansions made when a visited node was selected again
-    skipped_expansions: int = 0   # non-root, non-terminal nodes visited once and left unexpanded at the end
+    deferred_expansions: int = 0     # non-root expansions made when a visited node was selected again
+    childless_reexpansions: int = 0  # expansions again of an expanded node without children (as the frozen loop)
+    skipped_expansions: int = 0      # non-root, non-terminal nodes visited once and left unexpanded at the end
 
 
 def _search_lazy(game: Game, root_moves: list[Move], simulations: int, *, c_puct: float, prior: str, policy,
@@ -58,7 +59,7 @@ def _search_lazy(game: Game, root_moves: list[Move], simulations: int, *, c_puct
     root = PUCTNode(parent=None, move=None, player_just_moved=None)
     _expand(root, state, list(root_moves), prior, policy, stats)
     stats.root_prior = {c.move: c.prior for c in root.children}
-    deferred = skipped = 0
+    deferred = reexpanded = skipped = 0
     for _ in range(simulations):
         node = root
         expanded_now = False
@@ -87,6 +88,7 @@ def _search_lazy(game: Game, root_moves: list[Move], simulations: int, *, c_puct
             elif not expanded_now:
                 # Expanded with no candidates: the frozen loop expands such a node again on every visit.
                 _expand(node, state, candidates(state, candidate_limit, neighborhood_radius), prior, policy, stats)
+                reexpanded += 1
             value, player = leaf_evaluation(state, leaf_value, stats)
             backup(node, value, player)
         while len(state.history) > root_length:
@@ -94,6 +96,7 @@ def _search_lazy(game: Game, root_moves: list[Move], simulations: int, *, c_puct
         stats.simulations += 1
     if lazy:
         stats.deferred_expansions += deferred
+        stats.childless_reexpansions += reexpanded
         stats.skipped_expansions += skipped
     best = max(root.children, key=lambda c: (c.visits, c.mean_value, c.prior, (-c.move[0], -c.move[1])))
     return best.move, root.children
