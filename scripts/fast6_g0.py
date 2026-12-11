@@ -22,17 +22,23 @@ childless re-expansions; 0 is allowed), and over the run at least one call must 
 itself. Every candidate call of the frozen loop is also answered by the native code on the same state and compared;
 those positions are written (deduplicated, sorted, gzip) as G0-c's tree input, with their SHA-256 in the record.
 
-candidates (G0-c, CPU, no model): 200,000 random positions (fixed seed, black / white to play evenly, 5-150 stones,
-a quarter with crowded black shapes), the corpus files, and G0-b's tree positions (their SHA-256 must be the one in
-the G0-b record). Per position the native result (``rt30.fast6.search_candidates``), the frozen function with the
-fast modes off and the frozen function in a fast5 process must be the same list; at the engine values, and for a
-tenth of the random positions at another (limit, radius) too.
+candidates (G0-c, CPU, no model): 200,000 random positions, the corpus files, and G0-b's tree positions (their
+SHA-256 must be the one in the G0-b record). Random position ``i`` has its own generator seeded by (8707, i), so the
+sample does not depend on chunks or workers: it draws its stratum once (5-150 stones with the side to play by a coin,
+a quarter with crowded black shapes) and then plays to exactly that count, a move that would end the game being put
+back and another drawn (no stratum is redrawn). Exactly a tenth of the indices, drawn in advance, are also compared
+at another (limit, radius). Per position the native result (``rt30.fast6.search_candidates``), the frozen function
+with the fast modes off and the frozen function in a fast5 process must be the same list.
 
     python -u scripts/fast6_g0.py shadow --workers 8 --device cuda --positions-out runs/v9/fast6/g0_tree.jsonl.gz \
         --jsonl runs/v9/fast6/g0_shadow.jsonl --output docs/h7r/v9/V9-FAST6-1/g0_shadow.json
     python -u scripts/fast6_g0.py candidates --workers 8 --tree-positions runs/v9/fast6/g0_tree.jsonl.gz \
         --shadow-record docs/h7r/v9/V9-FAST6-1/g0_shadow.json --output docs/h7r/v9/V9-FAST6-1/g0_candidates.json
-An official run needs a clean tree (``--allow-dirty``: a smoke run, verdict NOT_OFFICIAL).
+Official runs: a clean tree, the default inputs and sizes, the canonical models on CUDA, the fast6 sources and a fresh
+tree core build checked before the run, and nothing of them (git state, tool, inputs, runtime identity) changed by
+its end. Any other run (``--allow-dirty``, ``--stand-in``, ``--stride``, ``--limit``, other inputs or sizes) is a
+practice run: verdict NOT_OFFICIAL and exit code 1. Resume rows carry the run's fingerprint, git state and practice
+reasons included, so a practice row never counts in an official run.
 """
 from __future__ import annotations
 
@@ -57,6 +63,8 @@ SHADOW_FORMAT = 'v9-fast6-g0-shadow-v1'
 CANDIDATES_FORMAT = 'v9-fast6-g0-candidates-v1'
 SEED = 8707  # as h7_timing / fast5 G0: agent seeds and random positions derive from it (no game is trained on)
 RANDOM_POSITIONS = 200_000
+RANDOM_CHUNK = 500  # random index i is in chunk i // RANDOM_CHUNK (the sample itself does not depend on it)
+ALTERNATE_LIMITS, ALTERNATE_RADII = (1, 40), (0, 3)
 ENGINE_LIMIT, ENGINE_RADIUS = 20, 2
 TIMING_POSITIONS = 'docs/h7/h7_timing_positions.json'
 CORPUS = ('docs/h7/h7_timing_positions.json', 'docs/h7/h7_e4v2_costtest_positions.json')
@@ -115,7 +123,7 @@ def compare_stats(frozen, lazy, tree: dict, prior: str) -> list[str]:
         bad.append('nn_calls')
     if lazy.prior_fallbacks > frozen.prior_fallbacks:
         bad.append('prior_fallbacks')
-    if getattr(lazy, 'skipped_expansions', tree['omitted']) != tree['omitted']:
+    if getattr(lazy, 'skipped_expansions', None) != tree['omitted']:
         bad.append('skipped_expansions')
     return bad
 
@@ -174,27 +182,47 @@ def canonical_models(policy_checkpoint, value_checkpoint) -> dict:
 
 
 def read_jsonl(path: Path | None, fingerprint: dict, key) -> dict:
-    """Rows of a resume file by ``key(row)``; a row of another fingerprint is refused (ValueError)."""
+    """Rows of a resume file by ``key(row)``. Only a torn last line (no newline after it) is skipped: that task runs
+    again and ``append_jsonl`` cuts the piece off first. A damaged line before it, a row of another fingerprint, or
+    two different rows under one key are refused (ValueError)."""
     done = {}
     if path is None or not path.exists():
         return done
-    for line in path.read_text(encoding='utf-8').splitlines():
+    text = path.read_text(encoding='utf-8')
+    lines = text.split('\n')
+    for number, line in enumerate(lines, 1):
+        if not line:
+            if number != len(lines):
+                raise ValueError(f'{path}:{number}: an empty line inside the file')
+            continue
         try:
             row = json.loads(line)
         except json.JSONDecodeError:
-            continue  # a torn last line: that task runs again
-        if row.get('fingerprint') != fingerprint:
+            if number == len(lines):  # torn: no newline after it
+                continue
+            raise ValueError(f'{path}:{number}: a damaged line inside the file') from None
+        if not isinstance(row, dict) or row.get('fingerprint') != fingerprint:
             raise ValueError(f'{path} has rows of another run (fingerprint); use another file')
-        done[key(row)] = row
+        k = key(row)
+        if k in done and done[k] != row:
+            raise ValueError(f'{path}:{number}: two different rows for {k!r}')
+        done[k] = row
     return done
 
 
 def append_jsonl(path: Path | None, row: dict) -> None:
+    """One row and its newline; a torn last line (a run stopped mid-write) is cut off first."""
     if path is None:
         return
     path.parent.mkdir(parents=True, exist_ok=True)
+    if path.exists():
+        data = path.read_bytes()
+        if data and not data.endswith(b'\n'):
+            with path.open('r+b') as handle:
+                handle.truncate(data.rfind(b'\n') + 1)
     with path.open('a', encoding='utf-8') as handle:
         handle.write(json.dumps(row) + '\n')
+        handle.flush()
 
 
 def write_record(path: Path | None, payload: dict) -> None:
@@ -205,10 +233,41 @@ def write_record(path: Path | None, payload: dict) -> None:
         handle.write(json.dumps(payload, indent=1) + '\n')
 
 
-def official(verdict: str, reasons: list, dirty) -> tuple[str, list]:
+def official(verdict: str, reasons: list, dirty, practice=()) -> tuple[str, list]:
+    """The verdict of an official run, or NOT_OFFICIAL with the reasons (a dirty tree, any practice reason)."""
+    extra = list(practice)
     if dirty is not False:
-        return 'NOT_OFFICIAL', reasons + ['dirty tree or no git (--allow-dirty)']
+        extra.insert(0, 'dirty tree or no git')
+    if extra:
+        return 'NOT_OFFICIAL', reasons + [f'practice run: {why}' for why in extra]
     return verdict, reasons
+
+
+def check_runtime_files(parser) -> None:
+    """The fast6 sources and a fresh tree core of them, before a gate starts (``tb_v3_fast6``'s own checks)."""
+    from analysis import tb_v3_fast6
+    from rt30 import fast6
+
+    if not fast6.available():
+        parser.error('python -m rt30.treecore.build first (run in src/)')
+    try:
+        tb_v3_fast6.check_sources()
+        tb_v3_fast6.check_build()
+    except RuntimeError as exc:
+        parser.error(str(exc))
+
+
+def run_state(paths) -> dict:
+    """What must not change between the start and the end of an official run: git, the runtime identity, the
+    SHA-256 of the tool and of each input file."""
+    from scripts.run_mcts_v8_benchmark import file_sha256
+
+    return {**git_state(), 'runtime': runtime_identity(),
+            'files': {str(p): file_sha256(Path(p)) if Path(p).is_file() else None for p in paths}}
+
+
+def changed_during(before: dict, after: dict) -> list[str]:
+    return [f'{key} changed during the run' for key in before if before[key] != after.get(key)]
 
 
 # --- G0-b: the shadow run -----------------------------------------------------------------------------------------
@@ -421,12 +480,10 @@ def write_positions(path: Path, rows: list[dict]) -> tuple[str, int]:
 def run_shadow(args, parser) -> int:
     from analysis import tb_v3_runtime
     from hybrid.progress import Progress, run_chunks
-    from rt30 import fast6
     from scripts.h7_timing import restore_fast_mode
     from scripts.run_mcts_v8_benchmark import file_sha256
 
-    if not fast6.available():
-        parser.error('python -m rt30.treecore.build first (run in src/)')
+    check_runtime_files(parser)
     if args.positions_out.exists():
         parser.error(f'{args.positions_out} exists')
     device = tb_v3_runtime.device_kind(args.device)
@@ -435,16 +492,28 @@ def run_shadow(args, parser) -> int:
     git = git_state()
     if git['git_dirty'] is not False and not args.allow_dirty:
         parser.error('the tree has uncommitted changes (or git is unavailable): an official G0-b needs a clean tree')
-    positions = json.loads(args.positions.read_text(encoding='utf-8'))['positions'][::args.stride][:args.limit]
+    if args.stride < 1 or (args.limit is not None and args.limit < 1):
+        parser.error('--stride and --limit are at least 1')
+    every = json.loads(args.positions.read_text(encoding='utf-8'))['positions']
+    positions = every[::args.stride][:args.limit]
     tasks = [{'id': p['id'], 'moves': p['moves'], 'budgets': list(BUDGETS)} for p in positions]
+    if len({t['id'] for t in tasks}) != len(tasks):
+        parser.error(f'{args.positions} has repeated position ids')
     try:
         models = 'stand-in' if args.stand_in else canonical_models(args.policy_checkpoint, args.value_checkpoint)
     except ValueError as exc:
         parser.error(str(exc))
+    practice = [why for why, on in (
+        ('--allow-dirty', args.allow_dirty), ('--stand-in models', args.stand_in),
+        (f'device {device}', device != 'cuda'), (f'--stride {args.stride}', args.stride != 1),
+        (f'--limit {args.limit}', args.limit is not None),
+        ('positions other than ' + TIMING_POSITIONS,
+         file_sha256(args.positions) != file_sha256(ROOT / TIMING_POSITIONS))) if on]
     fp = {'format': SHADOW_FORMAT, 'tool_sha256': file_sha256(Path(__file__)), **runtime_identity(),
           'positions_sha256': file_sha256(args.positions), 'stride': args.stride, 'limit': args.limit,
           'budgets': list(BUDGETS), 'seed': SEED, 'stand_in': args.stand_in, 'models': models,
-          'device': device}
+          'device': device, **git, 'practice': practice}
+    before = run_state([Path(__file__), args.positions])
     try:
         done = read_jsonl(args.jsonl, fp, lambda r: r['id'])
     except ValueError as exc:
@@ -477,9 +546,11 @@ def run_shadow(args, parser) -> int:
     rows = [done[t['id']] for t in tasks]
     result = summarize_shadow(rows)
     sha, count = write_positions(args.positions_out, rows)
-    verdict, reasons = official(result['verdict'], result['reasons'], git['git_dirty'])
+    changed = changed_during(before, run_state([Path(__file__), args.positions]))
+    verdict, reasons = official(result['verdict'], result['reasons'], git['git_dirty'], practice + changed)
     payload = {'format': SHADOW_FORMAT, **git, 'fingerprint': fp, **runtime_identity(), **result,
-               'verdict': verdict, 'reasons': reasons,
+               'verdict': verdict, 'reasons': reasons, 'practice': practice + changed,
+               'positions_in_input': len(every),
                'tree_positions': {'file': str(args.positions_out), 'sha256': sha, 'count': count},
                'mismatch_rows': [m for r in rows for m in r['mismatches']][:50],
                'per_position': [{k: r[k] for k in ('id', 'searches', 'lazy_candidate_calls', 'mismatch_count')}
@@ -493,18 +564,20 @@ def run_shadow(args, parser) -> int:
 # --- G0-c: the candidate differential -----------------------------------------------------------------------------
 
 def random_position(rng: Random):
-    """A random unfinished position: 5-150 stones, the side to play by a coin, a quarter with crowded black."""
+    """An unfinished position of the stratum drawn first: 5-150 stones with the side to play by a coin (an even count:
+    black to play), a quarter with crowded black shapes. The stratum is drawn once; a move that would end the game
+    (a five, or no legal move left) is put back and another drawn, and only a dead end restarts the same stratum."""
     from renju import EMPTY, SIZE, WHITE, Game
     from search.mcts import _is_legal_for_player
 
     crowded = rng.random() < 0.25
+    stones = rng.randint(5, 150)
+    if stones % 2 != rng.randint(0, 1):
+        stones = stones + 1 if stones < 150 else stones - 1
     while True:
-        stones = rng.randint(5, 150)
-        if stones % 2 != rng.randint(0, 1):  # an even count: black to play
-            stones = stones + 1 if stones < 150 else stones - 1
         game = Game()
         game.play(SIZE // 2, SIZE // 2)
-        while len(game.history) < stones and not game.done:
+        while len(game.history) < stones:
             player = game.to_play
             moves = []
             if crowded and player == WHITE and rng.random() < 0.6:
@@ -514,26 +587,62 @@ def random_position(rng: Random):
                 near = [(r0 + dr, c0 + dc) for dr in range(-2, 3) for dc in range(-2, 3)
                         if 0 <= r0 + dr < SIZE and 0 <= c0 + dc < SIZE and game.board[r0 + dr][c0 + dc] == EMPTY]
                 moves = [m for m in near if _is_legal_for_player(game, player, m)]
-            moves = moves or game.legal_moves()
-            if not moves:
+            if not _play_unfinished(game, rng, moves) and not _play_unfinished(game, rng, None):
                 break
-            game.play(*rng.choice(moves))
         if not game.done and len(game.history) == stones:
             return game
 
 
-def random_items(chunk: int, count: int) -> list[dict]:
+def _play_unfinished(game, rng: Random, moves) -> bool:
+    """Play a random move of ``moves`` (None: every legal move) that leaves the game unfinished; False if none."""
+    pool = list(game.legal_moves() if moves is None else moves)
+    while pool:
+        move = pool.pop(rng.randrange(len(pool)))
+        game.play(*move)
+        if not game.done:
+            return True
+        game.undo()
+    return False
+
+
+_ALTERNATES: dict = {}
+
+
+def alternates(count: int = RANDOM_POSITIONS) -> frozenset:
+    """The random indices also compared at another (limit, radius): exactly a tenth, drawn in advance."""
     from scripts.run_mcts_v8_benchmark import derive_seed
 
-    rng = Random(derive_seed(SEED, 'fast6-g0c', chunk))
+    if count not in _ALTERNATES:
+        rng = Random(derive_seed(SEED, 'fast6-g0c-alternates', count))
+        _ALTERNATES[count] = frozenset(rng.sample(range(count), count // 10))
+    return _ALTERNATES[count]
+
+
+def random_items(chunk: int, count: int, total: int = RANDOM_POSITIONS) -> list[dict]:
+    """Random positions ``chunk * RANDOM_CHUNK`` onwards (``count`` of them) of a sample of ``total``."""
+    from scripts.run_mcts_v8_benchmark import derive_seed
+
+    others = alternates(total)
     out = []
-    for _ in range(count):
+    for i in range(chunk * RANDOM_CHUNK, chunk * RANDOM_CHUNK + count):
+        rng = Random(derive_seed(SEED, 'fast6-g0c', i))
         game = random_position(rng)
-        out.append({'kind': 'random', 'm': encode(game.history), 'limit': ENGINE_LIMIT, 'radius': ENGINE_RADIUS})
-        if rng.random() < 0.1:
-            out.append({'kind': 'random_other', 'm': encode(game.history), 'limit': rng.randint(1, 40),
-                        'radius': rng.randint(0, 3)})
+        out.append({'kind': 'random', 'i': i, 'm': encode(game.history), 'limit': ENGINE_LIMIT,
+                    'radius': ENGINE_RADIUS})
+        if i in others:
+            out.append({'kind': 'random_other', 'i': i, 'm': encode(game.history),
+                        'limit': rng.randint(*ALTERNATE_LIMITS), 'radius': rng.randint(*ALTERNATE_RADII)})
     return out
+
+
+def native_declines(game, limit, radius) -> str:
+    """Why the frozen function answers a position the native code does not take (the contract's section 1.2):
+    'exceptional' for a finished game, the initial position or unusual arguments, 'fallback' for the rest
+    (too few local legal moves)."""
+    if (game.done or game._is_initial_position() or type(limit) is not int or type(radius) is not int
+            or not 1 <= limit <= 225 or radius < 0 or not any(any(row) for row in game.board)):
+        return 'exceptional'
+    return 'fallback'
 
 
 def compare_items(items: list[dict]) -> dict:
@@ -559,12 +668,7 @@ def compare_items(items: list[dict]) -> dict:
         c = out['counts'].setdefault(it['kind'], {'items': 0, 'native': 0, 'fallback': 0, 'exceptional': 0,
                                                   'mismatches': 0})
         c['items'] += 1
-        if n is not None:
-            c['native'] += 1
-        elif g.done or g._is_initial_position():
-            c['exceptional'] += 1
-        else:
-            c['fallback'] += 1
+        c['native' if n is not None else native_declines(g, it['limit'], it['radius'])] += 1
         if not (w == a == b and (n is None or n == a)):
             c['mismatches'] += 1
             out['mismatch_count'] += 1
@@ -575,7 +679,7 @@ def compare_items(items: list[dict]) -> dict:
 
 def candidates_task(task: dict) -> dict:
     if task['kind'] == 'random':
-        items = random_items(task['chunk'], task['count'])
+        items = random_items(task['chunk'], task['count'], task['total'])
     else:
         items = task['items']
     return {'key': task['key'], **compare_items(items)}
@@ -587,9 +691,9 @@ def _candidates_chunk(tasks):
 
 def candidate_tasks(args, tree_items: list[dict]) -> list[dict]:
     tasks = []
-    per = args.random_chunk
+    per = RANDOM_CHUNK
     for chunk in range((args.random + per - 1) // per):
-        tasks.append({'key': f'random:{chunk}', 'kind': 'random', 'chunk': chunk,
+        tasks.append({'key': f'random:{chunk}', 'kind': 'random', 'chunk': chunk, 'total': args.random,
                       'count': min(per, args.random - chunk * per)})
     for path in args.corpus:
         ps = json.loads(Path(path).read_text(encoding='utf-8'))['positions']
@@ -602,7 +706,8 @@ def candidate_tasks(args, tree_items: list[dict]) -> list[dict]:
     return tasks
 
 
-def summarize_candidates(rows: list[dict], random_count: int, tree_count: int, shadow_ok: list[str]) -> dict:
+def summarize_candidates(rows: list[dict], random_count: int, tree_count: int, shadow_ok: list[str],
+                         corpus_count: int | None = None) -> dict:
     counts: dict = {}
     for r in rows:
         for kind, c in r['counts'].items():
@@ -617,6 +722,11 @@ def summarize_candidates(rows: list[dict], random_count: int, tree_count: int, s
         reasons.append(f"{counts.get('random', {}).get('items', 0)} random positions compared, wanted {random_count}")
     if counts.get('tree', {}).get('items', 0) != tree_count:
         reasons.append(f"{counts.get('tree', {}).get('items', 0)} tree positions compared, wanted {tree_count}")
+    other = counts.get('random_other', {}).get('items', 0)
+    if other != len(alternates(random_count)):
+        reasons.append(f'{other} alternate comparisons, wanted {len(alternates(random_count))}')
+    if corpus_count is not None and counts.get('corpus', {}).get('items', 0) != corpus_count:
+        reasons.append(f"{counts.get('corpus', {}).get('items', 0)} corpus positions compared, wanted {corpus_count}")
     if not sum(c['native'] for c in counts.values()):
         reasons.append('the native generator answered no position')
     return {'counts': counts, 'mismatches': mismatches, 'verdict': 'G0C_FAIL' if reasons else 'G0C_PASS',
@@ -625,15 +735,15 @@ def summarize_candidates(rows: list[dict], random_count: int, tree_count: int, s
 
 def run_candidates(args, parser) -> int:
     from hybrid.progress import Progress, run_chunks
-    from rt30 import fast6
     from scripts.h7_timing import restore_fast_mode
     from scripts.run_mcts_v8_benchmark import file_sha256
 
-    if not fast6.available():
-        parser.error('python -m rt30.treecore.build first (run in src/)')
+    check_runtime_files(parser)
     git = git_state()
     if git['git_dirty'] is not False and not args.allow_dirty:
         parser.error('the tree has uncommitted changes (or git is unavailable): an official G0-c needs a clean tree')
+    if args.random < 0:
+        parser.error('--random is at least 0')
     shadow = json.loads(args.shadow_record.read_text(encoding='utf-8'))
     tree_sha = file_sha256(args.tree_positions)
     problems = []
@@ -647,11 +757,22 @@ def run_candidates(args, parser) -> int:
         problems.append(f"the G0-b record's verdict is {shadow.get('verdict')}")
     with gzip.open(args.tree_positions, 'rt', encoding='utf-8') as handle:
         tree_items = [{'kind': 'tree', **json.loads(line)} for line in handle if line.strip()]
+    if len(tree_items) != shadow['tree_positions'].get('count'):
+        problems.append(f"{len(tree_items)} tree positions read, the G0-b record names "
+                        f"{shadow['tree_positions'].get('count')}")
+    corpus_count = sum(len(json.loads(Path(p).read_text(encoding='utf-8'))['positions']) for p in args.corpus)
     tasks = candidate_tasks(args, tree_items)
+    corpus_sha = {str(p): file_sha256(p) for p in args.corpus}
+    practice = [why for why, on in (
+        ('--allow-dirty', args.allow_dirty), (f'--random {args.random}', args.random != RANDOM_POSITIONS),
+        ('a corpus other than ' + ', '.join(CORPUS),
+         sorted(corpus_sha.values()) != sorted(file_sha256(ROOT / p) for p in CORPUS))) if on]
     fp = {'format': CANDIDATES_FORMAT, 'tool_sha256': file_sha256(Path(__file__)), **runtime_identity(),
-          'random': args.random, 'random_chunk': args.random_chunk, 'seed': SEED,
-          'corpus_sha256': {str(p): file_sha256(p) for p in args.corpus}, 'tree_positions_sha256': tree_sha,
-          'shadow_record_sha256': file_sha256(args.shadow_record)}
+          'random': args.random, 'random_chunk': RANDOM_CHUNK, 'seed': SEED,
+          'corpus_sha256': corpus_sha, 'tree_positions_sha256': tree_sha,
+          'shadow_record_sha256': file_sha256(args.shadow_record), **git, 'practice': practice}
+    inputs = [Path(__file__), args.tree_positions, args.shadow_record, *args.corpus]
+    before = run_state(inputs)
     try:
         done = read_jsonl(args.jsonl, fp, lambda r: r['key'])
     except ValueError as exc:
@@ -681,13 +802,15 @@ def run_candidates(args, parser) -> int:
                 keep(i, _candidates_chunk([t]))
                 progress.update(1)
     rows = [done[t['key']] for t in tasks]
-    result = summarize_candidates(rows, args.random, len(tree_items), problems)
-    verdict, reasons = official(result['verdict'], result['reasons'], git['git_dirty'])
+    result = summarize_candidates(rows, args.random, len(tree_items), problems, corpus_count)
+    changed = changed_during(before, run_state(inputs))
+    verdict, reasons = official(result['verdict'], result['reasons'], git['git_dirty'], practice + changed)
     payload = {'format': CANDIDATES_FORMAT, **git, 'fingerprint': fp, **runtime_identity(), **result,
-               'verdict': verdict, 'reasons': reasons,
+               'verdict': verdict, 'reasons': reasons, 'practice': practice + changed,
                'inputs': {'tree_positions_sha256': tree_sha, 'tree_positions': len(tree_items),
                           'shadow_record_sha256': file_sha256(args.shadow_record),
-                          'corpus_sha256': fp['corpus_sha256'], 'random': args.random},
+                          'corpus_sha256': corpus_sha, 'corpus_positions': corpus_count, 'random': args.random,
+                          'random_alternates': len(alternates(args.random))},
                'mismatch_rows': [m for r in rows for m in r['mismatches']][:50]}
     print(json.dumps({k: payload[k] for k in ('verdict', 'reasons', 'counts')}, indent=1), flush=True)
     write_record(args.output, payload)
@@ -711,7 +834,6 @@ def main(argv=None) -> int:
     cand.add_argument('--shadow-record', type=Path, required=True)
     cand.add_argument('--corpus', nargs='*', type=Path, default=[ROOT / p for p in CORPUS])
     cand.add_argument('--random', type=int, default=RANDOM_POSITIONS)
-    cand.add_argument('--random-chunk', type=int, default=500)
     for p in (shadow, cand):
         p.add_argument('--workers', type=int, default=1)
         p.add_argument('--allow-dirty', action='store_true', help='smoke runs only: the verdict is NOT_OFFICIAL')

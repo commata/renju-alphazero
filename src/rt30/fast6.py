@@ -13,6 +13,11 @@ tree search in ``analysis.mcts_v8`` and the candidate aliases in the six modules
 modules that define the fast6 functions (this one, ``analysis.puct_value_lazy``, ``rt30.treecore``) are not
 checked. ``install`` refuses when a module loaded from ``src/`` holds the frozen generator under a name outside
 the list. Nothing here edits a frozen file; the process is changed, never the checkout.
+
+V9-D1 is certified on fast5 and its frozen runtime check cannot see fast6, so while fast6 is installed the process
+refuses V9-D1 (the contract's section 3): ``analysis.v9_d1.install_runtime``, which every V9-D1 agent and runtime
+check calls first, is rebound to a function that raises, or, if V9-D1 is not loaded yet, importing it raises.
+``uninstall`` takes both away; ``frozen_bindings`` is false while either is in place.
 """
 from __future__ import annotations
 
@@ -41,6 +46,8 @@ PATCH_SITES = {
 }
 _SRC = Path(__file__).resolve().parents[1]
 _MISSING = object()
+V9_D1 = 'analysis.v9_d1'
+_V9_D1_SAVED: dict = {}
 
 
 def available() -> bool:
@@ -73,9 +80,46 @@ def _site(module: str, name: str):
 
 
 def frozen_bindings() -> bool:
-    """Every name of ``PATCH_SITES`` in a loaded module holds the frozen function (a clean fast5 process)."""
-    return all(_site(module, name) in (_MISSING, FROZEN[part])
-               for part, sites in PATCH_SITES.items() for module, name in sites)
+    """Every name of ``PATCH_SITES`` in a loaded module holds the frozen function and no V9-D1 guard is in place
+    (a clean fast5 process)."""
+    return not v9_d1_guarded() and all(_site(module, name) in (_MISSING, FROZEN[part])
+                                       for part, sites in PATCH_SITES.items() for module, name in sites)
+
+
+class _RefuseV9D1:
+    """A meta path finder: importing V9-D1 raises while fast6 is installed."""
+
+    @staticmethod
+    def find_spec(name, path=None, target=None):
+        if name == V9_D1:
+            raise RuntimeError('fast6 is installed in this process: V9-D1 runs on fast5, in a process of its own')
+        return None
+
+
+def _refuse_v9_d1(*args, **kwargs):
+    raise RuntimeError('fast6 is installed in this process: V9-D1 runs on fast5, in a process of its own')
+
+
+def v9_d1_guarded() -> bool:
+    loaded = sys.modules.get(V9_D1)
+    return (any(isinstance(f, _RefuseV9D1) for f in sys.meta_path)
+            or (loaded is not None and getattr(loaded, 'install_runtime', None) is _refuse_v9_d1))
+
+
+def _guard_v9_d1() -> None:
+    loaded = sys.modules.get(V9_D1)
+    if loaded is not None and getattr(loaded, 'install_runtime', None) is not _refuse_v9_d1:
+        _V9_D1_SAVED['install_runtime'] = loaded.install_runtime
+        loaded.install_runtime = _refuse_v9_d1
+    if not any(isinstance(f, _RefuseV9D1) for f in sys.meta_path):
+        sys.meta_path.insert(0, _RefuseV9D1())
+
+
+def _unguard_v9_d1() -> None:
+    sys.meta_path[:] = [f for f in sys.meta_path if not isinstance(f, _RefuseV9D1)]
+    loaded = sys.modules.get(V9_D1)
+    if loaded is not None and getattr(loaded, 'install_runtime', None) is _refuse_v9_d1:
+        loaded.install_runtime = _V9_D1_SAVED.pop('install_runtime')
 
 
 def installed_parts() -> tuple[str, ...]:
@@ -103,6 +147,20 @@ def stray_aliases() -> list[str]:
             if value is FROZEN_CANDIDATES and (name, attr) not in sites:
                 out.append(f'{name}.{attr}')
     return sorted(out)
+
+
+def bound_exactly(parts) -> bool:
+    """Every site of each part in ``parts`` holds the fast6 function and every loaded site of the other parts the
+    frozen one (an unloaded module counts as frozen only for the parts not chosen)."""
+    parts = tuple(parts)
+    for part, sites in PATCH_SITES.items():
+        for module, name in sites:
+            found = _site(module, name)
+            if part in parts and found is not FAST[part]:
+                return False
+            if part not in parts and found not in (_MISSING, FROZEN[part]):
+                return False
+    return True
 
 
 def installed() -> bool:
@@ -140,12 +198,13 @@ def install(parts=PARTS) -> dict:
     if stray:
         raise RuntimeError(f'fast6: the frozen candidate generator is bound outside PATCH_SITES: {stray}')
     bound = {}
+    _guard_v9_d1()
     for part in parts:
         for module, name in PATCH_SITES[part]:
             setattr(sys.modules[module], name, FAST[part])
         bound[part] = [f'{module}.{name}' for module, name in PATCH_SITES[part]]
-    if installed_parts() != parts:
-        raise RuntimeError(f'fast6: installed {installed_parts()}, wanted {parts}')
+    if not bound_exactly(parts) or not v9_d1_guarded():
+        raise RuntimeError(f'fast6: installed {installed_parts()}, wanted exactly {parts}')
     return bound
 
 
@@ -158,6 +217,7 @@ def uninstall() -> int:
             if loaded is not None and getattr(loaded, name, _MISSING) is FAST[part]:
                 setattr(loaded, name, FROZEN[part])
                 count += 1
+    _unguard_v9_d1()
     if not frozen_bindings():
         raise RuntimeError('fast6: a patch site still holds another function after uninstall')
     return count

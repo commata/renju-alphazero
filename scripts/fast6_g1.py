@@ -25,6 +25,7 @@ from __future__ import annotations
 import argparse
 from concurrent.futures import ProcessPoolExecutor
 import json
+import math
 from multiprocessing import get_context
 from pathlib import Path
 import sys
@@ -34,7 +35,8 @@ for _path in (ROOT, ROOT / 'src', ROOT / 'scripts'):
     if str(_path) not in sys.path:
         sys.path.insert(0, str(_path))
 
-from scripts.fast6_g0 import (append_jsonl, canonical_models, git_state, official, read_jsonl,  # noqa: E402
+from scripts.fast6_g0 import (append_jsonl, canonical_models, changed_during, check_runtime_files,  # noqa: E402
+                              git_state, official, read_jsonl, run_state,
                               runtime_identity, write_record)
 from scripts.tb_v3_promotion import ARENA, _untimed, decision  # noqa: E402
 
@@ -43,30 +45,57 @@ COUNTERS = ('nn_calls', 'prior_fallbacks')
 _WORKER: dict = {}
 
 
+_ABSENT = object()
+
+
+def _same(a, b) -> bool:
+    """Equal values, a key absent on one side never equal to a null on the other; NaN only equals NaN."""
+    if a is _ABSENT or b is _ABSENT:
+        return a is b
+    if isinstance(a, float) and isinstance(b, float) and math.isnan(a) and math.isnan(b):
+        return True
+    if isinstance(a, bool) or isinstance(b, bool) or a is None or b is None:
+        return type(a) is type(b) and a == b
+    return a == b
+
+
+def _differing(want: dict, have: dict) -> list[str]:
+    return sorted(k for k in set(want) | set(have) if not _same(want.get(k, _ABSENT), have.get(k, _ABSENT)))
+
+
+def _counter(value) -> bool:
+    return type(value) is int and value >= 0
+
+
 def compare(recorded: dict, got: dict) -> dict:
-    """The comparisons of one move (the module doc): names of the fields that differ."""
+    """The comparisons of one move (the module doc): names of the fields that differ. Every key must be on both
+    sides with an equal value, except the two tree counters: present on both sides, non-negative integers, and the
+    replayed one at most the recorded one."""
     want, have = decision(recorded), decision(got)
     full_want = {k: v for k, v in _untimed(recorded).items() if k != 'ply'}
     full_have = {k: v for k, v in _untimed(got).items() if k != 'ply'}
     record = []
-    tree_want, tree_have = full_want.pop('tree', None), full_have.pop('tree', None)
+    tree_want, tree_have = full_want.pop('tree', _ABSENT), full_have.pop('tree', _ABSENT)
     if isinstance(tree_want, dict) and isinstance(tree_have, dict):
         for name in COUNTERS:
-            if name not in tree_want or name not in tree_have or tree_have[name] > tree_want[name]:
+            a, b = tree_want.get(name, _ABSENT), tree_have.get(name, _ABSENT)
+            if not (_counter(a) and _counter(b) and b <= a):
                 record.append(f'tree.{name}')
         rest_want = {k: v for k, v in tree_want.items() if k not in COUNTERS}
         rest_have = {k: v for k, v in tree_have.items() if k not in COUNTERS}
-        record += [f'tree.{k}' for k in sorted(set(rest_want) | set(rest_have)) if rest_want.get(k) != rest_have.get(k)]
-    elif tree_want != tree_have:
+        record += [f'tree.{k}' for k in _differing(rest_want, rest_have)]
+    elif not _same(tree_want, tree_have):
         record.append('tree')
-    record += sorted(k for k in set(full_want) | set(full_have) if full_want.get(k) != full_have.get(k))
+    record += _differing(full_want, full_have)
     return {'move': list(got['played']) != list(recorded['played']),
-            'decision': sorted(k for k in want if want[k] != have.get(k)), 'record': sorted(record)}
+            'decision': sorted(k for k in want if not _same(want[k], have.get(k, _ABSENT))),
+            'record': sorted(record)}
 
 
 def _tree_counter(record: dict, name: str) -> int:
     tree = record.get('tree')
-    return int(tree.get(name) or 0) if isinstance(tree, dict) else 0
+    value = tree.get(name) if isinstance(tree, dict) else None
+    return value if _counter(value) else 0
 
 
 def replay_game(task: dict, make_agent) -> dict:
@@ -184,6 +213,7 @@ def main(argv=None, build=None) -> int:
     from scripts.run_mcts_v8_benchmark import file_sha256
     import summarize_h7_e4 as arena_rules
 
+    check_runtime_files(parser)
     arena = json.loads(args.arena.read_text(encoding='utf-8'))
     if file_sha256(args.arena) != tb_v3.ADOPTION['arena_sha256'] or arena.get('verdict', {}).get('decision') != 'ADOPT':
         parser.error(f'{args.arena} is not the adopting arena of {tb_v3.ENGINE_NAME}')
@@ -210,8 +240,13 @@ def main(argv=None, build=None) -> int:
         models = 'stand-in' if build is not None else canonical_models(args.policy_checkpoint, args.value_checkpoint)
     except ValueError as exc:
         parser.error(str(exc))
+    practice = [why for why, on in (('--allow-dirty', args.allow_dirty), ('stand-in models (tests)', build is not None),
+                                    (f'device {device}', device != 'cuda')) if on]
     fp = {'format': FORMAT, 'tool_sha256': file_sha256(Path(__file__)), 'arena_sha256': file_sha256(args.arena),
-          **runtime_identity(), 'models': models, 'device': device}
+          **runtime_identity(), 'models': models, 'device': device, **git, 'practice': practice,
+          'runs': sorted(sha for _, sha in loaded)}
+    inputs = [Path(__file__), args.arena, *args.runs]
+    before = run_state(inputs)
     try:
         done = read_jsonl(args.jsonl, fp, lambda r: (r['key'], r['run_sha256']))
     except ValueError as exc:
@@ -243,10 +278,11 @@ def main(argv=None, build=None) -> int:
     rows = [done[(t['key'], t['run_sha256'])] for t in tasks]
     summary = summarize(rows)
     result = verdict(summary, arena['arms'][arena_rules.CANDIDATE]['games'], arena['report']['e4v2_steps']['moves'])
-    verdict_name, reasons = official(result['verdict'], result['reasons'], git['git_dirty'] if build is None else None)
+    changed = changed_during(before, run_state(inputs))
+    verdict_name, reasons = official(result['verdict'], result['reasons'], git['git_dirty'], practice + changed)
     payload = {'format': FORMAT, **git, 'fingerprint': fp, **runtime_identity(), 'engine': tb_v3.ENGINE_NAME,
                'models': models, 'device': device, 'arena_sha256': fp['arena_sha256'],
-               'runs': {str(p): s for p, (_, s) in zip(args.runs, loaded)},
+               'runs': {str(p): s for p, (_, s) in zip(args.runs, loaded)}, 'practice': practice + changed,
                'runtime': tb_v3_fast6.provenance(args.device) if build is None else None,
                'rules': {'compare': 'move; tb_v3_promotion.decision; every record field but times, tree.nn_calls / '
                                     'tree.prior_fallbacks present and at most the recorded value'},

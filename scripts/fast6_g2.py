@@ -12,9 +12,13 @@ way):
     candidates  diagnostic: part C alone
 Every agent's general / tactical budget is checked to be 400 / 800.
 
-Identity: each pass's records carry that pass's identity (runtime, runtime hash, diagnostic part); it is checked
-per pass first, then the identity fields and the time fields (``seconds``, ``game_seconds``) are left out and every
-game of every pass must equal the fast5 pass's. Any difference: G2_FAIL (identity), speed not judged.
+Identity: each pass's records carry that pass's identity (runtime, runtime hash, diagnostic part), and each game
+also carries what its worker found when it finished (``worker_identity``: the fast6 parts bound exactly, every other
+site frozen, the runtime hash of that process, the 400 / 800 budget of its agent). Both are checked per pass first:
+all four passes present, 60 complete games each, every identity key of every pass exactly as that pass's (none from
+another pass), the worker identity as the pass's, every ply time finite and not negative. Then the identity fields
+and the time fields (``seconds``, ``game_seconds``) are left out and every game of every pass must equal the fast5
+pass's. Any difference: G2_FAIL (identity or equality), speed not judged.
 Speed (fixed before running): the sum of ``plies[].seconds`` over the plies with ``route == 'tree'`` (the whole
 ``select_move`` time of the tree moves, T-005 / T-008's "tree move time"); G2_PASS when fast6 / fast5 <= 0.60.
 Reported only: the ratio of all move time, time per route, per-move quantiles, games per hour, the diagnostic
@@ -22,7 +26,8 @@ passes' ratios, and ``diag.v8_tree_seconds`` (the PUCT search alone, collected b
 
     python -u scripts/fast6_g2.py --workers 6 --device cuda --raw-out runs/v9/fast6/g2_games.jsonl.gz \\
         --output docs/h7r/v9/V9-FAST6-1/g2.json
-An official run needs a clean tree (``--allow-dirty``: NOT_OFFICIAL).
+An official run needs a clean tree, the canonical models, 6 workers on CUDA, and the fast6 sources and a fresh tree
+core checked before it starts; ``--allow-dirty`` makes a practice run (NOT_OFFICIAL, exit code 1).
 """
 from __future__ import annotations
 
@@ -31,6 +36,7 @@ from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
 import gzip
 import hashlib
 import json
+import math
 from multiprocessing import get_context
 from pathlib import Path
 import statistics
@@ -42,7 +48,8 @@ for _path in (ROOT, ROOT / 'src', ROOT / 'scripts'):
     if str(_path) not in sys.path:
         sys.path.insert(0, str(_path))
 
-from scripts.fast6_g0 import check_budget, git_state, official, runtime_identity, write_record  # noqa: E402
+from scripts.fast6_g0 import (changed_during, check_budget, check_runtime_files, git_state, official,  # noqa: E402
+                              run_state, runtime_identity, write_record)
 
 FORMAT = 'v9-fast6-g2-v1'
 CYCLE = 1
@@ -54,6 +61,7 @@ THRESHOLD = 0.60
 TIME_FIELDS = {'seconds', 'game_seconds'}
 _FACTORY = None
 _TREE_SECONDS: list = []
+_PASS: dict = {}
 
 
 # --- agents -------------------------------------------------------------------------------------------------------
@@ -147,7 +155,10 @@ def load_pass(mode: str, policy_path: str, value_path: str, device: str, warmup_
     def factory(seed):
         agent = make(seed=seed)
         check_budget(agent, 400, 800)
+        _PASS['budget'] = [agent.base.simulations, agent.base.tactical_simulations]
         return TreeTimed(agent)
+
+    _PASS.update(mode=mode, device=device)
 
     warm = factory(warmup_task['game_seed'])
     game = Game()
@@ -175,8 +186,27 @@ def _play_timed(task):
     if _FACTORY is None:
         raise RuntimeError('measurement cancelled during worker startup')
     _TREE_SECONDS.clear()
+    _PASS.pop('budget', None)
     row = selfplay.play_game(task, make_agent=_FACTORY)
-    return row, perf_counter(), {'v8_tree_seconds': sum(_TREE_SECONDS), 'tree_moves': len(_TREE_SECONDS)}
+    return row, perf_counter(), {'v8_tree_seconds': sum(_TREE_SECONDS), 'tree_moves': len(_TREE_SECONDS),
+                                 'worker_identity': worker_identity()}
+
+
+def worker_identity() -> dict:
+    """What this worker's process is on, read from its bindings when a game ends (not from the task)."""
+    from analysis import tb_v3_fast5, tb_v3_fast6
+    from rt30 import fast5, fast6
+
+    exact = [list(p) for p in ((), ('lazy',), ('candidates',), tb_v3_fast6.PARTS) if fast6.bound_exactly(p)]
+    mode, device = _PASS.get('mode'), _PASS.get('device')
+    runtime = tb_v3_fast5.runtime_hash(device) if mode == 'fast5' else tb_v3_fast6.runtime_hash(device)
+    return {'g2_pass': mode, 'fast5_installed': fast5.installed(), 'fast6_parts': exact[0] if len(exact) == 1 else None,
+            'runtime_hash': runtime, 'budget': _PASS.get('budget')}
+
+
+def expected_worker(mode: str, identity: dict) -> dict:
+    return {'g2_pass': mode, 'fast5_installed': True, 'fast6_parts': [] if mode == 'fast5' else list(pass_parts(mode)),
+            'runtime_hash': identity.get('runtime_hash'), 'budget': [400, 800]}
 
 
 def run_pass(mode: str, workers: int, tasks: list[dict], model_args, log=print):
@@ -272,28 +302,50 @@ def pass_summary(records: list[dict], wall: float, extra: dict) -> dict:
             'v8_tree_seconds': sum(e['v8_tree_seconds'] for e in extra.values())}
 
 
+_ABSENT = '<absent>'
+
+
+def _finite(value) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value) and value >= 0
+
+
 def analyze(passes: dict, identities: dict) -> dict:
     """``passes``: mode -> (records, wall, extra). The identity checks, the equality with fast5 and the verdict."""
     from h7c_throughput import first_difference
 
-    identity_keys = set().union(*(set(i) for i in identities.values()))
     reasons, out = [], {'passes': {}}
+    if set(passes) != set(PASSES) or set(identities) != set(PASSES):
+        return {**out, 'verdict': 'G2_FAIL', 'failure': 'identity',
+                'reasons': [f'passes {sorted(passes)} / identities {sorted(identities)}, wanted {list(PASSES)}']}
+    identity_keys = set().union(*(set(i) for i in identities.values()))
     want = sorted(INDICES)
-    for mode, (records, wall, extra) in passes.items():
+    for mode in PASSES:
+        records, wall, extra = passes[mode]
+        wanted = {k: identities[mode].get(k, _ABSENT) for k in identity_keys}
         indices = sorted(r['game_index'] for r in records)
-        bad_identity = [r['game_index'] for r in records
-                        if {k: r.get(k) for k in identities[mode]} != identities[mode]]
+        bad_identity = [r['game_index'] for r in records if {k: r.get(k, _ABSENT) for k in identity_keys} != wanted]
+        bad_worker = [i for i in want if (extra.get(i) or {}).get('worker_identity')
+                      != expected_worker(mode, identities[mode])]
         incomplete = indices != want or any(r['truncated'] or not r['plies'] for r in records)
-        out['passes'][mode] = {**pass_summary(records, wall, extra), 'identity_mismatch_games': bad_identity,
-                               'complete': not incomplete}
+        bad_times = [r['game_index'] for r in records if not all(_finite(p.get('seconds')) for p in r['plies'])]
+        if not _finite(wall) or wall <= 0:
+            bad_times.append('wall')
+        summary = pass_summary(records, wall, extra) if not bad_times else {}
+        out['passes'][mode] = {**summary, 'identity_mismatch_games': bad_identity, 'worker_mismatch_games': bad_worker,
+                               'bad_time_games': bad_times, 'complete': not incomplete}
         if bad_identity:
             reasons.append(f'{mode}: {len(bad_identity)} games carry another identity')
+        if bad_worker:
+            reasons.append(f'{mode}: {len(bad_worker)} games ended in a worker not on the pass\'s runtime and budget')
         if incomplete:
             reasons.append(f'{mode}: the games are not indices 10-69, complete and untruncated')
+        if bad_times:
+            reasons.append(f'{mode}: times not finite or negative ({bad_times[:5]})')
     if reasons:
         return {**out, 'verdict': 'G2_FAIL', 'failure': 'identity', 'reasons': reasons}
     base = {r['game_index']: content(r, identity_keys) for r in passes['fast5'][0]}
-    for mode, (records, _, _) in passes.items():
+    for mode in PASSES:
+        records = passes[mode][0]
         diffs = {}
         for r in records:
             d = first_difference(base[r['game_index']], content(r, identity_keys))
@@ -306,15 +358,19 @@ def analyze(passes: dict, identities: dict) -> dict:
     if reasons:
         return {**out, 'verdict': 'G2_FAIL', 'failure': 'equality', 'reasons': reasons}
     s = out['passes']
-    ratio = s['fast6']['tree_seconds'] / s['fast5']['tree_seconds']
-    out['ratios'] = {mode: {'tree': s[mode]['tree_seconds'] / s['fast5']['tree_seconds'],
-                            'all': s[mode]['all_seconds'] / s['fast5']['all_seconds'],
-                            'v8_tree': (s[mode]['v8_tree_seconds'] / s['fast5']['v8_tree_seconds']
-                                        if s['fast5']['v8_tree_seconds'] else None),
-                            'wall': s[mode]['wall_seconds'] / s['fast5']['wall_seconds']}
-                     for mode in passes}
+    if not s['fast5']['tree_seconds'] > 0 or not s['fast5']['all_seconds'] > 0:
+        return {**out, 'verdict': 'G2_FAIL', 'failure': 'identity',
+                'reasons': ['the fast5 pass has no tree move time to compare with']}
+
+    def ratio_of(key, mode):
+        return s[mode][key] / s['fast5'][key] if s['fast5'][key] else None
+
+    out['ratios'] = {mode: {'tree': ratio_of('tree_seconds', mode), 'all': ratio_of('all_seconds', mode),
+                            'v8_tree': ratio_of('v8_tree_seconds', mode), 'wall': ratio_of('wall_seconds', mode)}
+                     for mode in PASSES}
+    ratio = out['ratios']['fast6']['tree']
     out['tree_ratio'] = ratio
-    if ratio > THRESHOLD:
+    if not math.isfinite(ratio) or ratio > THRESHOLD:
         return {**out, 'verdict': 'G2_FAIL', 'failure': 'speed',
                 'reasons': [f'tree move time fast6 / fast5 = {ratio:.3f} > {THRESHOLD}']}
     return {**out, 'verdict': 'G2_PASS', 'failure': None,
@@ -346,8 +402,7 @@ def main(argv=None) -> int:
     import h7c_budget as budget
     import h7c_selfplay as selfplay
 
-    from analysis import tb_v3, tb_v3_fast6, tb_v3_net, tb_v3_runtime
-    from rt30 import fast6
+    from analysis import tb_v3, tb_v3_net, tb_v3_runtime
     from scripts.run_mcts_v8_benchmark import file_sha256
 
     device = tb_v3_runtime.device_kind(args.device)
@@ -355,10 +410,7 @@ def main(argv=None) -> int:
         parser.error('G2 measures the CUDA runtime')
     if args.workers != WORKERS:
         parser.error(f'G2 runs {WORKERS} workers (ACTOR-1)')
-    if not fast6.available():
-        parser.error('python -m rt30.treecore.build first (run in src/)')
-    tb_v3_fast6.check_sources()
-    tb_v3_fast6.check_build()
+    check_runtime_files(parser)
     git = git_state()
     if git['git_dirty'] is not False and not args.allow_dirty:
         parser.error('the tree has uncommitted changes (or git is unavailable): an official G2 needs a clean tree')
@@ -370,6 +422,9 @@ def main(argv=None) -> int:
             'generator_git': git, 'actor_budget_factor': FACTOR, 'actor_budget_name': 'S400',
             'budget': budget.budget(FACTOR)}
     identities = {mode: pass_identity(mode, base, device) for mode in PASSES}
+    practice = ['--allow-dirty'] if args.allow_dirty else []
+    inputs = [Path(__file__), args.policy_checkpoint, args.value_checkpoint]
+    before = run_state(inputs)
     passes = {}
     for mode in PASSES:
         print(f'[fast6-g2] pass {mode}: {len(INDICES)} games, {args.workers} workers', flush=True)
@@ -377,7 +432,8 @@ def main(argv=None) -> int:
         passes[mode] = run_pass(mode, args.workers, tasks, (policy, value, args.device))
     result = analyze(passes, identities)
     raw_sha = write_raw(args.raw_out, passes)
-    verdict, reasons = official(result['verdict'], result['reasons'], git['git_dirty'])
+    changed = changed_during(before, run_state(inputs))
+    verdict, reasons = official(result['verdict'], result['reasons'], git['git_dirty'], practice + changed)
     seeds = [{'index': t['game_index'], 'game_seed': t['game_seed'], 'opening_seed': t['opening_seed']}
              for t in tasks_of({})]
     payload = {'format': FORMAT, **git, 'tool_sha256': file_sha256(Path(__file__)), **runtime_identity(),
@@ -386,7 +442,7 @@ def main(argv=None) -> int:
                          'derived': seeds},
                'identities': identities, 'threshold': THRESHOLD, 'metric': "sum of plies[].seconds, route == 'tree'",
                'raw': {'file': str(args.raw_out), 'sha256': raw_sha}, **result, 'verdict': verdict,
-               'reasons': reasons}
+               'reasons': reasons, 'practice': practice + changed}
     print(json.dumps({k: payload.get(k) for k in ('verdict', 'reasons', 'tree_ratio', 'ratios')}, indent=1),
           flush=True)
     write_record(args.output, payload)

@@ -48,11 +48,19 @@ def stale() -> str | None:
     for key, value in expected.items():
         if info.get(key) != value:
             return f'{key} changed'
-    for name, digest in info.get('modules', {}).items():
-        path = HERE / name
-        if not path.exists() or _sha256(path) != digest:
-            return f'{name} missing or changed'
+    target = f'{MODULE}{expected["ext_suffix"]}'
+    modules = info.get('modules')
+    if not isinstance(modules, dict) or set(modules) != {target}:
+        return f'build_info.json does not record exactly {target}'
+    path = HERE / target
+    if not path.is_file() or _sha256(path) != modules[target]:
+        return f'{target} missing or changed'
     return None
+
+
+def module_path() -> Path:
+    """The extension module this checkout and interpreter load (``stale`` checks its SHA-256)."""
+    return HERE / f'{MODULE}{_expected()["ext_suffix"]}'
 
 
 def build(verbose: bool = True) -> Path:

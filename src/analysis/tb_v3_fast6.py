@@ -26,10 +26,10 @@ FAST_MODE = 'fast6'
 PARTS = ('lazy', 'candidates')
 FAST6_SOURCES = {
     'src/analysis/puct_value_lazy.py': 'd53411f4d3f32dcdb39f04474b3ccea60d746b29bc74fadf14bb340063622934',
-    'src/rt30/fast6.py': '55657c9fbbb2ed9ec490152d6435bc02d2597b9f06383c3a757cd66d4314293a',
-    'src/rt30/treecore/tree_core.c': 'f0a665fd350287674f8dc4348e0cfc0c81b314ca87fc22182f42800e54b2211d',
+    'src/rt30/fast6.py': 'feb6569d367931ca9113cd351063ea9d830f7639840728997048af1f0d6a3919',
+    'src/rt30/treecore/tree_core.c': '0f19528a410012c64f12e436db9963ee24b43bdf6fe46d43ed0cc7f40f48ecdf',
     'src/rt30/native/forbidden.c': '211fd89d65db9963b8d1c31f09c4d235f927ad6744010672b0ae6c70d3435822',
-    'src/rt30/treecore/build.py': '8cce8b80e17da96e46bb7d94bef3095c85ca79a16b43e20cccc3b2c51cd7c5d3',
+    'src/rt30/treecore/build.py': '105e88f121318147403adbdae9fce9259249f4aef43e8787cdea375f26575f80',
     'src/rt30/treecore/__init__.py': 'e3e9b14ffaf8c0c78d47f974b9241d3751d539a7cfc505a5a025b495a8b4ed32',
 }
 _ROOT = Path(__file__).resolve().parents[2]
@@ -81,6 +81,11 @@ def check_build() -> None:
             'forbidden.c': FAST6_SOURCES['src/rt30/native/forbidden.c']}
     if sources != want:
         raise RuntimeError(f'{NAME}: the native tree core was built from other sources: {sources}')
+    from rt30 import fast6
+
+    loaded = getattr(fast6._native, '__file__', None)
+    if loaded is not None and Path(loaded).resolve() != build.module_path().resolve():
+        raise RuntimeError(f'{NAME}: the loaded tree core {loaded} is not {build.module_path()}')
 
 
 def check_bound(parts=PARTS) -> None:
@@ -91,9 +96,12 @@ def check_bound(parts=PARTS) -> None:
 
     tb_v3_fast5.check_bound()
     check_build()
+    if not fast6.v9_d1_guarded():
+        raise RuntimeError(f'{NAME}: V9-D1 is not refused in this process (rt30.fast6.install puts the guard)')
     parts = tuple(part for part in PARTS if part in tuple(parts))
-    if fast6.installed_parts() != parts:
-        raise RuntimeError(f'{NAME}: fast6 parts bound {fast6.installed_parts()}, wanted {parts}')
+    if not fast6.bound_exactly(parts):
+        raise RuntimeError(f'{NAME}: fast6 parts bound {fast6.installed_parts()}, wanted exactly {parts} '
+                           '(every site of the chosen parts fast6, every other site frozen)')
     stray = fast6.stray_aliases()
     if stray:
         raise RuntimeError(f'{NAME}: the frozen candidate generator is still bound at {stray}')
