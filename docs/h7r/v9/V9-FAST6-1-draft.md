@@ -4,6 +4,7 @@
   - v1(2026-12-09): D8 지연 확장만 넣은 안.
   - v2(2026-12-09): 사용자 결정 "(가)"로 후보 생성 C 이식을 같은 단계에 묶었다. T-007 보고서의 권고 중 D6는 다음 단계로 남긴다.
   - v3(2026-12-11): v2 검토(사용자 전달, `4cfdb4a` 대 `feat/v9` `932d727`)의 blocker 2건과 major 4건을 반영했다. Claude가 코드와 소규모 재현으로 6건 모두 사실임을 확인했다(§11).
+  - v4(2026-12-11): v3 재검토(`7256782`)의 major 3건과 G2 `cycle` 고정을 반영했다(§11).
 - 근거:
   - T-008 탐침 결과 (`docs/h7r/v9/V9-POST-LEARN-PLAN.md` §6.5 4번, `docs/agents/tasks/T-008-tree-probe.md`)
   - T-007 보고서 (`docs/h7r/v9/research/V9-SPEED-RESEARCH.md` 방안 1-1, 1-2, §6 1단계)
@@ -94,7 +95,7 @@ TB-V3 tree 수의 PUCT 탐색에서 두 가지를 바꾼다. 수와 루트 방�
 | 같다 | 다를 수 있다 (진단 값) |
 |---|---|
 | 선택한 수, 루트 자식의 (move, prior, visits, value_sum) 비트 단위 | `PUCTStats.nn_calls`(L로 줄어든다) |
-| 두 루프가 모두 만든 노드의 (move, player_just_moved, prior, visits, value_sum, 자식 순서) | `prior_fallbacks`(같거나 줄어든다) |
+| 두 루프가 모두 만든 노드의 (move, player_just_moved, prior, visits, value_sum). 둘 다 확장한 노드의 자식 순서 | `prior_fallbacks`(같거나 줄어든다) |
 | 모든 후보 목록(내용과 순서) | 방문 1회로 끝난 비루트 노드의 자식과 `expanded` 표시(L은 확장하지 않는다) |
 | `value_calls`, `exact_leaves`, `terminal_leaves`, 흑·백 리프 수와 value 합 | 저수준 Python 함수 호출 수(`legal_moves`, 금수 판정 등) |
 | `root_prior`, 하류(V8-C, VCT2, E4-v2, V9-D)가 읽는 `v8_root_visits` | 시간 필드 |
@@ -111,10 +112,13 @@ TB-V3 tree 수의 PUCT 탐색에서 두 가지를 바꾼다. 수와 루트 방�
 
 | 파일 | 내용 |
 |---|---|
-| `src/analysis/puct_value_lazy.py` | `search_tree_puct_value_lazy`: `search_tree_puct_value`와 같은 서명과 반환값. `puct_v8`의 `PUCTNode`, `_select`, `_expand`, `child_priors`와 `puct_value_v1`의 `backup`, `leaf_evaluation`, `PUCTValueStats`를 그대로 import한다. 루프만 §1.1대로 다르다. 후보 함수는 `search.mcts_v321`에서 이름으로 가져와 C 판으로 바꿔 끼울 수 있게 한다. 진단용 `PUCTLazyStats(PUCTValueStats)`에 `deferred_expansions`, `skipped_expansions`를 더하되, 기록에는 넣지 않는다 |
+| `src/analysis/puct_value_lazy.py` | `search_tree_puct_value_lazy`: `search_tree_puct_value`와 같은 서명과 반환값. `puct_v8`의 `PUCTNode`, `_select`, `_expand`, `child_priors`와 `puct_value_v1`의 `backup`, `leaf_evaluation`, `PUCTValueStats`를 그대로 import한다. 루프만 §1.1대로 다르다. 진단용 `PUCTLazyStats(PUCTValueStats)`에 `deferred_expansions`, `skipped_expansions`를 더하되, 기록에는 넣지 않는다.
+  - 루프 본체는 내부 함수 `_search_lazy(..., candidates)`이고, 후보 함수를 **인자로 받는다**.
+  - 공개 함수 `search_tree_puct_value_lazy`는 호출 시점의 모듈 전역 `_search_candidates_v321`(`search.mcts_v321`에서 가져온 이름)을 넘긴다. 그래서 `install`이 그 별칭을 C 판으로 바꾸면 공개 함수도 C를 쓴다.
+  - G0-b는 내부 함수에 C 후보 함수를 직접 넘긴다(§5) |
 | `src/rt30/treecore/tree_core.c` | 후보 생성 C 판. `#include "../native/forbidden.c"`. Python에 내놓는 함수는 둘이다. `candidates(board, to_play, limit, radius)`는 후보 목록(튜플 list) 또는 대체 필요(`None`)를 돌려준다. `move_keys(board, to_play, moves)`는 G0 진단용으로 각 수의 1차 / 2차 정렬 키를 돌려준다. 전역 가변 상태는 두지 않는다 |
 | `src/rt30/treecore/build.py`, `__init__.py` | `rt30.vcfcore.build`와 같은 규칙(같은 컴파일러 탐색, `-O2 -shared -fPIC`, `build_info.json`에 두 소스 SHA-256, `--if-stale`). `rt30/native`, `rt30/vcfcore`의 빌드와 기록은 건드리지 않는다 |
-| `src/rt30/fast6.py` | `search_candidates(game, limit, radius)`는 §1.2의 감싸는 함수다(예외 입력과 대체 필요는 동결 원본으로). `frozen_bindings()`는 lazy 루프와 C 후보 함수를 가리키는 이름이 로드된 어느 모듈에도 없을 때만 참이다(fast5 패스의 격리 검사, §5). `install(parts=('lazy', 'candidates'))`는 fast5를 설치한 뒤(`tb_v3_fast5.install`) 고른 부분의 이름을 바꿔 끼운다. lazy는 `analysis.mcts_v8.search_tree_puct_value`, candidates는 동결 `_search_candidates_v321`의 모든 별칭이다. `installed()`는 두 부분이 모두 켜졌고 동결 별칭이 남지 않았을 때만 참이다. `installed_parts()`는 진단용이다. `uninstall()`은 두 부분의 동결 판을 모두 되돌리고 `frozen_bindings()`로 확인한다. fast5는 그대로 둔다. 빌드가 없거나 낡았으면 실패한다(조용한 대체 없음) |
+| `src/rt30/fast6.py` | `search_candidates(game, limit, radius)`는 §1.2의 감싸는 함수다(예외 입력과 대체 필요는 동결 원본으로). `frozen_bindings()`는 엔진이 실제로 부르는 이름과 `install`이 바꾸는 별칭만 검사한다(§2.3). 정의 모듈(`rt30.fast6`, `analysis.puct_value_lazy`, `rt30.treecore`)이 fast6 함수를 갖고 있는 것은 정상이므로 검사하지 않는다. `install(parts=('lazy', 'candidates'))`는 fast5를 설치한 뒤(`tb_v3_fast5.install`) 고른 부분의 이름을 바꿔 끼운다. lazy는 `analysis.mcts_v8.search_tree_puct_value`, candidates는 동결 `_search_candidates_v321`의 모든 별칭이다. `installed()`는 두 부분이 모두 켜졌고 동결 별칭이 남지 않았을 때만 참이다. `installed_parts()`는 진단용이다. `uninstall()`은 두 부분의 동결 판을 모두 되돌리고 `frozen_bindings()`로 확인한다. fast5는 그대로 둔다. 빌드가 없거나 낡았으면 실패한다(조용한 대체 없음) |
 | `src/analysis/tb_v3_fast6.py` | runtime identity. `NAME = 'TB-V3 Resolve/fast6'`, `FAST_MODE = 'fast6'`, `PARTS = ('lazy', 'candidates')`. `FAST6_SOURCES`가 `puct_value_lazy.py`, `rt30/fast6.py`, `tree_core.c`, `forbidden.c`, `treecore/build.py`, `treecore/__init__.py`를 SHA-256으로 잠근다. `runtime_hash(device)`에는 fast5 runtime hash와 그 구성 전부, 이 파일, `FAST6_SOURCES`, value 장치가 들어간다. `make_tb_v3_fast6_agent`는 fast5 factory의 검사 전부에 fast6 소스, tree core 빌드, 두 부분 설치 검사를 더한 뒤 같은 agent(`tb_v3_runtime._build`)를 만든다. 한 부분만 켜진 프로세스에서는 거부한다. 인증 상태는 이 파일에 두지 않는다(`CERTIFICATION` 상수 없음, §6) |
 | `src/analysis/tb_v3_fast6_evidence.py` | `check_fast6_evidence()`: 커밋된 G0-b / G0-c / G1 / G2 기록이 모두 PASS이고, 모두 **지금 체크아웃의 같은 `tb_v3_fast6.runtime_hash('cuda')`**에서 공식 실행(깨끗한 트리)으로 만들어졌는지 확인한다. 기록마다 도구 SHA-256, 입력 SHA-256, tree core 빌드 소스 SHA도 확인한다. `canonical.check_fast5_evidence`와 같은 역할이다. 이 파일은 runtime hash에 넣지 않는다. 대신 AGENTS.md §1 문단으로 잠근다(§2.2) |
 | `scripts/fast6_g0.py` | G0-b 그림자 실행, G0-c 후보 차분(§5) |
@@ -140,7 +144,14 @@ TB-V3 tree 수의 PUCT 탐색에서 두 가지를 바꾼다. 수와 루트 방�
 
 - `fast5.installed()`와 `tb_v3_fast5.check_bound()`는 VCF 바인딩만 본다. 그래서 fast6을 켠 프로세스에서도 fast5 factory가 통과하고, 그 agent는 L과 C로 돈다. fast5 파일은 동결이라 이 검사를 바꿀 수 없다.
 - 따라서 **공식 게이트 실행은 runtime마다 새 프로세스(새 worker 풀)**에서 한다. fast5 패스의 worker는 초기화 직후와 매 대국 시작 때 `fast6.frozen_bindings()`를 확인하고, 거짓이면 멈춘다.
-- G0-b 그림자 실행은 fast6을 설치하지 않는다. fast5 프로세스에서 frozen 루프와 fast6 함수(lazy 루프, C 후보)를 **이름 바인딩이 아니라 함수 객체로 직접** 부른다. 실행 시작과 끝에 `frozen_bindings()`를 확인한다.
+- **`frozen_bindings()`의 검사 대상 (고정 목록):**
+  - L: `analysis.mcts_v8.search_tree_puct_value`가 `analysis.puct_value_v1.search_tree_puct_value`(동결 함수 객체)와 같아야 한다. `mcts_v8`이 탐색을 부르는 유일한 이름이다.
+  - C: 아래 모듈에서 `_search_candidates_v321` 이름이 로드돼 있으면, 그 값이 동결 함수 객체(`search.mcts_v321`이 처음 정의한 함수, `rt30.fast6`가 import 시 보관)와 같아야 한다. 대상 모듈은 `search.mcts_v321`, `search.mcts_v5`, `analysis.puct_v8`, `analysis.puct_value_v1`, `analysis.mcts_v8`, `analysis.puct_value_lazy`다.
+  - 이 목록은 `install`이 바꾸는 별칭 목록과 같은 상수(`fast6.PATCH_SITES`)로 둔다. `install`은 이 목록 밖에서 동결 별칭을 찾으면 설치를 거부한다. 그래서 목록과 실제 바인딩이 어긋나면 설치 단계에서 드러난다.
+  - 목록에 있지만 아직 로드되지 않은 모듈은 검사하지 않는다. `install`은 목록의 모듈을 먼저 import한다.
+- G0-b 그림자 실행은 fast6을 설치하지 않는다. fast5 프로세스에서 frozen 루프와 fast6 함수를 **이름 바인딩이 아니라 함수 객체로 직접** 부른다.
+  - lazy 쪽은 `puct_value_lazy._search_lazy(..., candidates=<C 후보 함수>)`로 C 후보를 명시적으로 넘긴다.
+  - 실행 시작과 끝에 `frozen_bindings()`를 확인한다.
 - `uninstall()` 뒤 두 바인딩이 모두 동결 판으로 돌아오는지는 G0-a에서 시험한다. 공식 실행이 설치와 해제를 섞는 일은 없다.
 
 ## 3. 범위 (인증)
@@ -168,10 +179,16 @@ TB-V3 tree 수의 PUCT 탐색에서 두 가지를 바꾼다. 수와 루트 방�
 - L:
   - 실제 PUCT value 루프에 결정적인 가짜 policy / value / 후보 함수를 붙인다. 무작위 국면 수백 개와 여러 시뮬레이션 수(1, 2, 7, 64, 400)에서 frozen과 L을 같은 입력으로 돌린다.
   - 비교 1: 선택한 수와 루트 자식의 (move, prior, visits, value_sum)이 비트 단위로 같아야 한다.
-  - 비교 2: L이 만든 모든 노드는 frozen 트리의 같은 경로 노드와 (move, player_just_moved, prior, visits, value_sum, 자식 순서)가 같아야 한다.
-    - `expanded`는 frozen이 참이고 L이 거짓인 경우만 허용한다. 그 노드는 정확히 비루트이고 최종 방문이 1이어야 한다.
-    - frozen에만 있는 노드는 정확히 그런 노드의 자식이어야 한다.
-  - 비교 3: stats는 `nn_calls`와 `prior_fallbacks`를 빼고 같아야 하고, §1.1의 검산식(생략된 확장이 실제로 부른 policy 횟수)이 맞아야 한다.
+  - 비교 2 (트리): 두 트리를 루트에서 같은 경로로 함께 내려가며 비교한다.
+    - 두 쪽에 모두 있는 노드는 (move, player_just_moved, prior, visits, value_sum)이 비트 단위로 같아야 한다.
+    - 두 쪽 모두 확장된 노드는 자식 목록(move 순서)이 같아야 하고, 자식으로 내려가 계속 비교한다.
+    - frozen만 확장된 노드는 **허용된 생략**이다. 조건은 비루트이고 최종 방문이 1이며, L 쪽이 자식 없이 `expanded = False`인 것이다. 그 노드의 frozen 자식은 모두 방문 0이어야 한다. 비교는 그 노드에서 멈춘다(자식 순서를 비교하지 않는다).
+    - L만 확장된 노드, 허용 조건을 벗어난 생략, 한쪽에만 있는 그 밖의 노드는 불일치다.
+    - L의 `skipped_expansions`는 허용된 생략 수와 같아야 한다.
+  - 비교 3 (stats): 결정에 쓰이는 공통 필드를 비교한다.
+    - 같아야 한다: `simulations`, `root_prior`, `value_calls`, `exact_leaves`, `terminal_leaves`, `black_leaves`, `black_value_sum`, `white_leaves`, `white_value_sum`(합은 비트 단위).
+    - 따로 검사한다: `nn_calls`는 §1.1의 검산식(생략된 확장이 실제로 부른 policy 횟수)으로, `prior_fallbacks`는 L이 frozen 이하인지로 본다.
+    - 비교하지 않는다: `value_seconds`(경과 시간), L 전용 진단 필드(`deferred_expansions`, `skipped_expansions`는 비교 2에서만 쓴다).
   - 경계 경우: 종국 리프, 5목 정확 리프, 자식 없는 확장 노드(가짜 후보 함수로 만든다), 루트 자식 1개, 시뮬레이션 1회, prior `uniform` / `heuristic`.
   - 검산식 자체의 시험: 후보가 빈 리프와 시뮬레이션 1회로 `nn_calls` 차이가 0인 경우, 노드 수와 policy 횟수가 갈리는 경우.
 - C:
@@ -182,11 +199,19 @@ TB-V3 tree 수의 PUCT 탐색에서 두 가지를 바꾼다. 수와 루트 방�
   - C의 상수 표가 Python 표와 같아야 한다.
 - 공통 fail-closed: 소스 변조, 미빌드 / 낡은 빌드, 미설치, 한 부분만 설치, fast5 미설치, 동결 별칭 잔존에서 factory가 거부해야 한다.
 - 설치와 해제: `install()` 뒤 동결 별칭이 하나도 없고, `uninstall()` 뒤 두 부분의 모든 별칭이 동결 판으로 돌아와 `frozen_bindings()`가 참이어야 한다.
+- `frozen_bindings()` 자체의 시험:
+  - 깨끗한 fast5 프로세스(정의 모듈 `rt30.fast6`, `analysis.puct_value_lazy`, `rt30.treecore`가 import된 상태 포함)에서 참.
+  - L만 설치, C만 설치, 둘 다 설치에서 각각 거짓.
+  - `PATCH_SITES`의 한 곳에만 L이나 C를 손으로 남긴 경우에도 거짓.
+  - 해제 뒤 다시 참.
+- G0-b 진입점의 시험: `_search_lazy`에 계수기를 단 후보 함수를 넘기면, 그 함수만 불리고 모듈 전역 후보 함수는 불리지 않아야 한다.
 - 증거 검사: `check_fast6_evidence()`가 runtime hash가 다른 기록, 깨끗하지 않은 트리의 기록, 하나라도 빠진 기록을 거부해야 한다(가짜 기록으로 시험).
 
 **G0-b 그림자 실행 (데스크톱, 실제 모델, `scripts/fast6_g0.py shadow`)**
 - TB-V3 / fast5 agent로 `docs/h7/h7_timing_positions.json`의 국면을 E4-v2 아레나 예산과 S400 두 예산으로 둔다.
 - tree 탐색이 불릴 때마다 frozen 루프(Python 후보)와 fast6 루프(L + C)를 같은 인자(상태는 복사)로 둘 다 돌려 G0-a의 비교 1–3을 한다. agent에는 frozen 결과를 돌려준다.
+  - fast6 루프는 `_search_lazy(..., candidates=<계수기를 단 C 후보 함수>)`로 부른다(§2.1).
+  - 탐색마다 계수기의 호출 수가 L의 실제 확장 수(루트 제외: 지연 확장 + 자식 없는 노드의 재확장)와 같아야 한다. 0이거나 다르면 불일치로 센다. 이것으로 그림자 탐색이 실제로 C 후보를 썼음을 확인한다.
 - 같은 실행에서 frozen 루프가 부른 모든 후보 호출의 국면을 C로도 계산해 목록을 비교한다. 이 국면들은 G0-c 입력 파일로도 남긴다(국면만, 학습 데이터 아님).
 - 판정: 불일치 0이면 `G0B_PASS`.
 - 기록: `docs/h7r/v9/V9-FAST6-1/g0_shadow.json`(수, 비교 항목별 불일치 수, 검산식 위반 수, 국면 SHA-256).
@@ -215,13 +240,13 @@ TB-V3 tree 수의 PUCT 탐색에서 두 가지를 바꾼다. 수와 루트 방�
 ### G2 짝 측정 (데스크톱, S400 self-play, `scripts/fast6_g2.py`)
 
 - 대국:
-  - 측정 시드 8800, game index 10–69의 60판. T-005 / T-008이 잰 0–9번과 겹치지 않는다. 8800은 처리량 측정 전용 시드이고 학습 데이터가 되지 않는다(`h7c_selfplay.check_seeds`).
+  - 측정 시드 8800, **cycle 1**, game index 10–69의 60판. cycle은 기존 측정(`selfplay_throughput_s400.CYCLE = 1`)과 같다. 대국 시드와 오프닝 시드는 (시드, cycle, index)로 파생되므로(`h7c_selfplay.game_seed`, `opening_seed`) 셋을 모두 고정한다. T-005 / T-008이 잰 cycle 1 index 0–9와 겹치지 않는다. 8800은 처리량 측정 전용 시드이고 학습 데이터가 되지 않는다(`h7c_selfplay.check_seeds`).
   - 대국 생성은 self-play 생성기(`h7c_selfplay.play_game`)를 쓰되, **S400 factory를 주입한다**. 기본 factory(`_make_agent`, `tb_v3_net`)는 S400을 구성하지 않는다.
     - fast5 패스: `h7c_budget.make_budget_agent(8, …)`.
     - fast6 패스: §2.1의 fast6 S400 factory.
     - 진단 패스: 같은 구성에 진단 설치(한 부분만)를 쓴다.
     - 모든 패스는 만든 agent에서 일반 / 전술 시뮬레이션 예산이 400 / 800인지 확인하고, 아니면 멈춘다.
-  - 과제는 `h7c_selfplay.check_seeds(8800, cycle, range(10, 70), measurement=True)`를 통과한 index 10–69로 만든다. 기존 `selfplay_throughput_s400.measurement_tasks`는 index 0부터 만들므로 쓰지 않는다.
+  - 과제는 `h7c_selfplay.check_seeds(8800, 1, range(10, 70), measurement=True)`를 통과한 index 10–69로 만든다. 기록에 시드, cycle, index와 파생된 두 시드를 남긴다. 기존 `selfplay_throughput_s400.measurement_tasks`는 index 0부터 만들므로 쓰지 않는다.
   - 모델은 canonical 4개(`tb_v3.MODELS`)다.
 - 실행: 패스마다 새 프로세스 풀, worker 6(ACTOR-1과 같음), 같은 대국 순서, 준비 뒤 계시(T-001 / T-005 방식).
   1. fast5 (기준)
@@ -282,7 +307,7 @@ TB-V3 tree 수의 PUCT 탐색에서 두 가지를 바꾼다. 수와 루트 방�
      - 그 계약의 후보 모델 factory(`tb_v3_net`)와 fast6의 조합은 그 계약 안에서 짝 측정(fast5 대 fast6 기록 동일)을 한 번 더 한다.
    - (나) canonical runtime 승격까지 이 단계에서 한다. 그러면 SER5 / CPU 인증이 필요해 범위가 커진다. 권하지 않는다.
 4. **G2 속도 기준:** `fast6 / fast5 ≤ 0.60`(tree 수 시간). 다른 값을 원하면 실행 전에 정한다.
-5. **G2 대국 수와 시드:** 측정 시드 8800, index 10–69의 60판, 패스 넷(진단 둘 포함).
+5. **G2 대국 수와 시드:** 측정 시드 8800, cycle 1, index 10–69의 60판, 패스 넷(진단 둘 포함).
 6. **G0-c 규모:** 무작위 국면 20만 개, corpus, G0-b 국면.
 7. **고칠 기존 파일:** §2.2의 목록(`check_track_b_frozen.py`, `h7_timing.py`, `.gitignore`, `AGENTS.md` §1)을 승인한다. `canonical.py`는 이 단계에서 고치지 않는다.
 
@@ -297,7 +322,8 @@ TB-V3 tree 수의 PUCT 탐색에서 두 가지를 바꾼다. 수와 루트 방�
    - `install`의 별칭 처리와 한 부분만 켜진 프로세스의 거부
    - G1 비교에서 허용 필드가 정확히 §4뿐인지
    - G2의 동일성 검사가 속도 판정보다 먼저 오는지, identity 검증 뒤에만 identity 필드를 빼는지, S400 예산 확인
-   - 프로세스 격리: fast5 패스 worker의 `frozen_bindings()` 검사, G0-b가 fast6을 설치하지 않는지
+   - 프로세스 격리: `frozen_bindings()`의 고정 목록(`PATCH_SITES`)이 `install`과 같은지, fast5 패스 worker의 검사, G0-b가 fast6을 설치하지 않고 C 후보를 명시적으로 넘기는지
+   - G0-a 트리 비교의 허용된 생략 조건과 stats 비교 필드
    - `check_fast6_evidence()`가 같은 runtime hash의 기록 넷을 모두 요구하는지
 4. PASS와 사용자 OK, 활성 실행 없음을 확인한 뒤 `feat/v9`에 병합한다.
 5. 사용자가 데스크톱에서 G0-b → G0-c → G1 → G2를 돌린다(G0-a는 시험이라 리뷰 전에 이미 돈다). 명령은 구현 뒤 이 문서 §10에 적는다.
@@ -336,3 +362,14 @@ v2(`4cfdb4a`)를 `feat/v9` `932d727`과 대조한 검토다. 지연 확장과 C 
 | 6 | major | 검산식에 빈 후보 예외가 필요하고, 공통 노드 비교에서 `expanded` 차이를 허용해야 한다 | 사실. `puct_v8._expand`는 `expanded = True`를 먼저 세우고, 후보가 비면 policy를 부르지 않고 돌아간다 | 검산식을 '생략된 확장이 실제로 부른 policy 횟수'로 바꿨다. 공통 노드 비교에서 `expanded`는 비루트 방문 1 노드에서만 다를 수 있다(§1.1, §1.3, §5 G0-a) |
 
 유지한 사전 기준: `≤ 0.60`, 시드 8800 index 10–69, 후보 차분 20만 국면.
+
+### 2026-12-11 v3 재검토 (사용자 전달) — G0 판정 규칙 정리 후 승인 권고
+
+v3(`7256782`)를 기준 코드와 다시 대조했다. 인증 파일 분리, canonical 등록 보류, 게이트 순서, G1 전용 비교기, G2의 400 / 800 예산과 시간 지표, 빈 후보 검산식은 반영됐다고 확인했다. §7 ③(가)에 동의했다.
+
+| # | 등급 | 지적 | 확인 | v4 반영 |
+|---|---|---|---|---|
+| 1 | major | `frozen_bindings()`가 '로드된 모든 모듈'을 보면 정의 모듈의 fast6 함수까지 잡아, 깨끗한 fast5 worker도 실패한다 | 사실. 초안 문구가 그랬다. `rt30.fast6`와 `analysis.puct_value_lazy`는 fast6 함수를 정의해서 갖는다. fast5의 `_bindings`는 자기 모듈만 빼므로 그 방식을 그대로 쓸 수 없다 | 검사 대상을 고정 목록 `PATCH_SITES`로 한정했다(엔진 호출 지점 1곳, 후보 별칭 6곳). 깨끗한 fast5에서 참이고 L이나 C가 남으면 거짓인 시험을 넣었다(§2.1, §2.3, §5 G0-a) |
+| 2 | major | G0-b에서 lazy 루프를 직접 불러도 C 후보가 연결되지 않는다 | 사실. 후보 함수를 모듈 전역 이름으로 가져오는데, 그림자 실행은 설치를 생략한다 | 루프 본체 `_search_lazy`가 후보 함수를 인자로 받는다. G0-b는 계수기를 단 C 함수를 넘기고, 호출 수가 L의 실제 확장 수와 같은지 확인한다(§2.1, §2.3, §5 G0-b) |
+| 3 | major | G0-a가 허용된 생략 노드의 자식 순서도 요구하고, stats 비교에 경과 시간과 lazy 전용 필드가 섞인다 | 사실. 비교 2는 모든 공통 노드에 자식 순서를 요구했고, 비교 3은 `value_seconds`를 포함했다 | 트리 비교를 허용된 생략 노드에서 멈추게 했다(그 노드의 frozen 자식은 방문 0이어야 한다). stats는 결정 필드만 비교하고, `value_seconds`와 lazy 전용 필드는 뺐다(§5 G0-a) |
+| 4 | — | G2 `cycle`을 1로 고정해야 대국 집합이 정해진다 | 사실. `game_seed`와 `opening_seed`가 `cycle`을 입력으로 쓰고, 기존 측정은 `CYCLE = 1`이다 | 시드 8800, cycle 1, index 10–69로 고정했다(§5 G2, §7 ⑤) |
