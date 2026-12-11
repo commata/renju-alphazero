@@ -6,7 +6,7 @@
 | Reviewer | codex (code) / user (contract) |
 | Base branch | `feat/v9` |
 | Work branch | `agent/claude/T-009-fast6-lazy` |
-| Status | draft v4: second review applied (3 majors, G2 cycle fixed), waiting for the user's approval (no code yet) |
+| Status | draft v5: third review applied (G0-b wording), waiting for the user's approval (no code yet) |
 | Created | 2026-12-09 by claude (user request: "merge하고 D8 계약 초안 진행해줘", after the T-008 result) |
 
 ## Goal
@@ -40,7 +40,7 @@ After the user's approval of the draft (section 7), and only then:
 
 ## Done criteria
 
-- [ ] User approval of the draft v4 (section 7 items 2-7; item 1 decided), recorded in the draft's status line and here.
+- [ ] User approval of the draft v5 (section 7 items 2-7; item 1 decided), recorded in the draft's status line and here.
 - [ ] Implementation (L, then C, then the gate tools); G0-a tests and ruff clean.
 - [ ] Codex review PASS; merged into `feat/v9` with the user's OK and no active run.
 - [ ] Desktop G0-b, G0-c, G1, G2 run by the user in that order; records committed; `check_fast6_evidence()` passes;
@@ -98,5 +98,10 @@ After the user's approval of the draft (section 7), and only then:
   - G0-a tree comparison stops at an allowed omission (frozen children all at 0 visits) and compares child order only
     where both expanded; stats compare the decision fields only (no `value_seconds`, no lazy-only fields).
   - G2 games fixed by seed 8800, cycle 1 (as `selfplay_throughput_s400.CYCLE`), index 10-69.
+
+- 2026-12-11 claude: applied the third review (of v4 `4d6505e`) as draft v5. Reproduced on the frozen loop: one root
+  move that wins at once, 50 simulations, 50 terminal leaves, 0 non-root candidate calls. G0-b now requires per
+  search only that the candidate calls equal the non-root expansions, and over the whole run at least one call where
+  C returned a list itself (not the fallback). The status line had still said v3; fixed.
 
 ## Review
