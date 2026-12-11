@@ -76,6 +76,9 @@ the user runs any gate on the desktop.
 ## Log
 
 - 2026-12-11 claude: opened.
+- 2026-12-12 claude: merged `76556e0` into `agent/claude/T-009-fast6-lazy`, reproduced the findings and fixed
+  them (T-009 Log, draft section 11 2026-12-12). `tests/test_fast6_review.py` passes 17 / 17. The V9-D1 finding
+  (5) is handled on the fast6 side; the corrected draft section 3 (v6) waits for the user. Ready for a re-review.
 
 ## Review
 

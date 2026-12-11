@@ -6,7 +6,7 @@
 | Reviewer | codex (code) / user (contract) |
 | Base branch | `feat/v9` |
 | Work branch | `agent/claude/T-009-fast6-lazy` |
-| Status | approved (2026-12-11, draft v5 `5a182b5`); implemented, waiting for the Codex code review |
+| Status | approved (2026-12-11, draft v5 `5a182b5`); code review T-010 BLOCK fixed, waiting for the re-review and for the user's approval of the v6 correction (draft section 3) |
 | Created | 2026-12-09 by claude (user request: "merge하고 D8 계약 초안 진행해줘", after the T-008 result) |
 
 ## Goal
@@ -146,5 +146,26 @@ After the user's approval of the draft (section 7), and only then:
   - Least sure of: (1) the C port on positions the tests and G0-c corpus do not reach (G0-c's 200k random positions
     and G0-b's tree positions are the check); (2) the G2 worker setup (fresh spawn pool per pass, warm-up, budget
     check) on the desktop, which only a real run shows.
+
+- 2026-12-12 claude: applied the Codex code review (T-010, BLOCK at `839b042`). Merged the review branch
+  (`76556e0`: the Review and `tests/test_fast6_review.py`) into this branch and reproduced 16 of its 17 cases
+  failing; every finding held (draft section 11, 2026-12-12). Fixed:
+  - official vs practice runs in all four gate tools (practice reasons, git state and practice in the resume
+    fingerprint, nothing changed between start and end), the JSONL resume rules, the entry checks of sources and
+    build, the build record (exactly one module with its digest; the loaded file is that one), the exact binding
+    check (`fast6.bound_exactly`), the G1 comparator (key sets, integer counters), G2 (worker-read identity per game,
+    all four passes, identity keys of other passes, finite times, a positive denominator), the evidence checker
+    (committed records, practice, counts against the inputs, the arena's E runs, G2 passes and ratio), the G0-c
+    sample (stratum drawn once, game-ending moves put back, exactly 20,000 alternates drawn in advance; the old
+    per-game retry would stall: 521 retries on average at 130 crowded stones), the G0-c `exceptional` count,
+    `skipped_expansions` required, G0-a sizes (L: 200+ positions x 5 budgets, C: 2,000 positions), the C tables as
+    compile-time constants.
+  - V9-D1: its frozen runtime check cannot see fast6 (draft section 3 said otherwise). Without editing a frozen file,
+    `fast6.install` now refuses V9-D1 in its process (rebinds `analysis.v9_d1.install_runtime` to a raising function,
+    or makes its import raise), `uninstall` takes it away and `frozen_bindings()` is false meanwhile. The draft's
+    section 3 sentence is corrected as v6; that correction waits for the user's approval.
+  - `FAST6_SOURCES` updated (`fast6.py`, `tree_core.c`, `build.py` changed), so the runtime hash changed; no gate
+    record exists yet.
+  - Draft section 10 now has the implementation notes and the desktop procedure.
 
 ## Review

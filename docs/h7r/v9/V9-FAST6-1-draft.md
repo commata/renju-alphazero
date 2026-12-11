@@ -6,6 +6,7 @@
   - v3(2026-12-11): v2 검토(사용자 전달, `4cfdb4a` 대 `feat/v9` `932d727`)의 blocker 2건과 major 4건을 반영했다. Claude가 코드와 소규모 재현으로 6건 모두 사실임을 확인했다(§11).
   - v4(2026-12-11): v3 재검토(`7256782`)의 major 3건과 G2 `cycle` 고정을 반영했다(§11).
   - v5(2026-12-11): v4 재검토(`4d6505e`)의 G0-b 판정 문구 정정을 반영했다(§11).
+  - v6(2026-12-12, **이 정정만 승인 대기**): 구현 코드 리뷰(T-010, BLOCK)에서 §3의 V9-D1 문장이 실제 호출 경로와 다르다는 지적이 나왔다. 그 문장 하나를 사실대로 고치고 fast6 쪽 차단 장치를 적었다(§3). 나머지 지적은 코드만 고쳤고 승인된 v5 문구와 맞춘 것이다(§10, §11).
 - 근거:
   - T-008 탐침 결과 (`docs/h7r/v9/V9-POST-LEARN-PLAN.md` §6.5 4번, `docs/agents/tasks/T-008-tree-probe.md`)
   - T-007 보고서 (`docs/h7r/v9/research/V9-SPEED-RESEARCH.md` 방안 1-1, 1-2, §6 1단계)
@@ -157,7 +158,10 @@ TB-V3 tree 수의 PUCT 탐색에서 두 가지를 바꾼다. 수와 루트 방�
 
 ## 3. 범위 (인증)
 
-- 엔진: TB-V3만. V9-D1은 `v9_d1_runtime`이 fast5를 명시적으로 검사하므로 fast6에서 돌지 않는다. V9-D1용은 따로 인증한다.
+- 엔진: TB-V3만. V9-D1용은 따로 인증한다.
+  - (v6 정정) V9-D1의 동결 runtime 검사(`v9_d1_runtime.check_runtime`)는 VCF 바인딩과 fast5 runtime hash만 보므로 fast6이 설치된 프로세스에서도 통과한다(코드 리뷰에서 재현). v5의 "fast5를 명시적으로 검사하므로 fast6에서 돌지 않는다"는 사실이 아니었다. 동결 파일은 고치지 않는다.
+  - 대신 fast6 쪽에서 막는다. `rt30.fast6.install`은 설치하는 동안 V9-D1을 거부한다. V9-D1이 이미 로드돼 있으면 모든 V9-D1 agent와 runtime 검사가 처음 부르는 `analysis.v9_d1.install_runtime`을 예외를 내는 함수로 바꾸고, 아직 로드 전이면 그 import가 예외를 낸다. `uninstall`이 둘 다 되돌리며, 이 장치가 남아 있는 동안 `frozen_bindings()`는 거짓이다. `tb_v3_fast6.check_bound`는 장치가 있는지 확인한다.
+  - V9-D1 쪽 검사 자체를 바꾸려면 V9-D1의 새 엔진 버전 단계가 필요하다(이 단계의 범위 밖).
 - value 장치: CUDA(데스크톱). CPU와 SER5는 인증하지 않는다. fast5의 CPU 인증이 넘어오지 않았던 것과 같은 규칙이다. `treecore/build.py`는 vcfcore처럼 Windows에서도 빌드되게 쓰지만, SER5 빌드와 측정은 이 단계에 없다.
 - 예산: G1은 E4-v2 아레나의 예산, G2는 S400(factor 8)이다. 두 예산에서 같은 수와 기록이 나와야 인증한다.
 - L은 `tree_mode == 'puct_value'`만 바꾼다. C는 후보 함수를 부르는 모든 경로에 적용되지만 결과가 같다(§1.2).
@@ -349,7 +353,24 @@ fast6 뒤 남는 tree 시간(약 36%)의 추정 구성은 솔버·안전 13.4%p,
 
 ## 10. 구현 기록
 
-(승인 뒤 작성)
+- 브랜치: `agent/claude/T-009-fast6-lazy`. 커밋: `06eda1c`(L), `76d3729`(C, 설치기, identity), `37e7e71`(게이트 도구, 인증 검사), `839b042`(AGENTS.md, T-009), 코드 리뷰 반영 커밋(§11 2026-12-12).
+- 승인된 v5 문구에 맞춘 구현 세부:
+  - C의 상수 표(`CENTER`, `N_LOCAL`, `LOCAL`)는 컴파일 시 상수(`static const`)다. 시험용 `tables()`가 그 표를 돌려주고, 시험이 Python 표와 비교한다(§1.2).
+  - L은 `puct_v8._expand`를 그대로 불러 그 안의 `child_priors`를 쓴다. 루프만 다르다(§2.1).
+  - G0-c 무작위 국면 `i`는 시드 (8707, `i`)로 만든 자기 생성기를 쓴다. 층(돌 수 5–150, 차례, 흑 밀집 여부)은 한 번만 뽑고, 대국을 끝내는 수는 되돌리고 다른 수를 뽑는다. 다른 (limit, radius) 비교 대상은 미리 뽑은 정확히 1/10(2만 개)이다(§5 G0-c).
+  - 공식 실행 조건: 깨끗한 트리, 기본 입력과 크기, CUDA와 표준 모델, 실행 전 fast6 소스·tree core 빌드 확인, 실행 중 git·도구·입력·runtime identity 불변. 그 밖의 실행은 연습(NOT_OFFICIAL, 종료 코드 1)이다. 재개 파일의 행에는 git 상태와 연습 사유가 든 fingerprint가 있어, 연습 행이 공식 실행에 섞이지 않는다.
+- 데스크톱 실행 절차(코드 리뷰 PASS, `feat/v9` merge, 사용자 OK 뒤). 메인 체크아웃 `~/renju-h6`, 활성 실행 없음(AGENTS.md 2.2):
+  1. 준비:
+     - `cd ~/renju-h6 && git switch feat/v9 && git pull --ff-only && source .venv/bin/activate`
+     - `(cd src && python -m rt30.native.build --if-stale && python -m rt30.vcfcore.build --if-stale && python -m rt30.treecore.build --if-stale)`
+     - `python scripts/check_track_b_frozen.py`: `tb-v3 fast6 runtime` PASS, `tb-v3 fast6 evidence` PENDING, 나머지 PASS.
+  2. G0-b: `python -u scripts/fast6_g0.py shadow --workers 4 --device cuda --positions-out runs/v9/fast6/g0_tree.jsonl.gz --jsonl runs/v9/fast6/g0_shadow.jsonl --output docs/h7r/v9/V9-FAST6-1/g0_shadow.json`
+  3. 기록 커밋: 다음 게이트도 깨끗한 트리가 필요하므로, 기록 JSON을 `feat/v9`에 커밋하고 push한 뒤 다음으로 간다. `runs/` 아래 파일은 git이 무시한다.
+  4. G0-c: `python -u scripts/fast6_g0.py candidates --workers 8 --tree-positions runs/v9/fast6/g0_tree.jsonl.gz --shadow-record docs/h7r/v9/V9-FAST6-1/g0_shadow.json --jsonl runs/v9/fast6/g0_candidates.jsonl --output docs/h7r/v9/V9-FAST6-1/g0_candidates.json`, 기록 커밋.
+  5. G1: `python -u scripts/fast6_g1.py --runs runs/h7_e4v2/e_8441.json runs/h7_e4v2/e_8442.json --workers 4 --jsonl runs/v9/fast6/g1.jsonl --output docs/h7r/v9/V9-FAST6-1/g1.json`, 기록 커밋.
+  6. G2: `python -u scripts/fast6_g2.py --workers 6 --device cuda --raw-out runs/v9/fast6/g2_games.jsonl.gz --output docs/h7r/v9/V9-FAST6-1/g2.json`, 기록 커밋.
+  7. `python scripts/check_track_b_frozen.py`: `tb-v3 fast6 evidence` PASS.
+  - 중간에 멈추면 같은 명령을 다시 실행한다(같은 `--jsonl`로 이어 간다). 출력 파일이 이미 있으면 도구가 멈추므로, 실패한 공식 기록은 지우지 말고 이름을 바꿔 남긴다.
 
 ## 11. 검토 기록
 
@@ -386,3 +407,22 @@ v4(`4d6505e`)에서 앞선 지적 네 가지가 반영됐다고 확인했다. �
 | # | 지적 | 확인 | v5 반영 |
 |---|---|---|---|
 | 1 | G0-b가 탐색마다 후보 호출 0회를 실패로 센다. 루트의 유일한 수가 즉시 승리하는 국면에서는 기준 코드도 후보를 부르지 않는다 | 사실. Claude가 기준 `puct_value_v1.search_tree_puct_value`로 재현했다. 루트 수 하나(즉시 5목), 50회 시뮬레이션에서 종국 리프 50회, 비루트 후보 호출 0회, value 호출 0회였다. 상태 줄이 `v3`로 남아 있던 것도 사실이다 | 탐색별 판정은 '후보 호출 수 = 비루트 확장 수'만 둔다. 'C가 실제로 후보 목록을 돌려준 호출 1회 이상'은 G0-b 전체에서 본다. 상태 줄을 고쳤다(§5 G0-b) |
+
+### 2026-12-12 구현 코드 리뷰 (T-010, Codex) — BLOCK, 반영
+
+`839b042`에 대한 리뷰. Claude가 Codex의 회귀 시험 `tests/test_fast6_review.py`(17개)를 받아 16개가 실패하는 것을 재현했고, 아래처럼 고쳐 17개가 모두 통과한다.
+
+| # | 지적 | 확인 | 반영 |
+|---|---|---|---|
+| 1 | blocker: 연습 실행(대용 모델 등)이 깨끗한 트리에서 공식 PASS가 되고, dirty 실행의 재개 행이 clean 실행에서 공식 PASS로 이어진다 | 사실(재현) | 연습 사유(`--allow-dirty`, 대용 모델, CUDA 아님, `--stride`, `--limit`, 다른 입력과 크기)가 하나라도 있으면 NOT_OFFICIAL. git 상태와 연습 사유를 재개 fingerprint에 넣었다. 실행 전후 git·도구·입력·runtime identity가 바뀌면 NOT_OFFICIAL(G0-b, G0-c, G1, G2) |
+| 2 | major: 인증 검사가 실제 처리 수, G1의 실행 SHA, G2의 NaN 비율 등을 보지 않는다 | 사실(재현) | 커밋된 기록인지(HEAD와 같은지), 연습 사유 없음, 처리 수(국면, 비교, 대국, 수)와 입력의 대조, G1 실행이 아레나의 E 실행 둘인지, G2 네 패스의 완결·동일·identity, 유한하고 합계와 맞는 비율을 검사한다 |
+| 3 | major: G2 identity를 부모가 넣은 값에서 다시 읽는다. 패스 누락, fast5 행의 진단 필드, NaN 시간이 통과한다 | 사실(재현) | 각 대국이 끝날 때 worker가 자기 바인딩에서 읽은 `worker_identity`(정확히 묶인 부분, runtime hash, 400/800 예산)를 기록하고 대조한다. 네 패스 모두 있어야 하고, 다른 패스의 identity 키가 있으면 실패, 시간은 유한하고 음이 아니어야 하며 분모가 0이면 판정하지 않는다 |
+| 4 | major: G1 비교기가 null 필드 누락과 NaN 카운터를 놓친다 | 사실(재현) | 키 집합까지 비교하고, 두 카운터는 양쪽에 있는 음이 아닌 정수여야 한다 |
+| 5 | major: L만 설치한 뒤 C 별칭 하나를 바꿔도 검사가 통과하고, V9-D1 검사가 fast6 프로세스에서 통과한다 | 사실(재현) | 선택한 부분의 모든 자리는 fast6, 나머지 자리는 동결이어야 한다(`bound_exactly`). V9-D1은 동결 파일을 건드리지 않고 fast6 쪽에서 거부한다(§3, v6 정정은 승인 대기) |
+| 6 | major: `build_info.json`의 모듈 해시를 비워도 빌드가 최신으로 보인다 | 사실(재현) | 예상 확장 모듈 하나와 그 해시가 반드시 있어야 하고, 로드된 모듈 경로도 그 파일이어야 한다. G0·G1·G2는 시작 전에 소스와 빌드를 검사한다 |
+| 7 | major: 잘린 JSONL 마지막 줄 뒤에 다음 행이 이어 붙는다 | 사실(재현) | 쓰기 전에 잘린 꼬리를 잘라 낸다. 중간 손상과 같은 키의 다른 행은 실패로 처리한다 |
+| 8 | major: G0-c가 대국이 일찍 끝나면 층을 다시 뽑고, 추가 비교가 정확히 2만 개가 아니다 | 사실(재현). 층을 고정하고 대국 단위로 다시 만들면 돌 수가 많은 층에서 사실상 멈춘다(130수 흑 밀집 평균 521회 재시도)는 것도 확인했다 | §10의 방식(층 고정, 대국을 끝내는 수만 되돌림, 미리 뽑은 2만 개)으로 바꿨다. 150수 층도 국면당 약 30ms다 |
+| 9 | minor: `skipped_expansions` 누락을 통과시키고, G0-a 규모가 계약보다 작다 | 사실 | 진단 필드가 없으면 실패. L은 무작위 국면 200개 이상 × 시뮬레이션 수 5종, C는 무작위 국면 2,000개로 늘렸다 |
+| 10 | minor: C 표가 import 때 채워지고, `tables()`가 추가됐고, `child_priors`를 직접 import하지 않는다 | 사실 | 표를 컴파일 시 상수로 바꿨다. `tables()`는 §1.2의 "시험에서 Python 표와 비교"를 위한 것이고, `child_priors`는 `_expand`가 그대로 부른다(§10) |
+| 11 | minor: G0-c의 예외 분류가 계약의 다른 예외와 대체 경로를 구분하지 않고, §10 실행 절차가 비어 있다 | 사실 | 종국, 초기, 비정수·범위 밖 인자, 빈 판은 `exceptional`, 지역 후보 부족만 `fallback`으로 센다. §10에 절차를 적었다 |
+
