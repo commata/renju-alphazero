@@ -15,9 +15,10 @@ checked. ``install`` refuses when a module loaded from ``src/`` holds the frozen
 the list. Nothing here edits a frozen file; the process is changed, never the checkout.
 
 V9-D1 is certified on fast5 and its frozen runtime check cannot see fast6, so while fast6 is installed the process
-refuses V9-D1 (the contract's section 3): ``analysis.v9_d1.install_runtime``, which every V9-D1 agent and runtime
-check calls first, is rebound to a function that raises, or, if V9-D1 is not loaded yet, importing it raises.
-``uninstall`` takes both away; ``frozen_bindings`` is false while either is in place.
+refuses V9-D1 (the contract's section 3): importing ``analysis.v9_d1`` raises, and if it is loaded already, every
+way into it raises: its runtime entry ``install_runtime``, its builders ``make_v9_d1_agent`` and ``assemble``, and
+``V9D1Agent.select_move`` (so an agent built before the install cannot move). ``uninstall`` puts them back;
+``frozen_bindings`` is false while any of it is in place.
 """
 from __future__ import annotations
 
@@ -82,8 +83,8 @@ def _site(module: str, name: str):
 def frozen_bindings() -> bool:
     """Every name of ``PATCH_SITES`` in a loaded module holds the frozen function and no V9-D1 guard is in place
     (a clean fast5 process)."""
-    return not v9_d1_guarded() and all(_site(module, name) in (_MISSING, FROZEN[part])
-                                       for part, sites in PATCH_SITES.items() for module, name in sites)
+    return _v9_d1_free() and all(_site(module, name) in (_MISSING, FROZEN[part])
+                                 for part, sites in PATCH_SITES.items() for module, name in sites)
 
 
 class _RefuseV9D1:
@@ -92,7 +93,7 @@ class _RefuseV9D1:
     @staticmethod
     def find_spec(name, path=None, target=None):
         if name == V9_D1:
-            raise RuntimeError('fast6 is installed in this process: V9-D1 runs on fast5, in a process of its own')
+            _refuse_v9_d1()
         return None
 
 
@@ -100,26 +101,56 @@ def _refuse_v9_d1(*args, **kwargs):
     raise RuntimeError('fast6 is installed in this process: V9-D1 runs on fast5, in a process of its own')
 
 
+V9_D1_ENTRIES = ('install_runtime', 'make_v9_d1_agent', 'assemble')
+
+
+def _v9_d1_sites(loaded):
+    """(owner, name) of every V9-D1 entry the guard rebinds that a loaded module has."""
+    sites = [(loaded, name) for name in V9_D1_ENTRIES]
+    agent = vars(loaded).get('V9D1Agent')
+    if agent is not None:
+        sites.append((agent, 'select_move'))
+    return [(owner, name) for owner, name in sites if name in vars(owner)]
+
+
+def _finder_on() -> bool:
+    return any(isinstance(f, _RefuseV9D1) for f in sys.meta_path)
+
+
 def v9_d1_guarded() -> bool:
+    """The import refused and, if V9-D1 is loaded, every entry of it refusing."""
     loaded = sys.modules.get(V9_D1)
-    return (any(isinstance(f, _RefuseV9D1) for f in sys.meta_path)
-            or (loaded is not None and getattr(loaded, 'install_runtime', None) is _refuse_v9_d1))
+    return _finder_on() and (loaded is None or all(vars(owner)[name] is _refuse_v9_d1
+                                                   for owner, name in _v9_d1_sites(loaded)))
+
+
+def _v9_d1_free() -> bool:
+    """No part of the guard in place (a clean process)."""
+    loaded = sys.modules.get(V9_D1)
+    return not _finder_on() and (loaded is None or not any(vars(owner)[name] is _refuse_v9_d1
+                                                           for owner, name in _v9_d1_sites(loaded)))
 
 
 def _guard_v9_d1() -> None:
-    loaded = sys.modules.get(V9_D1)
-    if loaded is not None and getattr(loaded, 'install_runtime', None) is not _refuse_v9_d1:
-        _V9_D1_SAVED['install_runtime'] = loaded.install_runtime
-        loaded.install_runtime = _refuse_v9_d1
-    if not any(isinstance(f, _RefuseV9D1) for f in sys.meta_path):
+    if not _finder_on():
         sys.meta_path.insert(0, _RefuseV9D1())
+    loaded = sys.modules.get(V9_D1)
+    if loaded is None:
+        return
+    for owner, name in _v9_d1_sites(loaded):
+        current = vars(owner)[name]
+        if current is _refuse_v9_d1:
+            continue
+        _V9_D1_SAVED[(id(owner), name)] = (owner, current)
+        setattr(owner, name, _refuse_v9_d1)
 
 
 def _unguard_v9_d1() -> None:
     sys.meta_path[:] = [f for f in sys.meta_path if not isinstance(f, _RefuseV9D1)]
-    loaded = sys.modules.get(V9_D1)
-    if loaded is not None and getattr(loaded, 'install_runtime', None) is _refuse_v9_d1:
-        loaded.install_runtime = _V9_D1_SAVED.pop('install_runtime')
+    for key, (owner, original) in list(_V9_D1_SAVED.items()):
+        if vars(owner).get(key[1]) is _refuse_v9_d1:
+            setattr(owner, key[1], original)
+        del _V9_D1_SAVED[key]
 
 
 def installed_parts() -> tuple[str, ...]:
@@ -181,15 +212,14 @@ def install(parts=PARTS) -> dict:
     if not parts or any(part not in PARTS for part in parts) or len(set(parts)) != len(parts):
         raise ValueError(f'fast6 parts must be distinct names among {PARTS}: {parts}')
     parts = tuple(part for part in PARTS if part in parts)
-    if 'candidates' in parts:
-        from .treecore import build
+    from .treecore import build
 
-        if _native is None:
-            raise RuntimeError('fast6 needs the native tree core: python -m rt30.treecore.build (run in src/)')
-        reason = build.stale()
-        if reason is not None:
-            raise RuntimeError(f'fast6: the native tree core is stale ({reason}); '
-                               'python -m rt30.treecore.build --if-stale (run in src/)')
+    if _native is None:  # every fast6 process, either part, needs a fresh build (the runtime hash locks it)
+        raise RuntimeError('fast6 needs the native tree core: python -m rt30.treecore.build (run in src/)')
+    reason = build.stale()
+    if reason is not None:
+        raise RuntimeError(f'fast6: the native tree core is stale ({reason}); '
+                           'python -m rt30.treecore.build --if-stale (run in src/)')
     from analysis import tb_v3_fast5
 
     tb_v3_fast5.install()

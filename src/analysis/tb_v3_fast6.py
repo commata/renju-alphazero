@@ -26,7 +26,7 @@ FAST_MODE = 'fast6'
 PARTS = ('lazy', 'candidates')
 FAST6_SOURCES = {
     'src/analysis/puct_value_lazy.py': 'd53411f4d3f32dcdb39f04474b3ccea60d746b29bc74fadf14bb340063622934',
-    'src/rt30/fast6.py': 'feb6569d367931ca9113cd351063ea9d830f7639840728997048af1f0d6a3919',
+    'src/rt30/fast6.py': '192751ecb4a2074c2619e071a537a15f5020b1db2ccb7da7a1e5443c1af31523',
     'src/rt30/treecore/tree_core.c': '0f19528a410012c64f12e436db9963ee24b43bdf6fe46d43ed0cc7f40f48ecdf',
     'src/rt30/native/forbidden.c': '211fd89d65db9963b8d1c31f09c4d235f927ad6744010672b0ae6c70d3435822',
     'src/rt30/treecore/build.py': '105e88f121318147403adbdae9fce9259249f4aef43e8787cdea375f26575f80',

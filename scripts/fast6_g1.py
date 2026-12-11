@@ -35,8 +35,8 @@ for _path in (ROOT, ROOT / 'src', ROOT / 'scripts'):
     if str(_path) not in sys.path:
         sys.path.insert(0, str(_path))
 
-from scripts.fast6_g0 import (append_jsonl, canonical_models, changed_during, check_runtime_files,  # noqa: E402
-                              git_state, official, read_jsonl, run_state,
+from scripts.fast6_g0 import (RunChanged, append_jsonl, canonical_models, check_runtime_files,  # noqa: E402
+                              check_unchanged, finish_state, git_state, model_files, official, read_jsonl, run_state,
                               runtime_identity, write_record)
 from scripts.tb_v3_promotion import ARENA, _untimed, decision  # noqa: E402
 
@@ -245,7 +245,8 @@ def main(argv=None, build=None) -> int:
     fp = {'format': FORMAT, 'tool_sha256': file_sha256(Path(__file__)), 'arena_sha256': file_sha256(args.arena),
           **runtime_identity(), 'models': models, 'device': device, **git, 'practice': practice,
           'runs': sorted(sha for _, sha in loaded)}
-    inputs = [Path(__file__), args.arena, *args.runs]
+    inputs = [Path(__file__), args.arena, *args.runs,
+              *(() if build is not None else model_files(args.policy_checkpoint, args.value_checkpoint))]
     before = run_state(inputs)
     try:
         done = read_jsonl(args.jsonl, fp, lambda r: (r['key'], r['run_sha256']))
@@ -256,29 +257,34 @@ def main(argv=None, build=None) -> int:
           f'{len(tasks) - len(todo)} done, workers {args.workers}, device {device}', flush=True)
 
     def keep(_, rows):
+        check_unchanged(args.jsonl, fp, before, inputs)
         for row in rows:
             row = {**row, 'fingerprint': fp}
             done[(row['key'], row['run_sha256'])] = row
             append_jsonl(args.jsonl, row)
 
     progress = Progress('fast6-g1', len(todo), 'games')
-    if build is not None or args.workers <= 1 or not todo:
-        with restore_fast_mode():
-            if build is None:
-                _init(args.policy_checkpoint, args.value_checkpoint, args.device)
-            else:
-                tb_v3_fast6.install()
-            for i, t in enumerate(todo):
-                keep(i, [replay_game(t, build or _agent)])
-                progress.update(1)
-    else:
-        with ProcessPoolExecutor(max_workers=args.workers, mp_context=get_context('spawn'), initializer=_init,
-                                 initargs=(args.policy_checkpoint, args.value_checkpoint, args.device)) as pool:
-            run_chunks(pool, _chunk, [[t] for t in todo], progress, len, unit_name='games', on_result=keep)
+    try:
+        if build is not None or args.workers <= 1 or not todo:
+            with restore_fast_mode():
+                if build is None:
+                    _init(args.policy_checkpoint, args.value_checkpoint, args.device)
+                else:
+                    tb_v3_fast6.install()
+                for i, t in enumerate(todo):
+                    keep(i, [replay_game(t, build or _agent)])
+                    progress.update(1)
+        else:
+            with ProcessPoolExecutor(max_workers=args.workers, mp_context=get_context('spawn'), initializer=_init,
+                                     initargs=(args.policy_checkpoint, args.value_checkpoint, args.device)) as pool:
+                run_chunks(pool, _chunk, [[t] for t in todo], progress, len, unit_name='games', on_result=keep)
+    except RunChanged as exc:
+        print(f'[fast6-g1] STOPPED: {exc.args[0]}; {args.jsonl} is voided, run again with new files', flush=True)
+        return 1
     rows = [done[(t['key'], t['run_sha256'])] for t in tasks]
     summary = summarize(rows)
     result = verdict(summary, arena['arms'][arena_rules.CANDIDATE]['games'], arena['report']['e4v2_steps']['moves'])
-    changed = changed_during(before, run_state(inputs))
+    changed = finish_state(args.jsonl, fp, before, inputs)
     verdict_name, reasons = official(result['verdict'], result['reasons'], git['git_dirty'], practice + changed)
     payload = {'format': FORMAT, **git, 'fingerprint': fp, **runtime_identity(), 'engine': tb_v3.ENGINE_NAME,
                'models': models, 'device': device, 'arena_sha256': fp['arena_sha256'],

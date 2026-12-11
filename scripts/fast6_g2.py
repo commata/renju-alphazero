@@ -48,7 +48,8 @@ for _path in (ROOT, ROOT / 'src', ROOT / 'scripts'):
     if str(_path) not in sys.path:
         sys.path.insert(0, str(_path))
 
-from scripts.fast6_g0 import (changed_during, check_budget, check_runtime_files, git_state, official,  # noqa: E402
+from scripts.fast6_g0 import (changed_during, check_budget, check_runtime_files, git_state, model_files,  # noqa: E402
+                              official,
                               run_state, runtime_identity, write_record)
 
 FORMAT = 'v9-fast6-g2-v1'
@@ -358,6 +359,11 @@ def analyze(passes: dict, identities: dict) -> dict:
     if reasons:
         return {**out, 'verdict': 'G2_FAIL', 'failure': 'equality', 'reasons': reasons}
     s = out['passes']
+    sums = ('tree_seconds', 'all_seconds', 'v8_tree_seconds', 'wall_seconds')
+    overflow = [f'{mode}.{key}' for mode in PASSES for key in sums if not _finite(s[mode].get(key))]
+    if overflow:  # finite ply times can still sum to inf
+        return {**out, 'verdict': 'G2_FAIL', 'failure': 'identity',
+                'reasons': [f'time sums not finite: {overflow}']}
     if not s['fast5']['tree_seconds'] > 0 or not s['fast5']['all_seconds'] > 0:
         return {**out, 'verdict': 'G2_FAIL', 'failure': 'identity',
                 'reasons': ['the fast5 pass has no tree move time to compare with']}
@@ -370,7 +376,10 @@ def analyze(passes: dict, identities: dict) -> dict:
                      for mode in PASSES}
     ratio = out['ratios']['fast6']['tree']
     out['tree_ratio'] = ratio
-    if not math.isfinite(ratio) or ratio > THRESHOLD:
+    if not math.isfinite(ratio) or not ratio > 0:  # as check_fast6_evidence: no tree move time is no measurement
+        return {**out, 'verdict': 'G2_FAIL', 'failure': 'identity',
+                'reasons': [f'tree move time fast6 / fast5 = {ratio} is not a positive measurement']}
+    if ratio > THRESHOLD:
         return {**out, 'verdict': 'G2_FAIL', 'failure': 'speed',
                 'reasons': [f'tree move time fast6 / fast5 = {ratio:.3f} > {THRESHOLD}']}
     return {**out, 'verdict': 'G2_PASS', 'failure': None,
@@ -380,9 +389,10 @@ def analyze(passes: dict, identities: dict) -> dict:
 def write_raw(path: Path, passes: dict) -> str:
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, 'xb') as raw, gzip.GzipFile(fileobj=raw, mode='wb', mtime=0) as handle:
-        for mode, (records, _, _) in passes.items():
+        for mode, (records, _, extra) in passes.items():
             for r in sorted(records, key=lambda r: r['game_index']):
-                handle.write((json.dumps({'pass': mode, **r}) + '\n').encode())
+                found = (extra.get(r['game_index']) or {}).get('worker_identity')
+                handle.write((json.dumps({'pass': mode, **r, 'worker_identity': found}) + '\n').encode())
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
@@ -423,7 +433,7 @@ def main(argv=None) -> int:
             'budget': budget.budget(FACTOR)}
     identities = {mode: pass_identity(mode, base, device) for mode in PASSES}
     practice = ['--allow-dirty'] if args.allow_dirty else []
-    inputs = [Path(__file__), args.policy_checkpoint, args.value_checkpoint]
+    inputs = [Path(__file__), *model_files(args.policy_checkpoint, args.value_checkpoint)]
     before = run_state(inputs)
     passes = {}
     for mode in PASSES:

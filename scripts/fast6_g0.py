@@ -45,6 +45,7 @@ from __future__ import annotations
 import argparse
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import asdict
+import ctypes
 import gzip
 import hashlib
 import json
@@ -66,6 +67,7 @@ RANDOM_POSITIONS = 200_000
 RANDOM_CHUNK = 500  # random index i is in chunk i // RANDOM_CHUNK (the sample itself does not depend on it)
 ALTERNATE_LIMITS, ALTERNATE_RADII = (1, 40), (0, 3)
 ENGINE_LIMIT, ENGINE_RADIUS = 20, 2
+C_LONG_MAX = 2 ** (8 * ctypes.sizeof(ctypes.c_long) - 1) - 1  # the C side reads limit / radius as a long
 TIMING_POSITIONS = 'docs/h7/h7_timing_positions.json'
 CORPUS = ('docs/h7/h7_timing_positions.json', 'docs/h7/h7_e4v2_costtest_positions.json')
 BUDGETS = ('arena', 's400')
@@ -156,12 +158,16 @@ def replay(moves):
 def runtime_identity() -> dict:
     """What every fast6 gate record carries about the runtime under test (``check_fast6_evidence`` reads it)."""
     from analysis import tb_v3, tb_v3_fast5, tb_v3_fast6
+    from rt30 import fast6
     from rt30.treecore import build
+    from scripts.run_mcts_v8_benchmark import file_sha256
 
     info = build.build_info() or {}
+    loaded = getattr(fast6._native, '__file__', None)
     return {'engine_hash': tb_v3.ENGINE_HASH, 'runtime_hash': tb_v3_fast6.runtime_hash('cuda'),
             'fast5_runtime_hash': tb_v3_fast5.runtime_hash('cuda'), 'fast6_sources': tb_v3_fast6.FAST6_SOURCES,
             'tree_core_build': {'sources': info.get('sources'), 'modules': info.get('modules'),
+                                'loaded': file_sha256(Path(loaded)) if loaded else None,
                                 'python': info.get('python'), 'compiler': info.get('compiler_version')}}
 
 
@@ -182,9 +188,10 @@ def canonical_models(policy_checkpoint, value_checkpoint) -> dict:
 
 
 def read_jsonl(path: Path | None, fingerprint: dict, key) -> dict:
-    """Rows of a resume file by ``key(row)``. Only a torn last line (no newline after it) is skipped: that task runs
-    again and ``append_jsonl`` cuts the piece off first. A damaged line before it, a row of another fingerprint, or
-    two different rows under one key are refused (ValueError)."""
+    """Rows of a resume file by ``key(row)``. Only a torn last line (no newline after it and not a whole JSON row)
+    is skipped: that task runs again and ``append_jsonl`` cuts the piece off first; a whole last row without its
+    newline counts. A damaged line before it, a row of another fingerprint, two different rows under one key, or a
+    void marker (``void_journal``: something the run depends on changed while it ran) are refused (ValueError)."""
     done = {}
     if path is None or not path.exists():
         return done
@@ -201,6 +208,8 @@ def read_jsonl(path: Path | None, fingerprint: dict, key) -> dict:
             if number == len(lines):  # torn: no newline after it
                 continue
             raise ValueError(f'{path}:{number}: a damaged line inside the file') from None
+        if isinstance(row, dict) and row.get('void'):
+            raise ValueError(f'{path}:{number}: this resume file was voided ({row.get("reasons")}); use another file')
         if not isinstance(row, dict) or row.get('fingerprint') != fingerprint:
             raise ValueError(f'{path} has rows of another run (fingerprint); use another file')
         k = key(row)
@@ -210,16 +219,35 @@ def read_jsonl(path: Path | None, fingerprint: dict, key) -> dict:
     return done
 
 
+def _repair_tail(path: Path) -> None:
+    """A last line without its newline: a whole JSON row gets its newline, a torn piece is cut off. Only the last
+    byte is read unless the tail needs repair."""
+    with path.open('rb') as handle:
+        handle.seek(0, 2)
+        if handle.tell() == 0:
+            return
+        handle.seek(-1, 2)
+        if handle.read(1) == b'\n':
+            return
+        data = path.read_bytes()
+    start = data.rfind(b'\n') + 1
+    try:
+        json.loads(data[start:])
+    except ValueError:
+        with path.open('r+b') as handle:
+            handle.truncate(start)
+    else:
+        with path.open('ab') as handle:
+            handle.write(b'\n')
+
+
 def append_jsonl(path: Path | None, row: dict) -> None:
-    """One row and its newline; a torn last line (a run stopped mid-write) is cut off first."""
+    """One row and its newline; the tail is repaired first (``_repair_tail``: a run stopped mid-write)."""
     if path is None:
         return
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.exists():
-        data = path.read_bytes()
-        if data and not data.endswith(b'\n'):
-            with path.open('r+b') as handle:
-                handle.truncate(data.rfind(b'\n') + 1)
+        _repair_tail(path)
     with path.open('a', encoding='utf-8') as handle:
         handle.write(json.dumps(row) + '\n')
         handle.flush()
@@ -268,6 +296,37 @@ def run_state(paths) -> dict:
 
 def changed_during(before: dict, after: dict) -> list[str]:
     return [f'{key} changed during the run' for key in before if before[key] != after.get(key)]
+
+
+def model_files(policy_checkpoint, value_checkpoint) -> list[Path]:
+    """The four files of the model pair (``tb_v3_net.model_identity``): each policy / value ``.pt`` and its JSON."""
+    policy, value = Path(policy_checkpoint), Path(value_checkpoint)
+    return [policy, policy.with_suffix('.json'), value, value.with_name('best.json')]
+
+
+class RunChanged(RuntimeError):
+    """Something an official run depends on changed while it ran; its resume file is voided."""
+
+
+def void_journal(path: Path | None, fingerprint: dict, reasons: list[str]) -> None:
+    """Mark a resume file as never to be resumed (``read_jsonl`` refuses it from now on)."""
+    append_jsonl(path, {'void': True, 'fingerprint': fingerprint, 'reasons': reasons})
+
+
+def check_unchanged(path: Path | None, fingerprint: dict, before: dict, inputs) -> None:
+    """Before a row is kept: the run state is still ``before``; otherwise the resume file is voided (RunChanged)."""
+    changed = changed_during(before, run_state(inputs))
+    if changed:
+        void_journal(path, fingerprint, changed)
+        raise RunChanged(changed)
+
+
+def finish_state(path: Path | None, fingerprint: dict, before: dict, inputs) -> list[str]:
+    """The run state at the end; a change voids the resume file too."""
+    changed = changed_during(before, run_state(inputs))
+    if changed:
+        void_journal(path, fingerprint, changed)
+    return changed
 
 
 # --- G0-b: the shadow run -----------------------------------------------------------------------------------------
@@ -513,7 +572,9 @@ def run_shadow(args, parser) -> int:
           'positions_sha256': file_sha256(args.positions), 'stride': args.stride, 'limit': args.limit,
           'budgets': list(BUDGETS), 'seed': SEED, 'stand_in': args.stand_in, 'models': models,
           'device': device, **git, 'practice': practice}
-    before = run_state([Path(__file__), args.positions])
+    inputs = [Path(__file__), args.positions,
+              *(() if args.stand_in else model_files(args.policy_checkpoint, args.value_checkpoint))]
+    before = run_state(inputs)
     try:
         done = read_jsonl(args.jsonl, fp, lambda r: r['id'])
     except ValueError as exc:
@@ -523,6 +584,7 @@ def run_shadow(args, parser) -> int:
           f'workers {args.workers}', flush=True)
 
     def keep(_, rows):
+        check_unchanged(args.jsonl, fp, before, inputs)
         for row in rows:
             row = {**row, 'fingerprint': fp}
             done[row['id']] = row
@@ -532,21 +594,25 @@ def run_shadow(args, parser) -> int:
 
     progress = Progress('fast6-g0b', len(todo), 'positions')
     init = (args.policy_checkpoint, args.value_checkpoint, args.device, args.stand_in)
-    if args.workers > 1 and todo:
-        with ProcessPoolExecutor(max_workers=args.workers, mp_context=get_context('spawn'), initializer=_init_shadow,
-                                 initargs=init) as pool:
-            run_chunks(pool, _shadow_chunk, [[t] for t in todo], progress, len, unit_name='positions',
-                       on_result=keep)
-    else:
-        with restore_fast_mode():
-            _init_shadow(*init)
-            for i, t in enumerate(todo):
-                keep(i, _shadow_chunk([t]))
-                progress.update(1)
+    try:
+        if args.workers > 1 and todo:
+            with ProcessPoolExecutor(max_workers=args.workers, mp_context=get_context('spawn'),
+                                     initializer=_init_shadow, initargs=init) as pool:
+                run_chunks(pool, _shadow_chunk, [[t] for t in todo], progress, len, unit_name='positions',
+                           on_result=keep)
+        else:
+            with restore_fast_mode():
+                _init_shadow(*init)
+                for i, t in enumerate(todo):
+                    keep(i, _shadow_chunk([t]))
+                    progress.update(1)
+    except RunChanged as exc:
+        print(f'[fast6-g0b] STOPPED: {exc.args[0]}; {args.jsonl} is voided, run again with new files', flush=True)
+        return 1
     rows = [done[t['id']] for t in tasks]
     result = summarize_shadow(rows)
     sha, count = write_positions(args.positions_out, rows)
-    changed = changed_during(before, run_state([Path(__file__), args.positions]))
+    changed = finish_state(args.jsonl, fp, before, inputs)
     verdict, reasons = official(result['verdict'], result['reasons'], git['git_dirty'], practice + changed)
     payload = {'format': SHADOW_FORMAT, **git, 'fingerprint': fp, **runtime_identity(), **result,
                'verdict': verdict, 'reasons': reasons, 'practice': practice + changed,
@@ -564,16 +630,15 @@ def run_shadow(args, parser) -> int:
 # --- G0-c: the candidate differential -----------------------------------------------------------------------------
 
 def random_position(rng: Random):
-    """An unfinished position of the stratum drawn first: 5-150 stones with the side to play by a coin (an even count:
-    black to play), a quarter with crowded black shapes. The stratum is drawn once; a move that would end the game
-    (a five, or no legal move left) is put back and another drawn, and only a dead end restarts the same stratum."""
+    """An unfinished position of the stratum drawn first: 5-150 stones, each count equally likely (so black and white
+    to play alike: an even count is black to play), a quarter with crowded black shapes. The stratum is drawn once;
+    a move that would end the game (a five, or no legal move left) is put back and another drawn, and only a dead
+    end restarts the same stratum."""
     from renju import EMPTY, SIZE, WHITE, Game
     from search.mcts import _is_legal_for_player
 
     crowded = rng.random() < 0.25
     stones = rng.randint(5, 150)
-    if stones % 2 != rng.randint(0, 1):
-        stones = stones + 1 if stones < 150 else stones - 1
     while True:
         game = Game()
         game.play(SIZE // 2, SIZE // 2)
@@ -630,9 +695,17 @@ def random_items(chunk: int, count: int, total: int = RANDOM_POSITIONS) -> list[
         out.append({'kind': 'random', 'i': i, 'm': encode(game.history), 'limit': ENGINE_LIMIT,
                     'radius': ENGINE_RADIUS})
         if i in others:
-            out.append({'kind': 'random_other', 'i': i, 'm': encode(game.history),
-                        'limit': rng.randint(*ALTERNATE_LIMITS), 'radius': rng.randint(*ALTERNATE_RADII)})
+            out.append({'kind': 'random_other', 'i': i, 'm': encode(game.history), **alternate_arguments(rng)})
     return out
+
+
+def alternate_arguments(rng: Random) -> dict:
+    """Another (limit, radius) than the engine's: drawn from ``ALTERNATE_LIMITS`` x ``ALTERNATE_RADII``, the engine
+    pair drawn again."""
+    while True:
+        limit, radius = rng.randint(*ALTERNATE_LIMITS), rng.randint(*ALTERNATE_RADII)
+        if (limit, radius) != (ENGINE_LIMIT, ENGINE_RADIUS):
+            return {'limit': limit, 'radius': radius}
 
 
 def native_declines(game, limit, radius) -> str:
@@ -640,7 +713,7 @@ def native_declines(game, limit, radius) -> str:
     'exceptional' for a finished game, the initial position or unusual arguments, 'fallback' for the rest
     (too few local legal moves)."""
     if (game.done or game._is_initial_position() or type(limit) is not int or type(radius) is not int
-            or not 1 <= limit <= 225 or radius < 0 or not any(any(row) for row in game.board)):
+            or not 1 <= limit <= 225 or not 0 <= radius <= C_LONG_MAX or not any(any(row) for row in game.board)):
         return 'exceptional'
     return 'fallback'
 
@@ -782,6 +855,7 @@ def run_candidates(args, parser) -> int:
           f'{len(args.corpus)} files), {len(tasks) - len(todo)} done, workers {args.workers}', flush=True)
 
     def keep(_, rows):
+        check_unchanged(args.jsonl, fp, before, inputs)
         for row in rows:
             row = {**row, 'fingerprint': fp}
             done[row['key']] = row
@@ -790,20 +864,24 @@ def run_candidates(args, parser) -> int:
             append_jsonl(args.jsonl, row)
 
     progress = Progress('fast6-g0c', len(todo), 'chunks')
-    with restore_fast_mode():
-        from hybrid.h6_fast import install
-        install('off')
-        if args.workers > 1 and todo:
-            with ProcessPoolExecutor(max_workers=args.workers, mp_context=get_context('spawn')) as pool:
-                run_chunks(pool, _candidates_chunk, [[t] for t in todo], progress, len, unit_name='chunks',
-                           on_result=keep)
-        else:
-            for i, t in enumerate(todo):
-                keep(i, _candidates_chunk([t]))
-                progress.update(1)
+    try:
+        with restore_fast_mode():
+            from hybrid.h6_fast import install
+            install('off')
+            if args.workers > 1 and todo:
+                with ProcessPoolExecutor(max_workers=args.workers, mp_context=get_context('spawn')) as pool:
+                    run_chunks(pool, _candidates_chunk, [[t] for t in todo], progress, len, unit_name='chunks',
+                               on_result=keep)
+            else:
+                for i, t in enumerate(todo):
+                    keep(i, _candidates_chunk([t]))
+                    progress.update(1)
+    except RunChanged as exc:
+        print(f'[fast6-g0c] STOPPED: {exc.args[0]}; {args.jsonl} is voided, run again with new files', flush=True)
+        return 1
     rows = [done[t['key']] for t in tasks]
     result = summarize_candidates(rows, args.random, len(tree_items), problems, corpus_count)
-    changed = changed_during(before, run_state(inputs))
+    changed = finish_state(args.jsonl, fp, before, inputs)
     verdict, reasons = official(result['verdict'], result['reasons'], git['git_dirty'], practice + changed)
     payload = {'format': CANDIDATES_FORMAT, **git, 'fingerprint': fp, **runtime_identity(), **result,
                'verdict': verdict, 'reasons': reasons, 'practice': practice + changed,

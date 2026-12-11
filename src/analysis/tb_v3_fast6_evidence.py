@@ -35,6 +35,7 @@ G2_GAME_COUNT = 60
 G2_GAMES = {'seed': 8800, 'cycle': 1, 'indices': [10, 69]}
 G2_WORKERS = 6
 G2_THRESHOLD = 0.60
+JOURNALED = ('g0_shadow', 'g0_candidates', 'g1')  # the records of a resumable run carry its fingerprint
 
 
 def _sha(path: Path) -> str | None:
@@ -82,10 +83,20 @@ def _finite(value) -> bool:
     return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
 
 
+def _hex64(value) -> bool:
+    return isinstance(value, str) and len(value) == 64 and all(ch in '0123456789abcdef' for ch in value)
+
+
 def _positions(path: Path) -> int:
     import json
 
     return len(json.loads(path.read_text(encoding='utf-8'))['positions'])
+
+
+def _position_ids(path: Path) -> list:
+    import json
+
+    return [p['id'] for p in json.loads(path.read_text(encoding='utf-8'))['positions']]
 
 
 def _common(name: str, r: dict, root: Path, runtime_hash: str) -> None:
@@ -98,9 +109,17 @@ def _common(name: str, r: dict, root: Path, runtime_hash: str) -> None:
     if r.get('practice') != []:
         _fail(name, f"a practice run ({r.get('practice')})")
     fp = r.get('fingerprint')
-    if fp is not None and ({k: fp.get(k) for k in ('git_commit', 'git_dirty', 'practice')}
-                           != {'git_commit': r['git_commit'], 'git_dirty': False, 'practice': []}):
-        _fail(name, 'rows of another run (the fingerprint names another git state or practice)')
+    if name in JOURNALED:
+        if not isinstance(fp, dict):
+            _fail(name, 'no fingerprint (the identity of the rows it was summed from)')
+        if ({k: fp.get(k) for k in ('git_commit', 'git_dirty', 'practice', 'runtime_hash', 'engine_hash',
+                                    'fast6_sources', 'tree_core_build')}
+                != {'git_commit': r['git_commit'], 'git_dirty': False, 'practice': [], 'runtime_hash': runtime_hash,
+                    'engine_hash': r.get('engine_hash'), 'fast6_sources': r.get('fast6_sources'),
+                    'tree_core_build': r.get('tree_core_build')}):
+            _fail(name, 'rows of another run (the fingerprint names another git state, practice or runtime)')
+    elif fp is not None:
+        _fail(name, 'a fingerprint on a record that has no resume rows')
     if r.get('runtime_hash') != runtime_hash:
         _fail(name, 'made on another fast6 runtime hash')
     if r.get('engine_hash') != tb_v3.ENGINE_HASH or r.get('fast6_sources') != tb_v3_fast6.FAST6_SOURCES:
@@ -108,10 +127,18 @@ def _common(name: str, r: dict, root: Path, runtime_hash: str) -> None:
     want = {'tree_core.c': tb_v3_fast6.FAST6_SOURCES['src/rt30/treecore/tree_core.c'],
             'forbidden.c': tb_v3_fast6.FAST6_SOURCES['src/rt30/native/forbidden.c']}
     build = r.get('tree_core_build') or {}
-    if build.get('sources') != want or not isinstance(build.get('modules'), dict) or len(build['modules']) != 1:
+    modules = build.get('modules')
+    if build.get('sources') != want or not isinstance(modules, dict) or len(modules) != 1:
         _fail(name, 'the tree core was built from other sources (or no module digest)')
-    tool = r.get('tool_sha256') or (fp or {}).get('tool_sha256')
-    if not tool or tool != _git_blob_sha256(root, r['git_commit'], TOOLS[name]):
+    (module, digest), = modules.items()
+    if not isinstance(module, str) or not module.startswith('_tree_core.') or not _hex64(digest):
+        _fail(name, f'the build names no tree core module digest ({module!r}: {digest!r})')
+    if build.get('loaded') != digest:
+        _fail(name, 'the tree core the run loaded is not the module of the build record')
+    tool = (fp or {}).get('tool_sha256') if name in JOURNALED else r.get('tool_sha256')
+    if name in JOURNALED and r.get('tool_sha256') not in (None, tool):
+        _fail(name, 'two tool SHA-256 in one record')
+    if not _hex64(tool) or tool != _git_blob_sha256(root, r['git_commit'], TOOLS[name]):
         _fail(name, f"the tool SHA-256 is not {TOOLS[name]} at {r['git_commit'][:7]}")
 
 
@@ -129,9 +156,19 @@ def _check_shadow(s: dict, root: Path) -> None:
     if not all(_zero(s.get(k)) for k in counts) or not _positive(s.get('searches')) \
             or not _positive(s.get('lazy_native')):
         _fail('g0_shadow', 'mismatches, no tree search or no native candidate call')
-    total = _positions(root / TIMING_POSITIONS)
+    ids = _position_ids(root / TIMING_POSITIONS)
+    total = len(ids)
     if s.get('positions') != total or s.get('positions_in_input') != total:
         _fail('g0_shadow', f"{s.get('positions')} positions played, the timing file has {total}")
+    rows = s.get('per_position')
+    if (not isinstance(rows, list) or [r.get('id') if isinstance(r, dict) else None for r in rows] != ids
+            or not all(_count(r.get('searches')) and _count(r.get('lazy_candidate_calls'))
+                       and _zero(r.get('mismatch_count')) for r in rows)
+            or sum(r['searches'] for r in rows) != s['searches']
+            or sum(r['lazy_candidate_calls'] for r in rows) != s.get('lazy_candidate_calls')
+            or not _count(s.get('lazy_fallback'))
+            or s['lazy_native'] + s['lazy_fallback'] != s['lazy_candidate_calls']):
+        _fail('g0_shadow', 'the per-position rows are not every timing position, or do not give the totals')
     tree = s.get('tree_positions') or {}
     if not _positive(tree.get('count')) or not isinstance(tree.get('sha256'), str) or len(tree['sha256']) != 64:
         _fail('g0_shadow', 'no tree positions written for G0-c')
@@ -144,6 +181,11 @@ def _check_candidates(c: dict, s: dict, root: Path) -> None:
         _fail('g0_candidates', 'a corpus file is missing in this checkout')
     corpus_count = sum(_positions(p) for p in corpus)
     alternates = RANDOM_POSITIONS // 10
+    fp = c['fingerprint']
+    if (fp.get('random') != RANDOM_POSITIONS or fp.get('tree_positions_sha256') != s['tree_positions']['sha256']
+            or fp.get('shadow_record_sha256') != _sha(root / EVIDENCE['g0_shadow'])
+            or fp.get('corpus_sha256') != inputs.get('corpus_sha256')):
+        _fail('g0_candidates', 'the fingerprint of its rows names other inputs than the record')
     if (inputs.get('tree_positions_sha256') != s['tree_positions']['sha256']
             or inputs.get('tree_positions') != s['tree_positions']['count']
             or inputs.get('shadow_record_sha256') != _sha(root / EVIDENCE['g0_shadow'])
@@ -180,6 +222,8 @@ def _check_g1(g1: dict, root: Path) -> None:
     runs = g1.get('runs')
     if not isinstance(runs, dict) or sorted(runs.values()) != e_runs or len(e_runs) != 2:
         _fail('g1', 'the replayed runs are not the E runs of the arena')
+    if g1['fingerprint'].get('runs') != e_runs or g1['fingerprint'].get('arena_sha256') != g1.get('arena_sha256'):
+        _fail('g1', 'the fingerprint of its rows names other runs or another arena')
     summary = g1.get('tb_v3_fast6') or {}
     games, moves = arena['arms'][CANDIDATE_ARM]['games'], arena['report']['e4v2_steps']['moves']
     if (g1.get('arena_sha256') != tb_v3.ADOPTION['arena_sha256'] or g1.get('models') != tb_v3.MODELS
@@ -187,6 +231,19 @@ def _check_g1(g1: dict, root: Path) -> None:
             or summary.get('moves_matched') != moves or not _zero(summary.get('record_mismatch_moves'))
             or summary.get('move_mismatches') != [] or summary.get('decision_mismatches') != []):
         _fail('g1', 'not every move of the adopting arena with the canonical models on CUDA, or mismatches')
+    rows = g1.get('rows')
+    counters = ('nn_calls', 'nn_calls_recorded', 'prior_fallbacks', 'prior_fallbacks_recorded')
+    if (not isinstance(rows, list) or len(rows) != games or not all(isinstance(r, dict) for r in rows)
+            or len({(r.get('key'), r.get('run_sha256')) for r in rows}) != games
+            or {r.get('run_sha256') for r in rows} != set(e_runs)
+            or not all(_positive(r.get('moves')) and r.get('move_mismatch') == [] and r.get('decision_mismatch') == []
+                       and r.get('record_mismatch') == [] and all(_count(r.get(k)) for k in counters)
+                       and r['nn_calls'] <= r['nn_calls_recorded']
+                       and r['prior_fallbacks'] <= r['prior_fallbacks_recorded']
+                       for r in rows)
+            or sum(r['moves'] for r in rows) != moves
+            or any(sum(r[k] for r in rows) != summary.get(k) for k in counters)):
+        _fail('g1', 'the per-game rows are not every game of both runs, or do not give the summary')
 
 
 def _check_g2(g2: dict, runtime_hash: str) -> None:
