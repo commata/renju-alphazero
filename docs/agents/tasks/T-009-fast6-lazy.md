@@ -6,7 +6,7 @@
 | Reviewer | codex (code) / user (contract) |
 | Base branch | `feat/v9` |
 | Work branch | `agent/claude/T-009-fast6-lazy` |
-| Status | draft v5: third review applied (G0-b wording), waiting for the user's approval (no code yet) |
+| Status | approved (2026-12-11, draft v5 `5a182b5`); implementation in progress |
 | Created | 2026-12-09 by claude (user request: "merge하고 D8 계약 초안 진행해줘", after the T-008 result) |
 
 ## Goal
@@ -40,7 +40,7 @@ After the user's approval of the draft (section 7), and only then:
 
 ## Done criteria
 
-- [ ] User approval of the draft v5 (section 7 items 2-7; item 1 decided), recorded in the draft's status line and here.
+- [x] User approval of the draft v5 (section 7 items 2-7; item 1 decided), recorded in the draft's status line and here.
 - [ ] Implementation (L, then C, then the gate tools); G0-a tests and ruff clean.
 - [ ] Codex review PASS; merged into `feat/v9` with the user's OK and no active run.
 - [ ] Desktop G0-b, G0-c, G1, G2 run by the user in that order; records committed; `check_fast6_evidence()` passes;
@@ -103,5 +103,9 @@ After the user's approval of the draft (section 7), and only then:
   move that wins at once, 50 simulations, 50 terminal leaves, 0 non-root candidate calls. G0-b now requires per
   search only that the candidate calls equal the non-root expansions, and over the whole run at least one call where
   C returned a list itself (not the fallback). The status line had still said v3; fixed.
+
+- 2026-12-11 claude: Codex document review of v5 (`5a182b5`): PASS (relayed by the user). The user then approved
+  section 7 items 2-7 as written, item 3 as (가) ("②–⑦ 그대로 승인", asked directly). Recorded in the draft's status
+  line and section 7. The approval covers the v5 text; a change to it during implementation needs a new approval.
 
 ## Review
