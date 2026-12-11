@@ -217,3 +217,36 @@ CUDA runtime hash는 `638be47598f6`으로 확인했다. 이 Review와 `tests/tes
   게이트 관련 실행은 단위 시험의 모의 기록과 worktree의 연습 출력만 사용했다.
 
 판정 **BLOCK** · 검토 대상 `839b042`.
+
+### 2026-12-12 · Codex · 재검토 BLOCK
+
+`76556e0..55af99b`의 코드 `7bce8cc`와 문서 `55af99b`를 승인된 v5 `5a182b5`, §11의 반영 표 및 T-009 Log에 대조했다. CUDA runtime hash는 `0ac3198a76e4`다. 기존 지적 11건 중 2건은 반영 완료, 9건은 아래 사유로 부분 반영이다. 공식 게이트 시작은 #1의 재개 차단과 #2·#3·#5·#8의 수정 사항을 재검토할 때까지 보류한다.
+
+| # | 판정 | 확인한 수정과 남은 재현 |
+|---|---|---|
+| 1 | **부분 반영 · blocker** | G0-b·G0-c·G1은 초기 Git 상태와 연습 사유를 재개 fingerprint에 넣고, G2는 재개 입력 없이 네 패스를 새로 시작한다. 네 도구 모두 전후 상태 변화에 `NOT_OFFICIAL`을 낸다. 그러나 G0-b·G0-c·G1은 판정 전에 초기 fingerprint로 행을 저장한다(`scripts/fast6_g0.py:525`, `:549`, `:784`, `:806`, `scripts/fast6_g1.py:258`, `:281`). G0-b 모의 실행 중 입력 변경 → `NOT_OFFICIAL` → 입력 원복 → 같은 저널로 재개 시 작업 0건으로 공식 PASS를 재현했다. 상태가 바뀐 시도의 행은 공식 재개에서 무효화하고, 작업을 저장할 때 실제 읽은 입력과 fingerprint를 연결하라. 모델을 쓰는 G0-b/G1은 전후 스냅샷에 모델 파일이 없고 G2는 두 체크포인트의 JSON 메타데이터를 빠뜨린다(`fast6_g0.py:516`, `fast6_g1.py:248`, `fast6_g2.py:426`). 세 도구에서 네 모델 파일을 같은 경계로 검사하라. |
+| 2 | **부분 반영 · major** | 네 writer와 checker의 정상 필드명은 일치한다. G0-b/G0-c/G1은 `fingerprint.tool_sha256`, G2는 최상위 `tool_sha256`을 쓰고, `counts`, `tb_v3_fast6`, `passes`·`identities`도 맞는다. HEAD 기록, corpus 및 E 실행 SHA, 정규 집계와 G2 유한 비율 검사는 추가됐다. 하지만 checker가 G0-c fingerprint 전체 누락, `rows: []`인 G1의 3,201수 PASS, `{_tree_core.so: null}`인 모듈 기록도 각각 인증했다(`src/analysis/tb_v3_fast6_evidence.py:100`, `:111`, `:132`, `:183`). G0-b `per_position` 역시 집계와 대조하지 않는다. 저널을 쓰는 세 단계의 fingerprint를 필수로 하고 최상위/입력과 대조하라. G0-b/G1은 이미 기록에 든 상세 행으로 집계와 ID를 검산하고, 모듈명과 SHA 형식을 확인하라. |
+| 3 | **부분 반영 · major** | G2는 패스별 spawn, 대국 종료 시 실제 바인딩과 예산을 읽는 worker identity, 네 패스 완결·동일성, ply 시간 검사, 0 분모 처리를 갖췄다. 다만 각 ply가 유한해도 합계가 `inf`이면 `fast6 / inf == 0`으로 `G2_PASS`가 난다. 모의 fast5 tree ply에 각각 `1e308`을 넣어 재현했다(`scripts/fast6_g2.py:299`, `:361`, `:373`). checker는 이 증거를 거부하므로 writer와 판정이 갈린다. 합계에도 유한성 검사를 적용하고 0 분자 처리도 두 도구에서 맞추라. 대국별 worker identity는 `extra`에서 비교한 뒤 원시 gzip에 남지 않는다(`:237`, `:380`). 적어도 raw 기록에 붙여 사후 검산 경로를 남겨라. |
+| 4 | **반영 완료** | G1은 누락과 `null`을 구분하고, 두 tree 카운터를 음이 아닌 정수로 요구한다(`scripts/fast6_g1.py:51`, `:79`). 누락 또는 `NaN`은 기록 불일치로 모이므로 집계에서 변환 예외가 나지 않는다. 실제 E 실행 두 파일의 SHA가 아레나와 일치했고, 200판 3,201수에서 두 카운터가 모두 정수였다. |
+| 5 | **부분 반영 · major** | `bound_exactly`는 L 단독 설치에서 C 별칭 일부가 변한 상태를 거부한다. V9-D1을 먼저 import한 일반 경로에서는 두 factory와 `check_runtime()`이 설치 중 차단된다. 새 import도 차단되며 일반적인 해제 뒤 원래 `install_runtime` 객체와 `frozen_bindings()`가 복구된다. 그러나 로드된 `v9_d1.assemble()`과 설치 전에 만든 agent의 `select_move()`는 `install_runtime`을 지나지 않는다(`src/analysis/v9_d1.py:270`, `:365`). 대용 모델로 두 경로 모두 fast6 설치 중 실행되는 것을 재현했다. `src/rt30/fast6.py:103`의 OR 조건도 이미 로드된 모듈에서 속성 차단이 사라지면 finder만 보고 정상으로 처리한다. finder는 캐시된 모듈에 호출되지 않는다. 동결 파일을 유지하려면 실제로 강제할 수 있는 새 프로세스 진입 경계를 정하고, 로드된 모듈에는 실제 속성 차단을 확인하라. |
+| 6 | **부분 반영 · minor** | `build.stale()`은 이 인터프리터의 확장 파일 한 개와 실제 SHA를 요구하고, 상위 검사와 네 게이트가 시작 전에 소스·빌드를 검사한다. 로드 경로도 확인한다. 하지만 하위 공개 `fast6.install(('lazy',))`는 `build.stale()`을 건너뛴다(`src/rt30/fast6.py:184`). stale을 주입해 설치 성공을 재현했다. 게이트의 전후 identity(`scripts/fast6_g0.py:156`, `:260`)도 빌드 메타데이터만 읽으므로 누군가 실행 중 `.so`만 교체해도 같은 기록을 돌려준다. 하위 설치도 빌드 전제를 확인하고, 게이트의 전후 확인에 실제 바이너리 확인을 포함하라. |
+| 7 | **부분 반영 · minor** | 잘린 JSON, 중간 손상, 충돌하는 중복 키의 기존 사례는 처리한다. 완전한 JSON 객체 뒤 줄바꿈만 없는 경우 읽기는 그 행을 세지만 쓰기는 같은 행을 잘라낸다(`scripts/fast6_g0.py:198`, `:219`). 중간에 정지한 파일의 완료 행 하나가 다음 재개에서 사라지는 것을 재현했다. 유효한 마지막 행은 줄바꿈을 보충하거나 처음부터 미완료로 통일하라. 현재 매 append마다 `read_bytes()`로 전체 저널을 읽으므로 G0-b의 큰 국면 배열에서 누적 읽기가 제곱으로 증가한다. 파일을 열 때 꼬리를 한 번만 정리하라. |
+| 8 | **부분 반영 · major** | 층을 대국 생성 전에 한 번 정하고, `_play_unfinished`는 종국수를 undo한 뒤 재시도하며, 막혀도 같은 층에서 다시 시작한다. 별도 고정 시드의 `sample`은 정확히 20,000개 index를 고른다. 그러나 `scripts/fast6_g0.py:633`의 인자 범위에 기본 `(20, 2)`가 그대로 들어 있어, 선정 국면이 기본 비교를 반복하는 경우를 재현했다. §5의 다른 인자로 비교하는 10%를 보장하려면 기본 쌍을 추출 집합에서 제외하라. `:574`의 패리티 보정은 양 차례가 각각 146/292로 균등하지만, 5수는 1/292, 149수는 3/292, 나머지는 각 2/292다. 5–150 중 균등하게 돌 수를 하나 뽑으면 차례도 균등하며 양 끝의 편향이 사라진다. |
+| 9 | **반영 완료** | `skipped_expansions`를 명시적으로 요구한다(`scripts/fast6_g0.py:116`). L은 최소 200개 국면에 예산 다섯 개를 적용하고 C는 2,000개 국면을 확인한다(`tests/test_fast6.py:97`, `:345`). 기존 회귀 시험과 확대된 시험이 모두 통과했다. |
+| 10 | **부분 반영 · minor** | C의 새 `CENTER`·`N_LOCAL`·`LOCAL` 표는 컴파일 시 상수다. 동결 `forbidden.c`의 `build_lines()` 초기화는 그대로다(`src/rt30/treecore/tree_core.c:643`). §2.1은 공개 C 함수 두 개와 `child_priors` 직접 import를 적었는데, `tables()`는 세 번째 공개 함수이고 L은 `_expand`를 통한 간접 호출이다(`tree_core.c:632`, `src/analysis/puct_value_lazy.py:29`). §10 설명은 차이를 확인하기에 충분하나 승인된 본문과 일치하지 않는다. §2.3의 별칭 검색도 여전히 `src/` 밖 모듈을 건너뛰고 하위 L 설치는 #6과 같다. 정해진 공식 경로의 동결 별칭은 커버한다. 승인 본문에 시험 인터페이스와 실제 검색 범위를 맞추거나 코드로 원문 범위를 충족하라. |
+| 11 | **부분 반영 · minor** | G0-c는 종국·초기·음수 radius·부적절한 limit·빈 판을 지역 후보 부족과 구분한다(`scripts/fast6_g0.py:638`). C 정수 범위를 넘는 양의 radius처럼 native가 인자 때문에 거절하는 경우는 여전히 `fallback`이다. 공식 표본의 인자 범위에서는 발생하지 않는다. §10에 실행 순서와 명령이 생겼고 E 실행 파일 경로도 실제 입력과 맞는다. 다만 마지막의 공통 재개 안내는 JSONL을 쓰지 않는 G2에도 적용되는 것처럼 읽히고, G0-b가 tree gzip을 쓴 뒤 중단되면 같은 명령은 기존 파일 때문에 실행되지 않는다(`fast6_g0.py:487`, `scripts/fast6_g2.py:395`). G0-a 사전 시험 명령과 단계별 재개 방법을 적고, 이미 나온 gzip·기록은 보존한 뒤 어떤 출력 경로를 새로 지정하는지 명시하라. |
+
+#### v6 §3 문서 검토 의견
+
+동결 `v9_d1_runtime.check_runtime()`이 자체적으로 fast6 바인딩을 검사하지 않았다는 정정은 맞다. 다만 frozen factory는 로드된 V9-D1에서 `check_runtime()`을 호출하기 전에 모델을 로드·검사한다(`src/analysis/v9_d1_runtime.py:109`). §3의 설명은 새 import 및 기존 모듈을 통한 factory/runtime 검사에서의 차단으로 범위를 명시하고, 직접 조립 및 기존 인스턴스를 배제하는 별도 프로세스 조건을 명시해야 한다. 현재 문장 그대로의 차단 보장은 #5가 해결될 때까지 확인할 수 없다. 이 항목은 문서 검토 의견이며 v6의 사용자 승인은 대기 중이다.
+
+#### 검증
+
+- 데스크톱 활성 러너 확인 결과 `idle`. 공유 venv에서 native, VCF core와 tree core에 `python -m rt30.<모듈>.build --if-stale`를 실행했고 모두 최신이었다.
+- `PYTHONPATH=src:.:runs/agents/codex/t010/tools python -m pytest -q tests/test_fast6.py tests/test_fast6_review.py`는 추가 재현 시험을 넣기 전 **63 passed**였다. 추가 시험을 넣고 `--tb=short`로 같은 두 파일을 재실행한 결과는 **63 passed, 10 failed**였다. 실패 10건은 #1·#2·#3·#5·#6·#7·#8의 잔여 문제를 보여주는 재현이다.
+- `PYTHONPATH=src:.:runs/agents/codex/t010/tools python -m pytest -q tests/test_fast5.py tests/test_h7_timing.py`는 **17 passed**였다.
+- `python scripts/check_track_b_frozen.py --policy-checkpoint /home/tack/renju-h6/runs/h3_policy_64x4/best.pt --value-checkpoint /home/tack/renju-h6/runs/h6_value_head_v3/best.pt`는 **PASS**였다. fast6 runtime은 PASS, fast6 evidence는 공식 기록이 없어 PENDING이었다.
+- `PYTHONPATH=runs/agents/codex/t010/tools python -m ruff check --select E,F --line-length 120 scripts/fast6_g*.py src/analysis/puct_value_lazy.py src/analysis/tb_v3_fast6*.py src/rt30/fast6.py src/rt30/treecore/*.py tests/test_fast6.py tests/test_fast6_review.py`와 `git diff --check`는 모두 통과했다.
+- 실제 E 실행 파일은 SHA와 기록 필드만 읽었다. 추가 재현은 임시 파일, 가짜 기록, 대용 모델을 사용했다. 공식 게이트, GPU, 단계 기록 생성은 없었다.
+
+판정 **BLOCK** · 검토 대상 `55af99b` · 산출물은 이 Review 항목과 `tests/test_fast6_review.py`의 실패 재현이다.

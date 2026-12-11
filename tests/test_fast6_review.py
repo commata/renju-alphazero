@@ -178,3 +178,122 @@ def test_g0c_alternate_parameters_cover_exactly_ten_percent(monkeypatch):
                      for chunk in range(g0.RANDOM_POSITIONS // chunk_size)
                      for item in g0.random_items(chunk, chunk_size))
     assert alternates == g0.RANDOM_POSITIONS // 10
+
+
+def test_shadow_does_not_resume_rows_after_inputs_changed(tmp_path, monkeypatch):
+    positions = tmp_path / g0.TIMING_POSITIONS
+    positions.parent.mkdir(parents=True)
+    original = json.dumps({'positions': [{'id': 'position', 'moves': [[7, 7]]}]})
+    positions.write_text(original)
+    journal = tmp_path / 'resume.jsonl'
+    args = ['shadow', '--positions', str(positions), '--jsonl', str(journal)]
+    monkeypatch.setattr(g0, 'ROOT', tmp_path)
+    monkeypatch.setattr(g0, 'git_state', lambda: {'git_commit': 'a' * 40, 'git_dirty': False})
+    monkeypatch.setattr(g0, 'check_runtime_files', lambda _: None)
+    monkeypatch.setattr(g0, 'canonical_models', lambda *_: tb_v3.MODELS)
+    monkeypatch.setattr(g0, '_init_shadow', lambda *_: None)
+    calls = []
+
+    def chunk(tasks):
+        calls.append(tasks)
+        if len(calls) == 1:
+            positions.write_text(original + '\n')
+        return [{**g0.new_shadow_stats(), 'id': t['id'], 'positions': [], 'searches': 1, 'lazy_native': 1}
+                for t in tasks]
+
+    monkeypatch.setattr(g0, '_shadow_chunk', chunk)
+    assert g0.main([*args, '--positions-out', str(tmp_path / 'changed.gz')]) == 1
+    positions.write_text(original)
+    try:
+        result = g0.main([*args, '--positions-out', str(tmp_path / 'restored.gz')])
+    except SystemExit as exc:
+        assert exc.code != 0
+    else:
+        assert result != 0 or len(calls) == 2
+
+
+@pytest.mark.parametrize('defect', ['missing_candidates_fingerprint', 'missing_g1_rows', 'empty_module_digest'])
+def test_evidence_rejects_missing_provenance_or_rows(defect):
+    fixture = fixtures.EvidenceTest()
+    fixture.setUp()
+    try:
+        records = fixture.records()
+        if defect == 'missing_candidates_fingerprint':
+            record = records['g0_candidates']
+            record['tool_sha256'] = record.pop('fingerprint')['tool_sha256']
+        elif defect == 'missing_g1_rows':
+            records['g1']['rows'] = []
+        else:
+            record = records['g2']
+            record['tree_core_build'] = {**record['tree_core_build'], 'modules': {'_tree_core.so': None}}
+        with pytest.raises(RuntimeError):
+            fixture.check(records)
+    finally:
+        fixture.tearDown()
+
+
+def test_g2_rejects_nonfinite_aggregate_from_finite_ply_times():
+    passes, identities = fixtures.G2ToolTest().passes()
+    for row in passes['fast5'][0]:
+        row['plies'][0]['seconds'] = 1e308
+    assert g2.analyze(passes, identities)['verdict'] == 'G2_FAIL'
+
+
+@pytest.mark.skipif(not fast6.available(), reason='requires the built tree core')
+@pytest.mark.parametrize('entry', ['assemble', 'existing_agent'])
+def test_fast6_refuses_v9_d1_beyond_factories(entry):
+    from analysis import v9_d1
+    from tests.test_h7_timing import FACTORIES
+
+    args = (FACTORIES['policy'], FACTORIES['leaf'], 1, 8)
+    with restore_fast_mode():
+        existing = v9_d1.assemble(*args)
+        tb_v3_fast6.install()
+        with pytest.raises(RuntimeError, match='V9-D1'):
+            if entry == 'assemble':
+                v9_d1.assemble(*args)
+            else:
+                existing.select_move(Game())
+
+
+def test_resume_preserves_complete_json_without_final_newline(tmp_path):
+    journal = tmp_path / 'resume.jsonl'
+    fingerprint = {'tool': 'v1'}
+    first = {'id': 1, 'fingerprint': fingerprint}
+    second = {'id': 2, 'fingerprint': fingerprint}
+    journal.write_text(json.dumps(first))
+
+    def key(row):
+        return row['id']
+
+    before = g0.read_jsonl(journal, fingerprint, key)
+    g0.append_jsonl(journal, second)
+    assert g0.read_jsonl(journal, fingerprint, key) == {**before, 2: second}
+
+
+def test_g0c_selected_alternate_does_not_repeat_engine_parameters(monkeypatch):
+    class EnginePair(Random):
+        calls = 0
+
+        def randint(self, low, high):
+            self.calls += 1
+            if self.calls == 1:
+                return g0.ENGINE_LIMIT
+            if self.calls == 2:
+                return g0.ENGINE_RADIUS
+            return low
+
+    game = Game()
+    game.play(7, 7)
+    monkeypatch.setattr(g0, 'random_position', lambda _: game)
+    monkeypatch.setattr(g0, 'alternates', lambda _: {0})
+    monkeypatch.setattr(g0, 'Random', EnginePair)
+    standard, alternate = g0.random_items(0, 1)
+    assert (alternate['limit'], alternate['radius']) != (standard['limit'], standard['radius'])
+
+
+@pytest.mark.skipif(not fast6.available(), reason='requires the built tree core')
+def test_low_level_lazy_install_rejects_stale_tree_build(monkeypatch):
+    monkeypatch.setattr(build, 'stale', lambda: 'test: module digest changed')
+    with restore_fast_mode(), pytest.raises(RuntimeError, match='stale'):
+        fast6.install(('lazy',))
