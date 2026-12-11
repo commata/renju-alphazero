@@ -1,8 +1,9 @@
 # V9-FAST6-1: TB-V3 정확 실행판 fast6 (리프 지연 확장 + 후보 생성 C 이식) (초안)
 
-- 상태: **초안 v2 (2026-12-09). 승인 전.** 구현, 실행, 기록은 아무것도 하지 않았다.
-  - v1(같은 날): D8 지연 확장만 넣은 안.
-  - v2: 사용자 결정 "(가)"로 후보 생성 C 이식을 같은 단계에 묶었다. T-007 보고서의 권고 중 D6는 다음 단계로 남긴다.
+- 상태: **초안 v3 (2026-12-11). 승인 전.** 구현, 실행, 기록은 아무것도 하지 않았다.
+  - v1(2026-12-09): D8 지연 확장만 넣은 안.
+  - v2(2026-12-09): 사용자 결정 "(가)"로 후보 생성 C 이식을 같은 단계에 묶었다. T-007 보고서의 권고 중 D6는 다음 단계로 남긴다.
+  - v3(2026-12-11): v2 검토(사용자 전달, `4cfdb4a` 대 `feat/v9` `932d727`)의 blocker 2건과 major 4건을 반영했다. Claude가 코드와 소규모 재현으로 6건 모두 사실임을 확인했다(§11).
 - 근거:
   - T-008 탐침 결과 (`docs/h7r/v9/V9-POST-LEARN-PLAN.md` §6.5 4번, `docs/agents/tasks/T-008-tree-probe.md`)
   - T-007 보고서 (`docs/h7r/v9/research/V9-SPEED-RESEARCH.md` 방안 1-1, 1-2, §6 1단계)
@@ -33,6 +34,9 @@ TB-V3 tree 수의 PUCT 탐색에서 두 가지를 바꾼다. 수와 루트 방�
 - **엔진은 바꾸지 않는다.** TB-V3의 엔진 해시(`d0ef0da6…`)와 63개 파일 manifest는 그대로다. fast5처럼 새 runtime identity만 더한다.
 - **동결 파일은 1바이트도 바꾸지 않는다.** `puct_value_v1.py`, `puct_v8.py`, `mcts_v8.py`, `search/mcts*.py`, `rt30/native/*`, fast5 파일, `tb_v3.py`가 여기에 든다. 새 파일이 로드된 모듈의 이름 두 개를 바꿔 끼운다(fast5와 같은 방식).
 - **승격이 아니다.** `canonical.CANONICAL_RUNTIME = 'fast5'`, 웹, SER5, V9-D1은 그대로다. fast6의 용도와 범위는 §7에서 정한다.
+  - 이 단계에서는 `src/analysis/canonical.py`를 고치지 않는다(`RUNTIMES`에도 등록하지 않는다, §2.2).
+  - 게이트 도구와 이후 학습 계약은 fast6 전용 진입점(`tb_v3_fast6`)을 직접 쓴다.
+- **인증은 runtime 파일이 아니라 기록으로 한다.** fast5와 같은 방식이다(§6). runtime hash에 든 파일은 게이트 통과 뒤에도 1바이트도 바꾸지 않는다.
 - **두 부분은 따로 켤 수 있게 만든다(진단 전용).** 인증 대상인 실행판 `fast6`은 둘 다 켠 것 하나뿐이다. 따로 켜는 것은 G0 / G2 진단에서 원인을 가르고 몫을 재는 데만 쓴다.
 - **D6(후보·policy 캐시), `policy_head` 단독 호출, `legal_mask` 공유는 넣지 않는다.** 다음 단계(가칭 fast7)로 둔다(§9).
 
@@ -59,7 +63,9 @@ TB-V3 tree 수의 PUCT 탐색에서 두 가지를 바꾼다. 수와 루트 방�
 - 선택 점수는 방문 수, 값 합, prior로만 정해지므로 모든 선택이 같다.
 - 루트는 지금처럼 탐색 전에 확장한다. 그래서 `stats.root_prior`와 루트 자식이 같다.
 - 하류 코드는 루트 자식의 `move`, `visits`, `mean_value`만 읽는다(`mcts_v8._root_order`, `_verify_root_choice`, `_vct2_veto`, `v9_d1.root_order`, `h7c_targets.raw_visits`). 손자 노드나 `expanded`를 읽는 곳은 없다.
-- **검산식:** policy prior에서 `nn_calls(frozen) − nn_calls(L)`는 frozen 트리에서 '한 번 확장됐고 최종 방문이 1인 비루트 노드' 수와 같아야 한다(T-008의 `removable` 정의).
+- **검산식:** `nn_calls(frozen) − nn_calls(L)`는 frozen 트리에서 '한 번 확장됐고 최종 방문이 1인 비루트 노드'의 확장이 **실제로 부른 policy 횟수의 합**과 같아야 한다. T-008의 `lazy_removed.policy` 정의와 같다.
+  - 노드 수와 같다고 쓰면 틀린다. `puct_v8._expand`는 `expanded = True`를 먼저 세우고, 후보가 비면 policy를 부르기 전에 돌아간다. 그래서 후보가 빈 확장은 생략돼도 `nn_calls`가 줄지 않는다.
+  - prior가 `policy`가 아닐 때(`uniform`, `heuristic`)는 policy 호출이 없으므로 차이가 0이어야 한다.
 
 ### 1.2 C: 후보 생성 C 이식
 
@@ -88,8 +94,8 @@ TB-V3 tree 수의 PUCT 탐색에서 두 가지를 바꾼다. 수와 루트 방�
 | 같다 | 다를 수 있다 (진단 값) |
 |---|---|
 | 선택한 수, 루트 자식의 (move, prior, visits, value_sum) 비트 단위 | `PUCTStats.nn_calls`(L로 줄어든다) |
-| 두 루프가 모두 만든 노드의 상태 | `prior_fallbacks`(같거나 줄어든다) |
-| 모든 후보 목록(내용과 순서) | 방문 1회로 끝난 비루트 노드의 자식(L은 만들지 않는다) |
+| 두 루프가 모두 만든 노드의 (move, player_just_moved, prior, visits, value_sum, 자식 순서) | `prior_fallbacks`(같거나 줄어든다) |
+| 모든 후보 목록(내용과 순서) | 방문 1회로 끝난 비루트 노드의 자식과 `expanded` 표시(L은 확장하지 않는다) |
 | `value_calls`, `exact_leaves`, `terminal_leaves`, 흑·백 리프 수와 value 합 | 저수준 Python 함수 호출 수(`legal_moves`, 금수 판정 등) |
 | `root_prior`, 하류(V8-C, VCT2, E4-v2, V9-D)가 읽는 `v8_root_visits` | 시간 필드 |
 
@@ -99,26 +105,43 @@ TB-V3 tree 수의 PUCT 탐색에서 두 가지를 바꾼다. 수와 루트 방�
 - C의 위험은 옮기는 과정의 실수다(경계 칸, 흑 장목, 상대가 흑일 때의 금수 처리, 대체 경로의 경계).
 - 둘 다 증명이 아니라 G0 / G1로 확인한다.
 
-## 2. 새 파일
+## 2. 파일
+
+### 2.1 새 파일
 
 | 파일 | 내용 |
 |---|---|
 | `src/analysis/puct_value_lazy.py` | `search_tree_puct_value_lazy`: `search_tree_puct_value`와 같은 서명과 반환값. `puct_v8`의 `PUCTNode`, `_select`, `_expand`, `child_priors`와 `puct_value_v1`의 `backup`, `leaf_evaluation`, `PUCTValueStats`를 그대로 import한다. 루프만 §1.1대로 다르다. 후보 함수는 `search.mcts_v321`에서 이름으로 가져와 C 판으로 바꿔 끼울 수 있게 한다. 진단용 `PUCTLazyStats(PUCTValueStats)`에 `deferred_expansions`, `skipped_expansions`를 더하되, 기록에는 넣지 않는다 |
 | `src/rt30/treecore/tree_core.c` | 후보 생성 C 판. `#include "../native/forbidden.c"`. Python에 내놓는 함수는 둘이다. `candidates(board, to_play, limit, radius)`는 후보 목록(튜플 list) 또는 대체 필요(`None`)를 돌려준다. `move_keys(board, to_play, moves)`는 G0 진단용으로 각 수의 1차 / 2차 정렬 키를 돌려준다. 전역 가변 상태는 두지 않는다 |
 | `src/rt30/treecore/build.py`, `__init__.py` | `rt30.vcfcore.build`와 같은 규칙(같은 컴파일러 탐색, `-O2 -shared -fPIC`, `build_info.json`에 두 소스 SHA-256, `--if-stale`). `rt30/native`, `rt30/vcfcore`의 빌드와 기록은 건드리지 않는다 |
-| `src/rt30/fast6.py` | `search_candidates(game, limit, radius)`는 §1.2의 감싸는 함수다(예외 입력과 대체 필요는 동결 원본으로). `install(parts=('lazy', 'candidates'))`는 fast5를 설치한 뒤(`tb_v3_fast5.install`) 고른 부분의 이름을 바꿔 끼운다. lazy는 `analysis.mcts_v8.search_tree_puct_value`, candidates는 동결 `_search_candidates_v321`의 모든 별칭이다. `installed()`는 두 부분이 모두 켜졌고 동결 별칭이 남지 않았을 때만 참이다. `installed_parts()`는 진단용이다. `uninstall()`은 동결 판을 되돌리고 fast5는 그대로 둔다. 빌드가 없거나 낡았으면 실패한다(조용한 대체 없음) |
-| `src/analysis/tb_v3_fast6.py` | runtime identity. `NAME = 'TB-V3 Resolve/fast6'`, `FAST_MODE = 'fast6'`, `PARTS = ('lazy', 'candidates')`. `FAST6_SOURCES`가 `puct_value_lazy.py`, `rt30/fast6.py`, `tree_core.c`, `forbidden.c`, `treecore/build.py`, `treecore/__init__.py`를 SHA-256으로 잠근다. `runtime_hash(device)`에는 fast5 runtime hash와 그 구성 전부, 이 파일, `FAST6_SOURCES`, value 장치가 들어간다. `make_tb_v3_fast6_agent`는 fast5 factory의 검사 전부에 fast6 소스, tree core 빌드, 두 부분 설치 검사를 더한 뒤 같은 agent(`tb_v3_runtime._build`)를 만든다. 한 부분만 켜진 프로세스에서는 거부한다. `CERTIFICATION = {'cuda': None, 'cpu': None}`는 G1 / G2 기록으로만 채운다 |
+| `src/rt30/fast6.py` | `search_candidates(game, limit, radius)`는 §1.2의 감싸는 함수다(예외 입력과 대체 필요는 동결 원본으로). `frozen_bindings()`는 lazy 루프와 C 후보 함수를 가리키는 이름이 로드된 어느 모듈에도 없을 때만 참이다(fast5 패스의 격리 검사, §5). `install(parts=('lazy', 'candidates'))`는 fast5를 설치한 뒤(`tb_v3_fast5.install`) 고른 부분의 이름을 바꿔 끼운다. lazy는 `analysis.mcts_v8.search_tree_puct_value`, candidates는 동결 `_search_candidates_v321`의 모든 별칭이다. `installed()`는 두 부분이 모두 켜졌고 동결 별칭이 남지 않았을 때만 참이다. `installed_parts()`는 진단용이다. `uninstall()`은 두 부분의 동결 판을 모두 되돌리고 `frozen_bindings()`로 확인한다. fast5는 그대로 둔다. 빌드가 없거나 낡았으면 실패한다(조용한 대체 없음) |
+| `src/analysis/tb_v3_fast6.py` | runtime identity. `NAME = 'TB-V3 Resolve/fast6'`, `FAST_MODE = 'fast6'`, `PARTS = ('lazy', 'candidates')`. `FAST6_SOURCES`가 `puct_value_lazy.py`, `rt30/fast6.py`, `tree_core.c`, `forbidden.c`, `treecore/build.py`, `treecore/__init__.py`를 SHA-256으로 잠근다. `runtime_hash(device)`에는 fast5 runtime hash와 그 구성 전부, 이 파일, `FAST6_SOURCES`, value 장치가 들어간다. `make_tb_v3_fast6_agent`는 fast5 factory의 검사 전부에 fast6 소스, tree core 빌드, 두 부분 설치 검사를 더한 뒤 같은 agent(`tb_v3_runtime._build`)를 만든다. 한 부분만 켜진 프로세스에서는 거부한다. 인증 상태는 이 파일에 두지 않는다(`CERTIFICATION` 상수 없음, §6) |
+| `src/analysis/tb_v3_fast6_evidence.py` | `check_fast6_evidence()`: 커밋된 G0-b / G0-c / G1 / G2 기록이 모두 PASS이고, 모두 **지금 체크아웃의 같은 `tb_v3_fast6.runtime_hash('cuda')`**에서 공식 실행(깨끗한 트리)으로 만들어졌는지 확인한다. 기록마다 도구 SHA-256, 입력 SHA-256, tree core 빌드 소스 SHA도 확인한다. `canonical.check_fast5_evidence`와 같은 역할이다. 이 파일은 runtime hash에 넣지 않는다. 대신 AGENTS.md §1 문단으로 잠근다(§2.2) |
 | `scripts/fast6_g0.py` | G0-b 그림자 실행, G0-c 후보 차분(§5) |
-| `scripts/fast6_g1.py` | G1 재생(§5). `scripts/tb_v3_promotion.py`는 고치지 않는다. 끝난 승격과 fast5 G1 기록을 다시 검증할 수 있어야 하므로, 그 도구의 재생과 비교 함수를 import해서 쓴다 |
-| `scripts/fast6_g2.py` | G2 짝 측정(§5) |
+| `scripts/fast6_g1.py` | G1 재생(§5). `scripts/tb_v3_promotion.py`는 고치지 않는다(끝난 승격과 fast5 G1 기록을 다시 검증할 수 있어야 한다). 그 도구의 `replay_game`은 비교기 `compare`를 고정으로 부르고 `tree` dict를 통째로 비교하므로 쓰지 않는다. 입력 읽기와 `decision`, `_untimed`만 import하고, 재생 루프, 비교기, worker 초기화, agent factory는 이 파일에 따로 둔다 |
+| `scripts/fast6_g2.py` | G2 짝 측정(§5). 두 S400 factory를 갖는다. fast5는 `h7c_budget.make_budget_agent(8, …)`를 그대로 import해서 쓴다. fast6은 같은 구성(`MCTSV8Agent(**TB_V2_VALUE, **budget(8), **ENGINE_OPTIONS)` + `E4v2AttackAgent`)을 fast6 검사 뒤에 만든다. `h7c_*` 파일은 고치지 않는다 |
 | `tests/test_fast6.py` | G0-a 단위 시험(§5), identity와 factory의 fail-closed |
 
+### 2.2 고치는 기존 파일과 고치지 않는 파일
+
 **고치는 기존 파일** (Claude만, 이 초안의 승인으로):
-- `src/analysis/canonical.py`: `RUNTIMES['TB-V3']`에 `'fast6'`을 더한다. `CANONICAL_RUNTIME`은 `'fast5'` 그대로다.
-- `scripts/check_track_b_frozen.py`: `tb-v3 fast6 runtime` 항목(소스 잠금, 빌드돼 있으면 설치와 바인딩까지)을 더한다. G1 / G2가 통과하면 그 기록을 다시 확인하는 `check_fast6_evidence`도 더한다.
+- `scripts/check_track_b_frozen.py`: `tb-v3 fast6 runtime` 항목(소스 잠금, 빌드돼 있으면 설치와 바인딩까지)을 더한다. 기록이 커밋된 뒤에는 `tb_v3_fast6_evidence.check_fast6_evidence()`도 부른다.
 - `scripts/h7_timing.py`: `restore_fast_mode`가 fast6도 되돌리게 한다(fast5 때와 같은 수정).
 - `.gitignore`: tree core 빌드 산출물(`src/rt30/treecore/_tree_core*`, `build_info.json`). vcfcore와 같은 규칙이다.
-- `AGENTS.md` §1: fast6 파일 잠금 문단을 더한다(사용자 OK 필요, AGENTS.md 2.12).
+- `AGENTS.md` §1: fast6 파일 잠금 문단을 더한다(사용자 OK 필요, AGENTS.md 2.12). `FAST6_SOURCES`의 파일, `tb_v3_fast6.py`, `tb_v3_fast6_evidence.py`가 대상이다.
+
+**이 단계에서 고치지 않는 파일:** `src/analysis/canonical.py`.
+- 지금 `factory()`와 `provenance()`는 `runtime == 'fast5'`만 따로 분기한다. 그 밖의 TB-V3 runtime은 `tb_v3_runtime`(fast4)의 factory와 provenance로 간다.
+- 그래서 `RUNTIMES`에 `'fast6'`만 더하면 `factory('TB-V3', 'fast6')`가 fast4 agent를 돌려준다.
+- §7 ③(가)에서는 canonical 경로로 fast6을 부를 일이 없다. 그러므로 등록은 미루고, 게이트 도구와 학습 계약은 `tb_v3_fast6.make_tb_v3_fast6_agent`와 `tb_v3_fast6.provenance`를 직접 쓴다.
+- 나중에 canonical에 등록할 때는 두 함수에 fast6 분기를 함께 넣고, 그 분기를 시험한다.
+
+### 2.3 프로세스 격리
+
+- `fast5.installed()`와 `tb_v3_fast5.check_bound()`는 VCF 바인딩만 본다. 그래서 fast6을 켠 프로세스에서도 fast5 factory가 통과하고, 그 agent는 L과 C로 돈다. fast5 파일은 동결이라 이 검사를 바꿀 수 없다.
+- 따라서 **공식 게이트 실행은 runtime마다 새 프로세스(새 worker 풀)**에서 한다. fast5 패스의 worker는 초기화 직후와 매 대국 시작 때 `fast6.frozen_bindings()`를 확인하고, 거짓이면 멈춘다.
+- G0-b 그림자 실행은 fast6을 설치하지 않는다. fast5 프로세스에서 frozen 루프와 fast6 함수(lazy 루프, C 후보)를 **이름 바인딩이 아니라 함수 객체로 직접** 부른다. 실행 시작과 끝에 `frozen_bindings()`를 확인한다.
+- `uninstall()` 뒤 두 바인딩이 모두 동결 판으로 돌아오는지는 G0-a에서 시험한다. 공식 실행이 설치와 해제를 섞는 일은 없다.
 
 ## 3. 범위 (인증)
 
@@ -145,9 +168,12 @@ TB-V3 tree 수의 PUCT 탐색에서 두 가지를 바꾼다. 수와 루트 방�
 - L:
   - 실제 PUCT value 루프에 결정적인 가짜 policy / value / 후보 함수를 붙인다. 무작위 국면 수백 개와 여러 시뮬레이션 수(1, 2, 7, 64, 400)에서 frozen과 L을 같은 입력으로 돌린다.
   - 비교 1: 선택한 수와 루트 자식의 (move, prior, visits, value_sum)이 비트 단위로 같아야 한다.
-  - 비교 2: L이 만든 모든 노드는 frozen 트리의 같은 경로 노드와 같아야 한다. frozen에만 있는 노드는 정확히 '확장 1회, 최종 방문 1인 비루트 노드'의 자식이어야 한다.
-  - 비교 3: stats는 `nn_calls`와 `prior_fallbacks`를 빼고 같아야 하고, §1.1의 검산식이 맞아야 한다.
-  - 경계 경우: 종국 리프, 5목 정확 리프, 자식 없는 확장 노드(가짜 후보 함수로 만든다), 루트 자식 1개, 시뮬레이션 1회.
+  - 비교 2: L이 만든 모든 노드는 frozen 트리의 같은 경로 노드와 (move, player_just_moved, prior, visits, value_sum, 자식 순서)가 같아야 한다.
+    - `expanded`는 frozen이 참이고 L이 거짓인 경우만 허용한다. 그 노드는 정확히 비루트이고 최종 방문이 1이어야 한다.
+    - frozen에만 있는 노드는 정확히 그런 노드의 자식이어야 한다.
+  - 비교 3: stats는 `nn_calls`와 `prior_fallbacks`를 빼고 같아야 하고, §1.1의 검산식(생략된 확장이 실제로 부른 policy 횟수)이 맞아야 한다.
+  - 경계 경우: 종국 리프, 5목 정확 리프, 자식 없는 확장 노드(가짜 후보 함수로 만든다), 루트 자식 1개, 시뮬레이션 1회, prior `uniform` / `heuristic`.
+  - 검산식 자체의 시험: 후보가 빈 리프와 시뮬레이션 1회로 `nn_calls` 차이가 0인 경우, 노드 수와 policy 횟수가 갈리는 경우.
 - C:
   - 무작위 국면 수천 개(흑·백 차례, 돌 수 5–150, 금수가 많은 흑 국면 포함)에서 `fast6.search_candidates`와 동결 원본(fast 모드 off)의 결과 목록이 같아야 한다.
   - 엔진 값(`limit=20`, `radius=2`) 외에 `limit` 1–40, `radius` 0–3에서도 비교한다.
@@ -155,6 +181,8 @@ TB-V3 tree 수의 PUCT 탐색에서 두 가지를 바꾼다. 수와 루트 방�
   - 대체 경로를 일부러 만드는 국면(거의 꽉 찬 판, 금수투성이 흑)과 예외 입력에서 원본과 같아야 한다.
   - C의 상수 표가 Python 표와 같아야 한다.
 - 공통 fail-closed: 소스 변조, 미빌드 / 낡은 빌드, 미설치, 한 부분만 설치, fast5 미설치, 동결 별칭 잔존에서 factory가 거부해야 한다.
+- 설치와 해제: `install()` 뒤 동결 별칭이 하나도 없고, `uninstall()` 뒤 두 부분의 모든 별칭이 동결 판으로 돌아와 `frozen_bindings()`가 참이어야 한다.
+- 증거 검사: `check_fast6_evidence()`가 runtime hash가 다른 기록, 깨끗하지 않은 트리의 기록, 하나라도 빠진 기록을 거부해야 한다(가짜 기록으로 시험).
 
 **G0-b 그림자 실행 (데스크톱, 실제 모델, `scripts/fast6_g0.py shadow`)**
 - TB-V3 / fast5 agent로 `docs/h7/h7_timing_positions.json`의 국면을 E4-v2 아레나 예산과 S400 두 예산으로 둔다.
@@ -167,7 +195,7 @@ TB-V3 tree 수의 PUCT 탐색에서 두 가지를 바꾼다. 수와 루트 방�
 - 입력:
   - 무작위 국면 20만 개(고정 시드, 무작위 대국에서 뽑고 흑·백 차례와 돌 수를 고르게)
   - corpus 국면(`docs/h7/h7_timing_positions.json`, `docs/h7/h7_e4v2_costtest_positions.json`)
-  - G0-b가 남긴 실제 tree 확장 국면 전부
+  - G0-b가 남긴 실제 tree 확장 국면 전부(그래서 G0-c는 G0-b 뒤에 돈다. 입력 파일의 SHA-256을 G0-b 기록과 맞춰 본다)
 - 국면마다 C, 동결 원본(fast off), fast5에 묶인 Python 판 셋의 목록이 같아야 한다. 엔진 값에서 비교하고, 무작위 국면의 10%는 다른 `limit` / `radius`에서도 비교한다.
 - 판정: 불일치 0이면 `G0C_PASS`. 대체 경로 국면 수와 예외 입력 수도 보고한다.
 - 기록: `docs/h7r/v9/V9-FAST6-1/g0_candidates.json`.
@@ -176,7 +204,11 @@ TB-V3 tree 수의 PUCT 탐색에서 두 가지를 바꾼다. 수와 루트 방�
 
 - 입력: E4-v2 아레나 200대국, 3,201수. 승격 재생과 fast5 G1이 쓴 입력과 같다(`docs/h7/h7_e4v2_arena.json`, 실행 파일은 SHA-256으로 확인).
 - 대국마다 `make_tb_v3_fast6_agent`로 아레나 시드에서 agent를 만들고, 기록된 수순 위에서 자기 차례마다 수를 고르게 한다.
-- 비교: 수, 결정 필드, E4-v2 단계, 그리고 §4의 규칙으로 기록 필드 전부.
+- 비교 (이 도구의 비교기, `tb_v3_promotion.compare`가 아니다):
+  - 수, 결정 필드(`tb_v3_promotion.decision`), E4-v2 단계는 그대로 같아야 한다.
+  - 기록 필드는 `_untimed` 뒤 §4로 비교한다. `tree.nn_calls`와 `tree.prior_fallbacks`는 두 기록 모두에 있는지와 기준 이하인지를 따로 검사한다. 그다음 두 값만 뺀 나머지 전부(`tree`의 다른 키 포함)가 같아야 한다.
+  - 두 카운터가 없거나 기준보다 크면 기록 불일치로 센다.
+- worker 초기화는 fast6 설치(`tb_v3_fast6.install`)와 `make_tb_v3_fast6_agent`만 쓴다. `canonical.factory`는 쓰지 않는다.
 - 판정: 수 불일치 0, 결정 불일치 0, 기록 불일치 0이면 `G1_PASS`. 아니면 `G1_FAIL`.
 - 기록: `docs/h7r/v9/V9-FAST6-1/g1.json`. `nn_calls` 감소율은 보고만 한다.
 
@@ -184,14 +216,27 @@ TB-V3 tree 수의 PUCT 탐색에서 두 가지를 바꾼다. 수와 루트 방�
 
 - 대국:
   - 측정 시드 8800, game index 10–69의 60판. T-005 / T-008이 잰 0–9번과 겹치지 않는다. 8800은 처리량 측정 전용 시드이고 학습 데이터가 되지 않는다(`h7c_selfplay.check_seeds`).
-  - 대국 생성은 self-play 생성기(`h7c_selfplay.play_game`)를 그대로 쓴다. 모델은 canonical 4개(`tb_v3.MODELS`)다.
+  - 대국 생성은 self-play 생성기(`h7c_selfplay.play_game`)를 쓰되, **S400 factory를 주입한다**. 기본 factory(`_make_agent`, `tb_v3_net`)는 S400을 구성하지 않는다.
+    - fast5 패스: `h7c_budget.make_budget_agent(8, …)`.
+    - fast6 패스: §2.1의 fast6 S400 factory.
+    - 진단 패스: 같은 구성에 진단 설치(한 부분만)를 쓴다.
+    - 모든 패스는 만든 agent에서 일반 / 전술 시뮬레이션 예산이 400 / 800인지 확인하고, 아니면 멈춘다.
+  - 과제는 `h7c_selfplay.check_seeds(8800, cycle, range(10, 70), measurement=True)`를 통과한 index 10–69로 만든다. 기존 `selfplay_throughput_s400.measurement_tasks`는 index 0부터 만들므로 쓰지 않는다.
+  - 모델은 canonical 4개(`tb_v3.MODELS`)다.
 - 실행: 패스마다 새 프로세스 풀, worker 6(ACTOR-1과 같음), 같은 대국 순서, 준비 뒤 계시(T-001 / T-005 방식).
   1. fast5 (기준)
   2. **fast6 (L + C, 판정 대상)**
   3. 진단: L만
   4. 진단: C만
-- **동일성:** 네 패스 모두 60판의 시간 필드를 뺀 기록이 fast5와 같아야 한다(§4). 하나라도 다르면 `G2_FAIL`(동일성)이고 속도는 판정하지 않는다.
-- **속도 기준 (사전 고정):** tree 수 시간 합의 비 `fast6 / fast5 ≤ 0.60`이면 `G2_PASS`.
+- **식별 정보:** 각 대국 기록에는 패스의 identity(`runtime`, `runtime_hash` 등)가 들어간다.
+  - 먼저 패스마다 그 값이 기대한 runtime과 runtime hash인지 검증한다. fast5 패스는 fast5 hash, fast6 패스는 fast6 hash, 진단 패스는 진단 표시와 그 부분 구성이다.
+  - 그다음 대국 내용 비교에서만 identity 필드를 뺀다.
+- **동일성:** 네 패스 모두 60판의 기록이 fast5와 같아야 한다. identity 필드와 시간 필드(`seconds`, `game_seconds`)만 뺀다(§4). 하나라도 다르면 `G2_FAIL`(동일성)이고 속도는 판정하지 않는다.
+- **속도 지표 (사전 고정):** 분자와 분모는 각 패스에서 `route == 'tree'`인 ply의 `plies[].seconds` 합이다. 이것은 `select_move` 전체 시간이다.
+  - 기록이 같으므로 두 패스의 tree ply 집합도 같다.
+  - T-005 / T-008의 'tree 수 시간'(route가 tree인 수의 착수 시간)과 같은 정의다. T-008의 추정치 0.36도 이 정의 위의 값이다.
+  - `diag.v8_tree_seconds`(PUCT 탐색 구간만)는 self-play 기록에 없다. 도구가 agent를 감싸 따로 모아 **보고만** 한다. 판정에는 쓰지 않는다.
+- **속도 기준 (사전 고정):** 위 지표의 비 `fast6 / fast5 ≤ 0.60`이면 `G2_PASS`.
   - 추정치 0.36에 추정 오차와 다중 worker 경합 여유를 둔 값이다.
   - 0.60을 넘으면 두 부분 중 하나가 기대만큼 듣지 않는다는 뜻이다. 그때는 진단 패스로 원인을 본다.
   - 보고: 전체 착수 시간의 비, route별 시간, 수당 시간 분포(중앙값, p90, 최대), 대국 / 시간, 진단 패스 두 개의 비(부분별 몫).
@@ -199,7 +244,9 @@ TB-V3 tree 수의 PUCT 탐색에서 두 가지를 바꾼다. 수와 루트 방�
 
 **모든 게이트 공통:**
 - 공식 실행에는 깨끗한 트리가 필요하다(`--allow-dirty`는 연습용 `NOT_OFFICIAL`).
-- 결과 파일에 도구 SHA-256, runtime hash, tree core 빌드 기록, 모델 SHA-256, 입력 SHA-256을 넣는다.
+- 결과 파일에 도구 SHA-256, runtime hash(`tb_v3_fast6.runtime_hash('cuda')`), tree core 빌드 기록, 모델 SHA-256, 입력 SHA-256, git 커밋과 dirty 여부를 넣는다. `check_fast6_evidence()`가 이 값으로 기록을 다시 확인한다.
+- 공식 실행 순서는 **G0-a → G0-b → G0-c → G1 → G2**다. G0-c는 G0-b의 출력을 입력으로 쓴다.
+- 모든 게이트 기록은 같은 runtime hash에서 만들어져야 한다. 게이트 사이에 `FAST6_SOURCES`나 `tb_v3_fast6.py`가 바뀌면 G0-b부터 다시 돈다.
 - 진행 출력은 `run_chunks`와 `Progress`를 쓴다(AGENTS.md §1).
 - 실행 전 활성 실행 확인(AGENTS.md 2.2)과 `check_track_b_frozen.py`를 거친다.
 - tree core 빌드: `(cd src && python -m rt30.treecore.build --if-stale)`.
@@ -214,8 +261,10 @@ TB-V3 tree 수의 PUCT 탐색에서 두 가지를 바꾼다. 수와 루트 방�
 
 ## 6. 판정과 그 뒤
 
-- **G0 / G1 / G2 모두 PASS:** `tb_v3_fast6.CERTIFICATION['cuda']`에 G1 / G2 기록을 적는다. 그러면 fast6은 'TB-V3 / fast6 / CUDA 인증' 실행판이 된다.
-  - `canonical.CANONICAL_RUNTIME`은 바꾸지 않는다.
+- **G0 / G1 / G2 모두 PASS:** 네 기록(`g0_shadow.json`, `g0_candidates.json`, `g1.json`, `g2.json`)을 커밋한다. `check_fast6_evidence()`가 통과하면 fast6은 'TB-V3 / fast6 / CUDA 인증' 실행판이다.
+  - **runtime 파일은 고치지 않는다.** `tb_v3_fast6.py`와 `FAST6_SOURCES`의 SHA-256은 기록이 측정된 runtime hash에 들어 있어서, 고치면 그 기록이 무효가 된다. fast5에서 `canonical.check_fast5_evidence`가 하는 방식과 같다.
+  - fast6을 쓰는 도구(이후 학습 계약의 runner)는 시작할 때 `check_fast6_evidence()`를 부르고, 실패하면 멈춘다.
+  - `canonical.CANONICAL_RUNTIME`과 `canonical.py`는 바꾸지 않는다.
   - fast6을 실제로 쓰는 범위는 §7 ②의 결정을 따른다.
 - **G0 또는 G1 FAIL:** 채택하지 않는다. 진단 설치(L만 / C만)로 어느 부분인지 가른 뒤 원인(전역 상태, 옮김 실수, 경계 경우)을 찾는다. 고친 구현은 새 소스 SHA로 G0부터 다시 돈다.
 - **G2 FAIL (동일성):** G0 / G1이 놓친 경로가 있다는 뜻이다. 원인을 찾을 때까지 채택하지 않는다.
@@ -235,7 +284,7 @@ TB-V3 tree 수의 PUCT 탐색에서 두 가지를 바꾼다. 수와 루트 방�
 4. **G2 속도 기준:** `fast6 / fast5 ≤ 0.60`(tree 수 시간). 다른 값을 원하면 실행 전에 정한다.
 5. **G2 대국 수와 시드:** 측정 시드 8800, index 10–69의 60판, 패스 넷(진단 둘 포함).
 6. **G0-c 규모:** 무작위 국면 20만 개, corpus, G0-b 국면.
-7. **고칠 기존 파일:** §2의 "고치는 기존 파일" 목록을 승인한다.
+7. **고칠 기존 파일:** §2.2의 목록(`check_track_b_frozen.py`, `h7_timing.py`, `.gitignore`, `AGENTS.md` §1)을 승인한다. `canonical.py`는 이 단계에서 고치지 않는다.
 
 ## 8. 리뷰와 순서
 
@@ -247,9 +296,11 @@ TB-V3 tree 수의 PUCT 탐색에서 두 가지를 바꾼다. 수와 루트 방�
    - 감싸는 함수가 예외 입력을 모두 원본으로 넘기는지
    - `install`의 별칭 처리와 한 부분만 켜진 프로세스의 거부
    - G1 비교에서 허용 필드가 정확히 §4뿐인지
-   - G2의 동일성 검사가 속도 판정보다 먼저 오는지
+   - G2의 동일성 검사가 속도 판정보다 먼저 오는지, identity 검증 뒤에만 identity 필드를 빼는지, S400 예산 확인
+   - 프로세스 격리: fast5 패스 worker의 `frozen_bindings()` 검사, G0-b가 fast6을 설치하지 않는지
+   - `check_fast6_evidence()`가 같은 runtime hash의 기록 넷을 모두 요구하는지
 4. PASS와 사용자 OK, 활성 실행 없음을 확인한 뒤 `feat/v9`에 병합한다.
-5. 사용자가 데스크톱에서 G0-c → G0-b → G1 → G2를 돌린다. G0-c는 모델이 없어 먼저 돌 수 있다. 명령은 구현 뒤 이 문서 §10에 적는다.
+5. 사용자가 데스크톱에서 G0-b → G0-c → G1 → G2를 돌린다(G0-a는 시험이라 리뷰 전에 이미 돈다). 명령은 구현 뒤 이 문서 §10에 적는다.
 6. Claude가 기록을 확인하고 결과 절을 쓴다.
 
 ## 9. 다음 단계 (이 초안의 범위 밖, 참고)
@@ -268,3 +319,20 @@ fast6 뒤 남는 tree 시간(약 36%)의 추정 구성은 솔버·안전 13.4%p,
 ## 10. 구현 기록
 
 (승인 뒤 작성)
+
+## 11. 검토 기록
+
+### 2026-12-11 v2 검토 (사용자 전달) — 수정 후 승인 권고
+
+v2(`4cfdb4a`)를 `feat/v9` `932d727`과 대조한 검토다. 지연 확장과 C 이식을 함께 검증하는 것과 §7 ③(가)는 적절하다고 봤다. Claude가 다음과 같이 각 항목을 확인했다.
+
+| # | 등급 | 지적 | 확인 | v3 반영 |
+|---|---|---|---|---|
+| 1 | blocker | 해시에 든 `tb_v3_fast6.py`의 `CERTIFICATION`을 게이트 뒤 고치면 측정한 runtime hash가 바뀐다 | 사실. `tb_v3_fast5.runtime_hash`가 `runtime_file_sha256()`(그 파일 자체)을 넣는다. fast5는 상수를 `None`으로 둔 채 `canonical.check_fast5_evidence`로 인증한다 | `CERTIFICATION` 상수를 없앴다. 해시 밖의 `tb_v3_fast6_evidence.check_fast6_evidence()`가 같은 runtime hash의 G0-b / G0-c / G1 / G2 기록을 모두 확인한다(§2.1, §5, §6) |
+| 2 | blocker | `RUNTIMES`만 고치면 `fast6` 요청이 fast4로 간다. fast6을 켠 프로세스에서는 fast5 검사도 통과한다 | 사실. `canonical.factory()`와 `provenance()`는 `runtime == 'fast5'`만 분기한다. `fast5.installed()`는 VCF 바인딩만 본다 | `canonical.py`는 고치지 않고 등록을 미뤘다. 게이트는 fast6 진입점을 직접 쓴다. runtime마다 새 프로세스를 쓰고, fast5 worker는 `frozen_bindings()`를 확인한다. 해제 시 복원은 G0-a에서 시험한다(§2.2, §2.3) |
+| 3 | major | G0-c가 G0-b 출력을 쓰는데 §8은 G0-c를 먼저 돌게 했다 | 사실 | 순서를 G0-a → G0-b → G0-c → G1 → G2로 통일했다(§5, §8) |
+| 4 | major | 기존 재생 비교기를 쓰면 허용된 카운터 감소도 실패한다 | 사실. `replay_game`이 `compare`를 고정 호출하고 `compare`는 `tree`를 통째로 비교한다. `nn_calls`만 470 → 150으로 줄인 입력이 `record: ['tree']`로 잡히는 것을 재현했다 | `fast6_g1.py`가 재생 루프와 비교기를 따로 갖는다. 두 카운터는 존재와 기준 이하만 검사하고, 나머지 전부는 같아야 한다(§2.1, §5 G1) |
+| 5 | major | G2의 S400 구성, identity 필드, 시간 지표가 정해지지 않았다 | 사실. `play_game` 기본 factory는 `tb_v3_net` 기본 예산이다. 기록에는 identity(`runtime`, `runtime_hash`)가 들어간다. `plies[].seconds`는 `select_move` 전체 시간이고 `v8_tree_seconds`는 기록에 없다. 추가로 `measurement_tasks`는 index 0부터 만든다 | S400 factory 주입과 400 / 800 확인을 넣었다. identity는 패스별로 검증한 뒤에만 비교에서 뺀다. 지표는 `route == 'tree'` ply의 `plies[].seconds` 합으로 고정했고, `v8_tree_seconds`는 보고만 한다. index 10–69 과제는 직접 만든다(§5 G2) |
+| 6 | major | 검산식에 빈 후보 예외가 필요하고, 공통 노드 비교에서 `expanded` 차이를 허용해야 한다 | 사실. `puct_v8._expand`는 `expanded = True`를 먼저 세우고, 후보가 비면 policy를 부르지 않고 돌아간다 | 검산식을 '생략된 확장이 실제로 부른 policy 횟수'로 바꿨다. 공통 노드 비교에서 `expanded`는 비루트 방문 1 노드에서만 다를 수 있다(§1.1, §1.3, §5 G0-a) |
+
+유지한 사전 기준: `≤ 0.60`, 시드 8800 index 10–69, 후보 차분 20만 국면.

@@ -6,7 +6,7 @@
 | Reviewer | codex (code) / user (contract) |
 | Base branch | `feat/v9` |
 | Work branch | `agent/claude/T-009-fast6-lazy` |
-| Status | draft v2: contract draft revised to L + C (user decision "(가)"), waiting for the user's approval (no code yet) |
+| Status | draft v3: review of v2 applied (2 blockers, 4 majors), waiting for the user's approval (no code yet) |
 | Created | 2026-12-09 by claude (user request: "merge하고 D8 계약 초안 진행해줘", after the T-008 result) |
 
 ## Goal
@@ -22,10 +22,10 @@ Now (draft stage):
 
 After the user's approval of the draft (section 7), and only then:
 - new: `src/analysis/puct_value_lazy.py`, `src/rt30/treecore/{tree_core.c,build.py,__init__.py}`,
-  `src/rt30/fast6.py`, `src/analysis/tb_v3_fast6.py`, `scripts/fast6_g0.py`, `scripts/fast6_g1.py`,
+  `src/rt30/fast6.py`, `src/analysis/tb_v3_fast6.py`, `src/analysis/tb_v3_fast6_evidence.py`,
+  `scripts/fast6_g0.py`, `scripts/fast6_g1.py`,
   `scripts/fast6_g2.py`, `tests/test_fast6.py`
-- changed (listed in the draft, section 2): `src/analysis/canonical.py` (`RUNTIMES` only),
-  `scripts/check_track_b_frozen.py`, `scripts/h7_timing.py` (`restore_fast_mode`), `.gitignore` (tree core build
+- changed (listed in the draft, section 2.2): `scripts/check_track_b_frozen.py`, `scripts/h7_timing.py` (`restore_fast_mode`), `.gitignore` (tree core build
   outputs), `AGENTS.md` section 1
 
 ## Forbidden
@@ -33,15 +33,18 @@ After the user's approval of the draft (section 7), and only then:
 - Every PINNED file not listed above; every frozen engine and runtime file (`puct_value_v1.py`, `puct_v8.py`,
   `mcts_v8.py`, `search/mcts*.py`, `rt30/native/*` (`forbidden.c` is included, never edited), `tb_v3.py`, the
   fast4 / fast5 sources, `scripts/tb_v3_promotion.py`).
-- `canonical.CANONICAL_RUNTIME`, the web line, V9-D1 files.
+- `src/analysis/canonical.py` (no fast6 registration in this step, draft section 2.2), the web line, V9-D1 files.
+- `scripts/h7c_*`, `scripts/selfplay_throughput_s400.py` (imported by the G2 tool, not edited).
+- Editing `tb_v3_fast6.py` or any `FAST6_SOURCES` file once a gate record exists (it changes the runtime hash).
 - Writing gate records (`docs/h7r/v9/V9-FAST6-1/*.json`): the user runs the gates on the desktop.
 
 ## Done criteria
 
-- [ ] User approval of the draft (section 7 items 2-7; item 1 decided), recorded in the draft's status line and here.
+- [ ] User approval of the draft v3 (section 7 items 2-7; item 1 decided), recorded in the draft's status line and here.
 - [ ] Implementation (L, then C, then the gate tools); G0-a tests and ruff clean.
 - [ ] Codex review PASS; merged into `feat/v9` with the user's OK and no active run.
-- [ ] Desktop G0-c, G0-b, G1, G2 run by the user; result section written; `CERTIFICATION['cuda']` set only on PASS.
+- [ ] Desktop G0-b, G0-c, G1, G2 run by the user in that order; records committed; `check_fast6_evidence()` passes;
+      result section written.
 
 ## Context
 
@@ -67,5 +70,22 @@ After the user's approval of the draft (section 7), and only then:
     so G0-c compares the C port with both the frozen original and the fast5-bound Python.
   - Gates: G0-a (unit, both parts), G0-b (shadow with real models), G0-c (200k random + corpus + shadow positions),
     G1 (3,201-move replay), G2 (60 S400 games, fast5 / fast6 / L only / C only, threshold fast6 / fast5 <= 0.60).
+
+- 2026-12-11 claude: applied the review of v2 (`4cfdb4a` against `feat/v9` `932d727`, passed on by the user) as
+  draft v3. Each finding was checked against the code first; all six hold (draft section 11):
+  - 1 blocker: `tb_v3_fast5.runtime_hash` hashes its own file, so a `CERTIFICATION` edit after the gates changes the
+    measured hash. v3 drops the constant; `tb_v3_fast6_evidence.check_fast6_evidence()` (outside the hash, locked by
+    AGENTS.md) requires the four records on the same runtime hash.
+  - 2 blocker: `canonical.factory()` / `provenance()` branch on `fast5` only, so `RUNTIMES` alone would hand out the
+    fast4 agent; `fast5.installed()` checks only the VCF bindings, so a fast6 process passes the fast5 checks. v3
+    leaves `canonical.py` alone, uses the fast6 entry points directly, isolates runtimes per process and adds
+    `fast6.frozen_bindings()` checks.
+  - 3 major: gate order fixed to G0-a, G0-b, G0-c, G1, G2.
+  - 4 major: reproduced that `tb_v3_promotion.compare` reports `record: ['tree']` when only `nn_calls` drops
+    (470 -> 150). v3 gives `fast6_g1.py` its own replay loop and comparator.
+  - 5 major: G2 injects the S400 factory (400 / 800 checked), verifies then excludes the identity fields, builds the
+    index 10-69 tasks itself and fixes the metric to the sum of `plies[].seconds` over `route == 'tree'` plies.
+  - 6 major: `_expand` marks an empty-candidate node expanded without a policy call; the checksum now counts the
+    policy calls of the omitted expansions, and `expanded` may differ only on non-root nodes with one visit.
 
 ## Review
