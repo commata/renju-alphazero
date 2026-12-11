@@ -6,7 +6,7 @@
 | Reviewer | codex (code) / user (contract) |
 | Base branch | `feat/v9` |
 | Work branch | `agent/claude/T-009-fast6-lazy` |
-| Status | approved (2026-12-11, draft v5 `5a182b5`); code review T-010 BLOCK fixed, waiting for the re-review and for the user's approval of the v6 correction (draft section 3) |
+| Status | approved (2026-12-11, draft v5 `5a182b5`); code re-review T-010 (`a6e397e`) BLOCK fixed, waiting for the next re-review and for the user's approval of the v6 corrections (draft sections 2.1, 2.3, 3) |
 | Created | 2026-12-09 by claude (user request: "merge하고 D8 계약 초안 진행해줘", after the T-008 result) |
 
 ## Goal
@@ -167,5 +167,23 @@ After the user's approval of the draft (section 7), and only then:
   - `FAST6_SOURCES` updated (`fast6.py`, `tree_core.c`, `build.py` changed), so the runtime hash changed; no gate
     record exists yet.
   - Draft section 10 now has the implementation notes and the desktop procedure.
+- 2026-12-12 claude: Codex re-review `a6e397e` (BLOCK, 9 of 11 partial) fast-forwarded into this branch; its 10 new
+  tests failed as reported, and each finding was checked against the code. Fixed (draft section 11, re-review table):
+  - (1) every resumable gate checks the run state before keeping a row; a change writes a void marker and stops,
+    and `read_jsonl` refuses a voided file whatever its fingerprint. The four model files are in the state of
+    G0-b, G1 and G2 (`model_files`).
+  - (2) the evidence check requires the fingerprint of G0-b / G0-c / G1 and matches it against the record, checks
+    G0-b `per_position` and G1 `rows` against the totals, the module name and digest format, and `loaded`.
+  - (3) G2 needs finite time sums and a ratio > 0, and the raw gzip carries each game's `worker_identity`.
+  - (5) the V9-D1 guard also rebinds `make_v9_d1_agent`, `assemble` and `V9D1Agent.select_move`; guarded needs
+    the finder and every loaded entry, `frozen_bindings` needs none of it.
+  - (6) `install` checks the build for either part; the runtime identity carries the loaded binary's SHA-256.
+  - (7) the journal tail is repaired from its last byte; a whole last row gets its newline.
+  - (8) alternates redraw the engine pair; the stone count is one uniform draw.
+  - (11) an argument beyond the C long range counts as exceptional.
+  - (10) and the V9-D1 scope are draft text: v6 corrections of sections 2.1, 2.3 and 3, waiting for the user.
+  - `FAST6_SOURCES['src/rt30/fast6.py']` updated, so the runtime hash changed again; no gate record exists.
+  - New tests in `tests/test_fast6.py` (journal void and tail, run state, V9-D1 entries and agents, build check for
+    either part, alternates, uniform stone counts, long radius, zero G2 numerator, 16 more evidence tampers).
 
 ## Review

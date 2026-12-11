@@ -6,7 +6,7 @@
   - v3(2026-12-11): v2 검토(사용자 전달, `4cfdb4a` 대 `feat/v9` `932d727`)의 blocker 2건과 major 4건을 반영했다. Claude가 코드와 소규모 재현으로 6건 모두 사실임을 확인했다(§11).
   - v4(2026-12-11): v3 재검토(`7256782`)의 major 3건과 G2 `cycle` 고정을 반영했다(§11).
   - v5(2026-12-11): v4 재검토(`4d6505e`)의 G0-b 판정 문구 정정을 반영했다(§11).
-  - v6(2026-12-12, **이 정정만 승인 대기**): 구현 코드 리뷰(T-010, BLOCK)에서 §3의 V9-D1 문장이 실제 호출 경로와 다르다는 지적이 나왔다. 그 문장 하나를 사실대로 고치고 fast6 쪽 차단 장치를 적었다(§3). 나머지 지적은 코드만 고쳤고 승인된 v5 문구와 맞춘 것이다(§10, §11).
+  - v6(2026-12-12, **이 정정들만 승인 대기**): 구현 코드 리뷰(T-010, BLOCK 두 번)에서 승인된 본문이 구현·실제 호출 경로와 다른 곳이 나왔다. 사실대로 고친 문장은 넷이다. §3 V9-D1 격리(차단 범위와 별도 프로세스 조건), §2.1 C 함수 목록(`tables()`)과 L의 `child_priors` 경로, §2.3 별칭 검색 범위(`src/`)와 L 단독 설치의 빌드 검사. 나머지 지적은 코드만 고쳤고 승인된 v5 문구와 맞춘 것이다(§10, §11).
 - 근거:
   - T-008 탐침 결과 (`docs/h7r/v9/V9-POST-LEARN-PLAN.md` §6.5 4번, `docs/agents/tasks/T-008-tree-probe.md`)
   - T-007 보고서 (`docs/h7r/v9/research/V9-SPEED-RESEARCH.md` 방안 1-1, 1-2, §6 1단계)
@@ -114,11 +114,11 @@ TB-V3 tree 수의 PUCT 탐색에서 두 가지를 바꾼다. 수와 루트 방�
 
 | 파일 | 내용 |
 |---|---|
-| `src/analysis/puct_value_lazy.py` | `search_tree_puct_value_lazy`: `search_tree_puct_value`와 같은 서명과 반환값. `puct_v8`의 `PUCTNode`, `_select`, `_expand`, `child_priors`와 `puct_value_v1`의 `backup`, `leaf_evaluation`, `PUCTValueStats`를 그대로 import한다. 루프만 §1.1대로 다르다. 진단용 `PUCTLazyStats(PUCTValueStats)`에 `deferred_expansions`, `skipped_expansions`를 더하되, 기록에는 넣지 않는다.
+| `src/analysis/puct_value_lazy.py` | `search_tree_puct_value_lazy`: `search_tree_puct_value`와 같은 서명과 반환값. `puct_v8`의 `PUCTNode`, `_select`, `_expand`, `child_priors`와 `puct_value_v1`의 `backup`, `leaf_evaluation`, `PUCTValueStats`를 그대로 import한다(`child_priors`는 import하지 않고, `_expand`가 그 안에서 부른다: v6 정정). 루프만 §1.1대로 다르다. 진단용 `PUCTLazyStats(PUCTValueStats)`에 `deferred_expansions`, `skipped_expansions`를 더하되, 기록에는 넣지 않는다.
   - 루프 본체는 내부 함수 `_search_lazy(..., candidates)`이고, 후보 함수를 **인자로 받는다**.
   - 공개 함수 `search_tree_puct_value_lazy`는 호출 시점의 모듈 전역 `_search_candidates_v321`(`search.mcts_v321`에서 가져온 이름)을 넘긴다. 그래서 `install`이 그 별칭을 C 판으로 바꾸면 공개 함수도 C를 쓴다.
   - G0-b는 내부 함수에 C 후보 함수를 직접 넘긴다(§5) |
-| `src/rt30/treecore/tree_core.c` | 후보 생성 C 판. `#include "../native/forbidden.c"`. Python에 내놓는 함수는 둘이다. `candidates(board, to_play, limit, radius)`는 후보 목록(튜플 list) 또는 대체 필요(`None`)를 돌려준다. `move_keys(board, to_play, moves)`는 G0 진단용으로 각 수의 1차 / 2차 정렬 키를 돌려준다. 전역 가변 상태는 두지 않는다 |
+| `src/rt30/treecore/tree_core.c` | 후보 생성 C 판. `#include "../native/forbidden.c"`. Python에 내놓는 함수는 셋이다(v6 정정: v5는 둘로 적었다). `candidates(board, to_play, limit, radius)`는 후보 목록(튜플 list) 또는 대체 필요(`None`)를 돌려준다. `move_keys(board, to_play, moves)`는 G0 진단용으로 각 수의 1차 / 2차 정렬 키를 돌려준다. `tables()`는 시험용으로 컴파일 시 상수 표(`CENTER`, `N_LOCAL`, `LOCAL`)를 돌려주고, 시험이 Python 표와 비교한다(§1.2). 전역 가변 상태는 두지 않는다 |
 | `src/rt30/treecore/build.py`, `__init__.py` | `rt30.vcfcore.build`와 같은 규칙(같은 컴파일러 탐색, `-O2 -shared -fPIC`, `build_info.json`에 두 소스 SHA-256, `--if-stale`). `rt30/native`, `rt30/vcfcore`의 빌드와 기록은 건드리지 않는다 |
 | `src/rt30/fast6.py` | `search_candidates(game, limit, radius)`는 §1.2의 감싸는 함수다(예외 입력과 대체 필요는 동결 원본으로). `frozen_bindings()`는 엔진이 실제로 부르는 이름과 `install`이 바꾸는 별칭만 검사한다(§2.3). 정의 모듈(`rt30.fast6`, `analysis.puct_value_lazy`, `rt30.treecore`)이 fast6 함수를 갖고 있는 것은 정상이므로 검사하지 않는다. `install(parts=('lazy', 'candidates'))`는 fast5를 설치한 뒤(`tb_v3_fast5.install`) 고른 부분의 이름을 바꿔 끼운다. lazy는 `analysis.mcts_v8.search_tree_puct_value`, candidates는 동결 `_search_candidates_v321`의 모든 별칭이다. `installed()`는 두 부분이 모두 켜졌고 동결 별칭이 남지 않았을 때만 참이다. `installed_parts()`는 진단용이다. `uninstall()`은 두 부분의 동결 판을 모두 되돌리고 `frozen_bindings()`로 확인한다. fast5는 그대로 둔다. 빌드가 없거나 낡았으면 실패한다(조용한 대체 없음) |
 | `src/analysis/tb_v3_fast6.py` | runtime identity. `NAME = 'TB-V3 Resolve/fast6'`, `FAST_MODE = 'fast6'`, `PARTS = ('lazy', 'candidates')`. `FAST6_SOURCES`가 `puct_value_lazy.py`, `rt30/fast6.py`, `tree_core.c`, `forbidden.c`, `treecore/build.py`, `treecore/__init__.py`를 SHA-256으로 잠근다. `runtime_hash(device)`에는 fast5 runtime hash와 그 구성 전부, 이 파일, `FAST6_SOURCES`, value 장치가 들어간다. `make_tb_v3_fast6_agent`는 fast5 factory의 검사 전부에 fast6 소스, tree core 빌드, 두 부분 설치 검사를 더한 뒤 같은 agent(`tb_v3_runtime._build`)를 만든다. 한 부분만 켜진 프로세스에서는 거부한다. 인증 상태는 이 파일에 두지 않는다(`CERTIFICATION` 상수 없음, §6) |
@@ -150,6 +150,8 @@ TB-V3 tree 수의 PUCT 탐색에서 두 가지를 바꾼다. 수와 루트 방�
   - L: `analysis.mcts_v8.search_tree_puct_value`가 `analysis.puct_value_v1.search_tree_puct_value`(동결 함수 객체)와 같아야 한다. `mcts_v8`이 탐색을 부르는 유일한 이름이다.
   - C: 아래 모듈에서 `_search_candidates_v321` 이름이 로드돼 있으면, 그 값이 동결 함수 객체(`search.mcts_v321`이 처음 정의한 함수, `rt30.fast6`가 import 시 보관)와 같아야 한다. 대상 모듈은 `search.mcts_v321`, `search.mcts_v5`, `analysis.puct_v8`, `analysis.puct_value_v1`, `analysis.mcts_v8`, `analysis.puct_value_lazy`다.
   - 이 목록은 `install`이 바꾸는 별칭 목록과 같은 상수(`fast6.PATCH_SITES`)로 둔다. `install`은 이 목록 밖에서 동결 별칭을 찾으면 설치를 거부한다. 그래서 목록과 실제 바인딩이 어긋나면 설치 단계에서 드러난다.
+  - (v6 정정) 이 검색은 `src/`에서 로드된 모듈만 본다(`rt30.fast6` 자신은 뺀다). 엔진과 게이트 도구가 후보 함수를 부르는 경로는 모두 `src/` 모듈을 거치고, `scripts/` 도구는 그 이름을 별칭으로 들고 있지 않다(grep으로 확인). `tests/`의 일부 시험 모듈은 동결 함수를 이름으로 import하므로, 프로세스 전체를 검색하면 한 pytest 세션에서 fast6 시험이 그 모듈 때문에 실패한다.
+  - (v6 정정) `install`은 고른 부분이 L 하나여도 tree core 빌드가 있고 최신인지 먼저 확인한다. runtime hash가 tree core를 잠그므로, L만 켠 진단 패스도 같은 빌드 위에서 돈다.
   - 목록에 있지만 아직 로드되지 않은 모듈은 검사하지 않는다. `install`은 목록의 모듈을 먼저 import한다.
 - G0-b 그림자 실행은 fast6을 설치하지 않는다. fast5 프로세스에서 frozen 루프와 fast6 함수를 **이름 바인딩이 아니라 함수 객체로 직접** 부른다.
   - lazy 쪽은 `puct_value_lazy._search_lazy(..., candidates=<C 후보 함수>)`로 C 후보를 명시적으로 넘긴다.
@@ -160,7 +162,13 @@ TB-V3 tree 수의 PUCT 탐색에서 두 가지를 바꾼다. 수와 루트 방�
 
 - 엔진: TB-V3만. V9-D1용은 따로 인증한다.
   - (v6 정정) V9-D1의 동결 runtime 검사(`v9_d1_runtime.check_runtime`)는 VCF 바인딩과 fast5 runtime hash만 보므로 fast6이 설치된 프로세스에서도 통과한다(코드 리뷰에서 재현). v5의 "fast5를 명시적으로 검사하므로 fast6에서 돌지 않는다"는 사실이 아니었다. 동결 파일은 고치지 않는다.
-  - 대신 fast6 쪽에서 막는다. `rt30.fast6.install`은 설치하는 동안 V9-D1을 거부한다. V9-D1이 이미 로드돼 있으면 모든 V9-D1 agent와 runtime 검사가 처음 부르는 `analysis.v9_d1.install_runtime`을 예외를 내는 함수로 바꾸고, 아직 로드 전이면 그 import가 예외를 낸다. `uninstall`이 둘 다 되돌리며, 이 장치가 남아 있는 동안 `frozen_bindings()`는 거짓이다. `tb_v3_fast6.check_bound`는 장치가 있는지 확인한다.
+  - **격리 조건:** V9-D1은 fast6을 한 번도 설치하지 않은 별도 프로세스에서만 돈다. fast6 게이트 도구와 학습 도구는 V9-D1을 import하지 않는다. 이 조건이 보장의 근거이고, 아래 장치는 같은 프로세스에서 섞였을 때 조용히 돌지 않고 멈추게 하는 안전장치다.
+  - **차단 범위:** `rt30.fast6.install`부터 `uninstall`까지 다음이 예외를 낸다.
+    - V9-D1을 새로 import하는 것(`analysis.v9_d1`을 막는 import finder).
+    - 이미 로드된 V9-D1 모듈의 진입점 셋: `install_runtime`(모든 V9-D1 factory와 runtime 검사가 거친다), `make_v9_d1_agent`, `assemble`(직접 조립).
+    - 설치 전에 만든 V9-D1 agent의 착수(`V9D1Agent.select_move`를 클래스에서 바꿔 끼운다).
+  - **범위 밖:** 다른 이름으로 미리 보관해 둔 V9-D1 함수 객체, 그리고 `v9_d1_runtime`의 frozen factory가 `check_runtime`에 앞서 하는 모델 로드와 검사(그 뒤 `install_runtime`에서 멈춘다)는 막지 않는다. 그래서 격리 조건이 필요하다.
+  - `uninstall`이 모든 차단을 되돌린다. 차단이 하나라도 남아 있으면 `frozen_bindings()`는 거짓이다. `tb_v3_fast6.check_bound`는 import finder와 로드된 모든 진입점이 차단돼 있는지 확인한다.
   - V9-D1 쪽 검사 자체를 바꾸려면 V9-D1의 새 엔진 버전 단계가 필요하다(이 단계의 범위 밖).
 - value 장치: CUDA(데스크톱). CPU와 SER5는 인증하지 않는다. fast5의 CPU 인증이 넘어오지 않았던 것과 같은 규칙이다. `treecore/build.py`는 vcfcore처럼 Windows에서도 빌드되게 쓰지만, SER5 빌드와 측정은 이 단계에 없다.
 - 예산: G1은 E4-v2 아레나의 예산, G2는 S400(factor 8)이다. 두 예산에서 같은 수와 기록이 나와야 인증한다.
@@ -358,21 +366,44 @@ fast6 뒤 남는 tree 시간(약 36%)의 추정 구성은 솔버·안전 13.4%p,
   - C의 상수 표(`CENTER`, `N_LOCAL`, `LOCAL`)는 컴파일 시 상수(`static const`)다. 시험용 `tables()`가 그 표를 돌려주고, 시험이 Python 표와 비교한다(§1.2).
   - L은 `puct_v8._expand`를 그대로 불러 그 안의 `child_priors`를 쓴다. 루프만 다르다(§2.1).
   - G0-c 무작위 국면 `i`는 시드 (8707, `i`)로 만든 자기 생성기를 쓴다. 층(돌 수 5–150, 차례, 흑 밀집 여부)은 한 번만 뽑고, 대국을 끝내는 수는 되돌리고 다른 수를 뽑는다. 다른 (limit, radius) 비교 대상은 미리 뽑은 정확히 1/10(2만 개)이다(§5 G0-c).
-  - 공식 실행 조건: 깨끗한 트리, 기본 입력과 크기, CUDA와 표준 모델, 실행 전 fast6 소스·tree core 빌드 확인, 실행 중 git·도구·입력·runtime identity 불변. 그 밖의 실행은 연습(NOT_OFFICIAL, 종료 코드 1)이다. 재개 파일의 행에는 git 상태와 연습 사유가 든 fingerprint가 있어, 연습 행이 공식 실행에 섞이지 않는다.
+  - 공식 실행 조건: 깨끗한 트리, 기본 입력과 크기, CUDA와 표준 모델, 실행 전 fast6 소스·tree core 빌드 확인, 실행 중 git·도구·입력·모델 네 파일·runtime identity(로드된 tree core 바이너리의 SHA-256 포함) 불변. 그 밖의 실행은 연습(NOT_OFFICIAL, 종료 코드 1)이다. 재개 파일의 행에는 git 상태와 연습 사유가 든 fingerprint가 있어, 연습 행이 공식 실행에 섞이지 않는다.
+  - 실행 중 상태가 바뀌면: 행을 쓰기 전마다 상태를 확인한다. 바뀌었으면 재개 파일 끝에 무효 표시 행을 쓰고 멈춘다(종료 코드 1). 끝에서 바뀐 것이 확인돼도 같은 표시를 쓴다. 무효 표시가 있는 재개 파일은 어떤 fingerprint로도 다시 읽히지 않는다. 입력을 되돌려도 그 파일의 행은 쓰이지 않으므로 새 파일로 처음부터 다시 돈다.
 - 데스크톱 실행 절차(코드 리뷰 PASS, `feat/v9` merge, 사용자 OK 뒤). 메인 체크아웃 `~/renju-h6`, 활성 실행 없음(AGENTS.md 2.2):
   1. 준비:
      - `cd ~/renju-h6 && git switch feat/v9 && git pull --ff-only && source .venv/bin/activate`
      - `(cd src && python -m rt30.native.build --if-stale && python -m rt30.vcfcore.build --if-stale && python -m rt30.treecore.build --if-stale)`
      - `python scripts/check_track_b_frozen.py`: `tb-v3 fast6 runtime` PASS, `tb-v3 fast6 evidence` PENDING, 나머지 PASS.
+     - G0-a(단위 시험, CPU, 수 분): `PYTHONPATH=src:. python -m pytest -q tests/test_fast6.py tests/test_fast6_review.py`. 전부 통과해야 G0-b로 간다.
   2. G0-b: `python -u scripts/fast6_g0.py shadow --workers 4 --device cuda --positions-out runs/v9/fast6/g0_tree.jsonl.gz --jsonl runs/v9/fast6/g0_shadow.jsonl --output docs/h7r/v9/V9-FAST6-1/g0_shadow.json`
   3. 기록 커밋: 다음 게이트도 깨끗한 트리가 필요하므로, 기록 JSON을 `feat/v9`에 커밋하고 push한 뒤 다음으로 간다. `runs/` 아래 파일은 git이 무시한다.
   4. G0-c: `python -u scripts/fast6_g0.py candidates --workers 8 --tree-positions runs/v9/fast6/g0_tree.jsonl.gz --shadow-record docs/h7r/v9/V9-FAST6-1/g0_shadow.json --jsonl runs/v9/fast6/g0_candidates.jsonl --output docs/h7r/v9/V9-FAST6-1/g0_candidates.json`, 기록 커밋.
   5. G1: `python -u scripts/fast6_g1.py --runs runs/h7_e4v2/e_8441.json runs/h7_e4v2/e_8442.json --workers 4 --jsonl runs/v9/fast6/g1.jsonl --output docs/h7r/v9/V9-FAST6-1/g1.json`, 기록 커밋.
   6. G2: `python -u scripts/fast6_g2.py --workers 6 --device cuda --raw-out runs/v9/fast6/g2_games.jsonl.gz --output docs/h7r/v9/V9-FAST6-1/g2.json`, 기록 커밋.
   7. `python scripts/check_track_b_frozen.py`: `tb-v3 fast6 evidence` PASS.
-  - 중간에 멈추면 같은 명령을 다시 실행한다(같은 `--jsonl`로 이어 간다). 출력 파일이 이미 있으면 도구가 멈추므로, 실패한 공식 기록은 지우지 말고 이름을 바꿔 남긴다.
+  - 단계별 재개(이미 나온 파일은 지우지 않는다):
+    - G0-b: 중단되면 같은 `--jsonl`로 다시 실행한다. tree 국면 gzip(`--positions-out`)은 끝에서만 쓰지만, 이미 있으면 도구가 멈추므로 그때는 `--positions-out`만 새 경로(예: `g0_tree_2.jsonl.gz`)로 바꾸고 G0-c에 그 경로를 넘긴다.
+    - G0-c, G1: 같은 `--jsonl`로 다시 실행하면 끝난 묶음과 대국은 건너뛴다.
+    - G2: 재개 파일이 없다. 중단되면 네 패스를 처음부터 다시 돌고, `--raw-out`을 새 경로로 준다.
+    - 재개 파일이 무효(실행 중 상태 변경)라고 나오면 `--jsonl`을 새 경로로 바꿔 처음부터 돈다.
+    - `--output` 기록 파일이 이미 있으면 도구가 멈춘다. 실패하거나 NOT_OFFICIAL인 기록은 지우지 말고 이름을 바꿔 남긴 뒤 다시 돈다.
 
 ## 11. 검토 기록
+
+### 2026-12-12 구현 코드 재검토 (T-010, Codex, `a6e397e`) — BLOCK, 반영
+
+`55af99b`에 대한 재검토. 11건 중 2건(#4, #9) 반영 완료, 9건 부분 반영. Claude가 Codex의 추가 재현 시험 10개를 받아 모두 실패하는 것을 확인했고, 아래처럼 고쳐 `tests/test_fast6_review.py` 27개가 모두 통과한다.
+
+| # | 남은 지적 | 확인 | 반영 |
+|---|---|---|---|
+| 1 | blocker: 실행 중 입력이 바뀌어 NOT_OFFICIAL이 된 G0-b의 재개 파일을, 입력을 되돌린 뒤 재사용하면 새 작업 0건으로 공식 PASS. G0-b·G1의 전후 확인에 모델 파일이 없고, G2는 체크포인트 JSON이 빠짐 | 사실(재현) | 행을 쓰기 전마다 상태를 확인하고, 바뀌었으면 무효 표시 행을 쓰고 멈춘다. 끝에서 바뀐 것이 보여도 같은 표시를 쓴다. 무효 표시가 있는 파일은 다시 읽히지 않는다(§10). 세 도구 모두 모델 네 파일(policy·value의 `.pt`와 JSON)을 전후 확인에 넣었다 |
+| 2 | major: G0-c fingerprint 누락, `rows: []`인 G1, `{_tree_core.so: null}` 모듈 기록이 인증됨. G0-b `per_position`을 집계와 대조하지 않음 | 사실(재현) | 재개 파일을 쓰는 세 기록(G0-b, G0-c, G1)은 fingerprint가 필수이고, 그 runtime·git·빌드·입력이 기록 본문과 같아야 한다. G2에 fingerprint가 있으면 실패. G0-b `per_position`은 시점 파일의 국면 ID 전부와 순서가 같고 합이 집계와 같아야 하며, native + fallback = 후보 호출. G1 `rows`는 아레나 대국 수만큼, 키 중복 없이, E 실행 둘에 걸쳐 있고, 행마다 불일치가 없고, 수와 카운터 합이 요약과 같아야 한다. 모듈은 `_tree_core.` 이름 하나와 64자리 SHA이고, 실행이 로드한 바이너리 SHA(`loaded`)와 같아야 한다 |
+| 3 | major: ply 시간이 유한해도 합이 `inf`면 PASS. 0 분자 처리가 인증 검사와 다름. worker identity가 원시 기록에 없음 | 사실(재현) | 패스별 시간 합 넷이 모두 유한해야 한다. 비율이 0 이하이면 G2_FAIL(인증 검사와 같은 규칙). 원시 gzip의 각 대국 행에 `worker_identity`를 붙였다 |
+| 5 | major: 로드된 `v9_d1.assemble()`과 설치 전에 만든 agent의 `select_move()`가 차단을 우회. `v9_d1_guarded`의 OR 조건 | 사실(재현) | 로드된 모듈의 진입점 셋(`install_runtime`, `make_v9_d1_agent`, `assemble`)과 `V9D1Agent.select_move`(클래스)를 모두 바꿔 끼운다. `v9_d1_guarded`는 finder와 로드된 모든 진입점이 차단됐을 때만 참이고, `frozen_bindings`는 차단이 하나도 없을 때만 참이다. 격리 조건과 차단 범위를 §3에 적었다(v6 정정, 승인 대기) |
+| 6 | minor: 하위 `fast6.install(('lazy',))`가 빌드 최신 여부를 건너뜀. 실행 전후 확인이 빌드 메타데이터만 봐서 `.so` 교체를 못 봄 | 사실(재현) | 부분과 관계없이 설치 전에 빌드를 확인한다(§2.3 v6 정정). runtime identity에 로드된 tree core 파일의 SHA-256(`loaded`)을 넣어, 실행 중 바이너리가 바뀌면 상태 변경으로 잡힌다 |
+| 7 | minor: 줄바꿈만 없는 완전한 마지막 행을 쓰기가 잘라 냄. append마다 파일 전체를 읽음 | 사실(재현) | 마지막 바이트만 읽고, 줄바꿈이 없을 때만 꼬리를 본다. 완전한 JSON 행이면 줄바꿈을 붙이고, 잘린 조각이면 잘라 낸다 |
+| 8 | major: 추가 비교가 엔진 인자 (20, 2)를 다시 뽑을 수 있음. 패리티 보정으로 5수와 149수에 편향 | 사실(재현, 편향은 계산으로 확인) | (20, 2)가 나오면 다시 뽑는다. 돌 수는 5–150에서 한 번 균등하게 뽑고 패리티 보정은 없앴다(차례도 균등) |
+| 10 | minor: §2.1의 C 함수 목록과 `child_priors` 경로, §2.3 검색 범위가 본문과 다름 | 사실 | 본문을 구현대로 고쳤다(v6 정정, 승인 대기). 검색 범위를 프로세스 전체로 넓히지 않은 이유는 §2.3에 적었다 |
+| 11 | minor: C 정수 범위를 넘는 radius가 `fallback`으로 분류됨. §10에 G0-a 명령과 단계별 재개 방법이 없음 | 사실 | C `long` 범위를 넘는 인자는 `exceptional`로 센다. §10에 G0-a 명령과 단계별 재개(G2는 재개 없음, gzip이 있으면 새 경로)를 적었다 |
 
 ### 2026-12-11 v2 검토 (사용자 전달) — 수정 후 승인 권고
 
