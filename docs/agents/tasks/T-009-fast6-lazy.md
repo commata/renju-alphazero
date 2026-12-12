@@ -6,7 +6,7 @@
 | Reviewer | codex (code) / user (contract) |
 | Base branch | `feat/v9` |
 | Work branch | `agent/claude/T-009-fast6-lazy` |
-| Status | approved (2026-12-11, draft v5 `5a182b5`); code re-review T-010 (`a6e397e`) BLOCK fixed, waiting for the next re-review and for the user's approval of the v6 corrections (draft sections 2.1, 2.3, 3) |
+| Status | approved (2026-12-11, draft v5 `5a182b5`); second code re-review T-010 (`bd38e4e`) BLOCK fixed, waiting for the next re-review and for the user's approval of the v6 corrections (draft sections 2.1, 2.3, 3) |
 | Created | 2026-12-09 by claude (user request: "merge하고 D8 계약 초안 진행해줘", after the T-008 result) |
 
 ## Goal
@@ -185,5 +185,21 @@ After the user's approval of the draft (section 7), and only then:
   - `FAST6_SOURCES['src/rt30/fast6.py']` updated, so the runtime hash changed again; no gate record exists.
   - New tests in `tests/test_fast6.py` (journal void and tail, run state, V9-D1 entries and agents, build check for
     either part, alternates, uniform stone counts, long radius, zero G2 numerator, 16 more evidence tampers).
+- 2026-12-13 claude: Codex second re-review `bd38e4e` (BLOCK) fast-forwarded; its 6 new tests failed as reported.
+  Fixed (draft section 11, second re-review table):
+  - (1) inputs are read once (`read_input`): work, fingerprint and run state come from the same bytes. Every row
+    carries the identity its worker read (runtime hash, loaded tree core, tool, models loaded with a before /
+    after SHA-256 check) and the parent matches it. Voiding writes a whole `<file>.void` first.
+  - (2) G1: fingerprint models / device must equal the record; games and moves per E run are pinned
+    (`G1_RUNS`, from the review's reading of the run files) and must equal both the tool's `run_counts` and the
+    rows. Tree module names must be native extensions.
+  - (3) G2 needs tree and total time > 0 in every pass, as the evidence check.
+  - (5) a loaded V9-D1 must have all four entries (else `install` refuses); `frozen_bindings` is false while
+    anything saved remains.
+  - (6) `rt30.fast6.LOADED_SHA256`: the binary hashed before and after its import; records, `check_build` and
+    the G2 worker identity use it; the disk file is a separate run-state item.
+  - Docs: v6 corrections reworded per the review (sections 2.1, 3, the install text); failed records go to
+    `runs/v9/fast6/failed/`; section 10 says what the run-state checks catch and where they stop.
+  - `FAST6_SOURCES['src/rt30/fast6.py']` updated again (runtime hash changes); no gate record exists.
 
 ## Review

@@ -6,7 +6,7 @@
   - v3(2026-12-11): v2 검토(사용자 전달, `4cfdb4a` 대 `feat/v9` `932d727`)의 blocker 2건과 major 4건을 반영했다. Claude가 코드와 소규모 재현으로 6건 모두 사실임을 확인했다(§11).
   - v4(2026-12-11): v3 재검토(`7256782`)의 major 3건과 G2 `cycle` 고정을 반영했다(§11).
   - v5(2026-12-11): v4 재검토(`4d6505e`)의 G0-b 판정 문구 정정을 반영했다(§11).
-  - v6(2026-12-12, **이 정정들만 승인 대기**): 구현 코드 리뷰(T-010, BLOCK 두 번)에서 승인된 본문이 구현·실제 호출 경로와 다른 곳이 나왔다. 사실대로 고친 문장은 넷이다. §3 V9-D1 격리(차단 범위와 별도 프로세스 조건), §2.1 C 함수 목록(`tables()`)과 L의 `child_priors` 경로, §2.3 별칭 검색 범위(`src/`)와 L 단독 설치의 빌드 검사. 나머지 지적은 코드만 고쳤고 승인된 v5 문구와 맞춘 것이다(§10, §11).
+  - v6(2026-12-12, **이 정정들만 승인 대기**): 구현 코드 리뷰(T-010, BLOCK 두 번)에서 승인된 본문이 구현·실제 호출 경로와 다른 곳이 나왔다. 사실대로 고친 곳은 §3 V9-D1 격리(별도 프로세스 조건, 차단 범위와 범위 밖), §2.1 C 함수 목록(`tables()`), L의 `child_priors` 경로, 가변 상태 문구, 설치하는 별칭(고정 목록), §2.3 별칭 검색 범위(`src/`)와 L 단독 설치의 빌드 검사다. 나머지 지적은 코드만 고쳤고 승인된 v5 문구와 맞춘 것이다(§10, §11).
 - 근거:
   - T-008 탐침 결과 (`docs/h7r/v9/V9-POST-LEARN-PLAN.md` §6.5 4번, `docs/agents/tasks/T-008-tree-probe.md`)
   - T-007 보고서 (`docs/h7r/v9/research/V9-SPEED-RESEARCH.md` 방안 1-1, 1-2, §6 1단계)
@@ -114,13 +114,13 @@ TB-V3 tree 수의 PUCT 탐색에서 두 가지를 바꾼다. 수와 루트 방�
 
 | 파일 | 내용 |
 |---|---|
-| `src/analysis/puct_value_lazy.py` | `search_tree_puct_value_lazy`: `search_tree_puct_value`와 같은 서명과 반환값. `puct_v8`의 `PUCTNode`, `_select`, `_expand`, `child_priors`와 `puct_value_v1`의 `backup`, `leaf_evaluation`, `PUCTValueStats`를 그대로 import한다(`child_priors`는 import하지 않고, `_expand`가 그 안에서 부른다: v6 정정). 루프만 §1.1대로 다르다. 진단용 `PUCTLazyStats(PUCTValueStats)`에 `deferred_expansions`, `skipped_expansions`를 더하되, 기록에는 넣지 않는다.
+| `src/analysis/puct_value_lazy.py` | `search_tree_puct_value_lazy`: `search_tree_puct_value`와 같은 서명과 반환값. `puct_v8`의 `PUCTNode`, `_select`, `_expand`와 `puct_value_v1`의 `backup`, `leaf_evaluation`, `PUCTValueStats`를 그대로 import한다. prior는 동결 `_expand`가 그 안에서 `child_priors`를 불러 정한다(v6 정정: v5는 `child_priors`도 직접 import한다고 적었다). 루프만 §1.1대로 다르다. 진단용 `PUCTLazyStats(PUCTValueStats)`에 `deferred_expansions`, `skipped_expansions`를 더하되, 기록에는 넣지 않는다.
   - 루프 본체는 내부 함수 `_search_lazy(..., candidates)`이고, 후보 함수를 **인자로 받는다**.
   - 공개 함수 `search_tree_puct_value_lazy`는 호출 시점의 모듈 전역 `_search_candidates_v321`(`search.mcts_v321`에서 가져온 이름)을 넘긴다. 그래서 `install`이 그 별칭을 C 판으로 바꾸면 공개 함수도 C를 쓴다.
   - G0-b는 내부 함수에 C 후보 함수를 직접 넘긴다(§5) |
-| `src/rt30/treecore/tree_core.c` | 후보 생성 C 판. `#include "../native/forbidden.c"`. Python에 내놓는 함수는 셋이다(v6 정정: v5는 둘로 적었다). `candidates(board, to_play, limit, radius)`는 후보 목록(튜플 list) 또는 대체 필요(`None`)를 돌려준다. `move_keys(board, to_play, moves)`는 G0 진단용으로 각 수의 1차 / 2차 정렬 키를 돌려준다. `tables()`는 시험용으로 컴파일 시 상수 표(`CENTER`, `N_LOCAL`, `LOCAL`)를 돌려주고, 시험이 Python 표와 비교한다(§1.2). 전역 가변 상태는 두지 않는다 |
+| `src/rt30/treecore/tree_core.c` | 후보 생성 C 판. `#include "../native/forbidden.c"`. Python에 내놓는 함수는 셋이다(v6 정정: v5는 둘로 적었다). `candidates(board, to_play, limit, radius)`는 후보 목록(튜플 list) 또는 대체 필요(`None`)를 돌려준다. `move_keys(board, to_play, moves)`는 G0 진단용으로 각 수의 1차 / 2차 정렬 키를 돌려준다. `tables()`는 시험용으로 컴파일 시 상수 표(`CENTER`, `N_LOCAL`, `LOCAL`)를 돌려주고, 시험이 Python 표와 비교한다(§1.2). 후보 생성 쪽에는 전역 가변 상태를 두지 않는다. include한 동결 `forbidden.c`의 표는 모듈을 불러올 때 한 번 채워지고(`build_lines()`) 그 뒤로 바뀌지 않는다 |
 | `src/rt30/treecore/build.py`, `__init__.py` | `rt30.vcfcore.build`와 같은 규칙(같은 컴파일러 탐색, `-O2 -shared -fPIC`, `build_info.json`에 두 소스 SHA-256, `--if-stale`). `rt30/native`, `rt30/vcfcore`의 빌드와 기록은 건드리지 않는다 |
-| `src/rt30/fast6.py` | `search_candidates(game, limit, radius)`는 §1.2의 감싸는 함수다(예외 입력과 대체 필요는 동결 원본으로). `frozen_bindings()`는 엔진이 실제로 부르는 이름과 `install`이 바꾸는 별칭만 검사한다(§2.3). 정의 모듈(`rt30.fast6`, `analysis.puct_value_lazy`, `rt30.treecore`)이 fast6 함수를 갖고 있는 것은 정상이므로 검사하지 않는다. `install(parts=('lazy', 'candidates'))`는 fast5를 설치한 뒤(`tb_v3_fast5.install`) 고른 부분의 이름을 바꿔 끼운다. lazy는 `analysis.mcts_v8.search_tree_puct_value`, candidates는 동결 `_search_candidates_v321`의 모든 별칭이다. `installed()`는 두 부분이 모두 켜졌고 동결 별칭이 남지 않았을 때만 참이다. `installed_parts()`는 진단용이다. `uninstall()`은 두 부분의 동결 판을 모두 되돌리고 `frozen_bindings()`로 확인한다. fast5는 그대로 둔다. 빌드가 없거나 낡았으면 실패한다(조용한 대체 없음) |
+| `src/rt30/fast6.py` | `search_candidates(game, limit, radius)`는 §1.2의 감싸는 함수다(예외 입력과 대체 필요는 동결 원본으로). `frozen_bindings()`는 엔진이 실제로 부르는 이름과 `install`이 바꾸는 별칭만 검사한다(§2.3). 정의 모듈(`rt30.fast6`, `analysis.puct_value_lazy`, `rt30.treecore`)이 fast6 함수를 갖고 있는 것은 정상이므로 검사하지 않는다. `install(parts=('lazy', 'candidates'))`는 fast5를 설치한 뒤(`tb_v3_fast5.install`) 고른 부분의 이름을 바꿔 끼운다. lazy는 `analysis.mcts_v8.search_tree_puct_value`, candidates는 고정 목록 `PATCH_SITES`에 있는 동결 `_search_candidates_v321`의 별칭 여섯 곳이다. `src/` 모듈에서 그 목록 밖의 별칭이 보이면 설치를 거부한다(§2.3). `installed()`는 두 부분이 모두 켜졌고 동결 별칭이 남지 않았을 때만 참이다. `installed_parts()`는 진단용이다. `uninstall()`은 두 부분의 동결 판을 모두 되돌리고 `frozen_bindings()`로 확인한다. fast5는 그대로 둔다. 빌드가 없거나 낡았으면 실패한다(조용한 대체 없음) |
 | `src/analysis/tb_v3_fast6.py` | runtime identity. `NAME = 'TB-V3 Resolve/fast6'`, `FAST_MODE = 'fast6'`, `PARTS = ('lazy', 'candidates')`. `FAST6_SOURCES`가 `puct_value_lazy.py`, `rt30/fast6.py`, `tree_core.c`, `forbidden.c`, `treecore/build.py`, `treecore/__init__.py`를 SHA-256으로 잠근다. `runtime_hash(device)`에는 fast5 runtime hash와 그 구성 전부, 이 파일, `FAST6_SOURCES`, value 장치가 들어간다. `make_tb_v3_fast6_agent`는 fast5 factory의 검사 전부에 fast6 소스, tree core 빌드, 두 부분 설치 검사를 더한 뒤 같은 agent(`tb_v3_runtime._build`)를 만든다. 한 부분만 켜진 프로세스에서는 거부한다. 인증 상태는 이 파일에 두지 않는다(`CERTIFICATION` 상수 없음, §6) |
 | `src/analysis/tb_v3_fast6_evidence.py` | `check_fast6_evidence()`: 커밋된 G0-b / G0-c / G1 / G2 기록이 모두 PASS이고, 모두 **지금 체크아웃의 같은 `tb_v3_fast6.runtime_hash('cuda')`**에서 공식 실행(깨끗한 트리)으로 만들어졌는지 확인한다. 기록마다 도구 SHA-256, 입력 SHA-256, tree core 빌드 소스 SHA도 확인한다. `canonical.check_fast5_evidence`와 같은 역할이다. 이 파일은 runtime hash에 넣지 않는다. 대신 AGENTS.md §1 문단으로 잠근다(§2.2) |
 | `scripts/fast6_g0.py` | G0-b 그림자 실행, G0-c 후보 차분(§5) |
@@ -163,12 +163,16 @@ TB-V3 tree 수의 PUCT 탐색에서 두 가지를 바꾼다. 수와 루트 방�
 - 엔진: TB-V3만. V9-D1용은 따로 인증한다.
   - (v6 정정) V9-D1의 동결 runtime 검사(`v9_d1_runtime.check_runtime`)는 VCF 바인딩과 fast5 runtime hash만 보므로 fast6이 설치된 프로세스에서도 통과한다(코드 리뷰에서 재현). v5의 "fast5를 명시적으로 검사하므로 fast6에서 돌지 않는다"는 사실이 아니었다. 동결 파일은 고치지 않는다.
   - **격리 조건:** V9-D1은 fast6을 한 번도 설치하지 않은 별도 프로세스에서만 돈다. fast6 게이트 도구와 학습 도구는 V9-D1을 import하지 않는다. 이 조건이 보장의 근거이고, 아래 장치는 같은 프로세스에서 섞였을 때 조용히 돌지 않고 멈추게 하는 안전장치다.
+  - "fast6이 설치된 프로세스에서도 통과한다"는 아래 차단 장치가 없을 때의 이야기다. 동결 검사 자체는 fast6을 감지하지 못한다는 뜻이다.
   - **차단 범위:** `rt30.fast6.install`부터 `uninstall`까지 다음이 예외를 낸다.
-    - V9-D1을 새로 import하는 것(`analysis.v9_d1`을 막는 import finder).
-    - 이미 로드된 V9-D1 모듈의 진입점 셋: `install_runtime`(모든 V9-D1 factory와 runtime 검사가 거친다), `make_v9_d1_agent`, `assemble`(직접 조립).
-    - 설치 전에 만든 V9-D1 agent의 착수(`V9D1Agent.select_move`를 클래스에서 바꿔 끼운다).
-  - **범위 밖:** 다른 이름으로 미리 보관해 둔 V9-D1 함수 객체, 그리고 `v9_d1_runtime`의 frozen factory가 `check_runtime`에 앞서 하는 모델 로드와 검사(그 뒤 `install_runtime`에서 멈춘다)는 막지 않는다. 그래서 격리 조건이 필요하다.
-  - `uninstall`이 모든 차단을 되돌린다. 차단이 하나라도 남아 있으면 `frozen_bindings()`는 거짓이다. `tb_v3_fast6.check_bound`는 import finder와 로드된 모든 진입점이 차단돼 있는지 확인한다.
+    - `analysis.v9_d1`이 아직 로드되지 않은 프로세스에서 그것을 import하는 것(import finder). finder는 `sys.modules`에 없는 모듈의 import에만 작동한다.
+    - 이미 로드된 V9-D1 모듈에서 지금 이름으로 찾는 진입점 넷: `install_runtime`(모든 V9-D1 factory와 runtime 검사가 거친다), `make_v9_d1_agent`, `assemble`(직접 조립), `V9D1Agent.select_move`(클래스의 속성이라, 설치 전에 만든 agent도 착수할 때 멈춘다).
+    - 로드된 V9-D1 모듈에 넷 중 하나라도 없으면(초기화 도중이거나 바뀐 모듈) 차단할 수 없으므로 `install` 자체가 실패한다.
+  - **범위 밖 (막지 않는 것):**
+    - 설치 전에 다른 이름으로 보관해 둔 V9-D1 함수 객체나 바인딩된 메서드(예: `agent.select_move`를 미리 변수에 담아 둔 것). 그 함수가 본문에서 차단된 이름을 다시 찾으면 그 자리에서 멈추지만, 그렇지 않으면 그대로 돈다.
+    - V9-D1이 이미 로드된 프로세스에서 `v9_d1_runtime`의 frozen factory가 `check_runtime`보다 먼저 하는 모델 로드와 검사. 그 뒤 `install_runtime`에서 멈춘다. 로드 전이면 첫 import에서 멈춘다.
+    - 그래서 격리 조건이 보장의 근거다.
+  - `uninstall`이 모든 차단을 되돌린다. `frozen_bindings()`는 finder가 없고, 되돌릴 대상이 남지 않았으며(모듈이 `sys.modules`에서 빠진 경우도 포함), 로드된 V9-D1의 진입점 중 차단된 것이 없을 때만 참이다. `tb_v3_fast6.check_bound`는 finder와 로드된 V9-D1의 진입점 넷이 모두 차단돼 있는지 확인한다.
   - V9-D1 쪽 검사 자체를 바꾸려면 V9-D1의 새 엔진 버전 단계가 필요하다(이 단계의 범위 밖).
 - value 장치: CUDA(데스크톱). CPU와 SER5는 인증하지 않는다. fast5의 CPU 인증이 넘어오지 않았던 것과 같은 규칙이다. `treecore/build.py`는 vcfcore처럼 Windows에서도 빌드되게 쓰지만, SER5 빌드와 측정은 이 단계에 없다.
 - 예산: G1은 E4-v2 아레나의 예산, G2는 S400(factor 8)이다. 두 예산에서 같은 수와 기록이 나와야 인증한다.
@@ -368,6 +372,11 @@ fast6 뒤 남는 tree 시간(약 36%)의 추정 구성은 솔버·안전 13.4%p,
   - G0-c 무작위 국면 `i`는 시드 (8707, `i`)로 만든 자기 생성기를 쓴다. 층(돌 수 5–150, 차례, 흑 밀집 여부)은 한 번만 뽑고, 대국을 끝내는 수는 되돌리고 다른 수를 뽑는다. 다른 (limit, radius) 비교 대상은 미리 뽑은 정확히 1/10(2만 개)이다(§5 G0-c).
   - 공식 실행 조건: 깨끗한 트리, 기본 입력과 크기, CUDA와 표준 모델, 실행 전 fast6 소스·tree core 빌드 확인, 실행 중 git·도구·입력·모델 네 파일·runtime identity(로드된 tree core 바이너리의 SHA-256 포함) 불변. 그 밖의 실행은 연습(NOT_OFFICIAL, 종료 코드 1)이다. 재개 파일의 행에는 git 상태와 연습 사유가 든 fingerprint가 있어, 연습 행이 공식 실행에 섞이지 않는다.
   - 실행 중 상태가 바뀌면: 행을 쓰기 전마다 상태를 확인한다. 바뀌었으면 재개 파일 끝에 무효 표시 행을 쓰고 멈춘다(종료 코드 1). 끝에서 바뀐 것이 확인돼도 같은 표시를 쓴다. 무효 표시가 있는 재개 파일은 어떤 fingerprint로도 다시 읽히지 않는다. 입력을 되돌려도 그 파일의 행은 쓰이지 않으므로 새 파일로 처음부터 다시 돈다.
+  - 무효 표시는 먼저 `<재개 파일>.void` 파일을 통째로(임시 파일 뒤 이름 바꾸기) 만들고, 그다음 재개 파일에 표시 행을 쓴다. 표시 행을 쓰다 멈춰도 `.void` 파일이 있어 재개가 거부된다.
+  - 입력은 한 번만 읽는다(`read_input`). 작업은 그 바이트에서 만들고, fingerprint와 실행 상태의 SHA-256도 같은 바이트에서 낸다. 읽은 뒤 파일이 바뀌면 다음 확인에서 잡힌다.
+  - 행마다 그 행을 계산한 worker가 자기 쪽에서 읽은 identity(fast6 runtime hash, 불러온 tree core 바이너리의 SHA-256, worker가 import한 도구의 SHA-256, 불러온 모델 네 파일의 SHA-256)를 싣고, 부모가 fingerprint와 대조한다. 다르면 무효 표시를 쓰고 멈춘다. 모델 파일은 worker가 불러오기 직전과 직후에 SHA-256을 읽어 같아야 한다(동결 factory와 같은 경로 기준 규칙).
+  - tree core 바이너리: `rt30.fast6`은 확장 모듈을 불러오기 직전과 직후에 그 파일의 SHA-256을 읽어, 같으면 `LOADED_SHA256`으로 둔다. 기록의 `loaded`는 이 값(프로세스가 실제로 불러온 바이너리)이고, `tb_v3_fast6.check_build`는 이것이 빌드 기록의 모듈 해시와 같은지 본다. 디스크 파일이 실행 중 바뀌는지는 실행 상태(`tree_core_file`)로 따로 본다.
+  - 경계: 이 확인은 사고(실행 중 체크아웃, 빌드, 모델 교체)를 잡기 위한 것이다. 두 확인 사이에 파일을 바꿨다가 정확히 되돌리고, 그 사이 아무 계산도 그 파일을 읽지 않았다면 결과에 영향이 없으므로 잡지 않는다. 계산이 읽는 입력은 모두 위의 바이트 고정이나 worker identity로 묶여 있다.
 - 데스크톱 실행 절차(코드 리뷰 PASS, `feat/v9` merge, 사용자 OK 뒤). 메인 체크아웃 `~/renju-h6`, 활성 실행 없음(AGENTS.md 2.2):
   1. 준비:
      - `cd ~/renju-h6 && git switch feat/v9 && git pull --ff-only && source .venv/bin/activate`
@@ -385,9 +394,23 @@ fast6 뒤 남는 tree 시간(약 36%)의 추정 구성은 솔버·안전 13.4%p,
     - G0-c, G1: 같은 `--jsonl`로 다시 실행하면 끝난 묶음과 대국은 건너뛴다.
     - G2: 재개 파일이 없다. 중단되면 네 패스를 처음부터 다시 돌고, `--raw-out`을 새 경로로 준다.
     - 재개 파일이 무효(실행 중 상태 변경)라고 나오면 `--jsonl`을 새 경로로 바꿔 처음부터 돈다.
-    - `--output` 기록 파일이 이미 있으면 도구가 멈춘다. 실패하거나 NOT_OFFICIAL인 기록은 지우지 말고 이름을 바꿔 남긴 뒤 다시 돈다.
+    - `--output` 기록 파일이 이미 있으면 도구가 멈춘다. 실패하거나 NOT_OFFICIAL인 기록은 지우지 말고 git이 무시하는 `runs/v9/fast6/failed/` 아래로 옮겨 남긴 뒤 다시 돈다. `docs/` 안에서 이름만 바꾸면 새 파일이 git에 잡혀 다음 실행의 깨끗한 트리 조건이 깨진다.
 
 ## 11. 검토 기록
+
+### 2026-12-13 구현 코드 두 번째 재검토 (T-010, Codex, `bd38e4e`) — BLOCK, 반영
+
+`cc6eda1`에 대한 재검토. #7, #8, #11은 반영 완료, #10은 문서 정정(승인 대기). Claude가 Codex의 추가 재현 시험 6개가 실패하는 것을 확인했고, 아래처럼 고쳐 `tests/test_fast6_review.py`가 모두 통과한다.
+
+| # | 남은 지적 | 확인 | 반영 |
+|---|---|---|---|
+| 1 | blocker: 입력의 파싱과 해시가 따로라, 읽는 동안만 바뀐 수순이 원본 fingerprint로 저장됨. 행 직전 확인과 append 사이, 무효 표시를 쓰다 멈춘 경우가 구별되지 않음 | 사실(재현) | 입력을 한 번 읽어 그 바이트로 작업과 SHA-256을 함께 만든다(G0-b 시점 파일, G0-c tree gzip·corpus·G0-b 기록, G1 아레나·E 실행). 행마다 worker가 읽은 identity(runtime hash, 불러온 바이너리, 도구, 모델)를 부모가 대조한다. 무효 표시는 `.void` 파일을 먼저 통째로 만든다. 확인이 잡는 범위와 경계를 §10에 적었다 |
+| 2 | major: G1 fingerprint의 모델·장치를 대조하지 않음, 실행별 대국 배분(1 / 199)을 통과시킴, `_tree_core.txt` 모듈명을 통과시킴 | 사실(재현) | G1 fingerprint의 `models`, `device`가 본문과 같아야 한다. E 실행별 대국 수와 수(8441: 100판 1,708수, 8442: 100판 1,493수)를 상수로 두고, 도구가 입력에서 센 `run_counts`와 행 배분이 둘 다 그 값이어야 한다. 모듈명은 `.so` 또는 `.pyd` 확장 모듈이어야 한다 |
+| 3 | major: L 진단 패스의 tree 시간이 0이면 도구는 PASS, 인증 검사는 거부 | 사실(재현) | 네 패스 모두 tree 시간과 전체 시간이 양수여야 G2를 판정한다(인증 검사와 같은 규칙) |
+| 5 | major: 로드된 클래스에서 `select_move`를 지우면 남은 셋만으로 차단됨으로 판정. 모듈이 `sys.modules`에서 빠지면 남은 차단을 못 봄 | 사실(재현) | 로드된 V9-D1은 진입점 넷이 모두 있어야 하고, 하나라도 없으면 설치를 거부한다. 차단 확인도 넷 모두를 요구한다. `frozen_bindings`는 되돌릴 대상(`_V9_D1_SAVED`)이 남아 있으면 거짓이다. §3의 범위 밖(보관해 둔 바인딩된 메서드, finder는 캐시 미스에만 작동, frozen factory의 모델 로드 순서)을 정정했다(v6, 승인 대기) |
+| 6 | minor: `loaded`가 지금 디스크에 있는 파일을 해시해, 이미 불러온 바이너리와 다를 수 있음 | 사실(재현) | 불러오기 직전과 직후에 해시해 `LOADED_SHA256`으로 두고 기록에 쓴다. `check_build`와 G2 worker identity가 이 값을 대조한다. 디스크 파일은 실행 상태에서 따로 본다 |
+| 10 | 문서: §2.1 `child_priors` 문장, 전역 가변 상태 문구, §2.3·§2.1의 "모든 별칭" | 의견 반영 | 한 문장으로 합치고 실제 호출 경로를 적었다. 가변 상태 문구는 후보 생성 쪽으로 한정하고 `forbidden.c` 초기화를 적었다. 설치 설명에 고정 목록과 `src/` 범위를 적었다 |
+| 11 | 운영 문구: 실패 기록을 `docs/` 안에서 이름만 바꾸면 깨끗한 트리 조건이 깨짐 | 맞음 | 실패 기록은 `runs/v9/fast6/failed/`로 옮겨 남긴다고 고쳤다 |
 
 ### 2026-12-12 구현 코드 재검토 (T-010, Codex, `a6e397e`) — BLOCK, 반영
 
