@@ -6,7 +6,7 @@
 | Reviewer | codex (code) / user (contract) |
 | Base branch | `feat/v9` |
 | Work branch | `agent/claude/T-009-fast6-lazy` |
-| Status | approved (2026-12-11, draft v5 `5a182b5`); v6 corrections (draft sections 2.1, 2.3, 3) approved 2026-12-13 (user: "v6정정 승인할게"); third code re-review T-010 (`3c2fc7a`) BLOCK fixed, waiting for the next re-review |
+| Status | approved (2026-12-11, draft v5 `5a182b5`); v6 corrections (draft sections 2.1, 2.3, 3) approved 2026-12-13 (user: "v6정정 승인할게"); fourth code re-review T-010 (`4980a83`) BLOCK fixed, waiting for the next re-review |
 | Created | 2026-12-09 by claude (user request: "merge하고 D8 계약 초안 진행해줘", after the T-008 result) |
 
 ## Goal
@@ -212,5 +212,12 @@ After the user's approval of the draft (section 7), and only then:
   - Adapted one Codex test (`test_g1_evidence_rejects_an_unknown_game_key`) whose key parsing assumed the old
     fixture keys; the defect it checks is unchanged.
   - `FAST6_SOURCES['src/rt30/fast6.py']` updated again (runtime hash changes); no gate record exists.
+- 2026-12-13 claude: fixed the fourth re-review (`4980a83`, draft section 11):
+  - G0-b S400: the worker's checked models are put into `h7c_arena._MODELS` before `make_budget_agent`, and the
+    agent must run on those objects (it reloaded the policy by path before).
+  - Model load check: the file stat now includes `st_ctime_ns`, so a replacement put back by rename or link is
+    refused. Added a link-based test. Section 10 boundary updated (parent directory swap and clock changes are out
+    of scope; how G2 checks its models).
+  - Only `scripts/fast6_g0.py` changed among the tool sources; FAST6_SOURCES and the runtime hash are unchanged.
 
 ## Review
