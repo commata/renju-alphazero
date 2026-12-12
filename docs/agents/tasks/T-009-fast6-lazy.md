@@ -6,7 +6,7 @@
 | Reviewer | codex (code) / user (contract) |
 | Base branch | `feat/v9` |
 | Work branch | `agent/claude/T-009-fast6-lazy` |
-| Status | approved (2026-12-11, draft v5 `5a182b5`); second code re-review T-010 (`bd38e4e`) BLOCK fixed, waiting for the next re-review and for the user's approval of the v6 corrections (draft sections 2.1, 2.3, 3) |
+| Status | approved (2026-12-11, draft v5 `5a182b5`); v6 corrections (draft sections 2.1, 2.3, 3) approved 2026-12-13 (user: "v6정정 승인할게"); third code re-review T-010 (`3c2fc7a`) BLOCK fixed, waiting for the next re-review |
 | Created | 2026-12-09 by claude (user request: "merge하고 D8 계약 초안 진행해줘", after the T-008 result) |
 
 ## Goal
@@ -200,6 +200,17 @@ After the user's approval of the draft (section 7), and only then:
     the G2 worker identity use it; the disk file is a separate run-state item.
   - Docs: v6 corrections reworded per the review (sections 2.1, 3, the install text); failed records go to
     `runs/v9/fast6/failed/`; section 10 says what the run-state checks catch and where they stop.
+  - `FAST6_SOURCES['src/rt30/fast6.py']` updated again (runtime hash changes); no gate record exists.
+- 2026-12-13 claude: user approved the v6 corrections ("v6정정 승인할게", after Codex's third re-review `3c2fc7a`);
+  recorded in the draft status line. Fixed the third re-review (draft section 11):
+  - #1: run-state checks read the disk every time (no reuse of the first input hash); worker identity carries the
+    code SHAs (`code`) and, in G1, the G0 helper SHA; model files: stat and SHA-256 before and after the load;
+    resumed rows are checked against the worker identity. Section 10 boundary rewritten to match.
+  - #2: G1 evidence requires each run's key set to equal the real game keys (`G1_KEY`, checked against the 200 keys
+    of `docs/h7/tb_v3_fast5_g1.json`).
+  - #6: a tree core taken from `sys.modules` has no `LOADED_SHA256`; `check_build` refuses it.
+  - Adapted one Codex test (`test_g1_evidence_rejects_an_unknown_game_key`) whose key parsing assumed the old
+    fixture keys; the defect it checks is unchanged.
   - `FAST6_SOURCES['src/rt30/fast6.py']` updated again (runtime hash changes); no gate record exists.
 
 ## Review
