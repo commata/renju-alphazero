@@ -92,7 +92,11 @@ def restore_fast_mode():
     try:
         yield
     finally:
+        import sys
+
         from rt30 import fast5
+        if 'rt30.fast6' in sys.modules:  # fast6 (V9-FAST6-1) rebinds the tree search and its candidates on fast5
+            sys.modules['rt30.fast6'].uninstall()
         fast5.uninstall()  # fast5 (X2-F) rebinds the VCF searches on top of fast4: take that back too
         install(previous)
 

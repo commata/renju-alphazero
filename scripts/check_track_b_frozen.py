@@ -15,6 +15,10 @@
                (fresh, bound by ``tb_v3_fast5.install``); not built is reported, not a failure. As the canonical
                runtime (``analysis.canonical.CANONICAL_RUNTIME``) its gate records must all hold for this checkout
                (``canonical.check_fast5_evidence``: G0 x2, G1, G2 desktop, G2 SER5_CERTIFIED, CPU certification PASS, same runtime)
+    fast6      TB-V3 / fast6 (V9-FAST6-1, not canonical): its sources (``tb_v3_fast6.check_sources``) and, when
+               the native tree core is built, both parts installed and bound (``tb_v3_fast6.install``), then put
+               back; not built is reported, not a failure. Once its four gate records are committed they must all
+               hold for this checkout (``tb_v3_fast6_evidence.check_fast6_evidence``); pending before that
     v9-d1      the frozen engine version V9-D1 (docs/h7r/v9/V9-D1-FREEZE-draft.md, not canonical): its code manifest
                ``tests/v9_d1_frozen.sha256`` against its import closure, its identity (``v9_d1_frozen.check_identity``),
                its runtime hash on CUDA, and the same-move replay record ``docs/h7r/v9/V9-D1-FREEZE/replay.json``
@@ -253,6 +257,32 @@ def checks(models: bool, policy_checkpoint: Path, value_checkpoint: Path) -> lis
                 f"CPU cert {c['verdict']} {c['games']} games low {c['ci95'][0]:+.3f}; "
                 f"cuda {e['runtime_hash_cuda'][:12]}, cpu {e['runtime_hash_cpu'][:12]})")
 
+    def v3_fast6():
+        from analysis import tb_v3_fast5, tb_v3_fast6
+        from hybrid import h6_fast
+        from rt30 import fast5, fast6
+        tb_v3_fast5.check_sources()
+        tb_v3_fast6.check_sources()
+        if not fast6.available() or not fast5.available():
+            return 'sources PASS; native tree / VCF core not built (python -m rt30.treecore.build)'
+        previous = h6_fast.installed_mode()
+        try:
+            tb_v3_fast6.install()
+        finally:
+            fast6.uninstall()
+            fast5.uninstall()
+            h6_fast.install(previous)
+        return f'bound and put back, runtime {tb_v3_fast6.runtime_hash("cuda")[:12]} (cuda)'
+
+    def fast6_evidence():
+        from analysis import tb_v3_fast6_evidence as ev
+        present = [name for name, rel in ev.EVIDENCE.items() if (ROOT / rel).is_file()]
+        if len(present) < len(ev.EVIDENCE):
+            return f'pending: gate records committed {present or "none"} of {list(ev.EVIDENCE)}'
+        e = ev.check_fast6_evidence()
+        return (f"PASS (G0-b {e['g0_searches']:,} searches, G0-c {e['g0c_positions']:,} positions, G1 "
+                f"{e['g1_moves']} moves, G2 tree ratio {e['g2_tree_ratio']:.3f}; cuda {e['runtime_hash_cuda'][:12]})")
+
     def v9_code():
         bad = guard.check_code(MANIFEST_V9_D1)
         missing = sorted(set(closure('v9-d1')) - set(guard.read_manifest(MANIFEST_V9_D1)))
@@ -276,6 +306,8 @@ def checks(models: bool, policy_checkpoint: Path, value_checkpoint: Path) -> lis
     run('tb-v3 promotion', v3_promotion)
     run('tb-v3 fast5 runtime', v3_fast5)
     run('canonical runtime', canonical_runtime)
+    run('tb-v3 fast6 runtime', v3_fast6)
+    run('tb-v3 fast6 evidence', fast6_evidence, allow_pending=True)
     run('v9-d1 code', v9_code)
     run('v9-d1 identity', v9_identity)
     run('v9-d1 runtime', v9_runtime)

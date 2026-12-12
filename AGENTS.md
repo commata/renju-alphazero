@@ -54,6 +54,16 @@ stop and ask the user.
   fast5 files or `tb_v3.py`: their SHA-256 is in the runtime hash the evidence was measured on. fast4 stays the
   rollback. CPU use of fast5 needs its own certification (seeds 8451 / 8452); a fast4 one does not carry over.
   Build it with `python -m rt30.vcfcore.build --if-stale` (in `src/`); `rt30/native/build.py` stays untouched.
+- fast6 (`V9-FAST6-1`: fast5 plus lazy leaf expansion and a C candidate generator) is an exact speed-up of TB-V3 with
+  its own runtime identity (`src/analysis/tb_v3_fast6.py`). Its runtime hash locks `FAST6_SOURCES`
+  (`src/analysis/puct_value_lazy.py`, `src/rt30/fast6.py`, `src/rt30/treecore/`, and the frozen `rt30/native/forbidden.c`)
+  and `tb_v3_fast6.py` itself: once the gate tools are approved, never edit them outside a new runtime step. Its
+  certification is only the committed G0-b / G0-c / G1 / G2 records under `docs/h7r/v9/V9-FAST6-1/`, checked by
+  `src/analysis/tb_v3_fast6_evidence.py` (outside the hash; edit it only with the contract). Until all four pass it
+  is uncertified. Once certified it is for self-play and training experiments only, and a new training contract names
+  `fast6` explicitly: it is not in `canonical.RUNTIMES`, and the web, benchmarks and `analysis.canonical` keep fast5.
+  Each runtime runs in its own process; `rt30.fast6.frozen_bindings()` must hold in every fast5 process. Build the
+  tree core with `python -m rt30.treecore.build --if-stale` (in `src/`). CPU, SER5 and V9-D1 use need their own steps.
 - V9-D1 (TB-V3 plus the D package, measured STRONGER by `V9-D-ARENA-1` and CONFIRMED by `V9-D-CONFIRM-1`) is a
   frozen engine version, not the canonical (`CANONICAL = False`: the web, benchmarks and `analysis.canonical` keep
   TB-V3). Do not edit `src/analysis/v9_d1.py`, `v9_relevance.py`, `v9_d1_frozen.py`, `v9_d1_runtime.py` or
