@@ -519,6 +519,22 @@ def test_worker_model_identity_rejects_loading_a_temporarily_replaced_inode(tmp_
     assert identity['policy_checkpoint_sha256'] == hashlib.sha256(policy).hexdigest()
 
 
+def test_worker_model_identity_rejects_loading_a_temporarily_replaced_symlink(tmp_path, monkeypatch):
+    from scripts import run_mcts_v8_benchmark as benchmark
+
+    policy_path, value_path = _temporary_model_pair(tmp_path)
+    target = policy_path.rename(tmp_path / 'original.pt')
+    policy_path.symlink_to(target)
+    monkeypatch.setattr(benchmark, 'load_policy', _read_replacement_then_restore)
+    monkeypatch.setattr(benchmark, 'load_value', lambda checkpoint, device: checkpoint.read_bytes())
+
+    try:
+        policy, _, identity = g0.load_models_checked(policy_path, value_path, 'cpu')
+    except RuntimeError:
+        return
+    assert identity['policy_checkpoint_sha256'] == hashlib.sha256(policy).hexdigest()
+
+
 def test_shadow_s400_uses_the_policy_named_by_the_worker_identity(tmp_path, monkeypatch):
     import h7c_arena
 

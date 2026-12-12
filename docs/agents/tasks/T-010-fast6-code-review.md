@@ -385,3 +385,80 @@ CUDA runtime hash는 `638be47598f6`으로 확인했다. 이 Review와 `tests/tes
 
 판정 **BLOCK** · 검토 대상 `1d4b534` · 이 Review와 `tests/test_fast6_review.py`의 신규 재현 두 건을
 검토 브랜치에 기록한다. #1의 S400 로드 및 모델 identity 보완 뒤 재검토가 필요하다.
+
+### 2026-12-13 · Codex · 다섯 번째 재검토 BLOCK
+
+`4980a83..41ef8b5`의 코드 `3a92e58`과 문서 `41ef8b5`를 네 번째 재검토 및 draft §10·§11에 대조했다.
+검토 대상의 CUDA runtime hash는 `b1baf662e015`다.
+
+| 항목 | 판정 | 확인 결과 |
+|---|---|---|
+| #1 · G0-b S400 정책 재로드 | **반영 완료** | 캐시 삽입과 조회는 같은 모듈에서 같은 경로·장치 값을 사용한다. agent에 결합된 두 객체의 동일성과 400/800 예산도 확인한다. |
+| #1 · 모델 교체 후 복원 | **부분 반영 · major** | WSL ext4에서 일반 파일의 rename·link 교체 후 복원은 `ctime`으로 잡힌다. 해당 재현 두 건과 제자리 덮어쓰기 재현이 통과했다. 마지막 경로 요소가 심볼릭 링크이면 아래 재현이 남는다. |
+| §10 · 보장 범위 | **부분 반영** | 상위 디렉터리의 통째 교체·복원과 시스템 시계 변경을 범위 밖으로 적었다. 일반 파일의 변경 감지와 S400 객체 재사용 설명은 확인했다. 링크 경로의 예외, G2의 모델 확인과 결과 비교 범위, 네 번째 재검토의 native 로드 및 상태 읽기 예외는 아래와 같이 남는다. |
+
+CLI 문자열 경로와 원본 장치 문자열을 `_init_shadow`가 그대로 보관한다(`scripts/fast6_g0.py:590`,
+`:716`, `:1037`–`:1039`). `make_s400_agent`와 `make_budget_agent`는 같은 top-level
+`h7c_arena` 모듈을 사용한다. 두 경로와 장치를 변환 없이 넘기므로 `str`과 `Path` 모두 각
+호출에서 동일한 키를 쓴다. `cuda`와 `cuda:0`도 각각 입력 그대로 value 캐시의 키가 된다
+(`scripts/fast6_g0.py:561`–`:573`, `scripts/h7c_budget.py:76`–`:100`,
+`scripts/h7c_arena.py:121`–`:130`). `E4v2AttackAgent.select_move`는 검사한 base의
+`select_move`에 위임하고 그 base가 두 모델 객체를 사용한다(`src/analysis/tb_v2_value_e4v2.py:100`–`:103`,
+`src/analysis/mcts_v8_agent.py:33`–`:49`).
+
+#### 잔여 지적
+
+- **major · `scripts/fast6_g0.py:408`–`:435`, draft §10 `:381`, `:385`–`:389`.** 정책
+  체크포인트 경로가 심볼릭 링크일 때 `Path.stat()`은 대상 inode의 상태를 읽는다. 링크를 별도
+  이름으로 옮기고 아키텍처가 같고 가중치가 다른 체크포인트를 로드한 뒤 링크를 복원하면,
+  원본 대상의 inode·mtime·ctime과 경로의 전후 SHA가 그대로다. `canonical_models`도 내용의 SHA로
+  판정하므로 이 링크 경로를 허용한다. 임시 파일 회귀 시험은 실제로 읽은 바이트와 보고한 SHA가
+  달라 실패했다(`tests/test_fast6_review.py:522`–`:535`). 실제 PyTorch로도 작업용 복사본의
+  정책 텐서 하나를 바꾼 체크포인트를 같은 방식으로 로드했다. S400 agent가 그 텐서를 갖고
+  worker identity는 `tb_v3.MODELS`와 같은 것을 확인했다. 모델 파일 네 경로에서 링크 자체의
+  `lstat()`과 대상의 `stat()`을 함께 비교하거나, worker가 검증한 snapshot에서 모델을 로드하라.
+- **minor · draft §10 `:381`.** 일반 읽기는 `atime`만 바꿀 수 있다. WSL ext4에서 읽기 후
+  `atime`이 갱신돼도 모델 stat 토큰이 그대로였고, 별도 worker의 단순 읽기도 같은 경우다.
+  반면 백업이 읽은 뒤 원본의 접근 시각을 `utime`으로 복원하면, 바이트·inode·mtime이 그대로여도
+  `ctime`이 바뀌어 로드가 거부된다. 임시 파일에서 확인했다. 하드링크를 생성하거나 제거하는 백업,
+  권한·확장 속성 변경도 파일 내용과 독립된 상태 변경이다. §10에 메타데이터 변경도 보수적으로
+  거부한다는 점을 명시하라.
+- **minor · draft §10 `:382`, `:389`, `scripts/fast6_g0.py:73`,
+  `scripts/fast6_g2.py:196`–`:205`, `:314`–`:388`, `:429`–`:448`,
+  `src/analysis/tb_v3_net.py:63`–`:87`.** G0-b에는 아레나와 S400 두 예산이 있다. G2는 부모가
+  정규 경로의 초기 SHA를 `tb_v3.MODELS`와 대조하고 실행 전후의 모델 파일 SHA를 비교한다.
+  worker identity에 모델 SHA는 없다. 각 S400 factory의 `tb_v3_net.check_models`는 객체 유형·경로·
+  아키텍처와 value leaf가 보고한 SHA를 현재 체크포인트와 대조한다. 정책 객체가 읽은 가중치 SHA를
+  따로 확인하거나 이 함수가 반환한 모델 SHA를 부모가 대조하는 경로는 없다. identity 및 시간 필드를
+  제외한 네 패스의 60판 기록을 fast5에 대조한 뒤 fast6/fast5의 tree
+  시간비를 평가한다고 써라. 모델 파일의 실행 상태는 CLI 원래 경로를 쓰고 실제 로더는 `resolve()`한
+  경로를 쓴다. 체크포인트 심볼릭 링크가 다른 디렉터리를 가리키면 두 경로에서 유도한 JSON이
+  다를 수 있으므로 모델 파일 목록에도 로더와 같은 정규 경로를 쓰는 것이 맞다.
+- **minor · draft §10 `:374`, `:378`–`:380`, `:384`–`:388`.** 네 번째 재검토의 두 지적도
+  여전히 적용된다. fast5 VCF는 디스크 파일만 SHA로 확인하고, tree core의 import 전후 SHA는
+  두 읽기 사이에 교체된 파일을 로드하고 원복된 경우까지 증명하지 않는다(`src/rt30/fast5.py:24`,
+  `src/rt30/fast6.py:60`–`:66`). native 로드 시점의 범위를 문서에 써라. 상태를 다시 읽을 때
+  `tb_v3_fast6.py` 경로가 없어지면 `FileNotFoundError`가 `.void` 기록 전에 전파되는 경로도
+  그대로다(`scripts/fast6_g0.py:303`, `:349`, `:358`). 읽기 실패를 무효화 사유로 기록하라.
+
+#### 검증
+
+- 데스크톱 활성 러너 확인은 `idle`이었다. 공유 venv와 `PYTHONPATH=src:.:runs/agents/codex/t010/tools`를
+  사용했다. 공식 게이트와 GPU는 실행하지 않았다.
+- 재현 추가 전 `python -m pytest -q tests/test_fast6.py tests/test_fast6_review.py tests/test_fast5.py tests/test_h7_timing.py`는
+  **115 passed**였다. 재현 추가 뒤 `python -m pytest -q tests/test_fast6_review.py -k 'temporarily_replaced or s400_uses_the_policy' --tb=short`는
+  **2 passed, 1 failed**였다. 신규 심볼릭 링크 재현 한 건이 실패했다.
+- `python -m pytest -q tests/test_fast6_review.py::test_shadow_s400_uses_the_policy_named_by_the_worker_identity`는
+  실제 `torch 2.14.0+cu130` import로 **1 passed**였다. 이 회귀 시험은 모델 로더를 대체한다.
+  별도 CPU 검증에서는 절대 경로의 실제 동결 체크포인트를 로드해 `str`과 `Path` 입력 모두 S400
+  agent의 두 모델 객체와 400/800 예산을 확인했다. `cpu:0` 탐색은 PyTorch의 체크포인트
+  `map_location`에서 거부되어 실제 로드 검증은 `cpu`로 완료했다.
+- `python scripts/check_track_b_frozen.py --policy-checkpoint /home/tack/renju-h6/runs/h3_policy_64x4/best.pt --value-checkpoint /home/tack/renju-h6/runs/h6_value_head_v3/best.pt`는
+  **PASS**였다. fast6 runtime은 PASS, fast6 evidence는 공식 기록이 없어 PENDING이었다.
+- `python -m ruff check --select E,F --line-length 120 scripts/fast6_g*.py src/analysis/puct_value_lazy.py src/analysis/tb_v3_fast6*.py src/rt30/fast6.py src/rt30/treecore/*.py tests/test_fast6.py tests/test_fast6_review.py`는
+  통과했다. 지정 pytest 파일 전부를 린트 범위에 넣으면 기존 `tests/test_h7_timing.py:133`에서
+  E731 한 건이 나온다. 이 파일은 검토 범위의 두 커밋에서 변경되지 않았다. `git diff --check`는
+  통과했다.
+
+판정 **BLOCK** · 검토 대상 `41ef8b5` · 이 Review와 `tests/test_fast6_review.py`의 신규 재현을 검토
+브랜치에 기록한다. 심볼릭 링크가 허용되는 모델 경로의 검증과 §10의 설명을 보완한 뒤 재검토가 필요하다.
