@@ -532,3 +532,57 @@ CLI 문자열 경로와 원본 장치 문자열을 `_init_shadow`가 그대로 �
 
 판정 **BLOCK** · 검토 대상 `da3accd` · 이 Review와 `tests/test_fast6_review.py`의 재현 세 사례를 검토
 브랜치에 기록한다. 공식 게이트 전에 링크 순회와 G2의 정규 모델 SHA 연결을 보완하고 재검토해야 한다.
+
+### 2026-12-13 · Codex · 일곱 번째 재검토 PASS with minors
+
+`87e8bcf..efef14c`의 코드 `c7ecc5f`와 문서 `efef14c`를 여섯 번째 재검토에서 공식 게이트 전에
+수정하도록 한 두 건 및 draft §10·§11에 대조했다. CUDA runtime hash는 `b1baf662e015`다.
+
+| 항목 | 판정 | 확인 결과 |
+|---|---|---|
+| #1 · 링크를 따라간 뒤의 `..` | **반영 완료** | `scripts/fast6_g0.py:419`–`:453`은 구성 요소를 왼쪽부터 처리한다. 상대 대상은 링크가 있던 디렉터리에서, 절대 대상은 루트에서 해석한다. 링크 뒤의 `..`는 확장된 실제 경로의 부모로 가며, 루트의 `..`는 루트에 머문다. 중첩 상대·절대 링크, `//../../`, 디렉터리 뒤의 `/`와 Linux에서 40개 링크 성공·41개 및 순환 링크 거부를 확인했다. 지난번 안정 경로와 링크 교체·복원 회귀가 모두 통과했다. |
+| #2 · G2 시작 상태와 정규 모델 SHA | **반영 완료** | `scripts/fast6_g0.py:314`–`:317`의 `model_files`와 `src/analysis/tb_v3_net.py:46`–`:52`의 `model_identity`는 정책 체크포인트 → 정책 JSON(`with_suffix('.json')`) → 가치 체크포인트 → 가치 JSON(`with_name('best.json')`) 순서다. `scripts/fast6_g2.py:429`–`:449`는 같은 정규 경로를 사용해 시작 상태의 네 SHA를 이 순서로 대조한 뒤에야 패스에 진입한다. 실제 동결 파일은 첫 패스 직전까지 통과했고, 시작 상태에서 네 SHA를 하나씩 다르게 주입하면 각각 종료 코드 2로 worker 생성 전에 거부됐다. 지난번 정책 교체 회귀도 통과했다. |
+
+#### 잔여 지적 및 게이트 영향
+
+- **minor · `scripts/fast6_g0.py:425`–`:443`, `:449`, `:463`–`:485`, draft §10 `:382`.**
+  `_link_chain`의 정상 경로에서 링크 순서는 커널과 같다. 경로 오류까지 같은 방식으로 처리하지는
+  않는다. 빠진 구성 요소 뒤에도 순회하므로 `absent/../cycle`에서 커널은 `ENOENT`로 끝나지만 도우미는
+  순환 링크 한도 오류를 냈다. 일반 파일을 디렉터리처럼 쓰는 `file/../link`에서도 커널의 `ENOTDIR`
+  뒤에도 링크를 따라간다. 끝의 `/`는 `Path.parts`에서 사라진다. CLI의 원래 문자열과 달리
+  모델 파일 목록·해시·실제 모델 로더는 모두 `Path`로 같은 입력을 사용한다. 링크 대상 문자열 자체가
+  일반 파일 뒤의 `/`로 끝나면 도우미는 링크 목록을 반환해도 실제 모델 SHA 읽기는 `ENOTDIR`로 실패한다.
+  오타나 링크 대상 삭제로 발생할 수 있다. 실제 모델 읽기가 실패하므로 **게이트 차단 사유 아님**.
+  문구를 유효한 모델 경로의 링크 순서로 한정하거나, 경로 오류까지 일치시키려면 첫 조회 실패에서
+  멈추고 디렉터리가 필요한 자리와 끝의 `/`를 보존하라.
+- **minor · `scripts/fast6_g2.py:438`–`:452`, draft §10 `:393` 및 §11 `:423`.** 시작 상태는 정규 모델에
+  고정된다. 다만 종료 상태도 정규 모델과 같다는 사실이 모든 worker가 정규 가중치를 읽었다는 뜻은
+  아니다. 시작 후 정책 파일을 교체하면 종료까지 남는 변경은 감지되지만, worker가 중간 파일을 읽은
+  뒤 종료 검사 전에 원복되면 SHA 끝점 비교에서 빠진다. 임시 파일로 두 경우의 상태 비교를 확인했다.
+  동기화나 배포 도구의 자동 롤백이 겹치면 고의 조작 없이도 가능하며, worker 로드와 겹치는 교체·원복이
+  모두 필요하다. §10의 모델 폴더 변경을 피하는 운영 조건에서는 **게이트 차단 사유 아님**.
+  §11의 “처음부터 끝까지”는 시작·종료 SHA의 보장으로 한정하라.
+- **minor · `scripts/fast6_g2.py:450`–`:456`, `scripts/fast6_g0.py:786`–`:788`, `:1067`–`:1069`,
+  `scripts/fast6_g1.py:305`–`:307`, draft §10 `:392`.** G2 기록용 runtime 읽기 실패가 PASS 기록 없이
+  중단된다는 문구는 반영됐다. G0-b·G0-c·G1도 `finish_state` 뒤에 `runtime_identity()`를 다시 읽으므로,
+  그 읽기에서 처음 실패하면 새 무효 표식을 남기지 않는다. 실행 중 체크아웃이나 파일 삭제로 발생할
+  수 있다. 해당 시도는 기록 작성 전에 중단되므로 **게이트 차단 사유 아님**. 최종 기록에는 시작 시
+  확보한 identity를 사용하고 변경 확인은 보호된 끝점 검사로 처리하면 이 후속 읽기가 사라진다.
+- **nit · draft §10 `:384`, `scripts/fast6_g0.py:74`.** G0-b 예산은 아레나와 S400 두 개다.
+  ‘세 예산’을 ‘두 예산’으로 고치면 된다. 단순 문구 오류로 **게이트 차단 사유 아님**.
+
+#### 검증
+
+- 활성 러너 확인 결과 `idle`. 공유 venv와 `PYTHONPATH=src:.:runs/agents/codex/t010/tools`를 사용했다.
+- `python -m pytest -q tests/test_fast6.py tests/test_fast6_review.py tests/test_fast5.py tests/test_h7_timing.py`는
+  **121 passed (137.53초)**였다.
+- `python scripts/check_track_b_frozen.py --policy-checkpoint /home/tack/renju-h6/runs/h3_policy_64x4/best.pt --value-checkpoint /home/tack/renju-h6/runs/h6_value_head_v3/best.pt`는
+  **PASS**였다. fast6 runtime은 PASS, fast6 evidence는 PENDING이었다.
+- `runs/agents/codex/t010/tools/bin/ruff check --select E,F --line-length 120 scripts/fast6_g*.py src/analysis/puct_value_lazy.py src/analysis/tb_v3_fast6*.py src/rt30/fast6.py src/rt30/treecore/*.py tests/test_fast6.py tests/test_fast6_review.py tests/test_fast5.py`는
+  통과했다. 여기에 `tests/test_h7_timing.py`를 포함하면 검토 범위에서 바뀌지 않은 `:133`의 E731 한
+  건으로 종료 코드 1이었다. `git diff --check`는 통과했다.
+- 경로 차이는 임시 파일에서 Linux의 `os.stat`과 대조했다. G2 시작 검사는 첫 패스 함수를
+  대체해 확인했다. 공식 게이트와 GPU 실행, 공식 기록 생성은 없었다.
+
+판정 **PASS with minors** · 검토 대상 `efef14c` · 공식 게이트 전 차단으로 남은 지적은 없다.
+이 검토 커밋의 변경 파일은 T-010 Review뿐이다.
