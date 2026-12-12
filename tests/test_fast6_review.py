@@ -1,6 +1,7 @@
 """Regression cases from the independent review of V9-FAST6-1."""
 
 import json
+from pathlib import Path
 from random import Random
 
 import pytest
@@ -297,3 +298,89 @@ def test_low_level_lazy_install_rejects_stale_tree_build(monkeypatch):
     monkeypatch.setattr(build, 'stale', lambda: 'test: module digest changed')
     with restore_fast_mode(), pytest.raises(RuntimeError, match='stale'):
         fast6.install(('lazy',))
+
+
+def test_shadow_fingerprint_covers_the_bytes_used_to_build_tasks(tmp_path, monkeypatch):
+    positions = tmp_path / g0.TIMING_POSITIONS
+    positions.parent.mkdir(parents=True)
+    original = json.dumps({'positions': [{'id': 'position', 'moves': [[7, 7]]}]})
+    changed = json.dumps({'positions': [{'id': 'position', 'moves': [[6, 7]]}]})
+    positions.write_text(original)
+    journal = tmp_path / 'resume.jsonl'
+    args = ['shadow', '--positions', str(positions), '--jsonl', str(journal)]
+    monkeypatch.setattr(g0, 'ROOT', tmp_path)
+    monkeypatch.setattr(g0, 'git_state', lambda: {'git_commit': 'a' * 40, 'git_dirty': False})
+    monkeypatch.setattr(g0, 'check_runtime_files', lambda _: None)
+    monkeypatch.setattr(g0, 'canonical_models', lambda *_: tb_v3.MODELS)
+    monkeypatch.setattr(g0, '_init_shadow', lambda *_: None)
+    read_text = Path.read_text
+    calls = []
+
+    def read_during_replacement(path, *args, **kwargs):
+        if path != positions:
+            return read_text(path, *args, **kwargs)
+        path.write_text(changed)
+        try:
+            return read_text(path, *args, **kwargs)
+        finally:
+            path.write_text(original)
+
+    def chunk(tasks):
+        calls.extend(t['moves'] for t in tasks)
+        return [{**g0.new_shadow_stats(), 'id': t['id'], 'positions': [], 'searches': 1, 'lazy_native': 1}
+                for t in tasks]
+
+    monkeypatch.setattr(g0, '_shadow_chunk', chunk)
+    with monkeypatch.context() as read_patch:
+        read_patch.setattr(Path, 'read_text', read_during_replacement)
+        try:
+            first = g0.main([*args, '--positions-out', str(tmp_path / 'first.gz')])
+        except SystemExit as exc:
+            first = exc.code
+    try:
+        second = g0.main([*args, '--positions-out', str(tmp_path / 'second.gz')])
+    except SystemExit as exc:
+        second = exc.code
+    assert (first != 0 or [[6, 7]] not in calls) and (second != 0 or [[7, 7]] in calls)
+
+
+@pytest.mark.parametrize('defect', ['g1_fingerprint_models', 'g1_seed_game_count', 'tree_module_extension'])
+def test_evidence_rejects_impossible_writer_records(defect):
+    fixture = fixtures.EvidenceTest()
+    fixture.setUp()
+    try:
+        records = fixture.records()
+        g1_record = records['g1']
+        g1_record['fingerprint'].update(models=g1_record['models'], device=g1_record['device'])
+        if defect == 'g1_fingerprint_models':
+            g1_record['fingerprint']['models'] = 'stand-in'
+        elif defect == 'g1_seed_game_count':
+            for row in g1_record['rows'][1:]:
+                row['run_sha256'] = g1_record['fingerprint']['runs'][1]
+            g1_record['rows'][0]['run_sha256'] = g1_record['fingerprint']['runs'][0]
+        else:
+            records['g2']['tree_core_build'] = {
+                **records['g2']['tree_core_build'], 'modules': {'_tree_core.txt': 'a' * 64},
+            }
+        with pytest.raises(RuntimeError):
+            fixture.check(records)
+    finally:
+        fixture.tearDown()
+
+
+def test_g2_rejects_zero_diagnostic_tree_time_like_evidence_checker():
+    passes, identities = fixtures.G2ToolTest().passes()
+    for row in passes['lazy'][0]:
+        row['plies'][0]['seconds'] = 0.0
+    assert g2.analyze(passes, identities)['verdict'] == 'G2_FAIL'
+
+
+@pytest.mark.skipif(not fast6.available(), reason='requires the built tree core')
+def test_v9_d1_guard_requires_every_loaded_entry(monkeypatch):
+    from analysis import v9_d1
+
+    with restore_fast_mode():
+        tb_v3_fast6.install()
+        with monkeypatch.context() as missing_entry:
+            missing_entry.delattr(v9_d1.V9D1Agent, 'select_move')
+            assert not fast6.v9_d1_guarded()

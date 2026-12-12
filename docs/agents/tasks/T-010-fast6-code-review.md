@@ -253,3 +253,36 @@ CUDA runtime hash는 `638be47598f6`으로 확인했다. 이 Review와 `tests/tes
 - 실제 E 실행 파일은 SHA와 기록 필드만 읽었다. 추가 재현은 임시 파일, 가짜 기록, 대용 모델을 사용했다. 공식 게이트, GPU, 단계 기록 생성은 없었다.
 
 판정 **BLOCK** · 검토 대상 `55af99b` · 산출물은 이 Review 항목과 `tests/test_fast6_review.py`의 실패 재현이다.
+
+### 2026-12-13 · Codex · 두 번째 재검토 BLOCK
+
+`a6e397e..cc6eda1`의 코드 `20a3318`과 문서 `cc6eda1`을 승인된 v5 `5a182b5`, draft §11의 재검토 표, T-009 Log와 대조했다. CUDA runtime hash는 `fbeedb7ac792`다. 아래 판정은 이전 재검토에서 부분 반영으로 남긴 9건에 대한 것이다.
+
+| # | 판정 | 확인한 수정과 남은 문제 |
+|---|---|---|
+| 1 | **부분 반영 · blocker** | G0-b, G0-c, G1의 순차·pool 경로 모두 `keep`에서 `check_unchanged`를 호출하고 정상 종료 경로는 `finish_state`를 거친다. 온전한 무효 표시가 있으면 `read_jsonl`은 해당 파일의 재개를 거부한다. G0-b·G1·G2의 상태에 모델 네 파일도 들어갔다. 그러나 G0-b는 국면을 파싱한 뒤 해시와 최초 상태를 따로 읽는다(`scripts/fast6_g0.py:556`, `:571`, `:577`). 모의 시험에서 같은 ID의 수순을 읽는 동안만 바꾸고 원복하니 바뀐 수순으로 종료 코드 0과 원본 fingerprint 저널이 생성됐다. 두 번째 호출은 원본 수순을 처리하지 않고 다시 0을 냈다. G0-c도 gzip SHA와 파싱, corpus 파싱과 SHA가 별도이며(`fast6_g0.py:820`, `:831`, `:837`), G1도 E 파일의 SHA와 파싱이 별도다(`scripts/fast6_g1.py:217`, `:228`, `:250`). 행 직전 확인과 append 역시 별도이며(`fast6_g0.py:587`, `:593`, `:858`, `:864`, `fast6_g1.py:260`, `:264`), 해당 구간의 변경이 계속 남으면 다음 확인이 잡지만 변경 후 원복하거나 중단되면 이 확인만으로는 잡을 수 없다. 무효 표시를 쓰다 중단된 경우에도 마지막 미완성 JSON과 구별할 수 없다(`fast6_g0.py:205`, `:311`). 검증한 바이트로 작업을 만들고 실제 worker 입력을 그 fingerprint에 연결하라. 행 확정 전후의 변경·중단을 구별하도록 저널과 무효 표시의 저장 경계도 함께 검증하라. |
+| 2 | **부분 반영 · major** | G0-b의 `per_position`은 writer가 입력 순서대로 내보내는 ID·탐색 수·후보 호출 수·불일치 수와 맞고, 합계와 native/fallback 검산도 맞는다(`scripts/fast6_g0.py:617`, `src/analysis/tb_v3_fast6_evidence.py:159`). G0-c의 corpus·gzip·shadow SHA와 G1의 네 카운터 및 두 E 파일 SHA도 writer와 맞는다. 그러나 G1 본문의 canonical 모델과 CUDA를 검사하면서 fingerprint의 `models`·`device`에는 대조하지 않는다(`scripts/fast6_g1.py:245`, `tb_v3_fast6_evidence.py:223`). 지문 모델만 `stand-in`으로 바꿔도 인증했다. 실제 E 입력은 seed 8441에 100판·1,708수, 8442에 100판·1,493수였다. 그런데 `rows`의 키 중복과 SHA 집합만 보면 두 실행에 1판·199판을 배정한 기록도 통과한다(`tb_v3_fast6_evidence.py:234`). `loaded`와 모듈 SHA 대조는 writer와 일치하지만 모듈명은 접두사만 보므로 `_tree_core.txt`도 인증한다(`:133`). G1의 중복 fingerprint 필드를 본문과 맞추고 E 입력 SHA별 예상 게임 키 및 수를 검증하라. 모듈명 형식에는 실제 네이티브 확장자도 요구하라. |
+| 3 | **부분 반영 · major** | 4개 패스의 유한 합계 검사와 fast6/fast5의 양수 비율 검사가 들어갔다(`scripts/fast6_g2.py:361`, `:379`). 모의 대국 240개를 gzip으로 저장해 모든 행의 `worker_identity`가 대응하는 패스와 일치하는 것도 확인했다. 다만 L 진단의 tree 시간만 전부 0으로 만든 모의 기록에서 writer가 `G2_PASS`를 냈다. checker는 L과 C를 포함한 네 패스 각각에 양수 tree 시간을 요구한다(`src/analysis/tb_v3_fast6_evidence.py:270`). 0 진단 패스의 판정을 두 도구에서 맞추라. |
+| 5 | **부분 반영 · major** | 정상 import 경로의 네 바인딩과 finder를 모두 설치하고, 기존 V9-D1 agent의 일반 착수도 내장 `V9D1Agent.select_move`에서 멈춘다(`src/analysis/tb_v2_value_e4v2.py:100`). 설치·해제와 기존 재현 시험은 통과했다. 다만 `_v9_d1_sites`가 없는 속성을 생략하므로 로드된 클래스에서 `select_move` 속성을 삭제해도 finder와 나머지 세 항목만으로 `v9_d1_guarded()`가 참이다(`src/rt30/fast6.py:107`, `:120`). 부분 초기화 중인 모듈도 같은 방식으로 검사를 빠져나갈 수 있다. `_v9_d1_free`도 현재 모듈 슬롯만 보므로 finder가 빠지고 모듈이 `sys.modules`에서 분리되면 저장해 둔 원래 대상의 남은 guard를 볼 수 없다(`:127`, `:144`, `:148`). 로드된 모듈 경로에서는 네 진입점을 모두 요구하고, 해제 상태는 `_V9_D1_SAVED`의 대상도 확인하라. §3의 전체 운용 경계는 아래 문서 의견을 참고한다. |
+| 6 | **부분 반영 · minor** | 하위 `install`은 L 단독과 C 단독 모두 `build.stale()`을 검사한다(`src/rt30/fast6.py:215`). 도중 디스크 바이너리만 교체하면 `runtime_identity` 값이 바뀐다. 그러나 `loaded`가 해시하는 것은 `__file__` 경로의 현재 파일이다(`scripts/fast6_g0.py:158`, `:167`). 임시 확장을 로드하고 같은 경로를 원자 교체하자 해시는 바뀌었고 이미 로드한 함수 객체는 그대로 실행됐다. 교체가 최초 상태를 찍기 전에 일어나고 빌드 메타데이터가 새 파일과 같다면 초기 검사도 경로만 비교한다(`src/analysis/tb_v3_fast6.py:71`, `:87`). 로드 시 확인한 바이너리 식별자를 worker에서 기록하고, 이후에는 디스크 파일의 교체 여부를 별도로 검사하라. |
+| 7 | **반영 완료** | 줄바꿈 없는 정상 행은 독자와 writer 모두 보존하며, 잘린 마지막 조각만 수선한다. 정상 append는 끝의 한 바이트만 읽는다(`scripts/fast6_g0.py:222`). 중간 손상과 충돌하는 중복 키 차단도 유지된다. |
+| 8 | **반영 완료** | 5–150 중 돌 수를 한 번 균등 추출하고 생성 실패 시 같은 층을 다시 시도한다. 정확히 20,000개 무작위 index에서 기본 인자 `(20, 2)`를 제외한 다른 쌍을 비교한다(`scripts/fast6_g0.py:632`, `:695`, `:704`). 기존 재현과 새 단위 시험이 통과했다. |
+| 10 | **문서 정정 반영 · 사용자 승인 대기** | C 후보 생성기 상수 표와 시험용 `tables()`, 동결 `_expand`를 통한 `child_priors`, `src/` 내 별칭 검색, L 단독 빌드 검사에 대한 v6 정정의 취지는 구현과 맞는다. 승인 문안에 남은 표현은 아래에 적었다. |
+| 11 | **반영 완료 · 운영 문구 minor** | `C_LONG_MAX`를 넘는 radius는 `exceptional`로 분류한다(`scripts/fast6_g0.py:67`, `:714`). §10에 CPU G0-a 명령, 재개 가능한 3단계와 G2의 새 실행, 이미 나온 gzip의 경로 변경이 들어갔다. 기존 출력의 이름만 바꿔 같은 `docs/` 디렉터리에 두면 새 파일이 Git에 잡혀 clean 조건을 충족하지 못한다(`docs/h7r/v9/V9-FAST6-1-draft.md:388`). 미커밋 실패 기록의 보존 위치를 무시 경로인 `runs/` 아래로 명시하면 그대로 재실행할 수 있다. |
+
+#### v6 문서 검토 의견
+
+- §2.1 `child_priors` 직접 import 문장과 괄호 정정을 한 문장으로 합쳐 실제 호출 경로를 명시하는 편이 명확하다(`src/analysis/puct_value_lazy.py:29`, `src/analysis/puct_v8.py:97`). `tables()` 세 번째 공개 함수 설명은 맞다. 전역 가변 상태 문구는 새 후보 생성 표에 한정하면 정확하다. 포함된 동결 `forbidden.c`에 가변 배열이 있고 모듈 초기화 시 `build_lines()`를 한 번 호출한다(`src/rt30/native/forbidden.c:23`, `src/rt30/treecore/tree_core.c:643`).
+- §2.3 별칭 검색 범위와 L 단독 설치 빌드 확인은 구현과 맞는다(`src/rt30/fast6.py:162`, `:215`). 설치 설명의 “모든 별칭”도 고정 목록과 `src/` 검색 범위를 명시하면 두 절이 일치한다.
+- §3 별도 프로세스를 보장 조건으로 둔 방향은 구현과 맞는다. finder의 효과는 캐시 미스인 `analysis.v9_d1` import에 한정된다. 이미 로드된 모듈은 다시 가져올 수 있고, 차단 대상은 그 모듈에서 현재 이름으로 조회한 진입점이다. 설치 전 저장한 **바인딩된 메서드**도 예외 범위에 포함해야 한다. 대용 모델로 저장한 `existing.base.select_move`가 설치 뒤에도 착수 `(7, 7)`을 반환했다. 저장된 함수도 본문에서 다시 차단된 이름을 조회하면 그 자리에서 멈출 수 있다. frozen factory의 모델 로드·검사는 이미 `v9_d1`이 로드된 경우에 `check_runtime`보다 먼저 실행된다(`src/analysis/v9_d1_runtime.py:109`, `:115`, `:119`). 대용 모델로 로더 호출 뒤 guard 예외가 난 순서를 확인했다. 캐시 미스라면 첫 import에서 멈춘다. “fast6이 설치된 프로세스에서도 통과”는 차단 장치가 없을 때 동결 검사 자체가 fast6을 감지하지 못한다는 뜻으로 한정하면 현재 경로와 맞는다. §3의 검사·복구 보장 문구는 #5의 누락 진입점 문제를 반영해야 한다. §2.1·§2.3·§3에 대한 문서 검토 의견이며 v6 정정의 사용자 승인은 대기 중이다.
+
+#### 검증
+
+- 활성 러너 `pgrep` 결과 `idle`. 공유 venv에서 `(cd src && python -m rt30.native.build --if-stale && python -m rt30.vcfcore.build --if-stale && python -m rt30.treecore.build --if-stale)`를 실행했고 세 빌드 모두 최신이었다.
+- 추가 재현 전 `PYTHONPATH=src:.:runs/agents/codex/t010/tools python -m pytest -q tests/test_fast6.py tests/test_fast6_review.py tests/test_fast5.py tests/test_h7_timing.py`는 **98 passed**였다.
+- `python scripts/check_track_b_frozen.py --policy-checkpoint /home/tack/renju-h6/runs/h3_policy_64x4/best.pt --value-checkpoint /home/tack/renju-h6/runs/h6_value_head_v3/best.pt`는 **PASS**였다. fast6 runtime은 PASS, 공식 기록이 필요한 fast6 evidence는 PENDING이었다.
+- `PYTHONPATH=runs/agents/codex/t010/tools python -m ruff check --select E,F --line-length 120 scripts/fast6_g*.py src/analysis/puct_value_lazy.py src/analysis/tb_v3_fast6*.py src/rt30/fast6.py src/rt30/treecore/*.py tests/test_fast6.py tests/test_fast6_review.py`와 `git diff --check`는 통과했다.
+- 기존 E 실행 두 파일은 읽기만 했다. 실제 게임 키, 수, 실행 SHA로 writer 형식의 모의 G1 집계를 만들어 `_check_g1`에서 200판·3,201수의 정상 형식을 확인했다. G2 gzip, 바이너리 교체 및 저널 재현은 임시 파일을 사용했다. 공식 게이트와 GPU 실행은 없었다.
+- 재현 6건을 추가하고 위 네 pytest 파일을 `--tb=short`로 다시 실행한 결과는 **98 passed, 6 failed**였다. 실패는 입력 파싱과 지문 불일치 1건, 증거 대조 3건, G2 진단 시간 1건, V9-D1 누락 진입점 1건이다.
+
+판정 **BLOCK** · 검토 대상 `cc6eda1` · 이 Review와 `tests/test_fast6_review.py`의 회귀 시험을 검토 브랜치에 기록한다.
