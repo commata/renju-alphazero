@@ -73,6 +73,7 @@ CORPUS = ('docs/h7/h7_timing_positions.json', 'docs/h7/h7_e4v2_costtest_position
 BUDGETS = ('arena', 's400')
 MAX_STORED = 20
 _WORKER: dict = {}
+TOOL_SHA256 = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()  # this file as the process imported it
 
 STAT_FIELDS = ('simulations', 'value_calls', 'exact_leaves', 'terminal_leaves', 'black_leaves', 'black_value_sum',
                'white_leaves', 'white_value_sum')
@@ -160,14 +161,11 @@ def runtime_identity() -> dict:
     from analysis import tb_v3, tb_v3_fast5, tb_v3_fast6
     from rt30 import fast6
     from rt30.treecore import build
-    from scripts.run_mcts_v8_benchmark import file_sha256
-
     info = build.build_info() or {}
-    loaded = getattr(fast6._native, '__file__', None)
     return {'engine_hash': tb_v3.ENGINE_HASH, 'runtime_hash': tb_v3_fast6.runtime_hash('cuda'),
             'fast5_runtime_hash': tb_v3_fast5.runtime_hash('cuda'), 'fast6_sources': tb_v3_fast6.FAST6_SOURCES,
             'tree_core_build': {'sources': info.get('sources'), 'modules': info.get('modules'),
-                                'loaded': file_sha256(Path(loaded)) if loaded else None,
+                                'loaded': fast6.LOADED_SHA256,  # the binary as this process loaded it
                                 'python': info.get('python'), 'compiler': info.get('compiler_version')}}
 
 
@@ -193,6 +191,8 @@ def read_jsonl(path: Path | None, fingerprint: dict, key) -> dict:
     newline counts. A damaged line before it, a row of another fingerprint, two different rows under one key, or a
     void marker (``void_journal``: something the run depends on changed while it ran) are refused (ValueError)."""
     done = {}
+    if path is not None and void_mark(path).exists():
+        raise ValueError(f'{path} was voided ({void_mark(path).read_text(encoding="utf-8").strip()}); use another file')
     if path is None or not path.exists():
         return done
     text = path.read_text(encoding='utf-8')
@@ -285,13 +285,24 @@ def check_runtime_files(parser) -> None:
         parser.error(str(exc))
 
 
-def run_state(paths) -> dict:
-    """What must not change between the start and the end of an official run: git, the runtime identity, the
-    SHA-256 of the tool and of each input file."""
+def read_input(path) -> tuple[bytes, str]:
+    """An input file read once: its bytes (the tool builds its work from these) and their SHA-256 (what the
+    fingerprint and the run state name), so the two cannot come from different contents."""
+    data = Path(path).read_bytes()
+    return data, hashlib.sha256(data).hexdigest()
+
+
+def run_state(paths, known: dict | None = None) -> dict:
+    """What must not change between the start and the end of an official run: git, the runtime identity, the tree
+    core file on disk, the SHA-256 of the tool and of each input file. ``known`` gives the SHA-256 of an input as
+    it was read for the work (``read_input``): a file changed after that read differs at the next check."""
+    from rt30.treecore import build
     from scripts.run_mcts_v8_benchmark import file_sha256
 
-    return {**git_state(), 'runtime': runtime_identity(),
-            'files': {str(p): file_sha256(Path(p)) if Path(p).is_file() else None for p in paths}}
+    known = {str(k): v for k, v in (known or {}).items()}
+    return {**git_state(), 'runtime': runtime_identity(), 'tree_core_file': file_sha256(build.module_path()),
+            'files': {str(p): known[str(p)] if str(p) in known else
+                      (file_sha256(Path(p)) if Path(p).is_file() else None) for p in paths}}
 
 
 def changed_during(before: dict, after: dict) -> list[str]:
@@ -308,25 +319,71 @@ class RunChanged(RuntimeError):
     """Something an official run depends on changed while it ran; its resume file is voided."""
 
 
+def void_mark(path: Path) -> Path:
+    return path.with_name(path.name + '.void')
+
+
 def void_journal(path: Path | None, fingerprint: dict, reasons: list[str]) -> None:
-    """Mark a resume file as never to be resumed (``read_jsonl`` refuses it from now on)."""
+    """Mark a resume file as never to be resumed: first a ``<file>.void`` file (whole, or not at all, so a stop
+    while marking cannot leave a piece ``read_jsonl`` would take for a torn row), then a marker row in the file.
+    ``read_jsonl`` refuses the file when either is there."""
+    if path is None:
+        return
+    mark = void_mark(path)
+    mark.parent.mkdir(parents=True, exist_ok=True)
+    temporary = mark.with_name(mark.name + '.tmp')
+    temporary.write_text(json.dumps(reasons) + '\n', encoding='utf-8')
+    temporary.replace(mark)
     append_jsonl(path, {'void': True, 'fingerprint': fingerprint, 'reasons': reasons})
 
 
-def check_unchanged(path: Path | None, fingerprint: dict, before: dict, inputs) -> None:
-    """Before a row is kept: the run state is still ``before``; otherwise the resume file is voided (RunChanged)."""
-    changed = changed_during(before, run_state(inputs))
+def check_unchanged(path: Path | None, fingerprint: dict, before: dict, inputs, known=None, rows=(),
+                    worker=None) -> None:
+    """Before rows are kept: each row ran in a worker on the expected identity (``worker``: the runtime hash, the
+    loaded tree core, the tool and the models it loaded) and the run state is still ``before``; otherwise the resume
+    file is voided (RunChanged)."""
+    changed = [] if worker is None else [f"a worker ran on {row.get('worker')}, not {worker}"
+                                         for row in rows if row.get('worker') != worker][:1]
+    changed += changed_during(before, run_state(inputs, known))
     if changed:
         void_journal(path, fingerprint, changed)
         raise RunChanged(changed)
 
 
-def finish_state(path: Path | None, fingerprint: dict, before: dict, inputs) -> list[str]:
+def finish_state(path: Path | None, fingerprint: dict, before: dict, inputs, known=None) -> list[str]:
     """The run state at the end; a change voids the resume file too."""
-    changed = changed_during(before, run_state(inputs))
+    changed = changed_during(before, run_state(inputs, known))
     if changed:
         void_journal(path, fingerprint, changed)
     return changed
+
+
+def worker_identity(models) -> dict:
+    """What a worker ran on, read in the worker: the fast6 runtime hash, the tree core binary it loaded, this
+    tool as it imported it, and the models (``load_models_checked``; 'stand-in' for tests)."""
+    from analysis import tb_v3_fast6
+    from rt30 import fast6
+
+    return {'runtime_hash': tb_v3_fast6.runtime_hash('cuda'), 'loaded': fast6.LOADED_SHA256,
+            'tool_sha256': TOOL_SHA256, 'models': models}
+
+
+def expected_worker(fingerprint: dict, models) -> dict:
+    return {'runtime_hash': fingerprint['runtime_hash'], 'loaded': fingerprint['tree_core_build']['loaded'],
+            'tool_sha256': fingerprint['tool_sha256'], 'models': models}
+
+
+def load_models_checked(policy_checkpoint, value_checkpoint, device):
+    """Load the model pair; their four SHA-256 read just before and just after, which must agree (the same rule
+    as the frozen factories, which check the files by path)."""
+    from analysis import tb_v3_net
+    from scripts.run_mcts_v8_benchmark import load_policy, load_value
+
+    before = tb_v3_net.model_identity(policy_checkpoint, value_checkpoint)
+    policy, leaf = load_policy(policy_checkpoint), load_value(value_checkpoint, device)
+    if tb_v3_net.model_identity(policy_checkpoint, value_checkpoint) != before:
+        raise RuntimeError('a model file changed while the worker loaded it')
+    return policy, leaf, before
 
 
 # --- G0-b: the shadow run -----------------------------------------------------------------------------------------
@@ -475,10 +532,10 @@ def _init_shadow(policy_checkpoint, value_checkpoint, device, stand_in) -> None:
                    stand_in=stand_in)
     if stand_in:
         from tests.test_h7_timing import FACTORIES
-        _WORKER.update(policy=FACTORIES['policy'], leaf=FACTORIES['leaf'])
+        _WORKER.update(policy=FACTORIES['policy'], leaf=FACTORIES['leaf'], identity=worker_identity('stand-in'))
     else:
-        from scripts.run_mcts_v8_benchmark import load_policy, load_value
-        _WORKER.update(policy=load_policy(policy_checkpoint), leaf=load_value(value_checkpoint, device))
+        policy, leaf, models = load_models_checked(policy_checkpoint, value_checkpoint, device)
+        _WORKER.update(policy=policy, leaf=leaf, identity=worker_identity(models))
 
 
 def shadow_task(task: dict) -> dict:
@@ -506,7 +563,7 @@ def shadow_task(task: dict) -> dict:
         mcts_v8.search_tree_puct_value = saved
     _check_clean('after a position')
     positions = sorted(acc.pop('positions'))
-    return {'id': task['id'], **acc, 'positions': [list(p) for p in positions]}
+    return {'id': task['id'], **acc, 'positions': [list(p) for p in positions], 'worker': w['identity']}
 
 
 def _shadow_chunk(tasks):
@@ -553,7 +610,8 @@ def run_shadow(args, parser) -> int:
         parser.error('the tree has uncommitted changes (or git is unavailable): an official G0-b needs a clean tree')
     if args.stride < 1 or (args.limit is not None and args.limit < 1):
         parser.error('--stride and --limit are at least 1')
-    every = json.loads(args.positions.read_text(encoding='utf-8'))['positions']
+    positions_bytes, positions_sha = read_input(args.positions)
+    every = json.loads(positions_bytes.decode('utf-8'))['positions']
     positions = every[::args.stride][:args.limit]
     tasks = [{'id': p['id'], 'moves': p['moves'], 'budgets': list(BUDGETS)} for p in positions]
     if len({t['id'] for t in tasks}) != len(tasks):
@@ -567,14 +625,16 @@ def run_shadow(args, parser) -> int:
         (f'device {device}', device != 'cuda'), (f'--stride {args.stride}', args.stride != 1),
         (f'--limit {args.limit}', args.limit is not None),
         ('positions other than ' + TIMING_POSITIONS,
-         file_sha256(args.positions) != file_sha256(ROOT / TIMING_POSITIONS))) if on]
-    fp = {'format': SHADOW_FORMAT, 'tool_sha256': file_sha256(Path(__file__)), **runtime_identity(),
-          'positions_sha256': file_sha256(args.positions), 'stride': args.stride, 'limit': args.limit,
+         positions_sha != file_sha256(ROOT / TIMING_POSITIONS))) if on]
+    fp = {'format': SHADOW_FORMAT, 'tool_sha256': TOOL_SHA256, **runtime_identity(),
+          'positions_sha256': positions_sha, 'stride': args.stride, 'limit': args.limit,
           'budgets': list(BUDGETS), 'seed': SEED, 'stand_in': args.stand_in, 'models': models,
           'device': device, **git, 'practice': practice}
     inputs = [Path(__file__), args.positions,
               *(() if args.stand_in else model_files(args.policy_checkpoint, args.value_checkpoint))]
-    before = run_state(inputs)
+    known = {Path(__file__): TOOL_SHA256, args.positions: positions_sha}
+    worker = expected_worker(fp, models)
+    before = run_state(inputs, known)
     try:
         done = read_jsonl(args.jsonl, fp, lambda r: r['id'])
     except ValueError as exc:
@@ -584,7 +644,7 @@ def run_shadow(args, parser) -> int:
           f'workers {args.workers}', flush=True)
 
     def keep(_, rows):
-        check_unchanged(args.jsonl, fp, before, inputs)
+        check_unchanged(args.jsonl, fp, before, inputs, known, rows, worker)
         for row in rows:
             row = {**row, 'fingerprint': fp}
             done[row['id']] = row
@@ -612,7 +672,7 @@ def run_shadow(args, parser) -> int:
     rows = [done[t['id']] for t in tasks]
     result = summarize_shadow(rows)
     sha, count = write_positions(args.positions_out, rows)
-    changed = finish_state(args.jsonl, fp, before, inputs)
+    changed = finish_state(args.jsonl, fp, before, inputs, known)
     verdict, reasons = official(result['verdict'], result['reasons'], git['git_dirty'], practice + changed)
     payload = {'format': SHADOW_FORMAT, **git, 'fingerprint': fp, **runtime_identity(), **result,
                'verdict': verdict, 'reasons': reasons, 'practice': practice + changed,
@@ -755,21 +815,24 @@ def candidates_task(task: dict) -> dict:
         items = random_items(task['chunk'], task['count'], task['total'])
     else:
         items = task['items']
-    return {'key': task['key'], **compare_items(items)}
+    return {'key': task['key'], **compare_items(items), 'worker': worker_identity(None)}
 
 
 def _candidates_chunk(tasks):
     return [candidates_task(t) for t in tasks]
 
 
-def candidate_tasks(args, tree_items: list[dict]) -> list[dict]:
+def candidate_tasks(args, tree_items: list[dict], corpus: dict | None = None) -> list[dict]:
+    """The chunks of work; ``corpus`` maps each corpus path to its positions as read with ``read_input``."""
     tasks = []
     per = RANDOM_CHUNK
     for chunk in range((args.random + per - 1) // per):
         tasks.append({'key': f'random:{chunk}', 'kind': 'random', 'chunk': chunk, 'total': args.random,
                       'count': min(per, args.random - chunk * per)})
     for path in args.corpus:
-        ps = json.loads(Path(path).read_text(encoding='utf-8'))['positions']
+        ps = (corpus or {}).get(str(path))
+        if ps is None:
+            ps = json.loads(Path(path).read_text(encoding='utf-8'))['positions']
         items = [{'kind': 'corpus', 'm': encode(p['moves']), 'limit': ENGINE_LIMIT, 'radius': ENGINE_RADIUS}
                  for p in ps]
         for i in range(0, len(items), per):
@@ -817,8 +880,9 @@ def run_candidates(args, parser) -> int:
         parser.error('the tree has uncommitted changes (or git is unavailable): an official G0-c needs a clean tree')
     if args.random < 0:
         parser.error('--random is at least 0')
-    shadow = json.loads(args.shadow_record.read_text(encoding='utf-8'))
-    tree_sha = file_sha256(args.tree_positions)
+    shadow_bytes, shadow_sha = read_input(args.shadow_record)
+    shadow = json.loads(shadow_bytes.decode('utf-8'))
+    tree_bytes, tree_sha = read_input(args.tree_positions)
     problems = []
     if shadow.get('format') != SHADOW_FORMAT:
         parser.error(f'{args.shadow_record} is not a G0-b record')
@@ -828,24 +892,30 @@ def run_candidates(args, parser) -> int:
         problems.append('the G0-b record was made on another fast6 runtime hash')
     if shadow.get('verdict') != 'G0B_PASS':
         problems.append(f"the G0-b record's verdict is {shadow.get('verdict')}")
-    with gzip.open(args.tree_positions, 'rt', encoding='utf-8') as handle:
-        tree_items = [{'kind': 'tree', **json.loads(line)} for line in handle if line.strip()]
+    tree_items = [{'kind': 'tree', **json.loads(line)}
+                  for line in gzip.decompress(tree_bytes).decode('utf-8').splitlines() if line.strip()]
     if len(tree_items) != shadow['tree_positions'].get('count'):
         problems.append(f"{len(tree_items)} tree positions read, the G0-b record names "
                         f"{shadow['tree_positions'].get('count')}")
-    corpus_count = sum(len(json.loads(Path(p).read_text(encoding='utf-8'))['positions']) for p in args.corpus)
-    tasks = candidate_tasks(args, tree_items)
-    corpus_sha = {str(p): file_sha256(p) for p in args.corpus}
+    corpus, corpus_sha = {}, {}
+    for path in args.corpus:
+        data, corpus_sha[str(path)] = read_input(path)
+        corpus[str(path)] = json.loads(data.decode('utf-8'))['positions']
+    corpus_count = sum(len(ps) for ps in corpus.values())
+    tasks = candidate_tasks(args, tree_items, corpus)
     practice = [why for why, on in (
         ('--allow-dirty', args.allow_dirty), (f'--random {args.random}', args.random != RANDOM_POSITIONS),
         ('a corpus other than ' + ', '.join(CORPUS),
          sorted(corpus_sha.values()) != sorted(file_sha256(ROOT / p) for p in CORPUS))) if on]
-    fp = {'format': CANDIDATES_FORMAT, 'tool_sha256': file_sha256(Path(__file__)), **runtime_identity(),
+    fp = {'format': CANDIDATES_FORMAT, 'tool_sha256': TOOL_SHA256, **runtime_identity(),
           'random': args.random, 'random_chunk': RANDOM_CHUNK, 'seed': SEED,
           'corpus_sha256': corpus_sha, 'tree_positions_sha256': tree_sha,
-          'shadow_record_sha256': file_sha256(args.shadow_record), **git, 'practice': practice}
+          'shadow_record_sha256': shadow_sha, **git, 'practice': practice}
     inputs = [Path(__file__), args.tree_positions, args.shadow_record, *args.corpus]
-    before = run_state(inputs)
+    known = {Path(__file__): TOOL_SHA256, args.tree_positions: tree_sha, args.shadow_record: shadow_sha,
+             **corpus_sha}
+    worker = expected_worker(fp, None)
+    before = run_state(inputs, known)
     try:
         done = read_jsonl(args.jsonl, fp, lambda r: r['key'])
     except ValueError as exc:
@@ -855,7 +925,7 @@ def run_candidates(args, parser) -> int:
           f'{len(args.corpus)} files), {len(tasks) - len(todo)} done, workers {args.workers}', flush=True)
 
     def keep(_, rows):
-        check_unchanged(args.jsonl, fp, before, inputs)
+        check_unchanged(args.jsonl, fp, before, inputs, known, rows, worker)
         for row in rows:
             row = {**row, 'fingerprint': fp}
             done[row['key']] = row
@@ -881,12 +951,12 @@ def run_candidates(args, parser) -> int:
         return 1
     rows = [done[t['key']] for t in tasks]
     result = summarize_candidates(rows, args.random, len(tree_items), problems, corpus_count)
-    changed = finish_state(args.jsonl, fp, before, inputs)
+    changed = finish_state(args.jsonl, fp, before, inputs, known)
     verdict, reasons = official(result['verdict'], result['reasons'], git['git_dirty'], practice + changed)
     payload = {'format': CANDIDATES_FORMAT, **git, 'fingerprint': fp, **runtime_identity(), **result,
                'verdict': verdict, 'reasons': reasons, 'practice': practice + changed,
                'inputs': {'tree_positions_sha256': tree_sha, 'tree_positions': len(tree_items),
-                          'shadow_record_sha256': file_sha256(args.shadow_record),
+                          'shadow_record_sha256': shadow_sha,
                           'corpus_sha256': corpus_sha, 'corpus_positions': corpus_count, 'random': args.random,
                           'random_alternates': len(alternates(args.random))},
                'mismatch_rows': [m for r in rows for m in r['mismatches']][:50]}

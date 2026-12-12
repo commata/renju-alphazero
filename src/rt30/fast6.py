@@ -29,10 +29,38 @@ from pathlib import Path
 from analysis import puct_value_lazy, puct_value_v1
 from search import mcts_v321
 
-try:
-    from .treecore import _tree_core as _native
-except ImportError:  # not built on this machine
-    _native = None
+
+
+def _file_sha256(path) -> str | None:
+    import hashlib
+
+    try:
+        return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    except OSError:
+        return None
+
+
+def _load_native():
+    """The tree core and the SHA-256 of the file it was loaded from: hashed before and after the import, None when
+    the two differ (a file replaced while it loaded is not a binary this process can name)."""
+    from importlib.util import find_spec
+
+    try:
+        spec = find_spec(f'{__package__}.treecore._tree_core')
+    except (ImportError, ValueError):
+        spec = None
+    if spec is None or not spec.origin:
+        return None, None
+    before = _file_sha256(spec.origin)
+    try:
+        from .treecore import _tree_core as native
+    except ImportError:
+        return None, None
+    after = _file_sha256(native.__file__)
+    return native, (before if before is not None and before == after else None)
+
+
+_native, LOADED_SHA256 = _load_native()  # not built on this machine: (None, None)
 
 MODE = 'fast6'
 PARTS = ('lazy', 'candidates')
@@ -105,12 +133,13 @@ V9_D1_ENTRIES = ('install_runtime', 'make_v9_d1_agent', 'assemble')
 
 
 def _v9_d1_sites(loaded):
-    """(owner, name) of every V9-D1 entry the guard rebinds that a loaded module has."""
-    sites = [(loaded, name) for name in V9_D1_ENTRIES]
-    agent = vars(loaded).get('V9D1Agent')
-    if agent is not None:
-        sites.append((agent, 'select_move'))
-    return [(owner, name) for owner, name in sites if name in vars(owner)]
+    """(owner, name) of every V9-D1 entry the guard rebinds in a loaded module: the three module entries and
+    ``V9D1Agent.select_move``. An entry the module lacks is in the list as (None, name): a loaded V9-D1 without all
+    four (a partly initialised or changed module) cannot be guarded."""
+    space = vars(loaded)
+    agent = space.get('V9D1Agent')
+    return ([(loaded if name in space else None, name) for name in V9_D1_ENTRIES]
+            + [(agent if isinstance(agent, type) and 'select_move' in vars(agent) else None, 'select_move')])
 
 
 def _finder_on() -> bool:
@@ -118,26 +147,30 @@ def _finder_on() -> bool:
 
 
 def v9_d1_guarded() -> bool:
-    """The import refused and, if V9-D1 is loaded, every entry of it refusing."""
+    """The import refused and, if V9-D1 is loaded, all four entries of it present and refusing."""
     loaded = sys.modules.get(V9_D1)
-    return _finder_on() and (loaded is None or all(vars(owner)[name] is _refuse_v9_d1
+    return _finder_on() and (loaded is None or all(owner is not None and vars(owner)[name] is _refuse_v9_d1
                                                    for owner, name in _v9_d1_sites(loaded)))
 
 
 def _v9_d1_free() -> bool:
-    """No part of the guard in place (a clean process)."""
+    """No part of the guard in place (a clean process): no finder, nothing saved to put back (also for a module no
+    longer in ``sys.modules``), and no entry of a loaded V9-D1 refusing."""
     loaded = sys.modules.get(V9_D1)
-    return not _finder_on() and (loaded is None or not any(vars(owner)[name] is _refuse_v9_d1
-                                                           for owner, name in _v9_d1_sites(loaded)))
+    return (not _finder_on() and not _V9_D1_SAVED
+            and (loaded is None or not any(owner is not None and vars(owner)[name] is _refuse_v9_d1
+                                           for owner, name in _v9_d1_sites(loaded))))
 
 
 def _guard_v9_d1() -> None:
+    loaded = sys.modules.get(V9_D1)
+    sites = [] if loaded is None else _v9_d1_sites(loaded)
+    missing = [name for owner, name in sites if owner is None]
+    if missing:
+        raise RuntimeError(f'fast6: the loaded V9-D1 lacks {missing}; it cannot be guarded (use a fresh process)')
     if not _finder_on():
         sys.meta_path.insert(0, _RefuseV9D1())
-    loaded = sys.modules.get(V9_D1)
-    if loaded is None:
-        return
-    for owner, name in _v9_d1_sites(loaded):
+    for owner, name in sites:
         current = vars(owner)[name]
         if current is _refuse_v9_d1:
             continue

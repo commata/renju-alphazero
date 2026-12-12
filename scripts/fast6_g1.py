@@ -23,6 +23,7 @@ tool, the arena, the runtime hash, the models and the device). An official run n
 from __future__ import annotations
 
 import argparse
+import hashlib
 from concurrent.futures import ProcessPoolExecutor
 import json
 import math
@@ -35,8 +36,10 @@ for _path in (ROOT, ROOT / 'src', ROOT / 'scripts'):
     if str(_path) not in sys.path:
         sys.path.insert(0, str(_path))
 
+import scripts.fast6_g0 as g0  # noqa: E402
 from scripts.fast6_g0 import (RunChanged, append_jsonl, canonical_models, check_runtime_files,  # noqa: E402
-                              check_unchanged, finish_state, git_state, model_files, official, read_jsonl, run_state,
+                              check_unchanged, expected_worker, finish_state, git_state, load_models_checked,
+                              model_files, official, read_input, read_jsonl, run_state,
                               runtime_identity, write_record)
 from scripts.tb_v3_promotion import ARENA, _untimed, decision  # noqa: E402
 
@@ -136,13 +139,21 @@ def replay_game(task: dict, make_agent) -> dict:
             **calls, 'seconds': round(perf_counter() - started, 1)}
 
 
+TOOL_SHA256 = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()  # this file as the process imported it
+
+
+def worker_identity(models) -> dict:
+    """``fast6_g0.worker_identity`` with this tool's SHA-256."""
+    return {**g0.worker_identity(models), 'tool_sha256': TOOL_SHA256}
+
+
 def _init(policy_checkpoint, value_checkpoint, device) -> None:
     from analysis import tb_v3_fast6
-    from scripts.run_mcts_v8_benchmark import load_policy, load_value
 
     tb_v3_fast6.install()
-    _WORKER.update(policy=load_policy(policy_checkpoint), leaf=load_value(value_checkpoint, device),
-                   policy_checkpoint=policy_checkpoint, value_checkpoint=value_checkpoint)
+    policy, leaf, models = load_models_checked(policy_checkpoint, value_checkpoint, device)
+    _WORKER.update(policy=policy, leaf=leaf, policy_checkpoint=policy_checkpoint, value_checkpoint=value_checkpoint,
+                   identity=worker_identity(models))
 
 
 def _agent(seed: int):
@@ -154,7 +165,7 @@ def _agent(seed: int):
 
 
 def _chunk(tasks):
-    return [replay_game(t, _agent) for t in tasks]
+    return [{**replay_game(t, _agent), 'worker': _WORKER['identity']} for t in tasks]
 
 
 def tasks_of(runs: list[tuple[dict, str]]) -> list[dict]:
@@ -210,12 +221,12 @@ def main(argv=None, build=None) -> int:
     from analysis import tb_v3, tb_v3_fast6, tb_v3_runtime
     from hybrid.progress import Progress, run_chunks
     from scripts.h7_timing import restore_fast_mode
-    from scripts.run_mcts_v8_benchmark import file_sha256
     import summarize_h7_e4 as arena_rules
 
     check_runtime_files(parser)
-    arena = json.loads(args.arena.read_text(encoding='utf-8'))
-    if file_sha256(args.arena) != tb_v3.ADOPTION['arena_sha256'] or arena.get('verdict', {}).get('decision') != 'ADOPT':
+    arena_bytes, arena_sha = read_input(args.arena)
+    arena = json.loads(arena_bytes.decode('utf-8'))
+    if arena_sha != tb_v3.ADOPTION['arena_sha256'] or arena.get('verdict', {}).get('decision') != 'ADOPT':
         parser.error(f'{args.arena} is not the adopting arena of {tb_v3.ENGINE_NAME}')
     device = tb_v3_runtime.device_kind(args.device)
     if build is None and device != 'cuda':
@@ -223,9 +234,10 @@ def main(argv=None, build=None) -> int:
     git = git_state()
     if build is None and git['git_dirty'] is not False and not args.allow_dirty:
         parser.error('the tree has uncommitted changes (or git is unavailable): an official G1 needs a clean tree')
-    loaded = []
+    loaded, run_sha = [], {}
     for path in args.runs:
-        sha, run = file_sha256(path), json.loads(path.read_text(encoding='utf-8'))
+        data, sha = read_input(path)
+        run, run_sha[str(path)] = json.loads(data.decode('utf-8')), sha
         if sha not in arena['runs'].values() or run.get('arm') != arena_rules.CANDIDATE:
             parser.error(f'{path} is not a {arena_rules.CANDIDATE} run of {args.arena}')
         try:
@@ -242,12 +254,14 @@ def main(argv=None, build=None) -> int:
         parser.error(str(exc))
     practice = [why for why, on in (('--allow-dirty', args.allow_dirty), ('stand-in models (tests)', build is not None),
                                     (f'device {device}', device != 'cuda')) if on]
-    fp = {'format': FORMAT, 'tool_sha256': file_sha256(Path(__file__)), 'arena_sha256': file_sha256(args.arena),
+    fp = {'format': FORMAT, 'tool_sha256': TOOL_SHA256, 'arena_sha256': arena_sha,
           **runtime_identity(), 'models': models, 'device': device, **git, 'practice': practice,
           'runs': sorted(sha for _, sha in loaded)}
-    inputs = [Path(__file__), args.arena, *args.runs,
+    inputs = [Path(__file__), Path(g0.__file__), args.arena, *args.runs,
               *(() if build is not None else model_files(args.policy_checkpoint, args.value_checkpoint))]
-    before = run_state(inputs)
+    known = {Path(__file__): TOOL_SHA256, Path(g0.__file__): g0.TOOL_SHA256, args.arena: arena_sha, **run_sha}
+    worker = expected_worker(fp, models)
+    before = run_state(inputs, known)
     try:
         done = read_jsonl(args.jsonl, fp, lambda r: (r['key'], r['run_sha256']))
     except ValueError as exc:
@@ -257,7 +271,7 @@ def main(argv=None, build=None) -> int:
           f'{len(tasks) - len(todo)} done, workers {args.workers}, device {device}', flush=True)
 
     def keep(_, rows):
-        check_unchanged(args.jsonl, fp, before, inputs)
+        check_unchanged(args.jsonl, fp, before, inputs, known, rows, worker)
         for row in rows:
             row = {**row, 'fingerprint': fp}
             done[(row['key'], row['run_sha256'])] = row
@@ -271,8 +285,10 @@ def main(argv=None, build=None) -> int:
                     _init(args.policy_checkpoint, args.value_checkpoint, args.device)
                 else:
                     tb_v3_fast6.install()
+                if build is not None:
+                    _WORKER['identity'] = worker_identity('stand-in')
                 for i, t in enumerate(todo):
-                    keep(i, [replay_game(t, build or _agent)])
+                    keep(i, [{**replay_game(t, build or _agent), 'worker': _WORKER['identity']}])
                     progress.update(1)
         else:
             with ProcessPoolExecutor(max_workers=args.workers, mp_context=get_context('spawn'), initializer=_init,
@@ -284,11 +300,14 @@ def main(argv=None, build=None) -> int:
     rows = [done[(t['key'], t['run_sha256'])] for t in tasks]
     summary = summarize(rows)
     result = verdict(summary, arena['arms'][arena_rules.CANDIDATE]['games'], arena['report']['e4v2_steps']['moves'])
-    changed = finish_state(args.jsonl, fp, before, inputs)
+    changed = finish_state(args.jsonl, fp, before, inputs, known)
     verdict_name, reasons = official(result['verdict'], result['reasons'], git['git_dirty'], practice + changed)
     payload = {'format': FORMAT, **git, 'fingerprint': fp, **runtime_identity(), 'engine': tb_v3.ENGINE_NAME,
                'models': models, 'device': device, 'arena_sha256': fp['arena_sha256'],
-               'runs': {str(p): s for p, (_, s) in zip(args.runs, loaded)}, 'practice': practice + changed,
+               'runs': {str(p): s for p, (_, s) in zip(args.runs, loaded)},
+               'run_counts': {s: {'games': len(r['games']), 'moves': sum(len(g['v8_moves']) for g in r['games'])}
+                              for r, s in loaded},
+               'practice': practice + changed,
                'runtime': tb_v3_fast6.provenance(args.device) if build is None else None,
                'rules': {'compare': 'move; tb_v3_promotion.decision; every record field but times, tree.nn_calls / '
                                     'tree.prior_fallbacks present and at most the recorded value'},

@@ -202,12 +202,13 @@ def worker_identity() -> dict:
     mode, device = _PASS.get('mode'), _PASS.get('device')
     runtime = tb_v3_fast5.runtime_hash(device) if mode == 'fast5' else tb_v3_fast6.runtime_hash(device)
     return {'g2_pass': mode, 'fast5_installed': fast5.installed(), 'fast6_parts': exact[0] if len(exact) == 1 else None,
-            'runtime_hash': runtime, 'budget': _PASS.get('budget')}
+            'runtime_hash': runtime, 'budget': _PASS.get('budget'), 'loaded': fast6.LOADED_SHA256}
 
 
-def expected_worker(mode: str, identity: dict) -> dict:
+def expected_worker(mode: str, identity: dict, loaded=None) -> dict:
+    """``loaded``: the SHA-256 of the tree core binary every worker must have loaded (the parent's build record)."""
     return {'g2_pass': mode, 'fast5_installed': True, 'fast6_parts': [] if mode == 'fast5' else list(pass_parts(mode)),
-            'runtime_hash': identity.get('runtime_hash'), 'budget': [400, 800]}
+            'runtime_hash': identity.get('runtime_hash'), 'budget': [400, 800], 'loaded': loaded}
 
 
 def run_pass(mode: str, workers: int, tasks: list[dict], model_args, log=print):
@@ -310,7 +311,7 @@ def _finite(value) -> bool:
     return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value) and value >= 0
 
 
-def analyze(passes: dict, identities: dict) -> dict:
+def analyze(passes: dict, identities: dict, loaded=None) -> dict:
     """``passes``: mode -> (records, wall, extra). The identity checks, the equality with fast5 and the verdict."""
     from h7c_throughput import first_difference
 
@@ -326,7 +327,7 @@ def analyze(passes: dict, identities: dict) -> dict:
         indices = sorted(r['game_index'] for r in records)
         bad_identity = [r['game_index'] for r in records if {k: r.get(k, _ABSENT) for k in identity_keys} != wanted]
         bad_worker = [i for i in want if (extra.get(i) or {}).get('worker_identity')
-                      != expected_worker(mode, identities[mode])]
+                      != expected_worker(mode, identities[mode], loaded)]
         incomplete = indices != want or any(r['truncated'] or not r['plies'] for r in records)
         bad_times = [r['game_index'] for r in records if not all(_finite(p.get('seconds')) for p in r['plies'])]
         if not _finite(wall) or wall <= 0:
@@ -364,9 +365,10 @@ def analyze(passes: dict, identities: dict) -> dict:
     if overflow:  # finite ply times can still sum to inf
         return {**out, 'verdict': 'G2_FAIL', 'failure': 'identity',
                 'reasons': [f'time sums not finite: {overflow}']}
-    if not s['fast5']['tree_seconds'] > 0 or not s['fast5']['all_seconds'] > 0:
+    no_time = [mode for mode in PASSES if not s[mode]['tree_seconds'] > 0 or not s[mode]['all_seconds'] > 0]
+    if no_time:  # as check_fast6_evidence: every pass, the diagnostics too, has measured tree move time
         return {**out, 'verdict': 'G2_FAIL', 'failure': 'identity',
-                'reasons': ['the fast5 pass has no tree move time to compare with']}
+                'reasons': [f'passes with no tree move time: {no_time}']}
 
     def ratio_of(key, mode):
         return s[mode][key] / s['fast5'][key] if s['fast5'][key] else None
@@ -440,7 +442,7 @@ def main(argv=None) -> int:
         print(f'[fast6-g2] pass {mode}: {len(INDICES)} games, {args.workers} workers', flush=True)
         tasks = tasks_of(identities[mode])
         passes[mode] = run_pass(mode, args.workers, tasks, (policy, value, args.device))
-    result = analyze(passes, identities)
+    result = analyze(passes, identities, runtime_identity()['tree_core_build']['loaded'])
     raw_sha = write_raw(args.raw_out, passes)
     changed = changed_during(before, run_state(inputs))
     verdict, reasons = official(result['verdict'], result['reasons'], git['git_dirty'], practice + changed)

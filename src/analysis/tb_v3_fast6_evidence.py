@@ -35,6 +35,12 @@ G2_GAME_COUNT = 60
 G2_GAMES = {'seed': 8800, 'cycle': 1, 'indices': [10, 69]}
 G2_WORKERS = 6
 G2_THRESHOLD = 0.60
+# The E runs of the arena by SHA-256 (the names in tb_v3.ADOPTION's arena): games and own (V8) moves of each. The
+# arena records 200 games / 3,201 moves in all (report.e4v2_steps); the split by seed was read from the two run files
+# in the code review (T-010) and G1 records it from its inputs again (run_counts), so a wrong constant fails closed.
+G1_RUNS = {'aa8366761d49dac4c5b1406749103c1c502bb724e448a0c0a768f8e2744d00a7': {'games': 100, 'moves': 1708},
+           '9c1b3db7ea775e2a8e0d2dbd61493588a36e9c2089d400b62065f5173303e148': {'games': 100, 'moves': 1493}}
+TREE_MODULE_SUFFIXES = ('.so', '.pyd')  # a native extension module
 JOURNALED = ('g0_shadow', 'g0_candidates', 'g1')  # the records of a resumable run carry its fingerprint
 
 
@@ -131,7 +137,8 @@ def _common(name: str, r: dict, root: Path, runtime_hash: str) -> None:
     if build.get('sources') != want or not isinstance(modules, dict) or len(modules) != 1:
         _fail(name, 'the tree core was built from other sources (or no module digest)')
     (module, digest), = modules.items()
-    if not isinstance(module, str) or not module.startswith('_tree_core.') or not _hex64(digest):
+    if (not isinstance(module, str) or not module.startswith('_tree_core.') or not module.endswith(TREE_MODULE_SUFFIXES)
+            or '/' in module or '\\' in module or not _hex64(digest)):
         _fail(name, f'the build names no tree core module digest ({module!r}: {digest!r})')
     if build.get('loaded') != digest:
         _fail(name, 'the tree core the run loaded is not the module of the build record')
@@ -222,8 +229,12 @@ def _check_g1(g1: dict, root: Path) -> None:
     runs = g1.get('runs')
     if not isinstance(runs, dict) or sorted(runs.values()) != e_runs or len(e_runs) != 2:
         _fail('g1', 'the replayed runs are not the E runs of the arena')
-    if g1['fingerprint'].get('runs') != e_runs or g1['fingerprint'].get('arena_sha256') != g1.get('arena_sha256'):
-        _fail('g1', 'the fingerprint of its rows names other runs or another arena')
+    fp = g1['fingerprint']
+    if (fp.get('runs') != e_runs or fp.get('arena_sha256') != g1.get('arena_sha256')
+            or fp.get('models') != g1.get('models') or fp.get('device') != g1.get('device')):
+        _fail('g1', 'the fingerprint of its rows names other runs, another arena, other models or another device')
+    if sorted(G1_RUNS) != e_runs or g1.get('run_counts') != G1_RUNS:
+        _fail('g1', f"the games and moves per run are not {G1_RUNS} ({g1.get('run_counts')})")
     summary = g1.get('tb_v3_fast6') or {}
     games, moves = arena['arms'][CANDIDATE_ARM]['games'], arena['report']['e4v2_steps']['moves']
     if (g1.get('arena_sha256') != tb_v3.ADOPTION['arena_sha256'] or g1.get('models') != tb_v3.MODELS
@@ -242,6 +253,9 @@ def _check_g1(g1: dict, root: Path) -> None:
                        and r['prior_fallbacks'] <= r['prior_fallbacks_recorded']
                        for r in rows)
             or sum(r['moves'] for r in rows) != moves
+            or any(sum(1 for r in rows if r['run_sha256'] == sha) != want['games']
+                   or sum(r['moves'] for r in rows if r['run_sha256'] == sha) != want['moves']
+                   for sha, want in G1_RUNS.items())
             or any(sum(r[k] for r in rows) != summary.get(k) for k in counters)):
         _fail('g1', 'the per-game rows are not every game of both runs, or do not give the summary')
 

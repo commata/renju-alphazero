@@ -749,6 +749,40 @@ class ResumeAndIsolationTest(unittest.TestCase):
                     fast6_g0.read_jsonl(path, fp, lambda r: r['id'])
                 self.assertEqual(fast6_g0.finish_state(Path(tmp) / 'other.jsonl', fp, before, [data]), [])
 
+    def test_void_mark_and_worker_identity(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        with TemporaryDirectory() as tmp:
+            path, data = Path(tmp) / 'rows.jsonl', Path(tmp) / 'input.json'
+            data.write_text('{}')
+            fp = {'tool': 'v1'}
+            with mock.patch.object(fast6_g0, 'git_state', lambda: {'git_commit': 'a' * 40, 'git_dirty': False}):
+                before = fast6_g0.run_state([data])
+                good = {'id': 1, 'worker': {'models': 'm'}}
+                fast6_g0.check_unchanged(path, fp, before, [data], rows=[good], worker={'models': 'm'})
+                with self.assertRaises(fast6_g0.RunChanged):  # a row from a worker on other models
+                    fast6_g0.check_unchanged(path, fp, before, [data], rows=[{'id': 2, 'worker': {'models': 'x'}}],
+                                             worker={'models': 'm'})
+            self.assertTrue(fast6_g0.void_mark(path).exists())
+            path.write_text('')  # the marker row lost (a stop while writing it): the mark file still voids
+            with self.assertRaisesRegex(ValueError, 'voided'):
+                fast6_g0.read_jsonl(path, fp, lambda r: r['id'])
+
+    def test_inputs_are_hashed_from_the_bytes_read(self):
+        import hashlib
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        with TemporaryDirectory() as tmp:
+            data = Path(tmp) / 'input.json'
+            data.write_text('{"a": 1}')
+            content, sha = fast6_g0.read_input(data)
+            self.assertEqual((content, sha), (b'{"a": 1}', hashlib.sha256(b'{"a": 1}').hexdigest()))
+            data.write_text('{"a": 2}')  # changed after the read: the state built from the read differs now
+            with mock.patch.object(fast6_g0, 'git_state', lambda: {'git_commit': 'a' * 40, 'git_dirty': False}):
+                before = fast6_g0.run_state([data], {data: sha})
+                self.assertEqual(fast6_g0.changed_during(before, fast6_g0.run_state([data])),
+                                 ['files changed during the run'])
+
     def test_model_files_are_the_four_of_the_identity(self):
         from pathlib import Path
         names = [p.name for p in fast6_g0.model_files('runs/p/best.pt', 'runs/v/best.pt')]
@@ -768,8 +802,13 @@ class ResumeAndIsolationTest(unittest.TestCase):
         from analysis import tb_v3_fast6
         from scripts.h7_timing import restore_fast_mode
 
+        class Agent:
+            def select_move(self, game):
+                return 'moved'
+
         original = object()
-        loaded = SimpleNamespace(install_runtime=original)
+        loaded = SimpleNamespace(install_runtime=original, make_v9_d1_agent=object(), assemble=object(),
+                                 V9D1Agent=Agent)
         saved = sys.modules.pop('analysis.v9_d1', None)
         try:
             with restore_fast_mode():  # V9-D1 not loaded yet: importing it raises
@@ -786,6 +825,18 @@ class ResumeAndIsolationTest(unittest.TestCase):
                     loaded.install_runtime()
             self.assertIs(loaded.install_runtime, original)
             self.assertTrue(fast6.frozen_bindings())
+            del Agent.select_move  # a loaded V9-D1 without all four entries cannot be guarded
+            with restore_fast_mode(), self.assertRaisesRegex(RuntimeError, 'V9-D1 lacks'):
+                tb_v3_fast6.install()
+            self.assertTrue(fast6.frozen_bindings())
+            Agent.select_move = lambda self, game: 'moved'
+            with restore_fast_mode():  # the module leaves sys.modules while guarded: still not a clean process
+                tb_v3_fast6.install()
+                sys.modules.pop('analysis.v9_d1')
+                sys.meta_path[:] = [f for f in sys.meta_path if not isinstance(f, fast6._RefuseV9D1)]
+                self.assertFalse(fast6.frozen_bindings())
+            self.assertTrue(fast6.frozen_bindings())
+            self.assertIs(loaded.install_runtime, original)
         finally:
             sys.modules.pop('analysis.v9_d1', None)
             if saved is not None:
@@ -1090,12 +1141,18 @@ class EvidenceTest(unittest.TestCase):
         arena = json.loads((self.root / ev.ARENA).read_text())
         e_runs = sorted(v for k, v in arena['runs'].items() if '/e_' in k)
         games = arena['arms'][ev.CANDIDATE_ARM]['games']
-        rows = [{'key': f'g{i}', 'run_sha256': e_runs[i % 2], 'moves': 16, 'move_mismatch': [],
-                 'decision_mismatch': [], 'record_mismatch': [], 'nn_calls': 5, 'nn_calls_recorded': 15,
-                 'prior_fallbacks': 0, 'prior_fallbacks_recorded': 0} for i in range(games)]
-        rows[0]['moves'] += 3201 - 16 * games
+        rows = []
+        for sha in e_runs:
+            want = ev.G1_RUNS[sha]
+            for i in range(want['games']):
+                rows.append({'key': f'g{i}', 'run_sha256': sha,
+                             'moves': want['moves'] // want['games'] + (want['moves'] % want['games'] if i == 0 else 0),
+                             'move_mismatch': [], 'decision_mismatch': [], 'record_mismatch': [], 'nn_calls': 5,
+                             'nn_calls_recorded': 15, 'prior_fallbacks': 0, 'prior_fallbacks_recorded': 0})
         records['g1'] = {**common, 'format': ev.FORMATS['g1'], 'verdict': 'G1_PASS',
-                         'fingerprint': {**fp, 'runs': e_runs, 'arena_sha256': tb_v3.ADOPTION['arena_sha256']},
+                         'fingerprint': {**fp, 'runs': e_runs, 'arena_sha256': tb_v3.ADOPTION['arena_sha256'],
+                                         'models': tb_v3.MODELS, 'device': 'cuda'},
+                         'run_counts': dict(ev.G1_RUNS),
                          'arena_sha256': tb_v3.ADOPTION['arena_sha256'],
                          'models': tb_v3.MODELS, 'device': 'cuda',
                          'runs': {f'/desktop/{k}': v for k, v in arena['runs'].items() if '/e_' in k},
@@ -1185,6 +1242,13 @@ class EvidenceTest(unittest.TestCase):
             'a module of another name': ('g2', lambda r: r['tree_core_build'].update(modules={'x.so': 'a' * 64})),
             'loaded another module': ('g0_candidates', lambda r: r['tree_core_build'].update(loaded='c' * 64)),
             'a fingerprint on g2': ('g2', lambda r: r.update(fingerprint={})),
+            'g1 rows of stand-in models': ('g1', lambda r: r['fingerprint'].update(models='stand-in')),
+            'g1 rows on the CPU': ('g1', lambda r: r['fingerprint'].update(device='cpu')),
+            'g1 games split 1 / 199': ('g1', lambda r: [row.update(run_sha256=r['rows'][-1]['run_sha256'])
+                                                         for row in r['rows'][1:]]),
+            'g1 run counts other than the inputs': ('g1', lambda r: r.update(run_counts={})),
+            'a tree module that is not native': ('g2', lambda r: r['tree_core_build'].update(
+                modules={'_tree_core.txt': 'a' * 64})),
         }
         for why, (name, change) in tampers.items():
             records = copy.deepcopy(good)
