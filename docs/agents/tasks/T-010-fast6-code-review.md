@@ -463,3 +463,71 @@ CLI 문자열 경로와 원본 장치 문자열을 `_init_shadow`가 그대로 �
 
 판정 **BLOCK** · 검토 대상 `41ef8b5` · 이 Review와 `tests/test_fast6_review.py`의 신규 재현을 검토
 브랜치에 기록한다. 심볼릭 링크가 허용되는 모델 경로의 검증과 §10의 설명을 보완한 뒤 재검토가 필요하다.
+
+### 2026-12-13 · Codex · 여섯 번째 재검토 BLOCK
+
+`9e07a86..da3accd`의 코드 `83ad8fc`와 문서 `da3accd`를 다섯 번째 재검토의 잔여 네 항목 및 draft
+§10·§11에 대조했다. CUDA runtime hash는 `b1baf662e015`다.
+
+| 항목 | 판정 | 확인 결과 |
+|---|---|---|
+| #1 모델 경로의 링크 교체 | **부분 반영 · major** | 직접 링크와 상위 디렉터리 링크의 교체·복원 회귀가 통과했다. 중첩 상대 링크에서 단순 읽기 전후 상태가 같았다. 링크를 따라간 뒤 `..`를 처리해야 하는 경로에는 아래 두 재현이 남는다. |
+| #2 메타데이터 문구 | **반영 완료** | §10 `:383`은 `ctime`을 바꾸는 메타데이터 조작도 거부하고 단순 읽기는 허용한다고 설명한다. 백업·동기화 작업을 피하는 운영 문구도 이 구현과 맞는다. |
+| #3 G2 모델·비교 범위 및 경로 | **요청한 경로·비교 설명 반영 · 별도 major** | `scripts/fast6_g2.py:429`–`:444`에서 모델 식별, 네 상태 파일과 worker 인자에 같은 정규화 체크포인트 경로를 쓴다. fast5와 fast6 계열 S400 factory 모두 `check_models`를 호출하며 worker identity에는 모델 SHA가 없다. §10 `:393`–`:394`의 네 패스, 패스별 60판, 시간·identity를 뺀 비교와 tree 시간비는 구현과 일치한다. 시작 시 두 차례 읽은 SHA가 연결되지 않는 별도 결함이 있다. |
+| #4 native 로드와 상태 읽기 | **부분 반영 · minor** | §10 `:391`은 fast5 VCF의 디스크 해시 및 tree core import 전후 해시의 범위를 정확히 적었다. `check_unchanged`와 `finish_state`는 상태 읽기 실패 시 `.void`와 무효 행을 기록하며 재개가 거부됐다. G2는 재개 파일이 없으며 `_changed_now`가 실패를 받으면 종료 코드 1과 `NOT_OFFICIAL`을 기록한다. G2 종료 처리의 별도 runtime 읽기 예외는 아래에 남는다. |
+
+#### 잔여 지적
+
+- **major · `scripts/fast6_g0.py:419`–`:435`, `:445`–`:469`, draft §10 `:382`.** `os.path.abspath`가
+  링크를 확장하기 전에 `..`를 없앤다. `policy.pt -> jump/../nested.pt`, `jump -> real/child`이면
+  커널은 `real/nested.pt`를 여는데 `_link_chain`은 바로 아래의 `nested.pt`를 검사한다. 실제로 거치는
+  `real/nested.pt` 링크를 다른 파일로 교체했다가 복원하자 로더는 교체 바이트를 읽었고, worker는
+  원래 파일의 SHA를 보고했다. 같은 구조에서 검사기가 잘못 따라간 경로에 자기 참조 링크가 있으면,
+  모델 파일이 안정적이고 일반 읽기가 성공해도 `too many symbolic links`로 거부된다. 경로 요소를
+  차례대로 처리하고 링크 대상을 확장한 뒤 `..`를 평가하라. `test_worker_model_links_follow_dotdot_after_symlink`의
+  `stable`, `replaced` 두 사례가 실패했다.
+- **major · `scripts/fast6_g2.py:429`–`:448`, `src/analysis/tb_v3_net.py:75`–`:87`.** `model_identity`가
+  정규 모델 SHA를 확인한 직후부터 `before = run_state(inputs)` 직전까지 정책 체크포인트가 바뀌면,
+  이후 원복하지 않아도 교체된 SHA가 시작과 종료 상태에 똑같이 남는다. 부모는 이미 확인한 원래 SHA를
+  네 패스에 붙인다. CPU에서 실제 정책 가중치 하나를 바꾼 복사본이 `check_models`를 통과했다.
+  `test_g2_binds_initial_state_to_the_canonical_model_hashes`에서 같은 시점에 임시 모델을 교체하고
+  대국만 대체하자 실제 `analyze`와 공식 판정 경로가 `G2_PASS`, 종료 코드 0을 반환했다. 정규 모델
+  확인과 첫 상태 채취에 같은 네 SHA를 쓰거나, 첫 상태의 네 SHA를 정규 모델에 직접 대조하라.
+- **minor · `scripts/fast6_g2.py:445`–`:451`, `scripts/fast6_g0.py:769`–`:771`, `:1050`–`:1052`,
+  `scripts/fast6_g1.py:305`–`:307`, draft §10 `:392`.** G2는 `_changed_now` 앞에서 `runtime_identity()`를
+  읽고 기록 조립 때 다시 읽는다. 모의 패스 종료 직전부터 runtime 파일을 읽을 수 없게 하면 첫 읽기가
+  예외를 내고 `NOT_OFFICIAL` 사유를 기록하지 못한다. `_changed_now` 내부에서만 실패시키면 사유가
+  기록됐다. G0-b·G0-c·G1도 `finish_state` 뒤 기록 조립 시 runtime을 다시 읽으므로, 그 후속 읽기에서
+  처음 실패하면 새 무효 표시를 남기지 않는다. 최종 기록에는 시작 시 확보한 identity를 사용하고
+  변경 검사는 끝에서 보호된 읽기로 수행하라. 현재 경로는 PASS 기록 없이 중단되므로 이 건만으로
+  공식 실행을 보류할 필요는 없다.
+
+#### §10 경계와 공식 게이트 의견
+
+- §10의 `.pyc`, native 매핑 바이트, 일반 상위 디렉터리 전체의 교체·복원, 시스템 시계 변경의 범위
+  제한은 런타임을 고정한 데스크톱에서 우발적인 변경을 잡는 게이트에 받아들일 수 있다. 일시 교체가
+  G2의 끝점 비교에서 빠질 수 있는 한계도 모델을 고정하는 운영 조건과 함께 받아들일 수 있다. 다만
+  위 G2 재현은 원복이나 시계 조작 없이 시작 시점에 지속된 모델 교체로 발생하므로 공식 게이트를 막는다.
+- §10 `:378`, `:386`의 로드된 바이너리 표현에는 `:391`의 import 시점 한계를 같이 적용해야 한다.
+  `:384`의 G0-b 예산은 `BUDGETS = ('arena', 's400')`에 맞춰 ‘두 예산’으로 고치는 것이 정확하다.
+  두 문구는 별도 게이트 차단 사유가 아니다. 링크 누락과 안정된 경로의 오거부는 §10이 명시한 지원
+  경계 안의 결함이며 G0-b·G1의 모델 확인을 막는다.
+
+#### 검증
+
+- 데스크톱 활성 러너 확인 결과 `idle`. 공유 venv와 `PYTHONPATH=src:.:runs/agents/codex/t010/tools`를
+  사용했다. 공식 게이트와 GPU는 실행하지 않았다.
+- 재현 추가 전 `python -m pytest -q tests/test_fast6.py tests/test_fast6_review.py tests/test_fast5.py tests/test_h7_timing.py`는
+  **118 passed**였다. 추가 뒤 `python -m pytest -q tests/test_fast6_review.py -k 'dotdot_after_symlink or binds_initial_state' --tb=short`는
+  **3 failed**였다. 새 재현 세 사례의 실패를 각각 확인했다.
+- 임시 파일과 대용 패스로 `check_unchanged`와 `finish_state`의 무효 표시 및 재개 거부를 확인했다.
+  G2의 최종 상태 확인만 실패한 경우와 그 앞의 runtime 읽기도 실패한 경우를 각각 다시 확인했다.
+  모델 가중치 검증에는 작업용 정책 파일과 공유 동결 가치 모델의 CPU 로드를 사용했다.
+- `python scripts/check_track_b_frozen.py --policy-checkpoint /home/tack/renju-h6/runs/h3_policy_64x4/best.pt --value-checkpoint /home/tack/renju-h6/runs/h6_value_head_v3/best.pt`는
+  **PASS**였다. fast6 runtime은 PASS, fast6 evidence는 공식 기록이 없어 PENDING이었다.
+- `python -m ruff check --select E,F --line-length 120 scripts/fast6_g*.py src/analysis/puct_value_lazy.py src/analysis/tb_v3_fast6*.py src/rt30/fast6.py src/rt30/treecore/*.py tests/test_fast6.py tests/test_fast6_review.py tests/test_fast5.py`와
+  `git diff --check`는 통과했다. 린트 범위에 `tests/test_h7_timing.py`를 포함했을 때는 기존 `:133`의
+  E731 한 건이 나왔다.
+
+판정 **BLOCK** · 검토 대상 `da3accd` · 이 Review와 `tests/test_fast6_review.py`의 재현 세 사례를 검토
+브랜치에 기록한다. 공식 게이트 전에 링크 순회와 G2의 정규 모델 SHA 연결을 보완하고 재검토해야 한다.

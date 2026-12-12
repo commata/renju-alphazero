@@ -493,14 +493,14 @@ def _temporary_model_pair(tmp_path):
     return policy_path, value_path
 
 
-def _read_replacement_then_restore(checkpoint):
+def _read_replacement_then_restore(checkpoint, *, read_path=None):
     backup = checkpoint.with_suffix('.backup')
     replacement = checkpoint.with_suffix('.replacement')
     replacement.write_bytes(b'replacement')
     checkpoint.rename(backup)
     replacement.replace(checkpoint)
     try:
-        return checkpoint.read_bytes()
+        return (checkpoint if read_path is None else read_path).read_bytes()
     finally:
         backup.replace(checkpoint)
 
@@ -533,6 +533,79 @@ def test_worker_model_identity_rejects_loading_a_temporarily_replaced_symlink(tm
     except RuntimeError:
         return
     assert identity['policy_checkpoint_sha256'] == hashlib.sha256(policy).hexdigest()
+
+
+@pytest.mark.parametrize('replace_link', [False, True], ids=['stable', 'replaced'])
+def test_worker_model_links_follow_dotdot_after_symlink(tmp_path, monkeypatch, replace_link):
+    from scripts import run_mcts_v8_benchmark as benchmark
+
+    policy_path, value_path = _temporary_model_pair(tmp_path)
+    target = policy_path.rename(tmp_path / 'original.pt')
+    (tmp_path / 'real' / 'child').mkdir(parents=True)
+    (tmp_path / 'jump').symlink_to('real/child')
+    policy_path.symlink_to('jump/../nested.pt')
+    nested = tmp_path / 'real' / 'nested.pt'
+    nested.symlink_to(target)
+    assert policy_path.read_bytes() == b'original'
+
+    def load_policy(path):
+        if replace_link:
+            return _read_replacement_then_restore(nested, read_path=path)
+        return path.read_bytes()
+
+    if not replace_link:
+        # This unrelated lexical path must not be visited when loading the stable checkpoint.
+        (tmp_path / 'nested.pt').symlink_to('nested.pt')
+    monkeypatch.setattr(benchmark, 'load_policy', load_policy)
+    monkeypatch.setattr(benchmark, 'load_value', lambda checkpoint, device: checkpoint.read_bytes())
+
+    try:
+        policy, _, identity = g0.load_models_checked(policy_path, value_path, 'cpu')
+    except RuntimeError:
+        if replace_link:
+            return
+        raise
+    assert identity['policy_checkpoint_sha256'] == hashlib.sha256(policy).hexdigest()
+
+
+def test_g2_binds_initial_state_to_the_canonical_model_hashes(tmp_path, monkeypatch):
+    import h7c_selfplay as selfplay
+
+    from analysis import tb_v3_net
+
+    policy_path, value_path = _temporary_model_pair(tmp_path)
+    models = tb_v3_net.model_identity(policy_path, value_path)
+    monkeypatch.setattr(tb_v3, 'MODELS', models)
+    monkeypatch.setattr(g2, 'check_runtime_files', lambda parser: None)
+    git = {'git_commit': 'a' * 40, 'git_dirty': False}
+    monkeypatch.setattr(g2, 'git_state', lambda: git)
+    monkeypatch.setattr(g0, 'git_state', lambda: git)
+    run_identity = selfplay.run_identity
+
+    def replace_after_canonical_check(*args):
+        policy_path.write_bytes(b'replacement')
+        return run_identity(*args)
+
+    def synthetic_pass(mode, workers, tasks, model_args):
+        assert Path(model_args[0]).read_bytes() == b'replacement'
+        seconds = 2.0 if mode == 'fast5' else 1.0
+        rows = [{**task['identity'], 'game_index': task['game_index'], 'truncated': False,
+                 'plies': [{'route': 'tree', 'seconds': seconds}]} for task in tasks]
+        worker = g2.expected_worker(mode, tasks[0]['identity'], fast6.LOADED_SHA256)
+        extra = {row['game_index']: {'v8_tree_seconds': seconds, 'worker_identity': worker} for row in rows}
+        return rows, seconds, extra
+
+    monkeypatch.setattr(selfplay, 'run_identity', replace_after_canonical_check)
+    monkeypatch.setattr(g2, 'run_pass', synthetic_pass)
+    output = tmp_path / 'g2.json'
+    args = ['--policy-checkpoint', str(policy_path), '--value-checkpoint', str(value_path),
+            '--raw-out', str(tmp_path / 'raw.jsonl.gz'), '--output', str(output)]
+    try:
+        status = g2.main(args)
+    except (SystemExit, g0.RunChanged):
+        return
+    payload = json.loads(output.read_text())
+    assert status != 0 and payload['verdict'] != 'G2_PASS'
 
 
 def test_shadow_s400_uses_the_policy_named_by_the_worker_identity(tmp_path, monkeypatch):
