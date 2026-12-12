@@ -50,6 +50,7 @@ import gzip
 import hashlib
 import json
 from multiprocessing import get_context
+import os
 from pathlib import Path
 from random import Random
 import struct
@@ -346,7 +347,7 @@ def check_unchanged(path: Path | None, fingerprint: dict, before: dict, inputs, 
     state taken now always reads the disk (only ``before`` is built from the bytes the work was made of)."""
     changed = [] if worker is None else [f"a worker ran on {row.get('worker')}, not {worker}"
                                          for row in rows if row.get('worker') != worker][:1]
-    changed += changed_during(before, run_state(inputs))
+    changed += _changed_now(before, inputs)
     if changed:
         void_journal(path, fingerprint, changed)
         raise RunChanged(changed)
@@ -355,10 +356,20 @@ def check_unchanged(path: Path | None, fingerprint: dict, before: dict, inputs, 
 def finish_state(path: Path | None, fingerprint: dict, before: dict, inputs, known=None) -> list[str]:
     """The run state at the end, read from the disk (``known`` is not used, as in ``check_unchanged``); a change
     voids the resume file too."""
-    changed = changed_during(before, run_state(inputs))
+    changed = _changed_now(before, inputs)
     if changed:
         void_journal(path, fingerprint, changed)
     return changed
+
+
+def _changed_now(before: dict, inputs) -> list[str]:
+    """``changed_during`` against the state read now; a state that cannot be read (a file of the runtime, the
+    code or the build gone) counts as a change, so the resume file is voided before the error is reported."""
+    try:
+        now = run_state(inputs)
+    except Exception as exc:  # noqa: BLE001 - any failure to read the state voids the run
+        return [f'the run state could not be read: {type(exc).__name__}: {exc}']
+    return changed_during(before, now)
 
 
 _CODE: dict = {}
@@ -405,10 +416,32 @@ def check_resumed(done: dict, worker: dict) -> None:
                              'use another file')
 
 
+def _link_chain(path, depth: int = 0) -> list:
+    """Every symbolic link met while the path is followed (in the path itself, its parent directories and, in turn,
+    the links' targets): its name, device, inode, status-change time and target. A link swapped and put back
+    changes its inode or its status-change time, as a file does."""
+    if depth > 40:
+        raise RuntimeError(f'too many symbolic links under {path}')
+    path, out = Path(os.path.abspath(path)), []
+    for part in reversed([path, *path.parents]):
+        try:
+            st = os.lstat(part)
+        except OSError:
+            out.append((str(part), None))
+            continue
+        if st.st_mode & 0o170000 == 0o120000:
+            target = os.readlink(part)
+            out.append((str(part), st.st_dev, st.st_ino, st.st_ctime_ns, target))
+            out += _link_chain(part.parent / target, depth + 1)
+    return out
+
+
 def _model_stats(policy_checkpoint, value_checkpoint) -> list:
-    """Device, inode, size, modification time and status-change time (ns) of the four model files. A write changes
-    the size or the times; a replacement changes the inode; putting a file back by rename or link changes that
-    inode's status-change time, which a user cannot set."""
+    """Device, inode, size, modification time and status-change time (ns) of the four model files, and the same
+    for every symbolic link on their paths (``_link_chain``). A write changes the size or the times; a replacement
+    changes the inode; putting a file or a link back by rename or link changes that inode's status-change time,
+    which a user cannot set. A metadata change (access time restored with utime, a hard link added or removed,
+    permissions, extended attributes) moves the status-change time too, so it is refused as well."""
     out = []
     for path in model_files(policy_checkpoint, value_checkpoint):
         try:
@@ -416,6 +449,7 @@ def _model_stats(policy_checkpoint, value_checkpoint) -> list:
             out.append((str(path), st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns))
         except OSError:
             out.append((str(path), None))
+        out.append(_link_chain(path))
     return out
 
 

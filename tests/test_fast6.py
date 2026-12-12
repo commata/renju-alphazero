@@ -768,6 +768,47 @@ class ResumeAndIsolationTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'voided'):
                 fast6_g0.read_jsonl(path, fp, lambda r: r['id'])
 
+    def test_unreadable_run_state_voids_the_journal(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        with TemporaryDirectory() as tmp:
+            path, data = Path(tmp) / 'rows.jsonl', Path(tmp) / 'input.json'
+            data.write_text('{}')
+            fp = {'tool': 'v1'}
+            with mock.patch.object(fast6_g0, 'git_state', lambda: {'git_commit': 'a' * 40, 'git_dirty': False}):
+                before = fast6_g0.run_state([data])
+
+                def gone(*args, **kwargs):
+                    raise FileNotFoundError('src/analysis/tb_v3_fast6.py')
+
+                with mock.patch.object(fast6_g0, 'run_state', gone):
+                    with self.assertRaisesRegex(fast6_g0.RunChanged, 'could not be read'):
+                        fast6_g0.check_unchanged(path, fp, before, [data])
+                    self.assertEqual(fast6_g0.finish_state(None, fp, before, [data])[0][:31],
+                                     'the run state could not be read')
+            self.assertTrue(fast6_g0.void_mark(path).exists())
+
+    def test_model_stats_follow_symbolic_links(self):
+        # A link in a parent directory swapped and put back keeps the file's own stat; the link's status-change
+        # time moves, so the stats differ.
+        import os
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        with TemporaryDirectory() as tmp:
+            real = Path(tmp) / 'real'
+            for name in ('p', 'v'):
+                (real / name).mkdir(parents=True)
+                for file in ('best.pt', 'best.json'):
+                    (real / name / file).write_bytes(b'x')
+            (Path(tmp) / 'models').symlink_to(real)
+            policy, value = Path(tmp) / 'models' / 'p' / 'best.pt', Path(tmp) / 'models' / 'v' / 'best.pt'
+            before = fast6_g0._model_stats(policy, value)
+            self.assertIn(str(Path(tmp) / 'models'), repr(before))
+            self.assertEqual(fast6_g0._model_stats(policy, value), before)
+            os.rename(Path(tmp) / 'models', Path(tmp) / 'kept')
+            os.rename(Path(tmp) / 'kept', Path(tmp) / 'models')
+            self.assertNotEqual(fast6_g0._model_stats(policy, value), before)
+
     def test_inputs_are_hashed_from_the_bytes_read(self):
         import hashlib
         from pathlib import Path

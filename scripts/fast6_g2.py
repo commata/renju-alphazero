@@ -48,7 +48,7 @@ for _path in (ROOT, ROOT / 'src', ROOT / 'scripts'):
     if str(_path) not in sys.path:
         sys.path.insert(0, str(_path))
 
-from scripts.fast6_g0 import (changed_during, check_budget, check_runtime_files, git_state, model_files,  # noqa: E402
+from scripts.fast6_g0 import (_changed_now, check_budget, check_runtime_files, git_state, model_files,  # noqa: E402
                               official,
                               run_state, runtime_identity, write_record)
 
@@ -435,7 +435,7 @@ def main(argv=None) -> int:
             'budget': budget.budget(FACTOR)}
     identities = {mode: pass_identity(mode, base, device) for mode in PASSES}
     practice = ['--allow-dirty'] if args.allow_dirty else []
-    inputs = [Path(__file__), *model_files(args.policy_checkpoint, args.value_checkpoint)]
+    inputs = [Path(__file__), *model_files(policy, value)]  # the resolved paths the loaders read
     before = run_state(inputs)
     passes = {}
     for mode in PASSES:
@@ -444,7 +444,7 @@ def main(argv=None) -> int:
         passes[mode] = run_pass(mode, args.workers, tasks, (policy, value, args.device))
     result = analyze(passes, identities, runtime_identity()['tree_core_build']['loaded'])
     raw_sha = write_raw(args.raw_out, passes)
-    changed = changed_during(before, run_state(inputs))
+    changed = _changed_now(before, inputs)
     verdict, reasons = official(result['verdict'], result['reasons'], git['git_dirty'], practice + changed)
     seeds = [{'index': t['game_index'], 'game_seed': t['game_seed'], 'opening_seed': t['opening_seed']}
              for t in tasks_of({})]
