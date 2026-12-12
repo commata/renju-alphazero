@@ -332,3 +332,55 @@ CUDA runtime hash는 `638be47598f6`으로 확인했다. 이 Review와 `tests/tes
 - 위 네 pytest 파일을 재현 추가 뒤 `--tb=short`로 함께 다시 실행한 결과는 **106 passed, 6 failed**였다. 실패는 위에서 확인한 새 재현 여섯 건이다.
 
 판정 **BLOCK** · 검토 대상 `199fb14` · 산출물은 이 Review 항목과 `tests/test_fast6_review.py`의 재현 시험이다.
+
+### 2026-12-13 · Codex · 네 번째 재검토 BLOCK
+
+`3c2fc7a..1d4b534`의 코드 `b2a759d`와 문서 `1d4b534`를 세 번째 재검토, draft §10·§11, T-009 Log에
+대조했다. CUDA runtime hash는 `b1baf662e015`다. §2.1·§2.3·§3의 v6 정정은 사용자 승인 상태다.
+
+| # | 판정 | 확인 결과 |
+|---|---|---|
+| 1 | **부분 반영 · blocker** | G0-b·G0-c·G1의 행 저장 전과 종료 검사는 초기 `known`을 재사용하지 않는다(`scripts/fast6_g0.py:341`–`:361`). 초기 snapshot 이후 지속된 교체는 `.void`를 남긴다. 세 진입점은 저장된 worker identity도 대조한다(`:400`, `:687`, `:970`, `scripts/fast6_g1.py:267`). G1은 worker의 G0 도우미 SHA를 부모의 fingerprint와 대조한다(`:145`, `:258`, `:265`, `:276`). `code`는 고정 목록의 소스와 VCF **디스크 파일**을 점검하고, 모델 stat은 같은 inode에 덮어썼다 되돌리는 기존 재현을 잡는다. 다만 실제 S400 모델에는 별도 로드 경로가 있고, stat 검사도 원래 inode를 복구하는 교체를 놓친다. 아래에 재현을 기록했다. |
+| 2 | **반영 완료** | `G1_KEY`의 `[puct_c=1.5]`, seed, 0–49번, 흑·백을 포함한 키 집합을 실행 SHA별로 정확히 대조한다(`src/analysis/tb_v3_fast6_evidence.py:41`–`:51`, `:254`–`:270`). 두 E 원본과 `docs/h7/tb_v3_fast5_g1.json`의 E 행에서 각각 100개 키의 빈도까지 일치했다. 8441은 1,708수, 8442는 1,493수다. 수정한 `test_g1_evidence_rejects_an_unknown_game_key`는 유효한 `0/black` 키 하나를 `50/black`으로 바꿔 같은 결함을 검사한다. 검증기에서 키 집합 대조 한 줄만 메모리에서 제거하자 이 시험은 `DID NOT RAISE`로 실패했다. |
+| 6 | **반영 완료** | `sys.modules`에서 발견한 확장은 모듈 객체와 `None`을 반환한다(`src/rt30/fast6.py:43`–`:66`). 정상 빌드 기록은 실제 모듈 파일 SHA를 필수로 요구하므로, 캐시 모듈의 `LOADED_SHA256=None`은 상위 `check_build`가 거부한다(`src/rt30/treecore/build.py:51`–`:57`, `src/analysis/tb_v3_fast6.py:86`–`:91`). 캐시 후 디스크 파일 교체에 대한 기존 재현이 통과했다. |
+
+#### #1 잔여 지적
+
+- **blocker · `scripts/fast6_g0.py:546`–`:563`, `:585`–`:586`, `:600`–`:607`, `:614`,
+  `scripts/h7c_budget.py:76`–`:98`, `scripts/h7c_arena.py:121`–`:130`.** G0-b worker는 정책·가치 모델을
+  검사해 `_WORKER`에 보관하지만, 공식 S400은 그 객체를 쓰지 않고 `make_budget_agent`가 `h7c_arena`의
+  별도 캐시에 다시 로드한다. 첫 S400 로드가 다른 정책 체크포인트 바이트를 읽고 경로가 원래 내용으로
+  돌아오면 후속 경로 해시와 부모의 디스크 해시는 그대로다. `RootPolicy`에는 실제 로드한 정책의 SHA가
+  없어서, 동일 구성의 다른 정책 가중치는 행에 보고된 정책 SHA와 연결되지 않는다. 대용 로더로 S400
+  agent에 결합된 정책 바이트의 SHA가 초기 worker의 SHA와 다름을 확인했다. 이후 S400은 교체 때 읽은
+  정책을 캐시에서 재사용할 수 있다. S400도 검사한 worker 정책과 가치 객체로 생성하고 400/800 및 동결
+  조건을 확인하라. 재현은 `test_shadow_s400_uses_the_policy_named_by_the_worker_identity`에 있다.
+- **major · `scripts/fast6_g0.py:408`–`:433`, draft §10 `:381`, `:385`–`:387`.** 원래 체크포인트를
+  별도 이름으로 옮기고 준비된 파일을 같은 경로에 놓은 뒤, 로드가 끝나면 원래 inode를 경로에 되돌릴 수
+  있다. 검사 전후의 장치·inode·크기·mtime과 SHA가 같아도 로더는 중간 파일을 읽는다. 수정 시각을
+  위조하지 않은 임시 파일 재현에서 worker가 읽은 바이트와 보고한 SHA가 달랐다. 검증한 바이트를
+  직접 로드하거나 모델 네 파일의 worker 전용 snapshot을 검증·로드하라. 재현은
+  `test_worker_model_identity_rejects_loading_a_temporarily_replaced_inode`에 있다.
+- **minor · `scripts/fast6_g0.py:367`–`:391`, `src/rt30/fast5.py:24`–`:27`, draft §10
+  `:378`, `:380`, `:384`–`:387`.** 경계 목록은 Python 소스와 `.pyc`를 다루지만 native 로드에도
+  시점 차이가 있다. 임시 VCF ELF를 로드하고 디스크 경로를 교체하니 `code_identity`는 새 파일 SHA를
+  기록했고 이미 로드된 VCF 객체는 유지됐다. tree core의 로드 전후 SHA도 두 읽기 사이의 교체·복원을
+  증명하지 않는다. §10에서 디스크 코드·VCF SHA의 채취 시점과 실제 실행 객체의 보장 범위를 명시하고,
+  VCF의 로드 시점 증명이 필요하면 실제 로드와 식별을 같은 검증된 파일에 묶으라.
+- **minor · `scripts/fast6_g0.py:303`, `:349`, `:358`, `src/analysis/tb_v3_fast6.py:45`, draft §10
+  `:374`, `:379`.** 실행 중 `tb_v3_fast6.py`가 잠시 없으면 `runtime_identity`의 SHA 읽기에서
+  `FileNotFoundError`가 나서 `.void`를 쓰기 전에 종료된다. 런타임 파일 경로를 임시 파일로 바꾼 뒤
+  삭제해 재현했다. 관측한 파일 읽기 실패도 변경 사유로 저장한 뒤 중단하도록 처리하라.
+
+#### 검증
+
+- 활성 러너 확인 결과 `idle`. 공유 venv와 `PYTHONPATH=src:.:runs/agents/codex/t010/tools`를 사용했다.
+- 추가 재현을 넣기 전 `python -m pytest -q tests/test_fast6.py tests/test_fast6_review.py tests/test_fast5.py tests/test_h7_timing.py`는 **112 passed**였다.
+- 추가 후 `python -m pytest -q tests/test_fast6_review.py -k 'temporarily_replaced_inode or s400_uses_the_policy' --tb=short`는 **2 failed**였다. 두 시험 모두 실제로 읽은 정책 SHA와 보고한 SHA가 달라 실패했다.
+- `python scripts/check_track_b_frozen.py --policy-checkpoint /home/tack/renju-h6/runs/h3_policy_64x4/best.pt --value-checkpoint /home/tack/renju-h6/runs/h6_value_head_v3/best.pt`는 **PASS**였다. fast6 runtime은 PASS, fast6 evidence는 공식 기록이 없어 PENDING이었다.
+- `python -m ruff check --select E,F --line-length 120 scripts/fast6_g*.py src/analysis/puct_value_lazy.py src/analysis/tb_v3_fast6*.py src/rt30/fast6.py src/rt30/treecore/*.py tests/test_fast6.py tests/test_fast6_review.py`와 `git diff --check`는 통과했다.
+- 공식 게이트와 GPU는 실행하지 않았다. E 원본은 읽기만 했으며 모델·바이너리 교체는 임시 파일과 대용
+  로더로 확인했다.
+
+판정 **BLOCK** · 검토 대상 `1d4b534` · 이 Review와 `tests/test_fast6_review.py`의 신규 재현 두 건을
+검토 브랜치에 기록한다. #1의 S400 로드 및 모델 identity 보완 뒤 재검토가 필요하다.

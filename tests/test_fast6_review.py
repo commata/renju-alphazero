@@ -484,3 +484,76 @@ def test_build_does_not_attribute_new_file_to_a_cached_tree_core(tmp_path, monke
     monkeypatch.setattr(fast6, 'LOADED_SHA256', loaded)
     with pytest.raises(RuntimeError, match='tree core'):
         tb_v3_fast6.check_build()
+
+
+def _temporary_model_pair(tmp_path):
+    policy_path, value_path = tmp_path / 'policy.pt', tmp_path / 'value.pt'
+    for path in g0.model_files(policy_path, value_path):
+        path.write_bytes(b'original')
+    return policy_path, value_path
+
+
+def _read_replacement_then_restore(checkpoint):
+    backup = checkpoint.with_suffix('.backup')
+    replacement = checkpoint.with_suffix('.replacement')
+    replacement.write_bytes(b'replacement')
+    checkpoint.rename(backup)
+    replacement.replace(checkpoint)
+    try:
+        return checkpoint.read_bytes()
+    finally:
+        backup.replace(checkpoint)
+
+
+def test_worker_model_identity_rejects_loading_a_temporarily_replaced_inode(tmp_path, monkeypatch):
+    from scripts import run_mcts_v8_benchmark as benchmark
+
+    policy_path, value_path = _temporary_model_pair(tmp_path)
+    monkeypatch.setattr(benchmark, 'load_policy', _read_replacement_then_restore)
+    monkeypatch.setattr(benchmark, 'load_value', lambda checkpoint, device: checkpoint.read_bytes())
+
+    try:
+        policy, _, identity = g0.load_models_checked(policy_path, value_path, 'cpu')
+    except RuntimeError:
+        return
+    assert identity['policy_checkpoint_sha256'] == hashlib.sha256(policy).hexdigest()
+
+
+def test_shadow_s400_uses_the_policy_named_by_the_worker_identity(tmp_path, monkeypatch):
+    import h7c_arena
+
+    from analysis import tb_v3_fast5, tb_v3_net, track_b_guard
+    from hybrid import h4_policy, h6_value_leaf
+
+    policy_path, value_path = _temporary_model_pair(tmp_path)
+    loaded = []
+
+    def load_policy(checkpoint, **kwargs):
+        original = checkpoint.read_bytes()
+        if not loaded:
+            loaded.append(original)
+            return SimpleNamespace(data=original)
+        checkpoint.write_bytes(b'replacement')
+        try:
+            data = checkpoint.read_bytes()
+        finally:
+            checkpoint.write_bytes(original)
+        loaded.append(data)
+        return SimpleNamespace(data=data)
+
+    monkeypatch.setattr(h4_policy, 'RootPolicy', load_policy)
+    monkeypatch.setattr(h6_value_leaf, 'ValueLeaf', lambda checkpoint, **kwargs: checkpoint.read_bytes())
+    monkeypatch.setattr(h7c_arena, '_MODELS', {})
+    monkeypatch.setattr(h7c_arena, 'install_runtime', lambda: None)
+    monkeypatch.setattr(tb_v3, 'check_identity', lambda: None)
+    monkeypatch.setattr(tb_v3_net, 'check_models', lambda *args: tb_v3_net.model_identity(policy_path, value_path))
+    monkeypatch.setattr(track_b_guard, 'check_runtime_sources', lambda: None)
+    monkeypatch.setattr(tb_v3_fast5, 'check_sources', lambda: None)
+    monkeypatch.setattr(tb_v3_fast5, 'check_bound', lambda: None)
+
+    policy, leaf, models = g0.load_models_checked(policy_path, value_path, 'cpu')
+    monkeypatch.setattr(g0, '_WORKER', {'policy_checkpoint': policy_path, 'value_checkpoint': value_path,
+                                          'device': 'cpu', 'stand_in': False, 'policy': policy, 'leaf': leaf})
+
+    agent = g0.make_s400_agent(1)
+    assert hashlib.sha256(agent.base.root_policy.data).hexdigest() == models['policy_checkpoint_sha256']
