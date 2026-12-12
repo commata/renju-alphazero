@@ -789,6 +789,39 @@ class ResumeAndIsolationTest(unittest.TestCase):
         self.assertEqual(names, ['best.pt', 'best.json', 'best.pt', 'best.json'])
         self.assertEqual(fast6_g0.model_files('a/x.pt', 'b/y.pt')[1:4:2], [Path('a/x.json'), Path('b/best.json')])
 
+    def test_model_load_refuses_a_file_put_back_by_link(self):
+        import hashlib
+        from tempfile import TemporaryDirectory
+        # A replacement put back by link and rename keeps the inode, size, mtime and bytes; its status-change time
+        # moves, so the load is refused. A plain load of untouched files passes.
+        import os
+        from pathlib import Path
+        from scripts import run_mcts_v8_benchmark as benchmark
+
+        with TemporaryDirectory() as tmp:
+            policy, value = Path(tmp) / 'p' / 'best.pt', Path(tmp) / 'v' / 'best.pt'
+            for path in fast6_g0.model_files(policy, value):
+                path.parent.mkdir(exist_ok=True)
+                path.write_bytes(b'model ' + path.name.encode())
+
+            def swap_and_put_back(checkpoint):
+                checkpoint = Path(checkpoint)
+                keep = checkpoint.with_suffix('.keep')
+                os.link(checkpoint, keep)
+                checkpoint.with_suffix('.new').write_bytes(b'other')
+                checkpoint.with_suffix('.new').replace(checkpoint)
+                data = checkpoint.read_bytes()
+                keep.replace(checkpoint)
+                return data
+
+            with mock.patch.object(benchmark, 'load_value', lambda checkpoint, device: None):
+                with mock.patch.object(benchmark, 'load_policy', lambda checkpoint: Path(checkpoint).read_bytes()):
+                    loaded, _, identity = fast6_g0.load_models_checked(policy, value, 'cpu')
+                self.assertEqual(identity['policy_checkpoint_sha256'], hashlib.sha256(loaded).hexdigest())
+                with mock.patch.object(benchmark, 'load_policy', swap_and_put_back):
+                    with self.assertRaisesRegex(RuntimeError, 'replaced'):
+                        fast6_g0.load_models_checked(policy, value, 'cpu')
+
     def test_official_needs_no_practice_reason(self):
         self.assertEqual(fast6_g0.official('G0B_PASS', [], False), ('G0B_PASS', []))
         for dirty, practice in ((True, []), (None, []), (False, ['--stand-in models'])):

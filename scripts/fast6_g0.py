@@ -406,22 +406,24 @@ def check_resumed(done: dict, worker: dict) -> None:
 
 
 def _model_stats(policy_checkpoint, value_checkpoint) -> list:
-    """Inode, size and modification time (ns) of the four model files: any write or replacement changes one."""
+    """Device, inode, size, modification time and status-change time (ns) of the four model files. A write changes
+    the size or the times; a replacement changes the inode; putting a file back by rename or link changes that
+    inode's status-change time, which a user cannot set."""
     out = []
     for path in model_files(policy_checkpoint, value_checkpoint):
         try:
             st = path.stat()
-            out.append((str(path), st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns))
+            out.append((str(path), st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns))
         except OSError:
             out.append((str(path), None))
     return out
 
 
 def load_models_checked(policy_checkpoint, value_checkpoint, device):
-    """Load the model pair. The four files' SHA-256 and their inode, size and modification time are read just
-    before and just after the load and must agree: a file written or replaced during the load (even put back) is
-    refused, so the reported SHA-256 are those of the bytes the loaders read. (The loaders are frozen and read by
-    path; a deliberately forged modification time is outside what this check is for.)"""
+    """Load the model pair. The four files' SHA-256 and their stat (``_model_stats``, with the status-change time)
+    are read just before and just after the load and must agree: a file written, replaced, or replaced and put
+    back during the load is refused, so the reported SHA-256 are those of the bytes the loaders read. (The loaders
+    are frozen and read by path. Swapping a parent directory and putting it back is outside this check.)"""
     from analysis import tb_v3_net
     from scripts import run_mcts_v8_benchmark as benchmark
 
@@ -556,9 +558,18 @@ def make_s400_agent(seed: int):
                            **{**tb_v2_value.TB_V2_VALUE, **budget(8)}, **tb_v2_value.ENGINE_OPTIONS)
         agent = E4v2AttackAgent(base, attack=True, config=tb_v3.ATTACK)
     else:
+        import h7c_arena as ar
         from h7c_budget import make_budget_agent
 
+        # make_budget_agent takes its models from h7c_arena's per-process cache (``_loaded``), which would load
+        # the files again by path. Put the worker's checked models there first, so the S400 agent runs on the
+        # models the worker identity names, and confirm it does.
+        ar._MODELS[('p', w['policy_checkpoint'])] = w['policy']
+        ar._MODELS[('v', w['value_checkpoint'], w['device'])] = w['leaf']
         agent = make_budget_agent(8, w['policy_checkpoint'], w['value_checkpoint'], seed, w['device'])
+        base = getattr(agent, 'base', agent)
+        if base.root_policy is not w['policy'] or base.leaf_value is not w['leaf']:
+            raise RuntimeError('the S400 agent does not run on the models the worker checked')
     check_budget(agent, 400, 800)
     return agent
 
