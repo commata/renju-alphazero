@@ -1,8 +1,11 @@
 """Regression cases from the independent review of V9-FAST6-1."""
 
+import hashlib
 import json
 from pathlib import Path
 from random import Random
+import sys
+from types import ModuleType, SimpleNamespace
 
 import pytest
 
@@ -384,3 +387,101 @@ def test_v9_d1_guard_requires_every_loaded_entry(monkeypatch):
         with monkeypatch.context() as missing_entry:
             missing_entry.delattr(v9_d1.V9D1Agent, 'select_move')
             assert not fast6.v9_d1_guarded()
+
+
+@pytest.mark.parametrize('check', ['before_append', 'finish'])
+def test_gate_detects_disk_change_after_input_snapshot(tmp_path, check):
+    positions = tmp_path / 'input.json'
+    journal = tmp_path / 'resume.jsonl'
+    positions.write_bytes(b'{"positions": []}')
+    _, digest = g0.read_input(positions)
+    known = {positions: digest}
+    before = g0.run_state([positions], known)
+    positions.write_bytes(b'{"positions": [{"id": "replacement"}]}')
+
+    if check == 'before_append':
+        with pytest.raises(g0.RunChanged):
+            g0.check_unchanged(journal, {}, before, [positions], known)
+    else:
+        assert g0.finish_state(journal, {}, before, [positions], known)
+    assert g0.void_mark(journal).exists()
+
+
+def test_g1_worker_identity_covers_the_imported_g0_helper(monkeypatch):
+    parent = g1.worker_identity('stand-in')
+    monkeypatch.setattr(g0, 'TOOL_SHA256', '0' * 64)
+    assert g1.worker_identity('stand-in') != parent
+
+
+def test_worker_model_identity_names_the_bytes_read_by_the_loader(tmp_path, monkeypatch):
+    from scripts import run_mcts_v8_benchmark as benchmark
+
+    policy_path = tmp_path / 'policy.pt'
+    value_path = tmp_path / 'value.pt'
+    canonical = b'original policy bytes'
+    policy_path.write_bytes(canonical)
+    for path in (policy_path.with_suffix('.json'), value_path, value_path.with_name('best.json')):
+        path.write_bytes(b'unchanged')
+
+    def load_policy(checkpoint):
+        checkpoint.write_bytes(b'replacement policy bytes')
+        try:
+            return checkpoint.read_bytes()
+        finally:
+            checkpoint.write_bytes(canonical)
+
+    monkeypatch.setattr(benchmark, 'load_policy', load_policy)
+    monkeypatch.setattr(benchmark, 'load_value', lambda checkpoint, device: checkpoint.read_bytes())
+    try:
+        policy, _, identity = g0.load_models_checked(policy_path, value_path, 'cpu')
+    except RuntimeError:
+        return  # Rejecting the replacement during the load also preserves the identity.
+    assert identity['policy_checkpoint_sha256'] == hashlib.sha256(policy).hexdigest()
+
+
+def test_g1_evidence_rejects_an_unknown_game_key():
+    fixture = fixtures.EvidenceTest()
+    fixture.setUp()
+    try:
+        from analysis import tb_v3_fast6_evidence as ev
+
+        record = fixture.records()['g1']
+        seeds = {sha: Path(path).stem.split('_')[-1] for path, sha in record['runs'].items()}
+        for row in record['rows']:
+            index = int(row['key'][1:])
+            color = ('black', 'white')[index % 2]
+            row['key'] = f"{ev.CANDIDATE_ARM}@v8:full/{seeds[row['run_sha256']]}/{index // 2}/{color}"
+        record['rows'][0]['key'] = record['rows'][0]['key'].replace('/0/black', '/50/black')
+        with pytest.raises(RuntimeError, match='per-game|game key'):
+            ev._check_g1(record, fixture.root)
+    finally:
+        fixture.tearDown()
+
+
+def test_build_does_not_attribute_new_file_to_a_cached_tree_core(tmp_path, monkeypatch):
+    from rt30 import treecore
+
+    path = tmp_path / build.module_path().name
+    path.write_bytes(b'old binary')
+    module = ModuleType('rt30.treecore._tree_core')
+    module.__file__ = str(path)
+    module.__spec__ = SimpleNamespace(origin=str(path))
+    monkeypatch.setitem(sys.modules, module.__name__, module)
+    monkeypatch.setattr(treecore, '_tree_core', module, raising=False)
+
+    replacement = tmp_path / 'replacement'
+    replacement.write_bytes(b'new binary')
+    replacement.replace(path)
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    sources = {
+        'tree_core.c': tb_v3_fast6.FAST6_SOURCES['src/rt30/treecore/tree_core.c'],
+        'forbidden.c': tb_v3_fast6.FAST6_SOURCES['src/rt30/native/forbidden.c'],
+    }
+    monkeypatch.setattr(build, 'module_path', lambda: path)
+    monkeypatch.setattr(build, 'stale', lambda: None)
+    monkeypatch.setattr(build, 'build_info', lambda: {'sources': sources, 'modules': {path.name: digest}})
+    native, loaded = fast6._load_native()
+    monkeypatch.setattr(fast6, '_native', native)
+    monkeypatch.setattr(fast6, 'LOADED_SHA256', loaded)
+    with pytest.raises(RuntimeError, match='tree core'):
+        tb_v3_fast6.check_build()
