@@ -42,11 +42,17 @@ def _file_sha256(path) -> str | None:
 
 def _load_native():
     """The tree core and the SHA-256 of the file it was loaded from: hashed before and after the import, None when
-    the two differ (a file replaced while it loaded is not a binary this process can name)."""
+    the two differ (a file replaced while it loaded is not a binary this process can name) or when the module was
+    already loaded (its file may have been replaced since). ``tb_v3_fast6.check_build`` refuses a None: start a
+    fresh process."""
     from importlib.util import find_spec
 
+    name = f'{__package__}.treecore._tree_core'
+    cached = sys.modules.get(name)
+    if cached is not None:  # loaded before this module: the file it came from cannot be named now
+        return cached, None
     try:
-        spec = find_spec(f'{__package__}.treecore._tree_core')
+        spec = find_spec(name)
     except (ImportError, ValueError):
         spec = None
     if spec is None or not spec.origin:

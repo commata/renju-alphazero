@@ -301,6 +301,7 @@ def run_state(paths, known: dict | None = None) -> dict:
 
     known = {str(k): v for k, v in (known or {}).items()}
     return {**git_state(), 'runtime': runtime_identity(), 'tree_core_file': file_sha256(build.module_path()),
+            'code': code_identity(),
             'files': {str(p): known[str(p)] if str(p) in known else
                       (file_sha256(Path(p)) if Path(p).is_file() else None) for p in paths}}
 
@@ -340,49 +341,96 @@ def void_journal(path: Path | None, fingerprint: dict, reasons: list[str]) -> No
 def check_unchanged(path: Path | None, fingerprint: dict, before: dict, inputs, known=None, rows=(),
                     worker=None) -> None:
     """Before rows are kept: each row ran in a worker on the expected identity (``worker``: the runtime hash, the
-    loaded tree core, the tool and the models it loaded) and the run state is still ``before``; otherwise the resume
-    file is voided (RunChanged)."""
+    loaded tree core, the code on disk at the worker's start, the tools and the models it loaded) and the files on
+    disk are still those of ``before``; otherwise the resume file is voided (RunChanged). ``known`` is not used: the
+    state taken now always reads the disk (only ``before`` is built from the bytes the work was made of)."""
     changed = [] if worker is None else [f"a worker ran on {row.get('worker')}, not {worker}"
                                          for row in rows if row.get('worker') != worker][:1]
-    changed += changed_during(before, run_state(inputs, known))
+    changed += changed_during(before, run_state(inputs))
     if changed:
         void_journal(path, fingerprint, changed)
         raise RunChanged(changed)
 
 
 def finish_state(path: Path | None, fingerprint: dict, before: dict, inputs, known=None) -> list[str]:
-    """The run state at the end; a change voids the resume file too."""
-    changed = changed_during(before, run_state(inputs, known))
+    """The run state at the end, read from the disk (``known`` is not used, as in ``check_unchanged``); a change
+    voids the resume file too."""
+    changed = changed_during(before, run_state(inputs))
     if changed:
         void_journal(path, fingerprint, changed)
     return changed
 
 
+_CODE: dict = {}
+
+
+def code_identity() -> dict:
+    """The runtime code on disk: the SHA-256 of every fast5 and fast6 source, of the two runtime identity files and
+    of the native VCF core module file. A worker reads it once when it starts (``worker_identity``); the run state
+    reads it at every check."""
+    from analysis import tb_v3_fast5, tb_v3_fast6
+    from rt30 import fast5
+    from scripts.run_mcts_v8_benchmark import file_sha256
+
+    paths = sorted({*tb_v3_fast5.FAST5_SOURCES, *tb_v3_fast6.FAST6_SOURCES, 'src/analysis/tb_v3_fast5.py',
+                    'src/analysis/tb_v3_fast6.py'})
+    vcf = getattr(fast5._native, '__file__', None)
+    return {'sources': {p: file_sha256(ROOT / p) for p in paths}, 'vcf_core_file': file_sha256(vcf) if vcf else None}
+
+
 def worker_identity(models) -> dict:
-    """What a worker ran on, read in the worker: the fast6 runtime hash, the tree core binary it loaded, this
-    tool as it imported it, and the models (``load_models_checked``; 'stand-in' for tests)."""
+    """What a worker ran on, read in the worker: the fast6 runtime hash, the tree core binary it loaded, the
+    runtime code on disk when it started (``code_identity``, read once per process), this tool as it imported it,
+    and the models (``load_models_checked``; 'stand-in' for tests)."""
     from analysis import tb_v3_fast6
     from rt30 import fast6
 
-    return {'runtime_hash': tb_v3_fast6.runtime_hash('cuda'), 'loaded': fast6.LOADED_SHA256,
+    if not _CODE:
+        _CODE.update(code_identity())
+    return {'runtime_hash': tb_v3_fast6.runtime_hash('cuda'), 'loaded': fast6.LOADED_SHA256, 'code': dict(_CODE),
             'tool_sha256': TOOL_SHA256, 'models': models}
 
 
-def expected_worker(fingerprint: dict, models) -> dict:
+def expected_worker(fingerprint: dict, models, code: dict) -> dict:
+    """``code``: ``code_identity()`` as the parent read it at the start."""
     return {'runtime_hash': fingerprint['runtime_hash'], 'loaded': fingerprint['tree_core_build']['loaded'],
-            'tool_sha256': fingerprint['tool_sha256'], 'models': models}
+            'code': code, 'tool_sha256': fingerprint['tool_sha256'], 'models': models}
+
+
+def check_resumed(done: dict, worker: dict) -> None:
+    """Rows taken from a resume file ran in workers on the expected identity too (ValueError otherwise)."""
+    for key, row in done.items():
+        if row.get('worker') != worker:
+            raise ValueError(f'resumed row {key!r} ran in a worker on {row.get("worker")}, not {worker}; '
+                             'use another file')
+
+
+def _model_stats(policy_checkpoint, value_checkpoint) -> list:
+    """Inode, size and modification time (ns) of the four model files: any write or replacement changes one."""
+    out = []
+    for path in model_files(policy_checkpoint, value_checkpoint):
+        try:
+            st = path.stat()
+            out.append((str(path), st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns))
+        except OSError:
+            out.append((str(path), None))
+    return out
 
 
 def load_models_checked(policy_checkpoint, value_checkpoint, device):
-    """Load the model pair; their four SHA-256 read just before and just after, which must agree (the same rule
-    as the frozen factories, which check the files by path)."""
+    """Load the model pair. The four files' SHA-256 and their inode, size and modification time are read just
+    before and just after the load and must agree: a file written or replaced during the load (even put back) is
+    refused, so the reported SHA-256 are those of the bytes the loaders read. (The loaders are frozen and read by
+    path; a deliberately forged modification time is outside what this check is for.)"""
     from analysis import tb_v3_net
-    from scripts.run_mcts_v8_benchmark import load_policy, load_value
+    from scripts import run_mcts_v8_benchmark as benchmark
 
+    stats = _model_stats(policy_checkpoint, value_checkpoint)
     before = tb_v3_net.model_identity(policy_checkpoint, value_checkpoint)
-    policy, leaf = load_policy(policy_checkpoint), load_value(value_checkpoint, device)
-    if tb_v3_net.model_identity(policy_checkpoint, value_checkpoint) != before:
-        raise RuntimeError('a model file changed while the worker loaded it')
+    policy, leaf = benchmark.load_policy(policy_checkpoint), benchmark.load_value(value_checkpoint, device)
+    if (tb_v3_net.model_identity(policy_checkpoint, value_checkpoint) != before
+            or _model_stats(policy_checkpoint, value_checkpoint) != stats):
+        raise RuntimeError('a model file was written or replaced while the worker loaded it')
     return policy, leaf, before
 
 
@@ -633,10 +681,11 @@ def run_shadow(args, parser) -> int:
     inputs = [Path(__file__), args.positions,
               *(() if args.stand_in else model_files(args.policy_checkpoint, args.value_checkpoint))]
     known = {Path(__file__): TOOL_SHA256, args.positions: positions_sha}
-    worker = expected_worker(fp, models)
     before = run_state(inputs, known)
+    worker = expected_worker(fp, models, before['code'])
     try:
         done = read_jsonl(args.jsonl, fp, lambda r: r['id'])
+        check_resumed(done, worker)
     except ValueError as exc:
         parser.error(str(exc))
     todo = [t for t in tasks if t['id'] not in done]
@@ -811,11 +860,12 @@ def compare_items(items: list[dict]) -> dict:
 
 
 def candidates_task(task: dict) -> dict:
+    identity = worker_identity(None)  # the code on disk read before this process computes anything
     if task['kind'] == 'random':
         items = random_items(task['chunk'], task['count'], task['total'])
     else:
         items = task['items']
-    return {'key': task['key'], **compare_items(items), 'worker': worker_identity(None)}
+    return {'key': task['key'], **compare_items(items), 'worker': identity}
 
 
 def _candidates_chunk(tasks):
@@ -914,10 +964,11 @@ def run_candidates(args, parser) -> int:
     inputs = [Path(__file__), args.tree_positions, args.shadow_record, *args.corpus]
     known = {Path(__file__): TOOL_SHA256, args.tree_positions: tree_sha, args.shadow_record: shadow_sha,
              **corpus_sha}
-    worker = expected_worker(fp, None)
     before = run_state(inputs, known)
+    worker = expected_worker(fp, None, before['code'])
     try:
         done = read_jsonl(args.jsonl, fp, lambda r: r['key'])
+        check_resumed(done, worker)
     except ValueError as exc:
         parser.error(str(exc))
     todo = [t for t in tasks if t['key'] not in done]

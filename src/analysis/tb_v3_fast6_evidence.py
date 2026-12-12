@@ -40,6 +40,15 @@ G2_THRESHOLD = 0.60
 # in the code review (T-010) and G1 records it from its inputs again (run_counts), so a wrong constant fails closed.
 G1_RUNS = {'aa8366761d49dac4c5b1406749103c1c502bb724e448a0c0a768f8e2744d00a7': {'games': 100, 'moves': 1708},
            '9c1b3db7ea775e2a8e0d2dbd61493588a36e9c2089d400b62065f5173303e148': {'games': 100, 'moves': 1493}}
+G1_SEEDS = {'aa8366761d49dac4c5b1406749103c1c502bb724e448a0c0a768f8e2744d00a7': 8441,
+            '9c1b3db7ea775e2a8e0d2dbd61493588a36e9c2089d400b62065f5173303e148': 8442}
+# The game keys of an E run: 50 pairs, both colours (the same keys as docs/h7/tb_v3_fast5_g1.json).
+G1_KEY = 'puct_value_vct2_50k_tt_e4v2[puct_c=1.5]@v8:full/{seed}/{pair}/{colour}'
+
+
+def g1_keys(sha: str) -> set:
+    return {G1_KEY.format(seed=G1_SEEDS[sha], pair=pair, colour=colour)
+            for pair in range(50) for colour in ('black', 'white')}
 TREE_MODULE_SUFFIXES = ('.so', '.pyd')  # a native extension module
 JOURNALED = ('g0_shadow', 'g0_candidates', 'g1')  # the records of a resumable run carry its fingerprint
 
@@ -253,11 +262,12 @@ def _check_g1(g1: dict, root: Path) -> None:
                        and r['prior_fallbacks'] <= r['prior_fallbacks_recorded']
                        for r in rows)
             or sum(r['moves'] for r in rows) != moves
+            or any({r['key'] for r in rows if r['run_sha256'] == sha} != g1_keys(sha) for sha in G1_RUNS)
             or any(sum(1 for r in rows if r['run_sha256'] == sha) != want['games']
                    or sum(r['moves'] for r in rows if r['run_sha256'] == sha) != want['moves']
                    for sha, want in G1_RUNS.items())
             or any(sum(r[k] for r in rows) != summary.get(k) for k in counters)):
-        _fail('g1', 'the per-game rows are not every game of both runs, or do not give the summary')
+        _fail('g1', 'the per-game rows are not every game key of both runs, or do not give the summary')
 
 
 def _check_g2(g2: dict, runtime_hash: str) -> None:

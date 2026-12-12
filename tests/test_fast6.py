@@ -1145,7 +1145,8 @@ class EvidenceTest(unittest.TestCase):
         for sha in e_runs:
             want = ev.G1_RUNS[sha]
             for i in range(want['games']):
-                rows.append({'key': f'g{i}', 'run_sha256': sha,
+                rows.append({'key': ev.G1_KEY.format(seed=ev.G1_SEEDS[sha], pair=i // 2,
+                                                     colour=('black', 'white')[i % 2]), 'run_sha256': sha,
                              'moves': want['moves'] // want['games'] + (want['moves'] % want['games'] if i == 0 else 0),
                              'move_mismatch': [], 'decision_mismatch': [], 'record_mismatch': [], 'nn_calls': 5,
                              'nn_calls_recorded': 15, 'prior_fallbacks': 0, 'prior_fallbacks_recorded': 0})
@@ -1247,6 +1248,8 @@ class EvidenceTest(unittest.TestCase):
             'g1 games split 1 / 199': ('g1', lambda r: [row.update(run_sha256=r['rows'][-1]['run_sha256'])
                                                          for row in r['rows'][1:]]),
             'g1 run counts other than the inputs': ('g1', lambda r: r.update(run_counts={})),
+            'a g1 game key not in the run': ('g1', lambda r: r['rows'][0].update(
+                key=r['rows'][0]['key'].replace('/0/black', '/50/black'))),
             'a tree module that is not native': ('g2', lambda r: r['tree_core_build'].update(
                 modules={'_tree_core.txt': 'a' * 64})),
         }

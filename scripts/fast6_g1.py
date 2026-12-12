@@ -38,8 +38,8 @@ for _path in (ROOT, ROOT / 'src', ROOT / 'scripts'):
 
 import scripts.fast6_g0 as g0  # noqa: E402
 from scripts.fast6_g0 import (RunChanged, append_jsonl, canonical_models, check_runtime_files,  # noqa: E402
-                              check_unchanged, expected_worker, finish_state, git_state, load_models_checked,
-                              model_files, official, read_input, read_jsonl, run_state,
+                              check_resumed, check_unchanged, expected_worker, finish_state, git_state,
+                              load_models_checked, model_files, official, read_input, read_jsonl, run_state,
                               runtime_identity, write_record)
 from scripts.tb_v3_promotion import ARENA, _untimed, decision  # noqa: E402
 
@@ -143,8 +143,9 @@ TOOL_SHA256 = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()  # this fi
 
 
 def worker_identity(models) -> dict:
-    """``fast6_g0.worker_identity`` with this tool's SHA-256."""
-    return {**g0.worker_identity(models), 'tool_sha256': TOOL_SHA256}
+    """``fast6_g0.worker_identity`` with this tool's SHA-256 and that of the G0 helpers it imported (the model
+    loader and the run-state checks live there)."""
+    return {**g0.worker_identity(models), 'tool_sha256': TOOL_SHA256, 'helper_sha256': g0.TOOL_SHA256}
 
 
 def _init(policy_checkpoint, value_checkpoint, device) -> None:
@@ -254,16 +255,17 @@ def main(argv=None, build=None) -> int:
         parser.error(str(exc))
     practice = [why for why, on in (('--allow-dirty', args.allow_dirty), ('stand-in models (tests)', build is not None),
                                     (f'device {device}', device != 'cuda')) if on]
-    fp = {'format': FORMAT, 'tool_sha256': TOOL_SHA256, 'arena_sha256': arena_sha,
+    fp = {'format': FORMAT, 'tool_sha256': TOOL_SHA256, 'helper_sha256': g0.TOOL_SHA256, 'arena_sha256': arena_sha,
           **runtime_identity(), 'models': models, 'device': device, **git, 'practice': practice,
           'runs': sorted(sha for _, sha in loaded)}
     inputs = [Path(__file__), Path(g0.__file__), args.arena, *args.runs,
               *(() if build is not None else model_files(args.policy_checkpoint, args.value_checkpoint))]
     known = {Path(__file__): TOOL_SHA256, Path(g0.__file__): g0.TOOL_SHA256, args.arena: arena_sha, **run_sha}
-    worker = expected_worker(fp, models)
     before = run_state(inputs, known)
+    worker = {**expected_worker(fp, models, before['code']), 'helper_sha256': fp['helper_sha256']}
     try:
         done = read_jsonl(args.jsonl, fp, lambda r: (r['key'], r['run_sha256']))
+        check_resumed(done, worker)
     except ValueError as exc:
         parser.error(str(exc))
     todo = [t for t in tasks if (t['key'], t['run_sha256']) not in done]

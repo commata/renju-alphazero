@@ -446,11 +446,10 @@ def test_g1_evidence_rejects_an_unknown_game_key():
         from analysis import tb_v3_fast6_evidence as ev
 
         record = fixture.records()['g1']
-        seeds = {sha: Path(path).stem.split('_')[-1] for path, sha in record['runs'].items()}
-        for row in record['rows']:
-            index = int(row['key'][1:])
-            color = ('black', 'white')[index % 2]
-            row['key'] = f"{ev.CANDIDATE_ARM}@v8:full/{seeds[row['run_sha256']]}/{index // 2}/{color}"
+        # The fixture rows carry the real game keys (ev.G1_KEY, as in docs/h7/tb_v3_fast5_g1.json, which include
+        # the arm's '[puct_c=1.5]'); only the first key is moved to a game that does not exist.
+        assert {row['key'] for row in record['rows'] if row['run_sha256'] == next(iter(ev.G1_RUNS))} == \
+            ev.g1_keys(next(iter(ev.G1_RUNS)))
         record['rows'][0]['key'] = record['rows'][0]['key'].replace('/0/black', '/50/black')
         with pytest.raises(RuntimeError, match='per-game|game key'):
             ev._check_g1(record, fixture.root)
