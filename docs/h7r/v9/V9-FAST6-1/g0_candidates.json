@@ -1,0 +1,116 @@
+{
+ "format": "v9-fast6-g0-candidates-v1",
+ "git_commit": "0cb68634e4e33075ba0ae01f643f8cdd2e3ebd42",
+ "git_dirty": false,
+ "fingerprint": {
+  "format": "v9-fast6-g0-candidates-v1",
+  "tool_sha256": "8dc8ad828e55b329b88f3745ea78d1d8d9957cc954139408df287a52abcd3e1d",
+  "engine_hash": "d0ef0da6b8b922cf3020acf6ff6090424a3f321079b658abd88833dd4ce5f85b",
+  "runtime_hash": "b1baf662e015b2ea543928d2a1670f7d097846bc9c83e2a8b08b41b18a7e38fd",
+  "fast5_runtime_hash": "7c727150922dc87207e61447e26f9348cec4a19d15a61d16d00e6f209d98ad0e",
+  "fast6_sources": {
+   "src/analysis/puct_value_lazy.py": "d53411f4d3f32dcdb39f04474b3ccea60d746b29bc74fadf14bb340063622934",
+   "src/rt30/fast6.py": "a24b65bfeef551b6a42db7517a8ff1deb40bcc7df1a730ae083ef54ac7a356d4",
+   "src/rt30/treecore/tree_core.c": "0f19528a410012c64f12e436db9963ee24b43bdf6fe46d43ed0cc7f40f48ecdf",
+   "src/rt30/native/forbidden.c": "211fd89d65db9963b8d1c31f09c4d235f927ad6744010672b0ae6c70d3435822",
+   "src/rt30/treecore/build.py": "105e88f121318147403adbdae9fce9259249f4aef43e8787cdea375f26575f80",
+   "src/rt30/treecore/__init__.py": "e3e9b14ffaf8c0c78d47f974b9241d3751d539a7cfc505a5a025b495a8b4ed32"
+  },
+  "tree_core_build": {
+   "sources": {
+    "tree_core.c": "0f19528a410012c64f12e436db9963ee24b43bdf6fe46d43ed0cc7f40f48ecdf",
+    "forbidden.c": "211fd89d65db9963b8d1c31f09c4d235f927ad6744010672b0ae6c70d3435822"
+   },
+   "modules": {
+    "_tree_core.cpython-312-x86_64-linux-gnu.so": "2de94492ed1f47f0dd1e237f48810e9d5985bf506be81fad6bf6654881b4219a"
+   },
+   "loaded": "2de94492ed1f47f0dd1e237f48810e9d5985bf506be81fad6bf6654881b4219a",
+   "python": "3.12.3",
+   "compiler": "x86_64-linux-gnu-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+  },
+  "random": 200000,
+  "random_chunk": 500,
+  "seed": 8707,
+  "corpus_sha256": {
+   "/home/tack/renju-h6/docs/h7/h7_timing_positions.json": "187c70b7effb38440a1cc0dc076af9a6ab3a00d220c21889eb0f2a70128131d7",
+   "/home/tack/renju-h6/docs/h7/h7_e4v2_costtest_positions.json": "6c133883abd2f37a0693372cfc0db333f4659fc345de6ac7966e84d749514300"
+  },
+  "tree_positions_sha256": "ddfde5dca5f17a77b64ed134247b57a214efa6c587695b2837f651a8fb8e4bd0",
+  "shadow_record_sha256": "3a9fbdb47315ef3734169cf7d308cd9b9b6af5984a6a039b0c837f097a423a69",
+  "git_commit": "0cb68634e4e33075ba0ae01f643f8cdd2e3ebd42",
+  "git_dirty": false,
+  "practice": []
+ },
+ "engine_hash": "d0ef0da6b8b922cf3020acf6ff6090424a3f321079b658abd88833dd4ce5f85b",
+ "runtime_hash": "b1baf662e015b2ea543928d2a1670f7d097846bc9c83e2a8b08b41b18a7e38fd",
+ "fast5_runtime_hash": "7c727150922dc87207e61447e26f9348cec4a19d15a61d16d00e6f209d98ad0e",
+ "fast6_sources": {
+  "src/analysis/puct_value_lazy.py": "d53411f4d3f32dcdb39f04474b3ccea60d746b29bc74fadf14bb340063622934",
+  "src/rt30/fast6.py": "a24b65bfeef551b6a42db7517a8ff1deb40bcc7df1a730ae083ef54ac7a356d4",
+  "src/rt30/treecore/tree_core.c": "0f19528a410012c64f12e436db9963ee24b43bdf6fe46d43ed0cc7f40f48ecdf",
+  "src/rt30/native/forbidden.c": "211fd89d65db9963b8d1c31f09c4d235f927ad6744010672b0ae6c70d3435822",
+  "src/rt30/treecore/build.py": "105e88f121318147403adbdae9fce9259249f4aef43e8787cdea375f26575f80",
+  "src/rt30/treecore/__init__.py": "e3e9b14ffaf8c0c78d47f974b9241d3751d539a7cfc505a5a025b495a8b4ed32"
+ },
+ "tree_core_build": {
+  "sources": {
+   "tree_core.c": "0f19528a410012c64f12e436db9963ee24b43bdf6fe46d43ed0cc7f40f48ecdf",
+   "forbidden.c": "211fd89d65db9963b8d1c31f09c4d235f927ad6744010672b0ae6c70d3435822"
+  },
+  "modules": {
+   "_tree_core.cpython-312-x86_64-linux-gnu.so": "2de94492ed1f47f0dd1e237f48810e9d5985bf506be81fad6bf6654881b4219a"
+  },
+  "loaded": "2de94492ed1f47f0dd1e237f48810e9d5985bf506be81fad6bf6654881b4219a",
+  "python": "3.12.3",
+  "compiler": "x86_64-linux-gnu-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+ },
+ "counts": {
+  "random": {
+   "items": 200000,
+   "native": 199996,
+   "fallback": 4,
+   "exceptional": 0,
+   "mismatches": 0
+  },
+  "random_other": {
+   "items": 20000,
+   "native": 14611,
+   "fallback": 5389,
+   "exceptional": 0,
+   "mismatches": 0
+  },
+  "corpus": {
+   "items": 5107,
+   "native": 4728,
+   "fallback": 379,
+   "exceptional": 0,
+   "mismatches": 0
+  },
+  "tree": {
+   "items": 603590,
+   "native": 563786,
+   "fallback": 39804,
+   "exceptional": 0,
+   "mismatches": 0
+  }
+ },
+ "mismatches": 0,
+ "verdict": "G0C_PASS",
+ "reasons": [
+  "every position gave the same list three ways"
+ ],
+ "practice": [],
+ "inputs": {
+  "tree_positions_sha256": "ddfde5dca5f17a77b64ed134247b57a214efa6c587695b2837f651a8fb8e4bd0",
+  "tree_positions": 603590,
+  "shadow_record_sha256": "3a9fbdb47315ef3734169cf7d308cd9b9b6af5984a6a039b0c837f097a423a69",
+  "corpus_sha256": {
+   "/home/tack/renju-h6/docs/h7/h7_timing_positions.json": "187c70b7effb38440a1cc0dc076af9a6ab3a00d220c21889eb0f2a70128131d7",
+   "/home/tack/renju-h6/docs/h7/h7_e4v2_costtest_positions.json": "6c133883abd2f37a0693372cfc0db333f4659fc345de6ac7966e84d749514300"
+  },
+  "corpus_positions": 5107,
+  "random": 200000,
+  "random_alternates": 20000
+ },
+ "mismatch_rows": []
+}
