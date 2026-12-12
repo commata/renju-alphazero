@@ -82,6 +82,7 @@ the user runs any gate on the desktop.
 - 2026-12-13 claude: fixed the fourth re-review (`4980a83`), see T-009 Log and draft section 11.
 - 2026-12-13 claude: fixed the fifth re-review (`9e07a86`), see T-009 Log and draft section 11.
 - 2026-12-13 claude: fixed the sixth re-review (`87e8bcf`), see T-009 Log and draft section 11.
+- 2026-12-13 claude: seventh re-review PASS with minors; minors fixed in the draft wording only (no code change).
 - 2026-12-12 claude: merged `76556e0` into `agent/claude/T-009-fast6-lazy`, reproduced the findings and fixed
   them (T-009 Log, draft section 11 2026-12-12). `tests/test_fast6_review.py` passes 17 / 17. The V9-D1 finding
   (5) is handled on the fast6 side; the corrected draft section 3 (v6) waits for the user. Ready for a re-review.

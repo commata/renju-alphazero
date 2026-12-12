@@ -6,7 +6,7 @@
 | Reviewer | codex (code) / user (contract) |
 | Base branch | `feat/v9` |
 | Work branch | `agent/claude/T-009-fast6-lazy` |
-| Status | approved (2026-12-11, draft v5 `5a182b5`); v6 corrections (draft sections 2.1, 2.3, 3) approved 2026-12-13 (user: "v6정정 승인할게"); sixth code re-review T-010 (`87e8bcf`) BLOCK fixed, waiting for the next re-review |
+| Status | approved (2026-12-11, draft v5 `5a182b5`); v6 corrections (draft sections 2.1, 2.3, 3) approved 2026-12-13 (user: "v6정정 승인할게"); code review T-010 PASS with minors (`08480b6`, on code `efef14c`; minors fixed in the docs only); waiting for the user's OK to merge into `feat/v9`, then the desktop gates |
 | Created | 2026-12-09 by claude (user request: "merge하고 D8 계약 초안 진행해줘", after the T-008 result) |
 
 ## Goal
@@ -230,5 +230,8 @@ After the user's approval of the draft (section 7), and only then:
     real parent); relative paths are joined to the cwd without lexical folding.
   - G2 refuses to start unless the start state's four model SHAs equal `tb_v3.MODELS`.
   - Tool sources only (`scripts/fast6_g0.py`, `scripts/fast6_g2.py`); runtime hash unchanged.
+- 2026-12-13 claude: Codex seventh re-review PASS with minors (`08480b6`). The three minors and the nit are wording;
+  fixed in draft sections 10 and 11 only (link order limited to valid model paths; G2 guarantee narrowed to the
+  start / end SHA; the late runtime-identity read in all four gates; "two budgets"). No code change after the PASS.
 
 ## Review
