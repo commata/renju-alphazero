@@ -416,23 +416,40 @@ def check_resumed(done: dict, worker: dict) -> None:
                              'use another file')
 
 
-def _link_chain(path, depth: int = 0) -> list:
-    """Every symbolic link met while the path is followed (in the path itself, its parent directories and, in turn,
-    the links' targets): its name, device, inode, status-change time and target. A link swapped and put back
-    changes its inode or its status-change time, as a file does."""
-    if depth > 40:
-        raise RuntimeError(f'too many symbolic links under {path}')
-    path, out = Path(os.path.abspath(path)), []
-    for part in reversed([path, *path.parents]):
-        try:
-            st = os.lstat(part)
-        except OSError:
-            out.append((str(part), None))
+def _link_chain(path) -> list:
+    """Every symbolic link the kernel follows to reach the path, in order: its name, device, inode, status-change
+    time and target. Components are taken left to right as path resolution does: a link is expanded where it is
+    met and a later ``..`` leaves the directory the link led to (not the lexical parent). A link swapped and put
+    back changes its inode or its status-change time, as a file does."""
+    out, hops = [], 0
+    pending = list(Path(os.path.join(os.getcwd(), path)).parts[1:])  # no lexical '..' folding
+    current = '/'
+    while pending:
+        name = pending.pop(0)
+        if name in ('', '.'):
             continue
-        if st.st_mode & 0o170000 == 0o120000:
-            target = os.readlink(part)
-            out.append((str(part), st.st_dev, st.st_ino, st.st_ctime_ns, target))
-            out += _link_chain(part.parent / target, depth + 1)
+        if name == '..':
+            current = os.path.dirname(current) or '/'
+            continue
+        step = os.path.join(current, name)
+        try:
+            st = os.lstat(step)
+        except OSError:
+            out.append((step, None))
+            current = step
+            continue
+        if st.st_mode & 0o170000 != 0o120000:
+            current = step
+            continue
+        hops += 1
+        if hops > 40:
+            raise RuntimeError(f'too many symbolic links under {path}')
+        target = os.readlink(step)
+        out.append((step, st.st_dev, st.st_ino, st.st_ctime_ns, target))
+        parts = list(Path(target).parts)
+        if os.path.isabs(target):
+            current, parts = '/', parts[1:]
+        pending = parts + pending
     return out
 
 

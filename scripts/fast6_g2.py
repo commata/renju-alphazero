@@ -437,6 +437,11 @@ def main(argv=None) -> int:
     practice = ['--allow-dirty'] if args.allow_dirty else []
     inputs = [Path(__file__), *model_files(policy, value)]  # the resolved paths the loaders read
     before = run_state(inputs)
+    # The start state must hold the canonical models themselves: a file replaced between the canonical check above
+    # and this state would otherwise be the state compared at the end, while the record names the canonical SHA.
+    keys = ('policy_checkpoint_sha256', 'policy_metadata_sha256', 'value_checkpoint_sha256', 'value_metadata_sha256')
+    if [before['files'][str(p)] for p in model_files(policy, value)] != [tb_v3.MODELS[k] for k in keys]:
+        parser.error('a model file changed after the canonical check: the start state is not tb_v3.MODELS')
     passes = {}
     for mode in PASSES:
         print(f'[fast6-g2] pass {mode}: {len(INDICES)} games, {args.workers} workers', flush=True)
