@@ -4,11 +4,11 @@
  "status": "fixed",
  "approved": {
   "prepare": true,
-  "suites": false,
-  "selfplay": false,
-  "train": false,
-  "eval": false,
-  "arena": false
+  "suites": true,
+  "selfplay": true,
+  "train": true,
+  "eval": true,
+  "arena": true
  },
  "purpose": "R3 development experiment: from H3 + C5, one TB-V3 + fast6 S400 self-play run of 10,000 games (plus a common 500-game validation run); value-only training on the 1,000 / 3,000 / 5,000 / 10,000-game prefixes with the unchanged ACTOR-1 recipe; offline curves; S400 arenas 10,000 vs champion (primary) and 10,000 vs 1,000 (secondary). Never a promotion",
  "draft": {
