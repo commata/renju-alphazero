@@ -1,0 +1,323 @@
+{
+ "format": "v9-learn-scale-contract-v1",
+ "contract_id": "LEARN-SCALE-1",
+ "status": "draft",
+ "approved": {
+  "prepare": false,
+  "suites": false,
+  "selfplay": false,
+  "train": false,
+  "eval": false,
+  "arena": false
+ },
+ "purpose": "R3 development experiment: from H3 + C5, one TB-V3 + fast6 S400 self-play run of 10,000 games (plus a common 500-game validation run); value-only training on the 1,000 / 3,000 / 5,000 / 10,000-game prefixes with the unchanged ACTOR-1 recipe; offline curves; S400 arenas 10,000 vs champion (primary) and 10,000 vs 1,000 (required secondary). Never a promotion; STRONGER only selects a candidate for an independent confirmation contract",
+ "draft": {
+  "path": "docs/h7r/v9/LEARN-SCALE-1-draft.md",
+  "task": "docs/agents/tasks/T-011-learn-scale.md"
+ },
+ "basis": {
+  "plan": "docs/h7r/v9/V9-POST-LEARN-PLAN.md (sections 5-7)",
+  "research": "docs/h7r/research/SELFPLAY-SCALE-1.md (section 6.1)",
+  "previous": "docs/h7r/r3/R3-S400-ACTOR-1/actor-contract.json (recipe, start models, arena rules; c1-c3 NOT_ESTABLISHED, END_BUDGET)",
+  "runtime": "docs/h7r/v9/V9-FAST6-1/ (G0-b, G0-c, G1, G2 PASS with the canonical models only)"
+ },
+ "single_variable_change": {
+  "changed": "number of S400 self-play games used to train one value generation: 1,000 / 3,000 / 5,000 / 10,000 (prefixes of one run)",
+  "unchanged": "engine, actor budget, start models, self-play rules, labels, cache, ACTOR-1 value recipe and selection rule",
+  "note": "epochs fixed, so training steps and replay rows seen grow with the games: the result is the effect of data and training volume together"
+ },
+ "engine": {
+  "id": "TB-V3",
+  "engine_hash": "d0ef0da6b8b922cf3020acf6ff6090424a3f321079b658abd88833dd4ce5f85b"
+ },
+ "runtime": {
+  "name": "fast6",
+  "runtime_hash": "b1baf662e015b2ea543928d2a1670f7d097846bc9c83e2a8b08b41b18a7e38fd",
+  "fast5_runtime_hash": "7c727150922dc87207e61447e26f9348cec4a19d15a61d16d00e6f209d98ad0e",
+  "certified_models": {
+   "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+   "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+   "value_checkpoint_sha256": "a0fcccc401a833a08994e21cd7e963d5e7adc7a7cff715de14259bbed733ceca",
+   "value_metadata_sha256": "51fd3fa4623314d415e1c75140c048a88daf9526098bd38ef771e11929d306ea"
+  },
+  "certification_record_sha256": {
+   "g2": "52033e33c7e8176d5046be8dd9bc11bf034beb460f7c9c2bfc5bceb9a6a9834d"
+  },
+  "note": "the fast6 certification covers the canonical models (tb_v3.MODELS, value a0fcccc4...) only; this contract uses C5 and trained candidates, so it re-certifies them in-contract (recertification)"
+ },
+ "start": {
+  "policy": {
+   "path": "runs/h3_policy_64x4/best.pt",
+   "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+   "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609"
+  },
+  "value": {
+   "path": "runs/h7c/c5/value/best.pt",
+   "value_checkpoint_sha256": "4e28a62a4a31e462ea116a28d625a80bf2833fdcb30dccbd308b7271c2803024",
+   "value_metadata_sha256": "1fcb49ead057881e964c4fac81f99968ee86f7494701343c6083eb82516008f1"
+  },
+  "champion": "H3 policy + C5 value: self-play actor, parent value of every condition, and the primary arena opponent"
+ },
+ "recertification": {
+  "why": "fast6 certified value a0fcccc4... (H6 v3) differs from the start value 4e28a62a... (C5); G0-c is model-free and carries over, G0-b / G1 / G2 do not",
+  "R1": {
+   "stage": "prepare",
+   "models": "H3 + C5",
+   "compare": "scripts/fast6_g2.py rule: every game record equal to the fast5 record after dropping time fields (seconds, game_seconds) and identity fields; fast5 runs in processes where rt30.fast6.frozen_bindings() holds",
+   "games": {
+    "seed": 8800,
+    "cycle": 1,
+    "indices": "10-69 (60 games, the derived seeds of docs/h7r/v9/V9-FAST6-1/g2.json games.derived)"
+   },
+   "budget": "S400 (factor 8)",
+   "device": "cuda",
+   "pass": "60 of 60 games equal",
+   "time_ratio": "recorded, descriptive only"
+  },
+  "R2": {
+   "stage": "eval",
+   "models": "each candidate that plays an arena (required: 10000, 1000; 3000 / 5000 only if their optional arena runs)",
+   "compare": "scripts/fast6_g2.py rule: every game record equal to the fast5 record after dropping time fields (seconds, game_seconds) and identity fields; fast5 runs in processes where rt30.fast6.frozen_bindings() holds",
+   "games": {
+    "seed": 8800,
+    "cycle": 1,
+    "indices": "10-69 (60 games, the derived seeds of docs/h7r/v9/V9-FAST6-1/g2.json games.derived)"
+   },
+   "budget": "S400 (factor 8)",
+   "device": "cuda",
+   "pass": "60 of 60 games equal",
+   "time_ratio": "recorded, descriptive only"
+  },
+  "R3": {
+   "stage": "after each arena",
+   "what": "first 20 pairs of the arena (10 per suite, 40 games) replayed on fast5 and compared with the fast6 records",
+   "pass": "40 of 40 games equal; the arena verdict is used only after R3 passes"
+  },
+  "factory": {
+   "module": "src/analysis/tb_v3_fast6_net.py (fast6_g2.make_fast6_budget_agent configuration, own copy)",
+   "checks": [
+    "tb_v3_fast6_evidence.check_fast6_evidence()",
+    "tb_v3.check_identity(); tb_v2_value.config_hash() == tb_v2_runtime.ENGINE_HASH",
+    "track_b_guard.check_runtime_sources(); tb_v3_fast5.check_sources(); tb_v3_fast6.check_sources(); tb_v3_fast6.check_bound(PARTS)",
+    "tb_v3_net.check_models; plus the entry point's allowed models (entry_points)",
+    "MCTSV8Agent(..., **{**TB_V2_VALUE, **budget(8)}, **ENGINE_OPTIONS) (merged dict; separate unpacking repeats simulations); then simulations == 400 and tactical_simulations == 800",
+    "E4v2AttackAgent(base, attack=True, config=tb_v3.ATTACK)"
+   ],
+   "isolation": "fast5 only in pools without a fast6 binding (frozen_bindings() true, installed_parts() empty); fast6 workers installed_parts() == PARTS; never mixed in one process",
+   "compare_order": "identity first (engine hash, runtime name and hash, four model SHA-256 and model hash, budget 400/800, derived seeds), mismatch -> STOP_RUNTIME without content comparison; then content without time / identity fields",
+   "entry_points": {
+    "make_recert_agent": {
+     "stages": [
+      "r1",
+      "r2"
+     ],
+     "side": "fast6 side of the R1 / R2 pair check only",
+     "allowed": "r1: the contract's C5 (4e28a62a...); r2: the SHA the train record names as that condition's selected candidate (best.pt must hash to it)",
+     "reads": "contract JSON and train record only, never the pass records"
+    },
+    "make_agent": {
+     "selfplay": "models in the committed R1 pass record (prepare.json) = C5",
+     "arena_and_R3": "each of the two models in a committed R1 or R2 pass record (prepare.json / eval.json), verdict PASS"
+    },
+    "tests": [
+     "make_agent refuses a model with no pass record (C5 before R1 included)",
+     "make_recert_agent refuses a SHA that is neither C5 nor a train-record candidate",
+     "make_recert_agent refuses a stage other than r1 / r2",
+     "an R2-failed candidate cannot build an arena agent"
+    ]
+   }
+  },
+  "failure": "STOP_RUNTIME for that model / stage; no automatic fall-back to fast5 (a new user decision and re-approval)",
+  "evidence_checker": "analysis.tb_v3_fast6_evidence stays unchanged (canonical models only); learn_scale.py verify checks R1-R3"
+ },
+ "selfplay": {
+  "rules": "h7c_selfplay.play_game unchanged",
+  "opening_rule": {
+   "random_plies": 2,
+   "radius": 2
+  },
+  "sampling": {
+   "format": "h7c-sampling-v1",
+   "plies": 4,
+   "temperature": 1.0
+  },
+  "target_format": "h7c-target-v1",
+  "actor_budget_factor": 8,
+  "actor_budget_name": "S400",
+  "device": "cuda",
+  "workers": "6 (operational); 8 only if a 6 vs 8 run of the same measurement games gives every game equal; recorded",
+  "train_run": {
+   "run_seed": 8821,
+   "cycle": 1,
+   "indices": "0-9999"
+  },
+  "validation_run": {
+   "run_seed": 8822,
+   "cycle": 1,
+   "indices": "0-499"
+  },
+  "order": "validation 500 first, then train 0-9999 in index order, both in ONE stage from ONE clean generator commit (h7c_train.rows_source needs one selfplay_git_commit); the runner commits nothing until both finish; resume refused (STOP_SOURCE) if HEAD differs from the recorded generator commit or the tree is dirty; resume files under runs/ only",
+  "early_stop": null
+ },
+ "labels": {
+  "tool": "scripts/h7c_labels.py (unchanged)",
+  "from_ply": 5,
+  "outcome_weight": 0.1,
+  "proof_weight": 1.0,
+  "fast": "fast4",
+  "cache": "scripts/build_h6_value_cache.py",
+  "call": "one h7c_labels.py call over both runs (cycle 1, same models, same generator commit; game ids carry the run seed)"
+ },
+ "conditions": {
+  "games": [
+   1000,
+   3000,
+   5000,
+   10000
+  ],
+  "prefix": "train run indices 0..N-1 (1000 c 3000 c 5000 c 10000)",
+  "split": "see split: all prefix games train; the common, once-masked validation run is the cycle val of every condition; no test split"
+ },
+ "training": {
+  "mode": "VALUE_ONLY",
+  "trainer": "scripts/h7c_train_value.py (src/hybrid/h7c_train.py train_value, unchanged)",
+  "config_path": "configs/h7c/c1_value.json",
+  "config_sha256": "d151bc73923549e1e68787a98b676483a21dbda6f89258f01c9768609311aaa0",
+  "seed": 20261025,
+  "epochs": 3.0,
+  "mix": "cycle:replay = 50:50 per epoch",
+  "replay_cache": "data/tactical/h6/value_cache_v3",
+  "replay_anchor_labels_sha256": "b80f617f203b7bf1a579ff48a1056fe4d54fa2b1718818d5d83187a7ecda5084",
+  "parent_value": "C5",
+  "selection": "among 10 evenly spaced evaluations, eligible = replay_val.weighted_mse <= 1.05 * parent.replay_val.weighted_mse; best = lowest objective = 0.5 * (cycle_val.weighted_mse + replay_val.weighted_mse) (first on tie); none: NO_CANDIDATE"
+ },
+ "offline_eval": {
+  "metrics": [
+   "common validation weighted MSE and sign accuracy",
+   "H6 v3 replay val weighted MSE",
+   "train weighted MSE of the selected model (no augmentation) and val - train gap",
+   "log-spaced slope (descriptive)"
+  ],
+  "use": "descriptive only, never in a verdict"
+ },
+ "suites": {
+  "new": "two suites made for this contract, 600 pairs each (1,200 pairs total); not O1-dev-e/f",
+  "seeds": "from src/hybrid/learn_scale_seeds.py, collision-checked at prepare"
+ },
+ "arena": {
+  "budget": "S400 vs S400",
+  "workers": 6,
+  "device": "cuda",
+  "runtime": "fast6 via the recertified factory on both sides",
+  "primary": "10000 candidate vs champion H3 + C5",
+  "secondary": "10000 candidate vs 1000 candidate",
+  "optional": "3000 and 5000 vs champion, only if primary is STRONGER and the user asks; descriptive",
+  "stats": {
+   "unit": "opening pair",
+   "suite_weights": "50:50",
+   "bootstrap": {
+    "samples": 20000,
+    "method": "percentile",
+    "seed": "TBD (registry)"
+   },
+   "alpha_one_sided": 0.025
+  },
+  "missing_candidates": {
+   "all present": "primary and secondary run",
+   "1000 NO_CANDIDATE": "primary runs; secondary AUX_NO_CANDIDATE (arena and its R2 skipped)",
+   "10000 NO_CANDIDATE": "END_NO_CANDIDATE; secondary skipped",
+   "3000 / 5000 NO_CANDIDATE": "primary and secondary run; that condition missing in the offline curve"
+  }
+ },
+ "rules": {
+  "delta": 0.02,
+  "table": [
+   "10000 NO_CANDIDATE: END_NO_CANDIDATE (secondary skipped)",
+   "1000 NO_CANDIDATE: secondary AUX_NO_CANDIDATE",
+   "generator commit changed or dirty during selfplay: STOP_SOURCE",
+   "trainer union_masks drops a row or common val differs across conditions: STOP_SPLIT",
+   "any R1 / R2 / R3 mismatch: STOP_RUNTIME",
+   "illegal move (tested > 0 or opponent illegal pairs non-empty): STOP_ILLEGAL",
+   "lower > 0: STRONGER (independent confirmation required)",
+   "upper < -0.02: WEAKER",
+   "otherwise: NOT_ESTABLISHED"
+  ],
+  "multiplicity": "primary and secondary reported separately, no correction"
+ },
+ "seeds": {
+  "selfplay_run": {
+   "train": 8821,
+   "validation": 8822
+  },
+  "measurement": 8800,
+  "training": 20261025,
+  "arena_s400_tentative": {
+   "main": {
+    "suite_a": 9134,
+    "suite_b": 9135
+   },
+   "aux": {
+    "suite_a": 9136,
+    "suite_b": 9137
+   }
+  },
+  "suite": "TBD (registry)",
+  "bootstrap": "TBD (registry)",
+  "note": "all seeds final only after the registry collision check in the implementation stage"
+ },
+ "cost_estimate": {
+  "hours_without_optional_arenas": "28-32",
+  "selfplay": "10,500 games at the G2 fast6 rate 598/h = 17.5 h",
+  "recertification": "about 1.8 h"
+ },
+ "output": {
+  "contract": "docs/h7r/v9/LEARN-SCALE-1/learn-scale-contract.json (written by learn_scale.py write-contract after approval)",
+  "records": "docs/h7r/v9/LEARN-SCALE-1/<stage>.json",
+  "runs": "runs/h7r/LEARN-SCALE-1/"
+ },
+ "sources": [],
+ "split": {
+  "stage": "learn_scale.py split",
+  "steps": [
+   "train run (8821) rows -> train, validation run (8822) rows -> val; lift only rows whose flags are exactly ['cross_split_duplicate']: value_mask False, flag removed, weight restored (proof_* 1.0, outcome 0.1, anything else STOP_SPLIT); rows with other flags (probe_position, outcome_conflicts_proof) and unlabelled rows stay masked with weight 0; restored count checked against the label report, every unmasked row weight > 0",
+   "common cycle val: mask validation rows whose position is in the full 10,000-game train run or in replay train, once",
+   "common replay val: mask H6 v3 replay val rows whose position is in the full 10,000-game train run or in replay train, once",
+   "re-check with h6_labels.mask_cross_split and check_leakage (imported, unchanged)"
+  ],
+  "per_condition": "own prefix train rows + the same common val rows",
+  "checks": [
+   "union_masks inside the trainer drops 0 rows in every condition (cycle_val_dropped == replay_val_dropped == 0), else STOP_SPLIT",
+   "cycle val and replay val tensors actually passed to train_value: row count, weight sum and content SHA-256 equal across the four conditions, else STOP_SPLIT",
+   "parent (C5) replay val reference measured on the common replay val"
+  ],
+  "records": "games generated and games actually trained on (after probe drops), train rows and weight sum, per condition",
+  "replay_path": "learn_scale.py train does not call h7c_train_value.run (it reads the replay cache itself and needs labels_sha256 == anchor); it loads the original replay cache with verify_hash, checks labels_sha256 == anchor and split SHA-256, applies the split stage's common replay val keep list (SHA-256 recorded), repeats run's other checks by importing them (parent meta, check_cycle_cache, value_rows_source, parent SHA == self-play models), then calls h7c_train.train_value and writes the same record / checkpoint format"
+ },
+ "review": [
+  {
+   "date": "2026-12-13",
+   "by": "user",
+   "on": "dd48a68",
+   "verdict": "BLOCK",
+   "findings": [
+    "blocker: one generator commit (selfplay)",
+    "major: common val mask (split)",
+    "major: missing-candidate table (arena.missing_candidates)",
+    "major: factory checks (recertification.factory)"
+   ],
+   "addressed_in": "draft v2"
+  },
+  {
+   "date": "2026-12-13",
+   "by": "user",
+   "on": "4d11657 (PR 20)",
+   "verdict": "BLOCK",
+   "start_model_opinion": "A",
+   "findings": [
+    "blocker: recertification / factory circular dependency (recertification.factory.entry_points)",
+    "major: unmask weight restore and replay val path (split.steps, split.replay_path)"
+   ],
+   "addressed_in": "draft v3"
+  }
+ ]
+}
