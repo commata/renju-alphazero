@@ -6,7 +6,7 @@
 | Reviewer | codex (code) / user (plan and verdict) |
 | Base branch | `feat/v9` |
 | Work branch | `agent/claude/T-012-fast7-preresearch` |
-| Status | open: plan v3 (Codex re-review of v2: PASS with minors, minors addressed); section 9 decisions await the user (no approvals recorded) |
+| Status | in progress: plan v3 approved (section 9, 2026-12-13); probe tool implementation next |
 | Created | 2026-12-13 by claude (user request: run LEARN-SCALE-1 on fast6 now, develop fast7 in parallel) |
 
 ## Goal
@@ -38,7 +38,7 @@ No runtime code (no fast7) is written in this task.
 
 ## Done criteria
 
-- [ ] User reviewed the plan (section 9 decisions recorded here with the user's words; none marked otherwise).
+- [x] User reviewed the plan (section 9 decisions approved 2026-12-13, recorded below).
 - [ ] `scripts/fast7_probe.py` plays games on the fast6 runtime (canonical models only) without rebinding names
       (observes function objects via `sys.monitoring`, as T-008). Every pass checks
       `rt30.fast6.installed_parts() == PARTS` and `tb_v3_fast6.check_bound()`; `frozen_bindings()` is a fast5-process
@@ -78,5 +78,9 @@ No runtime code (no fast7) is written in this task.
   conservative-estimate costs and discounts are fixed before the measurement; `v8_tree_seconds` is defined as the
   search plus its immediate diagnostics, with the total outside-search time (858.7 -> 774.8 s). The probe
   implementation starts after the user's OK on the plan.
+
+- 2026-12-13 claude: user approval recorded. On the decision card "fast7 계획 v3의 §9 결정 다섯 가지를 권고안대로
+  승인할까요?" the user chose "권고안대로 모두 승인" (all five section 9 decisions as recommended in v3 `5d2be47`,
+  including the section 5 conservative-estimate rules). Merge into `feat/v9` waits for LEARN-SCALE-1 to end.
 
 ## Review
