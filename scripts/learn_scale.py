@@ -1570,13 +1570,29 @@ def recompute_r3(root: Path, arm: dict, r3: dict, games: dict, tasks: list[dict]
     replay = jsonl_gz_read(raw)
     r3_tasks = [t for t in tasks if t['pair'] < R3_PAIRS]
     cli.check_games(replay, tasks, arm['name'], arm['signature'])
+    keys = [g.get('key') for g in replay]
+    require(len(keys) == len(set(keys)), f"{arm['name']}: R3 replay games in the file twice")
     keys = [t['key'] for t in r3_tasks]
     return r3_compare([games[k] for k in keys if k in games], replay, keys,
                       {'fast6': expected_worker('fast6', device), 'fast5': expected_worker('fast5', device)})
 
 
+def check_game_list(rows: list[dict], tasks: list[dict], worker: dict, what: str) -> dict:
+    """The raw game list before it becomes a dict: every task's key exactly once, no other key, every game ended in
+    a worker on ``worker``."""
+    keys = [g.get('key') for g in rows]
+    dup = sorted({k for k in keys if keys.count(k) > 1})
+    require(not dup, f'{what}: games in the file twice: {dup[:3]}')
+    want = {t['key'] for t in tasks}
+    require(set(keys) == want, f'{what}: missing {sorted(want - set(keys))[:3]}, extra {sorted(set(keys) - want)[:3]}')
+    bad = [g['key'] for g in rows if g.get('worker_identity') != worker]
+    require(not bad, f'{what}: games ended in a worker not on its runtime / budget: {bad[:3]}')
+    return {g['key']: g for g in rows}
+
+
 def recompute_arena(root: Path, rec: dict, c: dict | None = None) -> dict:
-    """The arena's R3 results, block and verdict recomputed from the raw game files of the record."""
+    """The arena's R3 results, block and verdict recomputed from the raw game files of the record (the suites,
+    identities and signatures are checked against the contract and earlier records by ``verify_arena``)."""
     import h7r_eval as cli
 
     from hybrid import h7r_eval as ev
@@ -1586,14 +1602,17 @@ def recompute_arena(root: Path, rec: dict, c: dict | None = None) -> dict:
     for label, arm in rec['arms'].items():
         p = root / arm['jsonl']
         require(file_sha256(p) == arm['jsonl_sha256'], f'{p}: SHA changed')
-        games = {g['key']: g for g in read_jsonl(p)}
         require(cli._sha_json(arm['identity']) == arm['signature'], f'{label}: the signature is not its identity')
         require(arm['identity']['tested']['identity'] == rec['tested']
                 and arm['identity']['opponent']['identity'] == rec['opponent'], f'{label}: other models than recorded')
-        body = json.loads((root / arm['suite']['path']).read_text(encoding='utf-8'))
+        suite = root / arm['suite']['path']
+        require(suite.is_file() and file_sha256(suite) == arm['suite']['sha256'], f'{suite}: not the recorded suite')
+        body = json.loads(suite.read_text(encoding='utf-8'))
         openings = op.pick(body, PAIRS, arm['seed'])
         tasks = arm_tasks(arm['name'], arm['seed'], openings)
-        cli.check_games(list(games.values()), tasks, arm['name'], arm['signature'])
+        rows = read_jsonl(p)
+        cli.check_games(rows, tasks, arm['name'], arm['signature'])
+        games = check_game_list(rows, tasks, expected_worker('fast6', arm['identity']['device']), f'{label} fast6')
         tables[label] = ev.pair_table([games[t['key']] for t in tasks], openings)
         r3[label] = recompute_r3(root, arm, rec['r3'][label], games, tasks, arm['identity']['device'])
     r3_ok = all(r['verdict'] == 'PASS' for r in r3.values())
@@ -1601,20 +1620,36 @@ def recompute_arena(root: Path, rec: dict, c: dict | None = None) -> dict:
     return {'block': block, 'r3': r3, 'r3_ok': r3_ok, 'verdict': decide(block, r3_ok=r3_ok)}
 
 
-def recompute_recert(root: Path, r: dict, stage: str, model: dict, device: str, git: dict) -> dict:
-    """R1 / R2 from the raw file: its SHA, the model the contract or the train record names, the identities and
-    derived seeds of every pass, the exact game set, then fast5 vs fast6 (and the worker check) compared again."""
+def recert_plan(stage: str, workers: int | None = None) -> dict:
+    """The passes an R1 / R2 record must hold, fixed by the contract, never read from the record: R1 fast5 and
+    fast6 with 6 workers plus the 8-worker fast6 check; R2 fast5 and fast6 with prepare's worker count."""
+    if stage == 'r1':
+        n = max(WORKER_CHOICES)
+        return {'fast5': DEFAULT_WORKERS, 'fast6': DEFAULT_WORKERS, f'fast6_w{n}': n}
+    require(stage == 'r2' and workers in WORKER_CHOICES, f'{stage} with {workers} workers')
+    return {'fast5': workers, 'fast6': workers}
+
+
+def recompute_recert(root: Path, r: dict, stage: str, model: dict, device: str, git: dict,
+                     workers: int | None = None) -> dict:
+    """R1 / R2 from the raw file: its SHA, the model the contract or the train record names, the passes and worker
+    counts of ``recert_plan``, the identities and derived seeds of every pass, the exact game set, then fast5 vs fast6
+    (and the R1 worker check) compared again."""
     import h7c_selfplay as sp
 
     require(r.get('stage') == stage and r.get('model') == model, f'{stage}: re-certified another model')
+    plan = recert_plan(stage, workers)
+    require(r.get('workers') == plan, f"{stage}: passes / workers {r.get('workers')}, the contract fixes {plan}")
+    extra_n = max(WORKER_CHOICES) if stage == 'r1' else None
+    require((r.get('worker_check') or {}).get('workers') == extra_n,
+            f'{stage}: the worker check is not the contract\'s ({extra_n})')
     raw = root / r['raw']['path']
     require(raw.is_file() and file_sha256(raw) == r['raw']['sha256'],
             f'{raw}: the {stage} raw file is missing or changed')
     rows = jsonl_gz_read(raw)
-    names = list(r['workers'])
+    names = list(plan)
     extra = r.get('worker_check')
-    want_names = ['fast5', 'fast6'] + ([f"fast6_w{extra['workers']}"] if extra else [])
-    require(names == want_names, f'{stage}: passes {names}, expected {want_names}')
+    want_names = names
     passes = {n: [{k: v for k, v in row.items() if k != 'pass'} for row in rows if row.get('pass') == n]
               for n in names}
     require(sum(len(v) for v in passes.values()) == len(rows), f'{stage}: rows of an unknown pass')
@@ -1655,6 +1690,7 @@ def verify_prepare(root: Path, c: dict, rec: dict) -> None:
 
 def verify_eval(root: Path, c: dict, eid: str, rec: dict) -> None:
     train_rec = committed_record(root, 'train', eid)
+    prep_workers = committed_record(root, 'prepare', eid)['workers']
 
     def ident(n):
         t = train_rec['conditions'][str(n)]
@@ -1670,7 +1706,7 @@ def verify_eval(root: Path, c: dict, eid: str, rec: dict) -> None:
             require(r == {'verdict': 'NO_CANDIDATE' if m is None else 'SKIPPED_NO_10000'},
                     f'eval: condition {n} should not have been re-certified')
             continue
-        out = recompute_recert(root, r, 'r2', m, DEVICE, rec['git'])
+        out = recompute_recert(root, r, 'r2', m, DEVICE, rec['git'], workers=prep_workers)
         if out['verdict'] == 'PASS':
             passed.append(m['value_checkpoint_sha256'])
         else:
@@ -1698,6 +1734,19 @@ def verify_arena(root: Path, c: dict, eid: str, rec: dict, arena: str) -> None:
     require(set(rec['arms']) == set(seeds.ARENA_GAME_SEEDS[arena])
             and all(rec['arms'][lb]['seed'] == sd for lb, sd in seeds.ARENA_GAME_SEEDS[arena].items()),
             f'arena-{arena}: not the registered suites and seeds')
+    suites_rec = committed_record(root, 'suites', eid)
+    workers = committed_record(root, 'prepare', eid)['workers']
+    tested = {'name': f"V{plan['tested']}", 'identity': rec['tested']}
+    opponent = {'name': 'champion' if plan['opponent'] == 'champion' else 'V1000', 'identity': rec['opponent']}
+    stage = f'arena-{arena}'
+    for label, seed in seeds.ARENA_GAME_SEEDS[arena].items():
+        arm, meta = rec['arms'][label], suites_rec['suites'][label]
+        require(arm['suite'] == meta and meta['path'] == suite_path(label),
+                f'{stage} {label}: not the suite the committed suites record holds')
+        want = arena_identity(eid, arena, label, meta, seed, tested, opponent, DEVICE, rec['git'], workers)
+        require(as_json(arm['identity']) == as_json(want), f'{stage} {label}: the identity does not recompute')
+        require(arm['name'] == f"{stage}_{label}_V{plan['tested']}_vs_{opponent['name']}_S400",
+                f'{stage} {label}: not the planned arm')
     again = recompute_arena(root, rec, c)
     for label, r in again['r3'].items():
         for k in ('verdict', 'failure', 'reasons', 'passes'):

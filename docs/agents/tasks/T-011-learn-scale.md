@@ -6,7 +6,7 @@
 | Reviewer | codex (code) / user (contract) |
 | Base branch | `feat/v9` |
 | Work branch | `agent/claude/T-011-learn-scale` |
-| Status | open (2026-12-13): Codex code review BLOCK on 0d3f303 (7 findings) addressed; awaiting re-review; then write-contract. Draft JSON `approved` flags stay false (stage approval is separate) |
+| Status | open (2026-12-13): Codex re-review BLOCK on aa66634 (2 majors) addressed; awaiting re-review; then write-contract. Draft JSON `approved` flags stay false (stage approval is separate) |
 | Created | 2026-12-13 by claude (user request after the fast6 certification: resume learning with actor (가) TB-V3 + fast6) |
 
 ## Goal
@@ -140,3 +140,32 @@ After the user's approval (implementation stage):
   `git diff --check` OK. CI `full-tests` on `0d3f303` fails with the same 19 failures / errors as on `a37c376`
   (feat/v9 content before this PR: missing pytest in that job, shallow-clone `git show`, frozen-hash checks);
   every `test_learn_scale` test passes there.
+- 2026-12-13 claude: fixes for the Codex re-review BLOCK on `aa66634`. Major 1: `verify_arena` takes each suite's
+  path and SHA from the committed suites record (and the file SHA), rebuilds `arena_identity` from the contract,
+  the train / prepare records and the record's git and compares it and the arm name; `check_game_list` checks the
+  raw fast6 game list before it becomes a dict (each task key exactly once, no other key, every worker identity
+  fast6 / 400-800); duplicate keys in the R3 replay file are refused. Major 2: `recert_plan` fixes the passes from
+  the contract (R1 `{fast5: 6, fast6: 6, fast6_w8: 8}` with the 8-worker check; R2 fast5 and fast6 with prepare's
+  worker count, no check); `recompute_recert` refuses any other record. Verification: `python3 -m pytest -q
+  tests/test_learn_scale.py` -> 48 passed (8 new); ruff -> All checks passed; `bash -n`, `git diff --check` OK.
+  CI `full-tests` on `aa66634`: the same 19 failures / errors as on `a37c376` (diffed from the job logs; every
+  `test_learn_scale` test passes there). The 19, for an independent check:
+  - `ERROR: test_contract_schema_and_confirmation_values (test_v9_d_confirm.ContractTest.test_contract_schema_and_confirmation_values)`
+  - `ERROR: test_fast6_review (unittest.loader._FailedTest.test_fast6_review)`
+  - `ERROR: test_selfplay_cprofile (unittest.loader._FailedTest.test_selfplay_cprofile)`
+  - `ERROR: test_selfplay_perf_profile (unittest.loader._FailedTest.test_selfplay_perf_profile)`
+  - `ERROR: test_selfplay_perf_profile_review (unittest.loader._FailedTest.test_selfplay_perf_profile_review)`
+  - `ERROR: test_selfplay_throughput_s400 (unittest.loader._FailedTest.test_selfplay_throughput_s400)`
+  - `ERROR: test_selfplay_tree_probe (unittest.loader._FailedTest.test_selfplay_tree_probe)`
+  - `ERROR: test_stages (test_v9_d_confirm.StagesInTempRepoTest.test_stages)`
+  - `ERROR: test_tbv3_identity_fails_closed (test_external_engine.RunnerTest.test_tbv3_identity_fails_closed)`
+  - `ERROR: test_tbv3_without_the_frozen_models_never_plays (test_external_engine.RunnerTest.test_tbv3_without_the_frozen_models_never_plays)`
+  - `ERROR: test_v9_d1_frozen (unittest.loader._FailedTest.test_v9_d1_frozen)`
+  - `ERROR: test_v9_d_confirm_rereview (unittest.loader._FailedTest.test_v9_d_confirm_rereview)`
+  - `ERROR: test_v9_d_confirm_review (unittest.loader._FailedTest.test_v9_d_confirm_review)`
+  - `FAIL: test_checker_without_models (test_track_b_guard.GuardTest.test_checker_without_models)`
+  - `FAIL: test_never_a_canonical_path (test_tb_v3_net.ModelIdentityTest.test_never_a_canonical_path)`
+  - `FAIL: test_no_committed_record_uses_a_v2_seed (test_h7r_seeds_v2.RegistryTest.test_no_committed_record_uses_a_v2_seed)`
+  - `FAIL: test_no_source_outside_analysis_imports_it (test_analysis_threats.AnalysisIsolationTest.test_no_source_outside_analysis_imports_it)`
+  - `FAIL: test_no_source_outside_hybrid_imports_it (test_renjunet.TrackIsolationTest.test_no_source_outside_hybrid_imports_it)`
+  - `FAIL: test_seed_registry_is_sound (test_v9_d_arena.ContractTest.test_seed_registry_is_sound)`

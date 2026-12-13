@@ -608,12 +608,87 @@ class MinorRulesTest(unittest.TestCase):
         c = {'start': {'policy': {'policy_checkpoint_sha256': 'p' * 64, 'policy_metadata_sha256': 'q' * 64}}}
         rec = {'r2': {'10000': {'verdict': 'NO_CANDIDATE'}, '1000': {'verdict': 'SKIPPED_NO_10000'}},
                'passed_models': [], 'failed': [], 'verdict': 'PASS', 'git': {}}
-        with mock.patch.object(ls, 'committed_record', return_value=train), \
+        with mock.patch.object(ls, 'committed_record', return_value={**train, 'workers': 6}), \
                 mock.patch.object(ls, 'recompute_recert') as again:
             ls.verify_eval(Path('.'), c, 'e', rec)
             again.assert_not_called()
             with self.assertRaisesRegex(ValueError, 'should not have been re-certified'):
                 ls.verify_eval(Path('.'), c, 'e', {**rec, 'r2': {**rec['r2'], '1000': {'verdict': 'PASS'}}})
+
+
+class RecertPlanTest(RecertVerifyTest):
+    """Re-review Major 2: the passes and worker counts come from the contract, not from the record."""
+
+    def test_r1_without_or_with_another_worker_check_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root, model = Path(tmp), _ident(C5)
+            rec = self._record(root, model)
+            no_check = {**rec, 'workers': {'fast5': 6, 'fast6': 6}, 'worker_check': None}
+            with self.assertRaisesRegex(ValueError, 'the contract fixes'):
+                ls.recompute_recert(root, no_check, 'r1', model, 'cuda', {})
+            nine = {**rec, 'workers': {'fast5': 6, 'fast6': 6, 'fast6_w9': 9},
+                    'worker_check': {**rec['worker_check'], 'workers': 9}}
+            with self.assertRaisesRegex(ValueError, 'the contract fixes'):
+                ls.recompute_recert(root, nine, 'r1', model, 'cuda', {})
+            nine_check = {**rec, 'worker_check': {**rec['worker_check'], 'workers': 9}}
+            with self.assertRaisesRegex(ValueError, 'worker check'):
+                ls.recompute_recert(root, nine_check, 'r1', model, 'cuda', {})
+
+    def test_r2_takes_prepare_workers_and_two_passes(self):
+        self.assertEqual(ls.recert_plan('r2', 8), {'fast5': 8, 'fast6': 8})
+        with self.assertRaisesRegex(ValueError, 'r2 with 9'):
+            ls.recert_plan('r2', 9)
+        with tempfile.TemporaryDirectory() as tmp:
+            root, model = Path(tmp), _ident(V10K)
+            rec = {**self._record(root, model), 'stage': 'r2'}
+            with self.assertRaisesRegex(ValueError, 'the contract fixes'):   # a third pass in an R2 record
+                ls.recompute_recert(root, rec, 'r2', model, 'cuda', {}, workers=6)
+
+
+class ArenaVerifyTest(unittest.TestCase):
+    """Re-review Major 1: the arena's suite, identity and raw game list are checked, not taken from the record."""
+
+    def test_game_list_duplicates_missing_and_worker(self):
+        tasks = [{'key': f'k{i}'} for i in range(4)]
+        rows = [{'key': f'k{i}', 'worker_identity': {'runtime': 'fast6'}} for i in range(4)]
+        w = {'runtime': 'fast6'}
+        self.assertEqual(set(ls.check_game_list(rows, tasks, w, 'x')), {'k0', 'k1', 'k2', 'k3'})
+        with self.assertRaisesRegex(ValueError, 'twice'):
+            ls.check_game_list(rows + [rows[0]], tasks, w, 'x')
+        with self.assertRaisesRegex(ValueError, 'missing'):
+            ls.check_game_list(rows[:3], tasks, w, 'x')
+        with self.assertRaisesRegex(ValueError, 'worker'):
+            ls.check_game_list(rows[:3] + [{'key': 'k3', 'worker_identity': {'runtime': 'fast5'}}], tasks, w, 'x')
+
+    def test_suite_and_identity_must_be_the_committed_ones(self):
+        c = {'start': {'policy': {'policy_checkpoint_sha256': 'p' * 64, 'policy_metadata_sha256': 'q' * 64},
+                       'value': {'value_checkpoint_sha256': C5, 'value_metadata_sha256': 'm' * 64}}}
+        cand = {'checkpoint_sha256': V10K, 'metadata_sha256': 'm' * 64}
+        train = {'conditions': {str(n): {'verdict': 'CANDIDATE', 'candidate': cand} for n in ls.CONDITIONS}}
+        suites = {'suites': {lb: {'path': ls.suite_path(lb), 'sha256': lb * 8} for lb, _ in seeds.SUITE_ORDER}}
+        records = {'train': train, 'suites': suites, 'prepare': {'workers': 6}}
+        ident = lambda *a: {'arena': a[1], 'suite': a[2], 'suite_sha256': a[3]['sha256']}  # noqa: E731
+        arms = {lb: {'seed': sd, 'suite': suites['suites'][lb],
+                     'identity': ident(None, 'main', lb, suites['suites'][lb]),
+                     'name': f'arena-main_{lb}_V10000_vs_champion_S400'}
+                for lb, sd in seeds.ARENA_GAME_SEEDS['main'].items()}
+        rec = {'played': True, 'tested': ls.model_identity(c, {'value_checkpoint_sha256': V10K,
+                                                                  'value_metadata_sha256': 'm' * 64}),
+               'opponent': ls.champion(c)['identity'], 'arms': arms, 'git': {}, 'r3': {}, 'r3_ok': True,
+               'block': {}, 'verdict': 'NOT_ESTABLISHED'}
+        again = {'r3': {}, 'r3_ok': True, 'block': {}, 'verdict': 'NOT_ESTABLISHED'}
+        with mock.patch.object(ls, 'committed_record', side_effect=lambda root, st, eid: records[st]), \
+                mock.patch.object(ls, 'passed_models', return_value=frozenset([C5, V10K])), \
+                mock.patch.object(ls, 'arena_identity', side_effect=ident), \
+                mock.patch.object(ls, 'recompute_arena', return_value=again):
+            ls.verify_arena(Path('.'), c, 'e', rec, 'main')
+            other = {'path': 'docs/h7r/suites/O1-dev-a.json', 'sha256': 'f' * 64}
+            bad = {**rec, 'arms': {**arms, 'ls-a': {**arms['ls-a'], 'suite': other}}}
+            with self.assertRaisesRegex(ValueError, 'committed suites record'):
+                ls.verify_arena(Path('.'), c, 'e', bad, 'main')
+            bad = {**rec, 'arms': {**arms, 'ls-b': {**arms['ls-b'], 'identity': {'arena': 'aux'}}}}
+            with self.assertRaisesRegex(ValueError, 'identity does not recompute'):
+                ls.verify_arena(Path('.'), c, 'e', bad, 'main')
 
 
 if __name__ == '__main__':
