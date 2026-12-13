@@ -6,13 +6,14 @@
 | Reviewer | codex (code) / user (contract) |
 | Base branch | `feat/v9` |
 | Work branch | `agent/claude/T-011-learn-scale` |
-| Status | open (2026-12-13): contract draft v1 written, waiting for the user's decisions (draft section 9) |
+| Status | open (2026-12-13): draft v3 decisions approved by the user (all ten, decision 1 option A); next: implementation, Codex code review, write-contract. Draft JSON `approved` flags stay false (stage approval is separate) |
 | Created | 2026-12-13 by claude (user request after the fast6 certification: resume learning with actor (가) TB-V3 + fast6) |
 
 ## Goal
 
 An approved LEARN-SCALE-1 contract and its tools: one TB-V3 + fast6 S400 self-play run of 10,000 games (plus a
-common 500-game validation set) from H3 + C5, value-only training on the 1,000 / 3,000 / 5,000 / 10,000-game
+common 500-game validation set) from H3 + C5 (not the fast6-certified H6 v3 value; C5 and the arena candidates are
+re-certified in-contract, draft section 5), value-only training on the 1,000 / 3,000 / 5,000 / 10,000-game
 prefixes, offline curves, and two S400 arenas (10,000 vs champion, 10,000 vs 1,000), as in
 `docs/h7r/v9/LEARN-SCALE-1-draft.md`.
 
@@ -22,6 +23,7 @@ Now (draft stage):
 
 - `docs/h7r/v9/LEARN-SCALE-1-draft.md`
 - `docs/agents/tasks/T-011-learn-scale.md`
+- `docs/h7r/v9/LEARN-SCALE-1/learn-scale-contract.draft.json` (draft only, `status: draft`, every `approved` false)
 
 After the user's approval (implementation stage):
 
@@ -44,7 +46,7 @@ After the user's approval (implementation stage):
 
 ## Done criteria
 
-- [ ] The user approves the draft decisions (section 9); the approval is recorded in the draft and here.
+- [x] The user approves the draft decisions (section 9); the approval is recorded in the draft and here (2026-12-13, draft section 9.1).
 - [ ] Tools and tests implemented; pytest and ruff output in the Log.
 - [ ] Codex code review PASS.
 - [ ] Contract JSON written and committed; the user runs the runner.
@@ -58,6 +60,13 @@ After the user's approval (implementation stage):
 - `docs/h7r/r3/R3-S400-ACTOR-1/actor-contract.json` and its records (recipe, start models, arena rules)
 - `docs/h7r/v9/V9-FAST6-1-draft.md` section 6.1, `scripts/fast6_g2.py` (fast6 S400 factory pattern)
 
+## Open questions for the user
+
+- Draft section 9 decision 1: start A (H3 + C5 + re-certification R1-R3, recommended), B (H3 + H6 v3) or C (fast5).
+- Decisions 2-10 as listed in the draft.
+- Whether the `AGENTS.md` section 1 wording in draft section 8 (fast6 with a non-canonical value needs an
+  in-contract same-move re-certification) is acceptable.
+
 ## Log
 
 - 2026-12-13 claude: draft v1. Checked the reviewer's claim that the fast6 certified value model (H6 v3,
@@ -66,6 +75,37 @@ After the user's approval (implementation stage):
   arenas). No new deep research: `SELFPLAY-SCALE-1` (T-002) was written for this experiment; its points
   (record train wmse and the gap, epoch-fixed volume, the early-stop trap) are in the draft, and with no early
   stop the spacing caveat does not apply. Label time from the ACTOR-1 c1 log: 1,000 games, proofs 0.6 min.
+- 2026-12-13 claude: draft v2 on PR 19's branch. Pinned the start model to H3 + C5 and answered the review
+  finding in draft section 5: which fast6 records carry over (only G0-c is model-free), re-certification R1 (C5,
+  the G2 60-game set fast5 vs fast6 at prepare), R2 (each arena candidate, same 60 games), R3 (first 20 pairs of
+  each arena replayed on fast5), a factory that refuses value checkpoints R1 / R2 did not pass, STOP_RUNTIME on any
+  mismatch, `tb_v3_fast6_evidence.py` unchanged. Added the draft contract JSON (approved all false; config SHA and
+  replay anchor copied from the ACTOR-1 contract and checked; arena seeds 9134-9137 tentative). Verified: JSON
+  parses, `agents_pinned.py --changed origin/feat/v9` all free. No code changed, so no pytest / ruff.
+- 2026-12-13 claude: addressed the user's review of `dd48a68` (BLOCK, 4 findings) in draft v2: one `selfplay`
+  stage from one clean generator commit with no commit until both runs finish (`rows_source` needs one source);
+  run split plus a common val mask built once against the full 10,000 games and replay train, with the trainer's
+  `union_masks` required to drop 0 rows and equal val row count / weight sum / SHA-256 across conditions;
+  `AUX_NO_CANDIDATE` instead of the champion stand-in; the factory check list with the merged budget dict,
+  process isolation and identity-before-content comparison. Draft JSON updated, approvals still all false.
+  Implementation scope adds a `split` stage to `scripts/learn_scale.py` (no new file).
+- 2026-12-13 claude: draft v3 for the user's review of PR 20 (`4d11657`, BLOCK, 2 findings; start model A
+  recommended). Split the factory into `make_recert_agent` (R1 / R2 fast6 side only: the contract's C5 or the
+  train record's candidate SHA) and `make_agent` (selfplay: R1-passed; arena / R3: R1- or R2-passed), with four
+  refusal tests. Unmasking restores weight with value_mask (proof 1.0, outcome 0.1) only for rows flagged
+  exactly `cross_split_duplicate`; `learn_scale.py train` re-runs `h7c_train_value.run`'s checks and calls
+  `train_value` directly with the verified replay cache and the common replay val, and checks the val tensors
+  actually passed are equal across conditions. Approvals still all false.
+- 2026-12-13 claude: recorded the user's approval of all ten section 9 decisions (decision 1: option A, H3 + C5
+  with re-certification) and of the merge order PR 20 -> PR 19 -> `feat/v9` after the desktop active-run check.
+  The actual experiment run needs a separate approval.
 
 ## Review
 
+
+- 2026-12-13 codex (relayed by the user): re-review of PR 20 at `1dc60ca`: **PASS** (document review, before
+  implementation). Both BLOCK findings of `4d11657` resolved (recert entry points with four refusal tests;
+  unmask weight restore reproduced with `mask_cross_split`; common replay val via verified cache and direct
+  `train_value`; val tensor SHA and zero extra `union_masks` drops). Section 9: decision 1 option A recommended,
+  2-10 agreed. JSON parses, all six approval flags false, `git diff --check` clean. No training or CUDA run.
+  A separate code review is required after implementation. Not the user's contract approval or merge OK.
