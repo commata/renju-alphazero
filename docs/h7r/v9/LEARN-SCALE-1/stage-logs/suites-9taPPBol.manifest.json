@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "suites-9taPPBol.log",
+ "logs": [
+  {
+   "original": "runs/h7r/LEARN-SCALE-1/logs/suites-9taPPBol.log",
+   "copy": "docs/h7r/v9/LEARN-SCALE-1/stage-logs/suites-9taPPBol.log",
+   "bytes": 86,
+   "sha256": "c1be0462f40cd44173aceec9d67152ebcf0dd6827aa5a96b4a2af48dec7e4c7e"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}

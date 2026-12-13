@@ -1,0 +1,217 @@
+{
+ "format": "v9-learn-scale-prepare-v1",
+ "log_name": "prepare-EpvMSF20.log",
+ "contract_id": "LEARN-SCALE-1",
+ "experiment_sha256": "0f874c6c5e54b22ac871214c6c437226da9d12bb0dc937d9a20a3e4091e4d413",
+ "contract_file_sha256": "8fd553a4a87c59c88581920009c978526c4e297f850ef3e30c914494519c04bb",
+ "git": {
+  "commit": "c16e478d834277c0656a72737e1409ba0c08f3be",
+  "dirty": false
+ },
+ "verdict": "PASS",
+ "workers": 8,
+ "device": "cuda",
+ "models": {
+  "champion": {
+   "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+   "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+   "value_checkpoint_sha256": "4e28a62a4a31e462ea116a28d625a80bf2833fdcb30dccbd308b7271c2803024",
+   "value_metadata_sha256": "1fcb49ead057881e964c4fac81f99968ee86f7494701343c6083eb82516008f1"
+  }
+ },
+ "replay_anchor_labels_sha256": "b80f617f203b7bf1a579ff48a1056fe4d54fa2b1718818d5d83187a7ecda5084",
+ "value_config_sha256": "d151bc73923549e1e68787a98b676483a21dbda6f89258f01c9768609311aaa0",
+ "fast6_evidence": {
+  "runtime_hash_cuda": "b1baf662e015b2ea543928d2a1670f7d097846bc9c83e2a8b08b41b18a7e38fd",
+  "g0_searches": 3180,
+  "g0_native_calls": 261285,
+  "g0c_positions": 828697,
+  "g1_moves": 3201,
+  "g2_tree_ratio": 0.3668937878634034,
+  "commits": {
+   "g0_shadow": "bbb43ae5c5fd28024d59e0ea0cd4fb8c2a2ac6af",
+   "g0_candidates": "0cb68634e4e33075ba0ae01f643f8cdd2e3ebd42",
+   "g1": "560bd4891fa850900d509c3f10a2807913f4bfcc",
+   "g2": "dd170ff02a549fced2f859bbeb482ae4c63e7095"
+  }
+ },
+ "r1": {
+  "stage": "r1",
+  "model": {
+   "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+   "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+   "value_checkpoint_sha256": "4e28a62a4a31e462ea116a28d625a80bf2833fdcb30dccbd308b7271c2803024",
+   "value_metadata_sha256": "1fcb49ead057881e964c4fac81f99968ee86f7494701343c6083eb82516008f1"
+  },
+  "workers": {
+   "fast5": 6,
+   "fast6": 6,
+   "fast6_w8": 8
+  },
+  "identities": {
+   "fast5": {
+    "format": "h7c-selfplay-v1",
+    "cycle": 1,
+    "run_seed": 8800,
+    "engine_id": "TB-V3",
+    "engine_hash": "d0ef0da6b8b922cf3020acf6ff6090424a3f321079b658abd88833dd4ce5f85b",
+    "runtime": "fast5",
+    "runtime_hash": "7c727150922dc87207e61447e26f9348cec4a19d15a61d16d00e6f209d98ad0e",
+    "value_device": "cuda",
+    "models": {
+     "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+     "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+     "value_checkpoint_sha256": "4e28a62a4a31e462ea116a28d625a80bf2833fdcb30dccbd308b7271c2803024",
+     "value_metadata_sha256": "1fcb49ead057881e964c4fac81f99968ee86f7494701343c6083eb82516008f1"
+    },
+    "model_hash": "d490b1ba1ae5487f2b2f4ab499919c14920f6125d22e39af70ec67c066fff7de",
+    "frozen_models": false,
+    "opening_rule": {
+     "random_plies": 2,
+     "radius": 2
+    },
+    "sampling": {
+     "format": "h7c-sampling-v1",
+     "plies": 4,
+     "temperature": 1.0
+    },
+    "target_format": "h7c-target-v1",
+    "generator_git": {
+     "commit": "c16e478d834277c0656a72737e1409ba0c08f3be",
+     "dirty": false
+    },
+    "actor_budget_factor": 8,
+    "actor_budget_name": "S400",
+    "purpose": "learn-scale-r1"
+   },
+   "fast6": {
+    "format": "h7c-selfplay-v1",
+    "cycle": 1,
+    "run_seed": 8800,
+    "engine_id": "TB-V3",
+    "engine_hash": "d0ef0da6b8b922cf3020acf6ff6090424a3f321079b658abd88833dd4ce5f85b",
+    "runtime": "fast6",
+    "runtime_hash": "b1baf662e015b2ea543928d2a1670f7d097846bc9c83e2a8b08b41b18a7e38fd",
+    "value_device": "cuda",
+    "models": {
+     "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+     "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+     "value_checkpoint_sha256": "4e28a62a4a31e462ea116a28d625a80bf2833fdcb30dccbd308b7271c2803024",
+     "value_metadata_sha256": "1fcb49ead057881e964c4fac81f99968ee86f7494701343c6083eb82516008f1"
+    },
+    "model_hash": "d490b1ba1ae5487f2b2f4ab499919c14920f6125d22e39af70ec67c066fff7de",
+    "frozen_models": false,
+    "opening_rule": {
+     "random_plies": 2,
+     "radius": 2
+    },
+    "sampling": {
+     "format": "h7c-sampling-v1",
+     "plies": 4,
+     "temperature": 1.0
+    },
+    "target_format": "h7c-target-v1",
+    "generator_git": {
+     "commit": "c16e478d834277c0656a72737e1409ba0c08f3be",
+     "dirty": false
+    },
+    "actor_budget_factor": 8,
+    "actor_budget_name": "S400",
+    "purpose": "learn-scale-r1"
+   },
+   "fast6_w8": {
+    "format": "h7c-selfplay-v1",
+    "cycle": 1,
+    "run_seed": 8800,
+    "engine_id": "TB-V3",
+    "engine_hash": "d0ef0da6b8b922cf3020acf6ff6090424a3f321079b658abd88833dd4ce5f85b",
+    "runtime": "fast6",
+    "runtime_hash": "b1baf662e015b2ea543928d2a1670f7d097846bc9c83e2a8b08b41b18a7e38fd",
+    "value_device": "cuda",
+    "models": {
+     "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+     "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+     "value_checkpoint_sha256": "4e28a62a4a31e462ea116a28d625a80bf2833fdcb30dccbd308b7271c2803024",
+     "value_metadata_sha256": "1fcb49ead057881e964c4fac81f99968ee86f7494701343c6083eb82516008f1"
+    },
+    "model_hash": "d490b1ba1ae5487f2b2f4ab499919c14920f6125d22e39af70ec67c066fff7de",
+    "frozen_models": false,
+    "opening_rule": {
+     "random_plies": 2,
+     "radius": 2
+    },
+    "sampling": {
+     "format": "h7c-sampling-v1",
+     "plies": 4,
+     "temperature": 1.0
+    },
+    "target_format": "h7c-target-v1",
+    "generator_git": {
+     "commit": "c16e478d834277c0656a72737e1409ba0c08f3be",
+     "dirty": false
+    },
+    "actor_budget_factor": 8,
+    "actor_budget_name": "S400",
+    "purpose": "learn-scale-r1"
+   }
+  },
+  "passes": {
+   "fast5": {
+    "games": 60,
+    "identity_mismatch": [],
+    "worker_mismatch": [],
+    "complete": true
+   },
+   "fast6": {
+    "games": 60,
+    "identity_mismatch": [],
+    "worker_mismatch": [],
+    "complete": true,
+    "same": 60,
+    "differences": {}
+   }
+  },
+  "verdict": "PASS",
+  "failure": null,
+  "reasons": [
+   "every game of ['fast6'] equal to fast5 after the identity checks"
+  ],
+  "worker_check": {
+   "workers": 8,
+   "passes": {
+    "fast6": {
+     "games": 60,
+     "identity_mismatch": [],
+     "worker_mismatch": [],
+     "complete": true
+    },
+    "fast6_w8": {
+     "games": 60,
+     "identity_mismatch": [],
+     "worker_mismatch": [],
+     "complete": true,
+     "same": 60,
+     "differences": {}
+    }
+   },
+   "verdict": "PASS",
+   "failure": null,
+   "reasons": [
+    "every game of ['fast6_w8'] equal to fast6 after the identity checks"
+   ]
+  },
+  "wall_seconds": {
+   "fast5": 1173.9,
+   "fast6": 461.9,
+   "fast6_w8": 433.0
+  },
+  "time_ratio_tree_descriptive": 0.37320019846367625,
+  "raw": {
+   "path": "runs/h7r/LEARN-SCALE-1/recert/r1.jsonl.gz",
+   "sha256": "bcea53b915e78c9306f87e99f156bd544d4f449f03aaa5398a8ca1f98f90b44b"
+  }
+ },
+ "passed_models": [
+  "4e28a62a4a31e462ea116a28d625a80bf2833fdcb30dccbd308b7271c2803024"
+ ]
+}

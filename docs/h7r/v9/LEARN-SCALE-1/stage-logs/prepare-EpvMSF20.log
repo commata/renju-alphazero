@@ -1,0 +1,33 @@
+[r1-fast5] 7/60 games  11.7%  1.1 min  ETA 8 min  7/60 games
+[r1-fast5] 12/60 games  20.0%  2.1 min  ETA 8 min  12/60 games
+[r1-fast5] 16/60 games  26.7%  3.3 min  ETA 9 min  16/60 games
+[r1-fast5] 21/60 games  35.0%  4.5 min  ETA 8 min  21/60 games
+[r1-fast5] 28/60 games  46.7%  5.6 min  ETA 6 min  28/60 games
+[r1-fast5] 32/60 games  53.3%  6.8 min  ETA 6 min  32/60 games
+[r1-fast5] 37/60 games  61.7%  7.8 min  ETA 5 min  37/60 games
+[r1-fast5] 43/60 games  71.7%  8.9 min  ETA 4 min  43/60 games
+[r1-fast5] 47/60 games  78.3%  10.1 min  ETA 3 min  47/60 games
+[r1-fast5] 49/60 games  81.7%  11.3 min  ETA 3 min  49/60 games
+[r1-fast5] 53/60 games  88.3%  12.6 min  ETA 2 min  53/60 games
+[r1-fast5] 56/60 games  93.3%  14.5 min  ETA 1 min  56/60 games, 4 pending
+[r1-fast5] 59/60 games  98.3%  15.6 min  ETA 0 min  59/60 games
+[r1-fast5] 59/60 games  98.3%  16.6 min  ETA 0 min  59/60 games, 1 pending
+[r1-fast5] 59/60 games  98.3%  17.6 min  ETA 0 min  59/60 games, 1 pending
+[r1-fast5] 59/60 games  98.3%  18.6 min  ETA 0 min  59/60 games, 1 pending
+[r1-fast5] 60/60 games  100.0%  19.6 min  ETA 0 min  60/60 games
+[r1-fast6] 13/60 games  21.7%  1.1 min  ETA 4 min  13/60 games
+[r1-fast6] 28/60 games  46.7%  2.2 min  ETA 2 min  28/60 games
+[r1-fast6] 40/60 games  66.7%  3.2 min  ETA 2 min  40/60 games
+[r1-fast6] 49/60 games  81.7%  4.3 min  ETA 1 min  49/60 games
+[r1-fast6] 55/60 games  91.7%  5.3 min  ETA 0 min  55/60 games
+[r1-fast6] 59/60 games  98.3%  7.3 min  ETA 0 min  59/60 games, 1 pending
+[r1-fast6] 60/60 games  100.0%  7.7 min  ETA 0 min  60/60 games
+[r1-fast6_w8] 14/60 games  23.3%  1.1 min  ETA 4 min  14/60 games
+[r1-fast6_w8] 30/60 games  50.0%  2.1 min  ETA 2 min  30/60 games
+[r1-fast6_w8] 45/60 games  75.0%  3.2 min  ETA 1 min  45/60 games
+[r1-fast6_w8] 55/60 games  91.7%  4.8 min  ETA 0 min  55/60 games
+[r1-fast6_w8] 59/60 games  98.3%  6.2 min  ETA 0 min  59/60 games
+[r1-fast6_w8] 60/60 games  100.0%  7.2 min  ETA 0 min  60/60 games
+[learn-scale] prepare PASS: R1 PASS (every game of ['fast6'] equal to fast5 after the identity checks)
+{"verdict": "PASS", "log_name": "prepare-EpvMSF20.log"}
+__EXIT__ 0

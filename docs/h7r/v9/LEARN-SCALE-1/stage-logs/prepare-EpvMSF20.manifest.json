@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "prepare-EpvMSF20.log",
+ "logs": [
+  {
+   "original": "runs/h7r/LEARN-SCALE-1/logs/prepare-EpvMSF20.log",
+   "copy": "docs/h7r/v9/LEARN-SCALE-1/stage-logs/prepare-EpvMSF20.log",
+   "bytes": 2143,
+   "sha256": "7ec5e500196d45904a2c0fc02780d26b38b6b2e34a4bcfbe0dc34378c39bee3e"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}
