@@ -6,7 +6,7 @@
 | Reviewer | codex (code) / user (plan and verdict) |
 | Base branch | `feat/v9` |
 | Work branch | `agent/claude/T-012-fast7-preresearch` |
-| Status | in progress: plan v3 approved (section 9, 2026-12-13); probe tool implementation next |
+| Status | review: probe tool implemented (`scripts/fast7_probe.py`), awaiting Codex code review |
 | Created | 2026-12-13 by claude (user request: run LEARN-SCALE-1 on fast6 now, develop fast7 in parallel) |
 
 ## Goal
@@ -82,5 +82,27 @@ No runtime code (no fast7) is written in this task.
 - 2026-12-13 claude: user approval recorded. On the decision card "fast7 계획 v3의 §9 결정 다섯 가지를 권고안대로
   승인할까요?" the user chose "권고안대로 모두 승인" (all five section 9 decisions as recommended in v3 `5d2be47`,
   including the section 5 conservative-estimate rules). Merge into `feat/v9` waits for LEARN-SCALE-1 to end.
+- 2026-12-13 claude: implemented `scripts/fast7_probe.py` and `tests/test_fast7_probe.py`.
+  - Passes: baseline (no events), timed (`NestedTimer`: inclusive and exclusive time of every BOUNDARIES call, `in` /
+    `out` of the fast6 loop `puct_value_lazy._search_lazy`; exclusive times plus rest partition each move), cprofile
+    (per-route self time, native functions apart, native self time by calling Python function). Game records of the
+    three passes must be identical. Workers load fast6 through `fast6_g2.load_pass('fast6', ...)`, then check
+    `installed_parts() == PARTS` and `tb_v3_fast6.check_bound()` (again after every game); the parent checks the
+    canonical models (`tb_v3.MODELS`) and `check_fast6_evidence()`.
+  - No T-008-style cache simulation pass: P1's hit rate is T-008's (fast6 is exact); P3's reuse count is the policy
+    calls inside the loop.
+  - Verification (container, Python 3.13.18, no torch, CPU):
+    `PYTHONPATH=src:. python -m pytest -q tests/test_fast7_probe.py` -> 9 passed;
+    with `tests/test_selfplay_tree_probe.py tests/test_selfplay_perf_profile.py` in the same session -> 41 passed;
+    `ruff check --select E,F --line-length 120 scripts/fast7_probe.py tests/test_fast7_probe.py` -> All checks passed.
+  - Smoke (not a measurement): one game, 14 plies, budget factor 1, fake policy / value, fast4 + fast6 installed in
+    process, all three modes through `play_task` / `merge_passes` / `summarize`: records equal, the loop inside
+    `v8_tree_seconds`, cprofile overhead about 3.4x. The torch adapters (`h4_policy`, `h6_value_leaf`, encoding,
+    masking) were not loaded there, so their boundary resolution is only checked by the worker at run time.
+  - For Codex: least sure of (1) whether BOUNDARIES misses a Python hot path outside the loop (the smoke's top
+    cProfile entries were `analysis/threats.py` generator expressions and `renju/rules.py:run_length`, both reached
+    through the solver boundaries, so they land in `solver`); (2) the `in` / `out` rule for calls nested in a
+    boundary that itself started outside the loop; (3) `check_fast6_worker` after each game (the G2 loader's
+    `TreeTimed` wrapper stays in place).
 
 ## Review
