@@ -27,10 +27,11 @@ fields aside):
               The legal-move, mask and encoding time is also split by its nearest enclosing caller (policy, value or
               other), for P4.
               P3 (reusing, at a node's deferred expansion, the legal mask its first-visit value encoding built) is
-              counted exactly: inside each search, the positions whose value call ran `encode_game` without a mask
-              are kept, and every policy call in the loop is classed as root (the search's first), reusable (its
-              position was value-encoded in this search), value_cache_hit (value was called but served from its
-              cache) or no_value (an exact or terminal leaf: no value call). Reusable calls whose position had a
+              counted exactly: inside each search, the nodes (move sequences, so a transposition is two nodes) whose
+              value call ran `encode_game` without a mask are kept, and every policy call in the loop is classed as
+              root (the search's first), reusable (its node was value-encoded in this search), value_cache_hit
+              (value was called for the node but served from its cache) or no_value (an exact or terminal leaf: no
+              value call). Reusable calls whose position had a
               policy call earlier in the game are also counted as p1_overlap (a P1 game cache would serve them).
               P1's hit rate is T-008's (fast6 is exact).
               `_expand` and `leaf_evaluation` calls in the loop give the expansion counts.
@@ -181,21 +182,24 @@ class NestedTimer:
         game = local.get('game')
         if game is None:
             raise RuntimeError(f'{label} was called without a game argument')
+        # P3 stores the mask on the tree node, so its key is the node: the move sequence that reaches it. Two
+        # orders reaching one position are two nodes (a transposition); only P1's game cache keys by position.
+        node = tuple(map(tuple, game.history))
         if label == VALUE_LABEL:
-            self.search_valued.add(self.key(game))
+            self.search_valued.add(node)
         elif label == ENCODE_LABEL:
             if self.stack and self.stack[-1][1] == VALUE_LABEL and local.get('legal_mask') is None:
-                self.search_encoded.add(self.key(game))
+                self.search_encoded.add(node)
         else:
             key = self.key(game)
             self.search_policy_calls += 1
             if self.search_policy_calls == 1:
                 cls = 'root'
-            elif key in self.search_encoded:
+            elif node in self.search_encoded:
                 cls = 'reusable'
                 if key in self.game_policy_keys:
                     self.p3['p1_overlap'] += 1
-            elif key in self.search_valued:
+            elif node in self.search_valued:
                 cls = 'value_cache_hit'
             else:
                 cls = 'no_value'

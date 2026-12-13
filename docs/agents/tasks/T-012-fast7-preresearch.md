@@ -134,5 +134,11 @@ No runtime code (no fast7) is written in this task.
     tests/test_selfplay_perf_profile.py` -> 52 passed (20 in test_fast7_probe); ruff E,F -> All checks passed;
     `git diff --check` clean; the in-process smoke (fake models, fast4 + fast6) still runs all three passes with equal
     records.
+- 2026-12-13 claude: Codex re-review of `bb49bcc..8d58ad7` (relayed by the user): BLOCK, 1 major. P3 keyed nodes by
+  position (board, side to move, last move), so a transposition (two move orders, one position) let a node whose value
+  came from the cache count as reusable on the other order's mask. P3 now keys by the node's move sequence
+  (`game.history`); P1's overlap keeps the position key. Regression test `test_p3_transposition_is_two_nodes` (fails on
+  `8d58ad7`, passes now). Verification: the three probe test files -> 53 passed; ruff E,F clean; `git diff --check`
+  clean.
 
 ## Review

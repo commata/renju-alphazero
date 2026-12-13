@@ -369,3 +369,31 @@ def test_calibration_reports_the_timer_floor():
     floor = probe.calibrate(200)
     assert floor['pairs'] == 200
     assert floor['wall_ns'] >= 0 and floor['cpu_ns'] >= 0
+
+
+def fake_container(game, script):
+    """Stands in for the PUCT loop: runs the scripted (adapter, game) calls inside the loop's scope."""
+    for call, state in script:
+        call(state)
+
+
+FAKE_LOOP = relocated(fake_container, 'analysis/puct_value_lazy.py', '_search_lazy')
+
+
+def test_p3_transposition_is_two_nodes():
+    # Two move orders reach the same board with the same last move: one position, two tree nodes.
+    order_a = position(*QUIET, (9, 9), (5, 5), (9, 8), (5, 6))
+    order_b = position(*QUIET, (9, 8), (5, 5), (9, 9), (5, 6))
+    assert probe.position_key(order_a) == probe.position_key(order_b)
+    assert order_a.history != order_b.history
+    codes = our_codes()
+    codes[id(FAKE_LOOP.__code__)] = (FAKE_LOOP.__code__, probe.CONTAINER_LABEL, 'puct_loop')
+    VALUE_CACHE.clear()
+    root = position(*QUIET)
+    script = [(POLICY, root),             # the root expansion
+              (CACHED_VALUE, order_a),    # first visit of node A: encoded
+              (CACHED_VALUE, order_b),    # first visit of node B: served by the value cache, no mask built
+              (POLICY, order_a),          # deferred expansion of A: its mask exists
+              (POLICY, order_b)]          # deferred expansion of B: no mask on this node
+    cost = timed(lambda: FAKE_LOOP(root, script), codes)
+    assert cost['p3'] == {'root': 1, 'reusable': 1, 'value_cache_hit': 1, 'no_value': 0, 'p1_overlap': 0}
