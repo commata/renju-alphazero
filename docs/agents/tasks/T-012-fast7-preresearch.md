@@ -104,5 +104,14 @@ No runtime code (no fast7) is written in this task.
     through the solver boundaries, so they land in `solver`); (2) the `in` / `out` rule for calls nested in a
     boundary that itself started outside the loop; (3) `check_fast6_worker` after each game (the G2 loader's
     `TreeTimed` wrapper stays in place).
+- 2026-12-13 claude: added thread CPU time next to wall time in the timed pass (`thread_time_ns`; `self_cpu_seconds`,
+  `inclusive_cpu_seconds`, `groups_cpu`, `cpu_share_of_wall`), at the request of the fast8 design thread (Codex's
+  fast8 review: the value wall time includes the CUDA synchronisation wait, which must not be costed as CPU work).
+  Measurement only, inside the approved scope. A spinning wait still counts as CPU time.
+  - Verification: `PYTHONPATH=src:. python -m pytest -q tests/test_fast7_probe.py tests/test_selfplay_tree_probe.py
+    tests/test_selfplay_perf_profile.py` -> 43 passed; ruff on both files -> All checks passed; smoke as before.
+  - Smoke observation for review: `search/mcts_v321.py` generator expressions still rank high in cProfile under fast6,
+    so some candidate-scoring helpers run outside the patched `_search_candidates_v321` (root preparation); the
+    timed pass shows where.
 
 ## Review

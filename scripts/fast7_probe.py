@@ -19,7 +19,10 @@ fields aside):
               timed inclusively and exclusively (minus the selected boundaries it calls), so the exclusive times plus
               `rest` partition each move. A call made while `_search_lazy` (the fast6 PUCT loop) is on the stack is
               `in` the search, every other call `out` (the loop's own exclusive time is reported `in`). Inclusive time
-              counts the outermost call of a label only. P3's reuse count is the policy calls `in` the loop
+              counts the outermost call of a label only. Each time is kept twice: wall (`perf_counter_ns`) and
+              this thread's CPU time (`thread_time_ns`), so a group's wall minus CPU is time the thread waited
+              (the value adapter's CUDA synchronisation, I/O); a spinning wait still counts as CPU time.
+              P3's reuse count is the policy calls `in` the loop
               (each, but the root's, is a node whose value was computed on its first visit); P1's hit rate is
               T-008's (fast6 is exact).
     cprofile  cProfile around each `select_move`, kept per route: self time of every function, native (C) functions
@@ -38,7 +41,7 @@ from multiprocessing import get_context
 from pathlib import Path
 from pstats import Stats
 import sys
-from time import perf_counter_ns
+from time import perf_counter_ns, thread_time_ns
 
 ROOT = Path(__file__).resolve().parents[1]
 for _path in (ROOT, ROOT / 'src', ROOT / 'scripts'):
@@ -109,9 +112,10 @@ class NestedTimer:
     between the clock reads of an enclosing boundary is counted in that boundary (the `overhead` of the report).
     """
 
-    def __init__(self, codes, clock=perf_counter_ns):
+    def __init__(self, codes, clock=perf_counter_ns, cpu_clock=thread_time_ns):
         self.codes = codes
         self.clock = clock
+        self.cpu_clock = cpu_clock
         self.reset()
 
     def reset(self):
@@ -120,6 +124,8 @@ class NestedTimer:
         self.depth = 0
         self.self_ns = {label: _scoped() for label in LABELS}
         self.incl_ns = {label: _scoped() for label in LABELS}
+        self.self_cpu_ns = {label: _scoped() for label in LABELS}
+        self.incl_cpu_ns = {label: _scoped() for label in LABELS}
         self.calls = {label: _scoped() for label in LABELS}
         self.errors = []
 
@@ -135,29 +141,34 @@ class NestedTimer:
             self.open[label] += 1
             if label == CONTAINER_LABEL:
                 self.depth += 1
-            self.stack.append([code, label, scope, outermost, 0, self.clock()])
+            self.stack.append([code, label, scope, outermost, 0, 0, self.cpu_clock(), self.clock()])
         except Exception as exc:  # never raise into the engine; finish() reports it
             self.errors.append(f'start callback failed: {exc!r}')
 
     def end(self, code, offset, value=None):
         try:
             now = self.clock()
+            cpu_now = self.cpu_clock()
             info = self.codes.get(id(code))
             if info is None or info[0] is not code:
                 return
             if not self.stack or self.stack[-1][0] is not code:
                 self.errors.append(f'unbalanced boundary exit: {info[1]}')
                 return
-            _, label, scope, outermost, child, started = self.stack.pop()
+            _, label, scope, outermost, child, cpu_child, cpu_started, started = self.stack.pop()
             inclusive = now - started
+            cpu = cpu_now - cpu_started
             self.self_ns[label][scope] += inclusive - child
+            self.self_cpu_ns[label][scope] += cpu - cpu_child
             if outermost:
                 self.incl_ns[label][scope] += inclusive
+                self.incl_cpu_ns[label][scope] += cpu
             self.open[label] -= 1
             if label == CONTAINER_LABEL:
                 self.depth -= 1
             if self.stack:
                 self.stack[-1][4] += inclusive
+                self.stack[-1][5] += cpu
         except Exception as exc:  # never raise into the engine; finish() reports it
             self.errors.append(f'end callback failed: {exc!r}')
 
@@ -175,6 +186,9 @@ class NestedTimer:
         return {'move_seconds': move_ns / sec, 'rest_seconds': max(0, rest) / sec,
                 'self_seconds': {k: {s: v / sec for s, v in row.items()} for k, row in self.self_ns.items()},
                 'inclusive_seconds': {k: {s: v / sec for s, v in row.items()} for k, row in self.incl_ns.items()},
+                'self_cpu_seconds': {k: {s: v / sec for s, v in row.items()} for k, row in self.self_cpu_ns.items()},
+                'inclusive_cpu_seconds': {k: {s: v / sec for s, v in row.items()}
+                                          for k, row in self.incl_cpu_ns.items()},
                 'calls': {k: dict(row) for k, row in self.calls.items()}}
 
 
@@ -333,12 +347,20 @@ def _route_split(row):
         for scope, value in scoped.items():
             groups[group][scope] += value
     groups['rest']['out'] += row.get('rest_seconds', 0.0)
+    cpu = {group: _scoped(0.0) for group in GROUPS if group != 'rest'}
+    for label, scoped in row.get('self_cpu_seconds', {}).items():
+        group = BOUNDARIES[tuple(label.split(':', 1))]
+        for scope, value in scoped.items():
+            cpu[group][scope] += value
+    cpu['puct_loop'] = {'in': cpu['puct_loop']['in'] + cpu['puct_loop']['out'], 'out': 0.0}
     # The loop is entered from outside it, but its own (exclusive) time is spent in the search.
     groups['puct_loop'] = {'in': groups['puct_loop']['in'] + groups['puct_loop']['out'], 'out': 0.0}
     search = row.get('inclusive_seconds', {}).get(CONTAINER_LABEL, _scoped(0.0))
     in_search = search['in'] + search['out']
     out = {'move_seconds': move, 'puct_loop_seconds': in_search, 'outside_loop_seconds': move - in_search,
-           'groups': groups,
+           'groups': groups, 'groups_cpu': cpu,
+           'cpu_share_of_wall': {g: {sc: (cpu[g][sc] / groups[g][sc] if groups[g][sc] else None) for sc in SCOPES}
+                                 for g in cpu},
            'shares': {g: {s: (v / move if move else None) for s, v in sc.items()} for g, sc in groups.items()}}
     base = row.get('baseline_move_seconds')
     out['overhead'] = {mode: (row.get(f'{mode}_move_seconds', 0.0) / base - 1.0) if base else None
@@ -358,6 +380,8 @@ def summarize(routes, profiles):
         by_route[route] = {'moves': moves['baseline'], **_route_split(row),
                            'by_label': {'self_seconds': row.get('self_seconds', {}),
                                         'inclusive_seconds': row.get('inclusive_seconds', {}),
+                                        'self_cpu_seconds': row.get('self_cpu_seconds', {}),
+                                        'inclusive_cpu_seconds': row.get('inclusive_cpu_seconds', {}),
                                         'calls': row.get('calls', {})},
                            'cprofile': profile_summary(profiles[route]) if route in profiles else None}
     if 'tree' in routes and not routes['tree'].get('calls', {}).get(CONTAINER_LABEL, {}).get('out'):

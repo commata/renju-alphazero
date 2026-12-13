@@ -130,7 +130,7 @@ def test_broken_timing_is_reported_by_finish():
     timer.end(code, 0)  # an exit without its start
     with pytest.raises(RuntimeError, match='unbalanced'):
         timer.finish(10)
-    timer = probe.NestedTimer(codes, clock=iter([0, 5000]).__next__)
+    timer = probe.NestedTimer(codes, clock=iter([0, 5000]).__next__, cpu_clock=iter([0, 5000]).__next__)
     timer.start(code, 0)
     timer.end(code, 0)
     with pytest.raises(RuntimeError, match='exceeded'):
@@ -211,3 +211,35 @@ def test_only_the_canonical_models_are_accepted(tmp_path):
         path.write_text('not a model', encoding='utf-8')
     with pytest.raises(ValueError, match='canonical models only'):
         probe.check_canonical(str(policy), str(value))
+
+
+def test_cpu_time_is_kept_apart_from_wall_time():
+    codes = our_codes()
+    code = POLICY.__code__
+    wall = iter([0, 1000, 9000, 10000]).__next__
+    cpu = iter([0, 1000, 2000, 3000]).__next__
+    timer = probe.NestedTimer(codes, clock=wall, cpu_clock=cpu)
+    rec = RECURSIVE.__code__
+    timer.start(rec, 0)   # wall 0, cpu 0
+    timer.start(code, 0)  # wall 1000, cpu 1000
+    timer.end(code, 0)    # wall 9000, cpu 2000: the policy call waited 7000 ns
+    timer.end(rec, 0)     # wall 10000, cpu 3000
+    cost = timer.finish(10000)
+    policy, outer = 'hybrid/h4_policy.py:__call__', 'search/mcts_v5.py:_forced_v5_move'
+    assert cost['self_seconds'][policy]['out'] == pytest.approx(8e-6)
+    assert cost['self_cpu_seconds'][policy]['out'] == pytest.approx(1e-6)
+    assert cost['self_seconds'][outer]['out'] == pytest.approx(2e-6)
+    assert cost['self_cpu_seconds'][outer]['out'] == pytest.approx(2e-6)
+    assert cost['inclusive_cpu_seconds'][outer]['out'] == pytest.approx(3e-6)
+
+
+def test_summary_reports_the_cpu_share_of_each_group():
+    routes = _tree_routes(1)
+    row = routes['tree']
+    row['self_cpu_seconds'] = {label: dict(v) for label, v in row['self_seconds'].items()}
+    row['self_cpu_seconds']['hybrid/h6_value_leaf.py:__call__'] = {'in': 0.5, 'out': 0.0}
+    by_route, _ = probe.summarize(routes, {})
+    tree = by_route['tree']
+    assert tree['groups_cpu']['value'] == {'in': 0.5, 'out': 0.0}
+    assert tree['cpu_share_of_wall']['value']['in'] == pytest.approx(0.25)
+    assert tree['cpu_share_of_wall']['solver']['out'] == pytest.approx(1.0)
