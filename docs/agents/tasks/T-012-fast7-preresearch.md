@@ -6,7 +6,7 @@
 | Reviewer | codex (code) / user (plan and verdict) |
 | Base branch | `feat/v9` |
 | Work branch | `agent/claude/T-012-fast7-preresearch` |
-| Status | open: plan draft v2 (Codex BLOCK on v1 addressed) awaiting re-review (no approvals recorded) |
+| Status | open: plan v3 (Codex re-review of v2: PASS with minors, minors addressed); section 9 decisions await the user (no approvals recorded) |
 | Created | 2026-12-13 by claude (user request: run LEARN-SCALE-1 on fast6 now, develop fast7 in parallel) |
 
 ## Goal
@@ -72,5 +72,11 @@ No runtime code (no fast7) is written in this task.
   pre-counts axes); probe hooks and checks moved to the fast6 path, C5 limited to existing records; time split
   recomputed from `g2.json` (PUCT search 60.3 %, tree-move time outside the search 28.1 %, non-tree routes 11.6 %)
   and the C5 baseline taken from R1 (fast6, 8 workers, 499 games/h). Priority now S1 > P1 > P4 > P3.
+- 2026-12-13 claude: Codex re-review of v2 (`79afc1d`, relayed by the user; Codex record `2c67a71`, local): PASS with
+  minors. Plan v3 addresses the three minors: resumed self-play runs mark worker utilisation and total throughput as
+  not computable (JSONL holds every game, `wall_seconds` only the resumed part); P1's 1.09x is labelled nominal and the
+  conservative-estimate costs and discounts are fixed before the measurement; `v8_tree_seconds` is defined as the
+  search plus its immediate diagnostics, with the total outside-search time (858.7 -> 774.8 s). The probe
+  implementation starts after the user's OK on the plan.
 
 ## Review
