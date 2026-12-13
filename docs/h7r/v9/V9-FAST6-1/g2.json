@@ -1,0 +1,684 @@
+{
+ "format": "v9-fast6-g2-v1",
+ "git_commit": "dd170ff02a549fced2f859bbeb482ae4c63e7095",
+ "git_dirty": false,
+ "tool_sha256": "8cdf26a679ac37dc1c52278f6e7f30fe79329d80a20e5e87f232c8a935f90af5",
+ "engine_hash": "d0ef0da6b8b922cf3020acf6ff6090424a3f321079b658abd88833dd4ce5f85b",
+ "runtime_hash": "b1baf662e015b2ea543928d2a1670f7d097846bc9c83e2a8b08b41b18a7e38fd",
+ "fast5_runtime_hash": "7c727150922dc87207e61447e26f9348cec4a19d15a61d16d00e6f209d98ad0e",
+ "fast6_sources": {
+  "src/analysis/puct_value_lazy.py": "d53411f4d3f32dcdb39f04474b3ccea60d746b29bc74fadf14bb340063622934",
+  "src/rt30/fast6.py": "a24b65bfeef551b6a42db7517a8ff1deb40bcc7df1a730ae083ef54ac7a356d4",
+  "src/rt30/treecore/tree_core.c": "0f19528a410012c64f12e436db9963ee24b43bdf6fe46d43ed0cc7f40f48ecdf",
+  "src/rt30/native/forbidden.c": "211fd89d65db9963b8d1c31f09c4d235f927ad6744010672b0ae6c70d3435822",
+  "src/rt30/treecore/build.py": "105e88f121318147403adbdae9fce9259249f4aef43e8787cdea375f26575f80",
+  "src/rt30/treecore/__init__.py": "e3e9b14ffaf8c0c78d47f974b9241d3751d539a7cfc505a5a025b495a8b4ed32"
+ },
+ "tree_core_build": {
+  "sources": {
+   "tree_core.c": "0f19528a410012c64f12e436db9963ee24b43bdf6fe46d43ed0cc7f40f48ecdf",
+   "forbidden.c": "211fd89d65db9963b8d1c31f09c4d235f927ad6744010672b0ae6c70d3435822"
+  },
+  "modules": {
+   "_tree_core.cpython-312-x86_64-linux-gnu.so": "2de94492ed1f47f0dd1e237f48810e9d5985bf506be81fad6bf6654881b4219a"
+  },
+  "loaded": "2de94492ed1f47f0dd1e237f48810e9d5985bf506be81fad6bf6654881b4219a",
+  "python": "3.12.3",
+  "compiler": "x86_64-linux-gnu-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+ },
+ "models": {
+  "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+  "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+  "value_checkpoint_sha256": "a0fcccc401a833a08994e21cd7e963d5e7adc7a7cff715de14259bbed733ceca",
+  "value_metadata_sha256": "51fd3fa4623314d415e1c75140c048a88daf9526098bd38ef771e11929d306ea"
+ },
+ "device": "cuda",
+ "workers": 6,
+ "games": {
+  "seed": 8800,
+  "cycle": 1,
+  "indices": [
+   10,
+   69
+  ],
+  "derived": [
+   {
+    "index": 10,
+    "game_seed": 13856334971302950978,
+    "opening_seed": 14497185502286815138
+   },
+   {
+    "index": 11,
+    "game_seed": 2222477896591427811,
+    "opening_seed": 4845515902890954824
+   },
+   {
+    "index": 12,
+    "game_seed": 3535513001594535086,
+    "opening_seed": 5159868607934047803
+   },
+   {
+    "index": 13,
+    "game_seed": 6196754366139982692,
+    "opening_seed": 7536222046346811376
+   },
+   {
+    "index": 14,
+    "game_seed": 13724230529333690390,
+    "opening_seed": 10663730380977195654
+   },
+   {
+    "index": 15,
+    "game_seed": 10670440113115130937,
+    "opening_seed": 8192303213940299972
+   },
+   {
+    "index": 16,
+    "game_seed": 2345411216987644135,
+    "opening_seed": 5875680725278438150
+   },
+   {
+    "index": 17,
+    "game_seed": 12172727597448367293,
+    "opening_seed": 3420139997975430427
+   },
+   {
+    "index": 18,
+    "game_seed": 7416155257915945554,
+    "opening_seed": 9537202893139230717
+   },
+   {
+    "index": 19,
+    "game_seed": 15402527449760001135,
+    "opening_seed": 10416260741724635683
+   },
+   {
+    "index": 20,
+    "game_seed": 13804898024583797252,
+    "opening_seed": 18436231071410366926
+   },
+   {
+    "index": 21,
+    "game_seed": 13291015507319251570,
+    "opening_seed": 3411609025563299874
+   },
+   {
+    "index": 22,
+    "game_seed": 10459374097895860775,
+    "opening_seed": 15503128341129175763
+   },
+   {
+    "index": 23,
+    "game_seed": 14086331425880807397,
+    "opening_seed": 13730925659670255492
+   },
+   {
+    "index": 24,
+    "game_seed": 7942836819078330984,
+    "opening_seed": 15821735857951178015
+   },
+   {
+    "index": 25,
+    "game_seed": 1453969589619772477,
+    "opening_seed": 11979217108628815670
+   },
+   {
+    "index": 26,
+    "game_seed": 16107659167359654256,
+    "opening_seed": 1676510273476276179
+   },
+   {
+    "index": 27,
+    "game_seed": 1751275706080377813,
+    "opening_seed": 9986268599523692992
+   },
+   {
+    "index": 28,
+    "game_seed": 13318498755635475339,
+    "opening_seed": 12632849003328340869
+   },
+   {
+    "index": 29,
+    "game_seed": 13687472643099158664,
+    "opening_seed": 7376508082755152295
+   },
+   {
+    "index": 30,
+    "game_seed": 3346135187106397759,
+    "opening_seed": 11676843959837054632
+   },
+   {
+    "index": 31,
+    "game_seed": 13649747547377919835,
+    "opening_seed": 17500261335367716523
+   },
+   {
+    "index": 32,
+    "game_seed": 17262133695518055227,
+    "opening_seed": 16884702485306471905
+   },
+   {
+    "index": 33,
+    "game_seed": 5048701147317384587,
+    "opening_seed": 11953963984837027494
+   },
+   {
+    "index": 34,
+    "game_seed": 11247442544486330531,
+    "opening_seed": 17108592195444300017
+   },
+   {
+    "index": 35,
+    "game_seed": 18013193842011853777,
+    "opening_seed": 10002463394547314265
+   },
+   {
+    "index": 36,
+    "game_seed": 17228403764565742145,
+    "opening_seed": 12146619578778143927
+   },
+   {
+    "index": 37,
+    "game_seed": 17536055583943904144,
+    "opening_seed": 7361976661450083024
+   },
+   {
+    "index": 38,
+    "game_seed": 5314698324652616639,
+    "opening_seed": 8770049398813741782
+   },
+   {
+    "index": 39,
+    "game_seed": 9334526979054121532,
+    "opening_seed": 5341844807650094911
+   },
+   {
+    "index": 40,
+    "game_seed": 4514410149585092110,
+    "opening_seed": 11772623917310591301
+   },
+   {
+    "index": 41,
+    "game_seed": 12156244102875867561,
+    "opening_seed": 8798908186269986197
+   },
+   {
+    "index": 42,
+    "game_seed": 87255837689106881,
+    "opening_seed": 10203325194204949011
+   },
+   {
+    "index": 43,
+    "game_seed": 17404349991288912379,
+    "opening_seed": 7390156657548562073
+   },
+   {
+    "index": 44,
+    "game_seed": 12686434385969733219,
+    "opening_seed": 2472554678424833621
+   },
+   {
+    "index": 45,
+    "game_seed": 6426033244347519624,
+    "opening_seed": 6458071146840176655
+   },
+   {
+    "index": 46,
+    "game_seed": 333559408660084341,
+    "opening_seed": 14772926209797354437
+   },
+   {
+    "index": 47,
+    "game_seed": 12509734858830449464,
+    "opening_seed": 10472417124011742179
+   },
+   {
+    "index": 48,
+    "game_seed": 12591368574150801525,
+    "opening_seed": 378263234060987028
+   },
+   {
+    "index": 49,
+    "game_seed": 12059864148440217853,
+    "opening_seed": 5651144178812940148
+   },
+   {
+    "index": 50,
+    "game_seed": 8087114418531237780,
+    "opening_seed": 8962283592786162623
+   },
+   {
+    "index": 51,
+    "game_seed": 8102664372566866621,
+    "opening_seed": 10324489918105229541
+   },
+   {
+    "index": 52,
+    "game_seed": 8167422029124196487,
+    "opening_seed": 9711969419870817876
+   },
+   {
+    "index": 53,
+    "game_seed": 18011581920886106020,
+    "opening_seed": 2508313585126142849
+   },
+   {
+    "index": 54,
+    "game_seed": 2715810930991067784,
+    "opening_seed": 14161801167183019533
+   },
+   {
+    "index": 55,
+    "game_seed": 16206989690354456134,
+    "opening_seed": 384937537929362499
+   },
+   {
+    "index": 56,
+    "game_seed": 9662333649374301896,
+    "opening_seed": 4934333820961056188
+   },
+   {
+    "index": 57,
+    "game_seed": 10776001073665647078,
+    "opening_seed": 12486512123581649451
+   },
+   {
+    "index": 58,
+    "game_seed": 4477153522037793972,
+    "opening_seed": 10122277273265201099
+   },
+   {
+    "index": 59,
+    "game_seed": 5142358425153417770,
+    "opening_seed": 2623077289179341379
+   },
+   {
+    "index": 60,
+    "game_seed": 389410714167518774,
+    "opening_seed": 5839043294188239077
+   },
+   {
+    "index": 61,
+    "game_seed": 7414228767566189607,
+    "opening_seed": 9667096253608888298
+   },
+   {
+    "index": 62,
+    "game_seed": 9942325073174153811,
+    "opening_seed": 11282144115131927128
+   },
+   {
+    "index": 63,
+    "game_seed": 2122286741718871006,
+    "opening_seed": 10723385377076223260
+   },
+   {
+    "index": 64,
+    "game_seed": 1638255145968140937,
+    "opening_seed": 2899504787066658607
+   },
+   {
+    "index": 65,
+    "game_seed": 4457645958173669383,
+    "opening_seed": 14811901480191009942
+   },
+   {
+    "index": 66,
+    "game_seed": 7711013953536461660,
+    "opening_seed": 12580849160325223495
+   },
+   {
+    "index": 67,
+    "game_seed": 8621873799471383479,
+    "opening_seed": 16075454645479252015
+   },
+   {
+    "index": 68,
+    "game_seed": 14686324887647844520,
+    "opening_seed": 6215478446628533998
+   },
+   {
+    "index": 69,
+    "game_seed": 11383227125276230492,
+    "opening_seed": 11340445200146289928
+   }
+  ]
+ },
+ "identities": {
+  "fast5": {
+   "format": "h7c-selfplay-v1",
+   "cycle": 1,
+   "run_seed": 8800,
+   "engine_id": "TB-V3",
+   "engine_hash": "d0ef0da6b8b922cf3020acf6ff6090424a3f321079b658abd88833dd4ce5f85b",
+   "runtime": "fast5",
+   "runtime_hash": "7c727150922dc87207e61447e26f9348cec4a19d15a61d16d00e6f209d98ad0e",
+   "value_device": "cuda",
+   "models": {
+    "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+    "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+    "value_checkpoint_sha256": "a0fcccc401a833a08994e21cd7e963d5e7adc7a7cff715de14259bbed733ceca",
+    "value_metadata_sha256": "51fd3fa4623314d415e1c75140c048a88daf9526098bd38ef771e11929d306ea"
+   },
+   "model_hash": "e0d88f7544c37c50d891fe77204b5193747891a9bff5913ad0ebffe89dd51422",
+   "frozen_models": true,
+   "opening_rule": {
+    "random_plies": 2,
+    "radius": 2
+   },
+   "sampling": {
+    "format": "h7c-sampling-v1",
+    "plies": 4,
+    "temperature": 1.0
+   },
+   "target_format": "h7c-target-v1",
+   "purpose": "measurement",
+   "generator_git": {
+    "git_commit": "dd170ff02a549fced2f859bbeb482ae4c63e7095",
+    "git_dirty": false
+   },
+   "actor_budget_factor": 8,
+   "actor_budget_name": "S400",
+   "budget": {
+    "simulations": 400,
+    "tactical_simulations": 800
+   },
+   "g2_pass": "fast5"
+  },
+  "fast6": {
+   "format": "h7c-selfplay-v1",
+   "cycle": 1,
+   "run_seed": 8800,
+   "engine_id": "TB-V3",
+   "engine_hash": "d0ef0da6b8b922cf3020acf6ff6090424a3f321079b658abd88833dd4ce5f85b",
+   "runtime": "fast6",
+   "runtime_hash": "b1baf662e015b2ea543928d2a1670f7d097846bc9c83e2a8b08b41b18a7e38fd",
+   "value_device": "cuda",
+   "models": {
+    "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+    "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+    "value_checkpoint_sha256": "a0fcccc401a833a08994e21cd7e963d5e7adc7a7cff715de14259bbed733ceca",
+    "value_metadata_sha256": "51fd3fa4623314d415e1c75140c048a88daf9526098bd38ef771e11929d306ea"
+   },
+   "model_hash": "e0d88f7544c37c50d891fe77204b5193747891a9bff5913ad0ebffe89dd51422",
+   "frozen_models": true,
+   "opening_rule": {
+    "random_plies": 2,
+    "radius": 2
+   },
+   "sampling": {
+    "format": "h7c-sampling-v1",
+    "plies": 4,
+    "temperature": 1.0
+   },
+   "target_format": "h7c-target-v1",
+   "purpose": "measurement",
+   "generator_git": {
+    "git_commit": "dd170ff02a549fced2f859bbeb482ae4c63e7095",
+    "git_dirty": false
+   },
+   "actor_budget_factor": 8,
+   "actor_budget_name": "S400",
+   "budget": {
+    "simulations": 400,
+    "tactical_simulations": 800
+   },
+   "g2_pass": "fast6"
+  },
+  "lazy": {
+   "format": "h7c-selfplay-v1",
+   "cycle": 1,
+   "run_seed": 8800,
+   "engine_id": "TB-V3",
+   "engine_hash": "d0ef0da6b8b922cf3020acf6ff6090424a3f321079b658abd88833dd4ce5f85b",
+   "runtime": "fast6-diagnostic",
+   "runtime_hash": "b1baf662e015b2ea543928d2a1670f7d097846bc9c83e2a8b08b41b18a7e38fd",
+   "value_device": "cuda",
+   "models": {
+    "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+    "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+    "value_checkpoint_sha256": "a0fcccc401a833a08994e21cd7e963d5e7adc7a7cff715de14259bbed733ceca",
+    "value_metadata_sha256": "51fd3fa4623314d415e1c75140c048a88daf9526098bd38ef771e11929d306ea"
+   },
+   "model_hash": "e0d88f7544c37c50d891fe77204b5193747891a9bff5913ad0ebffe89dd51422",
+   "frozen_models": true,
+   "opening_rule": {
+    "random_plies": 2,
+    "radius": 2
+   },
+   "sampling": {
+    "format": "h7c-sampling-v1",
+    "plies": 4,
+    "temperature": 1.0
+   },
+   "target_format": "h7c-target-v1",
+   "purpose": "measurement",
+   "generator_git": {
+    "git_commit": "dd170ff02a549fced2f859bbeb482ae4c63e7095",
+    "git_dirty": false
+   },
+   "actor_budget_factor": 8,
+   "actor_budget_name": "S400",
+   "budget": {
+    "simulations": 400,
+    "tactical_simulations": 800
+   },
+   "g2_pass": "lazy",
+   "diagnostic_parts": [
+    "lazy"
+   ]
+  },
+  "candidates": {
+   "format": "h7c-selfplay-v1",
+   "cycle": 1,
+   "run_seed": 8800,
+   "engine_id": "TB-V3",
+   "engine_hash": "d0ef0da6b8b922cf3020acf6ff6090424a3f321079b658abd88833dd4ce5f85b",
+   "runtime": "fast6-diagnostic",
+   "runtime_hash": "b1baf662e015b2ea543928d2a1670f7d097846bc9c83e2a8b08b41b18a7e38fd",
+   "value_device": "cuda",
+   "models": {
+    "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+    "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+    "value_checkpoint_sha256": "a0fcccc401a833a08994e21cd7e963d5e7adc7a7cff715de14259bbed733ceca",
+    "value_metadata_sha256": "51fd3fa4623314d415e1c75140c048a88daf9526098bd38ef771e11929d306ea"
+   },
+   "model_hash": "e0d88f7544c37c50d891fe77204b5193747891a9bff5913ad0ebffe89dd51422",
+   "frozen_models": true,
+   "opening_rule": {
+    "random_plies": 2,
+    "radius": 2
+   },
+   "sampling": {
+    "format": "h7c-sampling-v1",
+    "plies": 4,
+    "temperature": 1.0
+   },
+   "target_format": "h7c-target-v1",
+   "purpose": "measurement",
+   "generator_git": {
+    "git_commit": "dd170ff02a549fced2f859bbeb482ae4c63e7095",
+    "git_dirty": false
+   },
+   "actor_budget_factor": 8,
+   "actor_budget_name": "S400",
+   "budget": {
+    "simulations": 400,
+    "tactical_simulations": 800
+   },
+   "g2_pass": "candidates",
+   "diagnostic_parts": [
+    "candidates"
+   ]
+  }
+ },
+ "threshold": 0.6,
+ "metric": "sum of plies[].seconds, route == 'tree'",
+ "raw": {
+  "file": "runs/v9/fast6/g2_games_20261213_135741.jsonl.gz",
+  "sha256": "8c27b8aec0df476034d699f501012da5a018ce9a967b8fce259f36940664f788"
+ },
+ "passes": {
+  "fast5": {
+   "games": 60,
+   "plies": 1988,
+   "tree_plies": 809,
+   "tree_seconds": 4699.7228,
+   "all_seconds": 5028.2419,
+   "route_seconds": {
+    "tree": 4699.722800000002,
+    "stage4": 111.31,
+    "own_vct2": 180.5215,
+    "own_vct": 7.1893,
+    "stage3": 0.03760000000000002,
+    "stage2": 0.15600000000000033,
+    "stage1": 0.020699999999999993,
+    "own_vcf": 0.16360000000000005,
+    "stage5": 29.1204
+   },
+   "tree_move": {
+    "median": 5.4538,
+    "p90": 9.3631,
+    "max": 12.0237
+   },
+   "wall_seconds": 930.4647516639999,
+   "games_per_hour": 232.14205547680945,
+   "v8_tree_seconds": 4169.5881486029975,
+   "identity_mismatch_games": [],
+   "worker_mismatch_games": [],
+   "bad_time_games": [],
+   "complete": true,
+   "same_as_fast5": 60,
+   "differences": {}
+  },
+  "fast6": {
+   "games": 60,
+   "plies": 1988,
+   "tree_plies": 809,
+   "tree_seconds": 1724.2991,
+   "all_seconds": 1951.1407,
+   "route_seconds": {
+    "tree": 1724.2991000000022,
+    "stage4": 116.41210000000005,
+    "own_vct2": 71.53149999999998,
+    "own_vct": 7.7795,
+    "stage3": 0.036800000000000006,
+    "stage2": 0.16220000000000043,
+    "stage1": 0.021100000000000004,
+    "own_vcf": 0.15460000000000007,
+    "stage5": 30.743800000000004
+   },
+   "tree_move": {
+    "median": 2.0111,
+    "p90": 3.3863,
+    "max": 6.4968
+   },
+   "wall_seconds": 360.9217736610001,
+   "games_per_hour": 598.4676341607488,
+   "v8_tree_seconds": 1176.3850422259986,
+   "identity_mismatch_games": [],
+   "worker_mismatch_games": [],
+   "bad_time_games": [],
+   "complete": true,
+   "same_as_fast5": 60,
+   "differences": {}
+  },
+  "lazy": {
+   "games": 60,
+   "plies": 1988,
+   "tree_plies": 809,
+   "tree_seconds": 2477.0937,
+   "all_seconds": 2717.1352,
+   "route_seconds": {
+    "tree": 2477.0936999999994,
+    "stage4": 112.85220000000004,
+    "own_vct2": 89.6326,
+    "own_vct": 7.451999999999998,
+    "stage3": 0.035,
+    "stage2": 0.15290000000000037,
+    "stage1": 0.0235,
+    "own_vcf": 0.14940000000000006,
+    "stage5": 29.743899999999996
+   },
+   "tree_move": {
+    "median": 2.987,
+    "p90": 4.289,
+    "max": 7.3379
+   },
+   "wall_seconds": 502.4179431499999,
+   "games_per_hour": 429.92095116219184,
+   "v8_tree_seconds": 1941.3895957049997,
+   "identity_mismatch_games": [],
+   "worker_mismatch_games": [],
+   "bad_time_games": [],
+   "complete": true,
+   "same_as_fast5": 60,
+   "differences": {}
+  },
+  "candidates": {
+   "games": 60,
+   "plies": 1988,
+   "tree_plies": 809,
+   "tree_seconds": 2602.444,
+   "all_seconds": 2864.3707,
+   "route_seconds": {
+    "tree": 2602.444,
+    "stage4": 116.01199999999993,
+    "own_vct2": 107.4107,
+    "own_vct": 7.890599999999999,
+    "stage3": 0.0374,
+    "stage2": 0.15740000000000032,
+    "stage1": 0.020399999999999995,
+    "own_vcf": 0.17160000000000006,
+    "stage5": 30.226599999999994
+   },
+   "tree_move": {
+    "median": 2.9264,
+    "p90": 5.1623,
+    "max": 8.4715
+   },
+   "wall_seconds": 541.1057850269999,
+   "games_per_hour": 399.1825738644101,
+   "v8_tree_seconds": 2056.682507006997,
+   "identity_mismatch_games": [],
+   "worker_mismatch_games": [],
+   "bad_time_games": [],
+   "complete": true,
+   "same_as_fast5": 60,
+   "differences": {}
+  }
+ },
+ "ratios": {
+  "fast5": {
+   "tree": 1.0,
+   "all": 1.0,
+   "v8_tree": 1.0,
+   "wall": 1.0
+  },
+  "fast6": {
+   "tree": 0.3668937878634034,
+   "all": 0.3880363631670147,
+   "v8_tree": 0.2821345898683402,
+   "wall": 0.38789408520370533
+  },
+  "lazy": {
+   "tree": 0.5270722988172835,
+   "all": 0.5403747977996047,
+   "v8_tree": 0.4656070399556018,
+   "wall": 0.5399645094040361
+  },
+  "candidates": {
+   "tree": 0.5537441484846723,
+   "all": 0.569656503598206,
+   "v8_tree": 0.4932579510751151,
+   "wall": 0.5815435609562979
+  }
+ },
+ "tree_ratio": 0.3668937878634034,
+ "verdict": "G2_PASS",
+ "failure": null,
+ "reasons": [
+  "every game equal in all passes; tree move time fast6 / fast5 = 0.367 <= 0.6"
+ ],
+ "practice": []
+}
