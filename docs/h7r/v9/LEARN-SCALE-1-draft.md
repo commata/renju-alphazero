@@ -10,7 +10,7 @@
   - 사용자 전달 검토(2026-12-13): actor (가) TB-V3 + fast6, champion 모델 차이, 1,000판 대조군, 조기 중단 없음
 - 범위: R3 개발 실험. champion, canonical, 웹은 바꾸지 않는다. `STRONGER`도 독립 확인 후보일 뿐이다.
 - 작업 파일: `docs/agents/tasks/T-011-learn-scale.md`
-- v2 변경: 리뷰 지적(fast6 G2 인증 value `a0fcccc4…` ≠ ACTOR-1 시작 champion C5 `4e28a62a…`)에 답해 시작 모델을 못박고(§2, §5.1), fast6 인증이 어디까지 C5에 넘어오는지와 필요한 재인증을 §5에 다시 썼다. 계약 초안 JSON을 추가했다.
+- v2 변경: 리뷰 지적(fast6 G2 인증 value `a0fcccc4…` ≠ ACTOR-1 시작 champion C5 `4e28a62a…`)에 답해 시작 모델을 못박고(§2, §5.1), fast6 인증이 어디까지 C5에 넘어오는지와 필요한 재인증을 §5에 다시 썼다. 사용자 리뷰(`dd48a68`, BLOCK 4건)를 반영했다: 생성 커밋 하나(§3.1), 공통 검증 마스크(§4.1), 후보 결측 표(§6.1), factory 검사 범위(§5.4). 계약 초안 JSON을 추가했다.
 
 ---
 
@@ -47,11 +47,33 @@ H3 + C5 champion에서 출발해, TB-V3 + fast6 S400 자가대국 10,000판을 �
 - **검증 자가대국:** run seed **8822**, cycle 1, index 0–499, 같은 actor. 학습 자료와 겹치지 않는다. 네 조건이 모두 같은 500판을 쓴다.
 - 두 시드는 지금까지 쓴 학습 run seed(8801–8814)와 겹치지 않고, 측정 시드 8800과 다르다. prepare가 예약 시드·suite 시드와의 충돌을 검사한다.
 - 생성 순서: 검증 500판을 먼저, 그다음 학습 10,000판을 index 순서대로 묶음 단위로 생성한다. 중간에 멈춰도 재개 파일로 이어 간다.
+
+### 3.1 생성 커밋은 하나 (리뷰 1, blocker)
+
+- 기존 학습기의 `h7c_train.rows_source`는 한 학습의 모든 행(train과 val)이 같은 `selfplay_git_commit`·runtime hash·모델 SHA 네 개에서 나와야 한다(`the rows come from N self-play sources (one is required)`). run seed는 달라도 된다(사용자 재현으로 확인). `h7c_labels.py`도 입력이 "한 cycle, 한 모델, 깨끗한 생성 커밋 하나"여야 한다.
+- 그래서 **검증 500판과 학습 10,000판은 한 단계(`selfplay`)로, 같은 깨끗한 커밋에서 생성한다.** 단계 시작 때 `git rev-parse HEAD`를 생성 커밋으로 재개 파일에 적고, 두 생성이 모두 끝날 때까지 runner는 아무것도 커밋하거나 push하지 않는다. 기록 `selfplay.json`은 두 생성이 끝난 뒤 한 번 커밋한다.
+- 재개할 때 HEAD가 적힌 생성 커밋과 다르거나 작업 트리가 더러우면 재개를 거부한다(`STOP_SOURCE`). 다른 에이전트의 push로 원격이 움직여도 데스크톱 checkout은 그 사이 pull하지 않는다.
+- 중간 재개 파일과 대국 파일은 `runs/h7r/LEARN-SCALE-1/selfplay/`(git 무시)에 둔다. prepare 기록은 selfplay 전에 커밋하므로 생성 커밋은 prepare 커밋 뒤의 HEAD다.
+- 라벨은 두 run을 한 번의 `h7c_labels.py` 호출에 넣는다(같은 cycle 1, 같은 모델, 같은 생성 커밋). game id에 run seed가 들어가므로(`h7c:c1:<run_seed>:<index>`) 겹치지 않는다.
 - 조기 중단 규칙은 **두지 않는다**(§9 결정 3). 10,000판까지 생성한다. 5,000판 시점의 오프라인 지표는 기록만 하고 진행을 바꾸지 않는다.
 
 ## 4. 학습과 오프라인 평가
 
 - **분할:** 각 조건은 자기 접두 판 전부를 train으로 쓰고, 공통 검증 500판을 val로 쓴다(test 없음). 기존 recipe의 게임 단위 5% 무작위 분할(ACTOR-1 c1은 val 47판)과 다르다. 조건마다 다른 val로 선택하면 판수 효과와 val 잡음이 섞이므로, 선택 규칙의 cycle val과 오프라인 곡선 모두 공통 500판을 쓴다(§9 결정 5).
+### 4.1 공통 검증 마스크 (리뷰 2)
+
+- 기존 학습기의 `union_masks`는 val 행 중 어느 train 분할(cycle train 또는 replay train)에 있는 국면을 지운다. 그대로 두면 접두 판수가 클수록 지워지는 cycle val·replay val 행이 늘어 조건마다 검증셋이 달라진다. ACTOR-1 c1에서는 probe 중복으로 10판이 빠지고 val 476행이 cross-split 중복으로 가려졌다(`c1/labels.json`).
+- `h7c_labels.py`(고정)는 게임마다 salt `h7c-v1`로 5% val을 정하고 그 기준으로 cross-split 마스크를 건다. 이 계약은 run으로 분할하므로 `learn_scale.py`의 `split` 단계가 라벨 행을 다시 나눈다:
+  1. 학습 run(8821) 행은 전부 `train`, 검증 run(8822) 행은 전부 `val`로 바꾼다. salt 분할 때문에 붙은 `cross_split_duplicate` 마스크만 풀고, probe 마스크는 그대로 둔다.
+  2. **공통 cycle val:** 검증 run 행 중 학습 run 10,000판 전체(train) 또는 replay train(H6 v3 캐시)에 있는 국면을 한 번 마스크한다. 학습 run 안의 중복은 train끼리이므로 그대로 둔다.
+  3. **공통 replay val:** H6 v3 replay val 행 중 학습 run 10,000판 전체 또는 replay train에 있는 국면을 한 번 마스크한다.
+  4. `h6_labels.mask_cross_split`·`check_leakage`(import만)로 다시 검사한다.
+- 조건별 라벨 파일은 "자기 접두 train 행 + 같은 공통 val 행"이다. 접두는 10,000판의 부분집합이므로, 학습기 안의 `union_masks`는 어느 조건에서도 **0행을 지워야 한다.** train 기록의 `cycle_val_dropped`·`replay_val_dropped`가 0이 아니면 `STOP_SPLIT`.
+- 네 조건이 같은 검증셋을 쓴다는 검사: 조건마다 마스크 뒤 cycle val·replay val의 행 수, 가중치 합, 행 내용의 SHA-256(국면 hash, 값, 가중치 순서 고정)을 기록하고 네 조건이 모두 같아야 한다. parent(C5)의 replay val 기준값도 같은 공통 replay val로 잰다.
+- 판수는 두 가지를 따로 기록한다: 생성 판수(1,000 / 3,000 / 5,000 / 10,000)와 실제 학습에 쓴 판수(probe 등으로 빠진 판을 뺀 수), 그리고 train 행 수·가중치 합.
+
+### 4.2 학습량과 지표
+
 - **학습량:** epoch 고정(3.0). step 수는 train 행 수에 비례한다.
 - **선택 규칙:** recipe 그대로(10회 균등 평가, `replay_val.weighted_mse ≤ 1.05 × parent`인 것 중 objective 최소). 조건별 후보가 없으면 그 조건은 `NO_CANDIDATE`로 기록한다.
 - **오프라인 지표 (네 조건 모두, 학습 뒤 별도 평가 단계):**
@@ -92,11 +114,22 @@ H3 + C5 champion에서 출발해, TB-V3 + fast6 S400 자가대국 10,000판을 �
 - **비용:** R1·R2는 검사당 약 25분(G2 실측: fast5 60판 15.5분, fast6 6.0분, 모델 적재 포함 여유), R3는 아레나당 약 15분(fast5 S400 40판). 필수 경로 합계 약 1.8시간.
 - 모든 기록에 fast5·fast6 runtime hash, 모델 SHA 네 개(policy·value 체크포인트와 metadata), 파생 시드 목록, 원본 대국 파일의 SHA-256을 남긴다.
 
-### 5.4 후보 모델용 fast6 S400 factory
+### 5.4 후보 모델용 fast6 S400 factory와 검사 범위 (리뷰 4)
 
-- 새 모듈 `src/analysis/tb_v3_fast6_net.py`가 `scripts/fast6_g2.py`의 `make_fast6_budget_agent`와 같은 구성을 만든다: `tb_v3.check_identity`, `tb_v3_net.check_models`(경로, 구조, value leaf SHA), `track_b_guard.check_runtime_sources`, `tb_v3_fast5.check_sources`, `tb_v3_fast6.check_sources`, `tb_v3_fast6.check_bound(PARTS)`, 그다음 `MCTSV8Agent(**TB_V2_VALUE, **budget(8), **ENGINE_OPTIONS)` + `E4v2AttackAgent(attack=True, config=tb_v3.ATTACK)`.
-- 차이는 하나: R1·R2를 통과한 모델 SHA 목록(계약 기록에서 읽는다)에 없는 value 체크포인트는 거부한다. 그래서 재인증 없이 fast6으로 도는 모델이 생기지 않는다.
-- `fast6_g2.py`(인증 기록의 도구)와 fast6 runtime 파일, `tb_v3_net.py`는 고치지 않는다. 함수를 import하지 않고 같은 구성을 새 모듈에 둔다(스크립트 import를 피하고, 거부 규칙을 넣기 위해서).
+새 모듈 `src/analysis/tb_v3_fast6_net.py`는 `scripts/fast6_g2.py`의 `make_fast6_budget_agent`와 같은 구성이다. agent를 만들기 전에 다음을 모두 검사하고, 하나라도 실패하면 예외로 멈춘다.
+
+1. **fast6 인증:** `tb_v3_fast6_evidence.check_fast6_evidence()` 통과(G0-b / G0-c / G1 / G2 기록과 checkout의 runtime hash `b1baf662…`).
+2. **동결 엔진:** `tb_v3.check_identity()`(엔진 hash `d0ef0da6…`, 코드 manifest), `tb_v2_value.config_hash() == tb_v2_runtime.ENGINE_HASH`.
+3. **runtime 소스:** `track_b_guard.check_runtime_sources()`, `tb_v3_fast5.check_sources()`, `tb_v3_fast6.check_sources()`, `tb_v3_fast6.check_bound(tb_v3_fast6.PARTS)`(부분 binding 금지).
+4. **모델:** `tb_v3_net.check_models`(경로, 구조, value leaf SHA, H3 trunk 위의 value head). 그리고 value 체크포인트 SHA가 이 계약의 R1·R2 통과 목록에 있어야 한다(없으면 거부).
+5. **예산:** 설정은 딕셔너리를 먼저 병합해서 넘긴다: `MCTSV8Agent(seed=…, root_policy=…, leaf_value=…, **{**tb_v2_value.TB_V2_VALUE, **budget(8)}, **tb_v2_value.ENGINE_OPTIONS)`. v1 초안의 `**TB_V2_VALUE, **budget(8)`처럼 따로 펼치면 `simulations`가 두 번 들어가 `TypeError`가 난다. 만든 뒤 agent의 `simulations == 400`, `tactical_simulations == 800`을 확인한다.
+6. **구성:** `E4v2AttackAgent(base, attack=True, config=tb_v3.ATTACK)`.
+
+재인증 짝 검사(R1–R3)와 아레나의 규칙:
+
+- **process 격리:** fast5 쪽은 fast6을 binding하지 않은 process pool에서만 돈다. worker마다 `rt30.fast6.frozen_bindings()`가 참이고 `installed_parts()`가 비어 있어야 한다. fast6 쪽 worker는 `installed_parts() == PARTS`. 한 process에서 둘을 섞지 않는다(`fast6_g2._fast5_agent`와 같은 검사).
+- **비교 순서:** 대국 내용을 비교하기 전에 각 대국 기록의 identity를 먼저 검사한다: 엔진 hash, runtime 이름과 hash(fast5 `7c727150…`, fast6 `b1baf662…`), 모델 SHA 네 개와 model hash, 예산(400 / 800), 파생 시드. 하나라도 기대와 다르면 내용 비교 없이 `STOP_RUNTIME`. 그다음 시간·identity 필드를 뺀 내용을 비교한다.
+- `fast6_g2.py`(인증 기록의 도구), fast6 runtime 파일, `tb_v3_net.py`, `tb_v3_fast6_evidence.py`는 고치지 않는다. 함수를 import하지 않고 같은 구성을 새 모듈에 둔다(스크립트 import를 피하고, 통과 목록 규칙을 넣기 위해서).
 
 ## 6. 아레나와 판정
 
@@ -110,7 +143,16 @@ H3 + C5 champion에서 출발해, TB-V3 + fast6 S400 자가대국 10,000판을 �
   - 반칙: 후보 반칙 > 0 또는 상대 반칙 쌍 > 0이면 `STOP_ILLEGAL`
 - **필수 보조 판정: 10,000판 후보 대 1,000판 후보.** 같은 기준으로 `STRONGER` / `WEAKER` / `NOT_ESTABLISHED`를 적는다. 주 판정과 별개의 가설이며, 다중 비교 보정은 하지 않고 두 판정을 모두 보고한다(§9 결정 6).
 - **선택 아레나 (3,000판, 5,000판 대 champion):** 주 판정이 `STRONGER`일 때만, 오프라인 곡선을 본 뒤 사용자가 정한다. 서술용이며 판정 규칙에 들어가지 않는다.
-- 10,000판 조건이 `NO_CANDIDATE`면 주 판정은 `END_NO_CANDIDATE`다. 1,000판 조건이 `NO_CANDIDATE`면 보조 판정은 champion을 1,000판 자리에 둔다(같은 출발점이므로).
+### 6.1 후보가 없을 때 (리뷰 3)
+
+v1의 "1,000판 후보가 없으면 champion을 대신 둔다"는 버렸다. 그러면 보조 판정이 주 판정과 같은 대결이 되어 판수 효과를 볼 수 없다. 다음으로 미리 고정한다.
+
+| 상황 | 주 판정 | 보조 판정 |
+|---|---|---|
+| 후보 모두 있음 | 정상 진행 | 정상 진행 |
+| 1,000판 후보 없음 | 정상 진행 | `AUX_NO_CANDIDATE` (아레나 생략, R2도 생략) |
+| 10,000판 후보 없음 | `END_NO_CANDIDATE` | 생략 |
+| 3,000·5,000판 후보 없음 | 정상 진행 | 정상 진행. 오프라인 곡선에서 그 조건만 결측 |
 
 ## 7. 단계와 예상 시간 (데스크톱, worker 6)
 
@@ -118,9 +160,8 @@ H3 + C5 champion에서 출발해, TB-V3 + fast6 S400 자가대국 10,000판을 �
 |---|---|---|
 | prepare | 모델·config·replay 캐시·시드 검사, 빈 runs 폴더, R1 C5-G2 60판(§5.3) | 약 35분 |
 | suites | 새 suite 둘(각 600쌍) 생성 | 기존 suite 도구 기준 수 분 |
-| selfplay-val | 검증 500판 | 약 0.8시간 |
-| selfplay-train | 학습 10,000판 | 약 16.7시간 |
-| labels, cache | 10,500판 라벨과 조건별 캐시 | 약 0.5시간 이하. ACTOR-1 c1 라벨(1,000판, 39,196국면, worker 12)의 증명 단계가 0.6분이었다. 캐시 시간은 기록이 없어 첫 실행에서 잰다 |
+| selfplay | 검증 500판 + 학습 10,000판, 같은 생성 커밋, 끝난 뒤 한 번 커밋(§3.1) | 약 17.5시간 |
+| labels, split, cache | 10,500판 라벨(한 번 호출), run 분할과 공통 검증 마스크(§4.1), 조건별 캐시 | 약 0.5시간 이하. ACTOR-1 c1 라벨(1,000판, 39,196국면, worker 12)의 증명 단계가 0.6분이었다. 캐시 시간은 기록이 없어 첫 실행에서 잰다 |
 | train | 네 조건 | 합계 약 1.5–2시간(1,000 + 3,000 + 5,000 + 10,000 = 19,000판 분량, 계획의 WINDOW-1 추정 3,000판 약 15분에 비례. ACTOR-1 학습 로그에는 시간 기록이 없다) |
 | eval | 오프라인 지표(네 조건), R2 후보 검사 2회(10,000·1,000판) | 약 1.3시간 |
 | arena-main | 10,000판 대 champion, 1,200쌍 + R3 20쌍 | 약 3.5–4시간(fast6 추정) + 15분 / 약 9시간(fast5 기준 ACTOR-1 600쌍 4.5시간 × 2) |
@@ -129,13 +170,13 @@ H3 + C5 champion에서 출발해, TB-V3 + fast6 S400 자가대국 10,000판을 �
 
 - 합계(선택 아레나 제외): 약 28–32시간. 아레나의 fast6 시간은 추정이다(첫 아레나에서 확인).
 - 자가대국 시간은 G2 실측(시간당 598판, 표준 모델)에서 낸 값이다. C5 모델은 대국 길이가 조금 다를 수 있다.
-- 운영 값(계약 밖): 실행 전 worker 6과 8을 짧게 비교한다(§9 결정 7). worker 수는 대국 내용을 바꾸지 않는다(`REPRO_PASS`, `SWEEP_PASS`). 8이 빠르면 자가대국과 아레나에 8을 쓴다. 계약은 실행에 쓴 worker 수를 기록만 한다.
+- 운영 값(계약 밖): 실행 전 worker 6과 8을 짧게 비교한다(§9 결정 7). worker 수는 대국 내용을 바꾸지 않는다(`REPRO_PASS`, `SWEEP_PASS`). 비교는 같은 측정 대국(시드 8800)을 두 worker 수로 두어 **모든 대국이 같을 때만** 8을 허용한다. 하나라도 다르면 6을 쓴다. 계약은 실행에 쓴 worker 수와 비교 결과를 기록한다.
 
 ## 8. 도구와 파일
 
 - 새 파일(구현 단계, 승인 뒤):
-  - `scripts/learn_scale.py`: 단계 도구(prepare, suites, selfplay-val, selfplay-train, labels, cache, train, eval, arena-main, arena-aux, judge, verify). 기존 h7c 도구를 import해서 쓰고, 고정 소스는 고치지 않는다.
-  - `scripts/learn_scale_run.sh`: 데스크톱 runner. 단계마다 기록을 커밋하고 push한다(V9-D-CONFIRM-1 runner와 같은 방식).
+  - `scripts/learn_scale.py`: 단계 도구(prepare, suites, selfplay, labels, split, cache, train, eval, arena-main, arena-aux, judge, verify). 기존 h7c 도구를 import해서 쓰고, 고정 소스는 고치지 않는다.
+  - `scripts/learn_scale_run.sh`: 데스크톱 runner. 단계마다 기록을 커밋하고 push한다(V9-D-CONFIRM-1 runner와 같은 방식). 단, `selfplay` 단계 동안은 커밋·push·pull을 하지 않는다(§3.1).
   - `src/analysis/tb_v3_fast6_net.py`: 후보 모델용 fast6 S400 factory(§5.4, 재인증 통과 모델만).
   - `src/hybrid/learn_scale_seeds.py`: 시드 레지스트리(run seed 8821 / 8822, suite·아레나·bootstrap 시드), 충돌 검사.
   - `tests/test_learn_scale.py`
@@ -156,9 +197,9 @@ H3 + C5 champion에서 출발해, TB-V3 + fast6 S400 자가대국 10,000판을 �
    - `SELFPLAY-SCALE-1` §6.1 3번은 조기 중단 규칙의 함정 때문에 등비 간격(1,250 / 2,500 / 5,000 / 10,000)을 권했다. 이 초안은 조기 중단을 두지 않으므로 그 함정이 없고, 1,000판이 ACTOR-1 c1과 같은 판수라 과거 기록과 바로 이어진다. 그래서 1,000 / 3,000 / 5,000 / 10,000을 권한다.
 3. **조기 중단:** 두지 않는다. 10,000판까지 생성한다(추가 비용 약 8.4시간). (권고)
 4. **학습량:** epoch 고정(3.0). (권고)
-5. **검증셋과 분할:** 공통 검증 500판(run seed 8822)을 네 조건의 선택 규칙과 오프라인 곡선에 같이 쓴다. 각 조건의 접두 판은 전부 train이다. (권고)
-6. **판정:** 주 판정 10,000판 대 champion, 필수 보조 판정 10,000판 대 1,000판, 아레나는 각 1,200쌍. 3,000·5,000판 아레나는 주 판정 `STRONGER`일 때만 선택. 보조 판정에 다중 비교 보정을 하지 않는다. (권고)
-7. **worker:** 기본 6. 실행 전 6과 8을 운영 측정으로 비교하고 빠른 쪽을 쓴다. (권고)
+5. **검증셋과 분할:** 공통 검증 500판(run seed 8822)을 네 조건의 선택 규칙과 오프라인 곡선에 같이 쓴다. 각 조건의 접두 판은 전부 train이다. 공통 마스크는 학습 run 10,000판 전체와 replay train 기준으로 한 번 만들고, 네 조건의 val 행 수·가중치 합·SHA-256이 같은지 검사한다(§4.1). (권고, 사용자 리뷰: 공통 마스크 고정 후 동의)
+6. **판정:** 주 판정 10,000판 대 champion, 필수 보조 판정 10,000판 대 1,000판, 아레나는 각 1,200쌍. 3,000·5,000판 아레나는 주 판정 `STRONGER`일 때만 선택. 보조 판정에 다중 비교 보정을 하지 않는다. 후보 결측은 §6.1 표대로. (권고, 사용자 리뷰: 결측 처리 수정 후 동의)
+7. **worker:** 기본 6. 실행 전 6과 8을 운영 측정으로 비교하고, 대국이 모두 같을 때만 빠른 쪽을 쓴다. (권고, 사용자 리뷰: 대국 동일성 조건으로 동의)
 8. **WINDOW-1:** 폐기하지 않고 "여러 actor 자료 섞기" 실험으로 보류한다.
 9. **브랜치:** `feat/v9`. `AGENTS.md` §1을 §8대로 고친다.
 10. **다음 실험:** V9-D1 교사 효과(actor만 V9-D1로 바꾸는 단일 변수 실험)는 이 실험 뒤 별도 계약. 그 준비(V9-D1 후보 모델 factory, V9-D1 + fast6 인증)는 병행할 수 있다. fast7은 학습 재개와 독립적으로 진행한다.
@@ -170,3 +211,9 @@ H3 + C5 champion에서 출발해, TB-V3 + fast6 S400 자가대국 10,000판을 �
 ## 11. 검토 기록
 
 - 2026-12-13, 사용자 전달 리뷰: "fast6 G2 인증 value 체크포인트(`a0fcccc4…`)가 ACTOR-1 시작 champion C5(`4e28a62a…`)와 다르다." 확인 결과 맞다(`g2.json` `models`, `actor-contract.json` `start`). v2에서 시작 모델을 H3 + C5로 못박고(§5.1), 인증이 넘어오는 범위(§5.2)와 재인증 R1–R3(§5.3), 재인증 통과 모델만 받는 factory(§5.4)를 적었다. §9 결정 1에 대안 B·C를 적었다.
+- 2026-12-13, 사용자 리뷰(`dd48a68`, **BLOCK**, 4건). v2에서 모두 반영했다.
+  1. blocker, 단계별 커밋 대 `rows_source`의 생성 커밋 하나 조건: 검증·학습 생성을 한 `selfplay` 단계로 합치고 같은 커밋에서 생성, 끝난 뒤 한 번 커밋, 재개 때 HEAD 검사(§3.1).
+  2. major, `union_masks` 때문에 조건마다 검증셋이 달라짐: run 분할과 공통 마스크를 10,000판 전체·replay train 기준으로 한 번 만들고, 학습기의 추가 마스크 0행과 네 조건의 val 행 수·가중치 합·SHA-256 일치를 검사, 생성 판수와 학습 사용 판수를 따로 기록(§4.1).
+  3. major, 1,000판 후보 결측 때 champion 대체: 버리고 `AUX_NO_CANDIDATE` 표로 고정(§6.1).
+  4. major, factory 검사 범위와 `simulations` 중복 인자: 검사 목록, 병합된 예산 딕셔너리, process 격리, identity 먼저 비교(§5.4).
+  - §9 결정 의견(① ② ③ ④ ⑧ ⑨ ⑩ 동의, ⑤ ⑥ ⑦ 조건부 동의)은 각 항목에 조건과 함께 적었다. 승인은 아직 아니다.

@@ -82,6 +82,13 @@ After the user's approval (implementation stage):
   mismatch, `tb_v3_fast6_evidence.py` unchanged. Added the draft contract JSON (approved all false; config SHA and
   replay anchor copied from the ACTOR-1 contract and checked; arena seeds 9134-9137 tentative). Verified: JSON
   parses, `agents_pinned.py --changed origin/feat/v9` all free. No code changed, so no pytest / ruff.
+- 2026-12-13 claude: addressed the user's review of `dd48a68` (BLOCK, 4 findings) in draft v2: one `selfplay`
+  stage from one clean generator commit with no commit until both runs finish (`rows_source` needs one source);
+  run split plus a common val mask built once against the full 10,000 games and replay train, with the trainer's
+  `union_masks` required to drop 0 rows and equal val row count / weight sum / SHA-256 across conditions;
+  `AUX_NO_CANDIDATE` instead of the champion stand-in; the factory check list with the merged budget dict,
+  process isolation and identity-before-content comparison. Draft JSON updated, approvals still all false.
+  Implementation scope adds a `split` stage to `scripts/learn_scale.py` (no new file).
 
 ## Review
 
