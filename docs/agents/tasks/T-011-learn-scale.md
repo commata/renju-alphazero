@@ -6,7 +6,7 @@
 | Reviewer | codex (code) / user (contract) |
 | Base branch | `feat/v9` |
 | Work branch | `agent/claude/T-011-learn-scale` |
-| Status | open (2026-12-13): contract draft v3 and draft contract JSON (`approved` all false) written, waiting for the user's decisions (draft section 9) |
+| Status | open (2026-12-13): draft v3 decisions approved by the user (all ten, decision 1 option A); next: implementation, Codex code review, write-contract. Draft JSON `approved` flags stay false (stage approval is separate) |
 | Created | 2026-12-13 by claude (user request after the fast6 certification: resume learning with actor (가) TB-V3 + fast6) |
 
 ## Goal
@@ -46,7 +46,7 @@ After the user's approval (implementation stage):
 
 ## Done criteria
 
-- [ ] The user approves the draft decisions (section 9); the approval is recorded in the draft and here.
+- [x] The user approves the draft decisions (section 9); the approval is recorded in the draft and here (2026-12-13, draft section 9.1).
 - [ ] Tools and tests implemented; pytest and ruff output in the Log.
 - [ ] Codex code review PASS.
 - [ ] Contract JSON written and committed; the user runs the runner.
@@ -96,6 +96,9 @@ After the user's approval (implementation stage):
   exactly `cross_split_duplicate`; `learn_scale.py train` re-runs `h7c_train_value.run`'s checks and calls
   `train_value` directly with the verified replay cache and the common replay val, and checks the val tensors
   actually passed are equal across conditions. Approvals still all false.
+- 2026-12-13 claude: recorded the user's approval of all ten section 9 decisions (decision 1: option A, H3 + C5
+  with re-certification) and of the merge order PR 20 -> PR 19 -> `feat/v9` after the desktop active-run check.
+  The actual experiment run needs a separate approval.
 
 ## Review
 
