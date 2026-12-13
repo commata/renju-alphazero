@@ -20,11 +20,20 @@ fields aside):
               `rest` partition each move. A call made while `_search_lazy` (the fast6 PUCT loop) is on the stack is
               `in` the search, every other call `out` (the loop's own exclusive time is reported `in`). Inclusive time
               counts the outermost call of a label only. Each time is kept twice: wall (`perf_counter_ns`) and
-              this thread's CPU time (`thread_time_ns`), so a group's wall minus CPU is time the thread waited
-              (the value adapter's CUDA synchronisation, I/O); a spinning wait still counts as CPU time.
-              P3's reuse count is the policy calls `in` the loop
-              (each, but the root's, is a node whose value was computed on its first visit); P1's hit rate is
-              T-008's (fast6 is exact).
+              this thread's CPU time (`thread_time_ns`, read inside the wall interval). Wall minus CPU is time the
+              thread was not on a CPU: a CUDA wait, but also OS scheduling and I/O, and a spinning CUDA wait counts
+              as CPU time, so the difference is not all removable GPU wait. `calibration` gives the timer's own
+              floor per call (an empty boundary pair); shares of very short calls are within it.
+              The legal-move, mask and encoding time is also split by its nearest enclosing caller (policy, value or
+              other), for P4.
+              P3 (reusing, at a node's deferred expansion, the legal mask its first-visit value encoding built) is
+              counted exactly: inside each search, the positions whose value call ran `encode_game` without a mask
+              are kept, and every policy call in the loop is classed as root (the search's first), reusable (its
+              position was value-encoded in this search), value_cache_hit (value was called but served from its
+              cache) or no_value (an exact or terminal leaf: no value call). Reusable calls whose position had a
+              policy call earlier in the game are also counted as p1_overlap (a P1 game cache would serve them).
+              P1's hit rate is T-008's (fast6 is exact).
+              `_expand` and `leaf_evaluation` calls in the loop give the expansion counts.
     cprofile  cProfile around each `select_move`, kept per route: self time of every function, native (C) functions
               apart, and the native self time per calling Python function. cProfile inflates Python call costs, so
               this pass gives the Python / native proportions and the ranking, not absolute times.
@@ -50,7 +59,7 @@ for _path in (ROOT, ROOT / 'src', ROOT / 'scripts'):
 
 from scripts import selfplay_perf_profile as perf  # noqa: E402
 from scripts import selfplay_throughput_s400 as s400  # noqa: E402
-from scripts.selfplay_tree_probe import find_codes  # noqa: E402
+from scripts.selfplay_tree_probe import find_codes, position_key  # noqa: E402
 
 from hybrid.progress import Progress, run_chunks  # noqa: E402
 
@@ -59,9 +68,12 @@ SRC = ROOT / 'src'
 MODES = ('baseline', 'timed', 'cprofile')
 SCOPES = ('in', 'out')
 CONTAINER = ('analysis/puct_value_lazy.py', '_search_lazy')
+DEVICE = 'cuda'  # fast6 is certified on CUDA only (AGENTS.md section 1; V9-FAST6-1 section 3)
 # (file relative to src/, function) -> group. Every call of these functions is timed, wherever it happens.
 BOUNDARIES = {
     CONTAINER: 'puct_loop',
+    ('analysis/puct_v8.py', '_expand'): 'puct_loop',
+    ('analysis/puct_value_v1.py', 'leaf_evaluation'): 'puct_loop',
     ('hybrid/h4_policy.py', '__call__'): 'policy',
     ('hybrid/h6_value_leaf.py', '__call__'): 'value',
     ('model/encoding.py', 'encode_game'): 'encode',
@@ -85,6 +97,15 @@ BOUNDARIES = {
 }
 LABELS = tuple(':'.join(key) for key in BOUNDARIES)
 CONTAINER_LABEL = ':'.join(CONTAINER)
+POLICY_LABEL = 'hybrid/h4_policy.py:__call__'
+VALUE_LABEL = 'hybrid/h6_value_leaf.py:__call__'
+ENCODE_LABEL = 'model/encoding.py:encode_game'
+EXPAND_LABEL = 'analysis/puct_v8.py:_expand'
+LEAF_LABEL = 'analysis/puct_value_v1.py:leaf_evaluation'
+OWNED = ('renju/game.py:legal_moves', 'renju/rules.py:legal_black_points', 'model/masking.py:legal_moves_to_mask',
+         ENCODE_LABEL)
+OWNERS = ('policy', 'value', 'other')
+P3_CLASSES = ('root', 'reusable', 'value_cache_hit', 'no_value')
 GROUPS = tuple(dict.fromkeys(BOUNDARIES.values())) + ('rest',)
 TOP_FUNCTIONS = 80
 TOP_NATIVE_CALLERS = 40
@@ -112,10 +133,12 @@ class NestedTimer:
     between the clock reads of an enclosing boundary is counted in that boundary (the `overhead` of the report).
     """
 
-    def __init__(self, codes, clock=perf_counter_ns, cpu_clock=thread_time_ns):
+    def __init__(self, codes, clock=perf_counter_ns, cpu_clock=thread_time_ns, key=None):
         self.codes = codes
         self.clock = clock
         self.cpu_clock = cpu_clock
+        self.key = key if key is not None else position_key
+        self.game_policy_keys = set()  # positions with a policy call earlier in this game (P1 overlap)
         self.reset()
 
     def reset(self):
@@ -127,7 +150,57 @@ class NestedTimer:
         self.self_cpu_ns = {label: _scoped() for label in LABELS}
         self.incl_cpu_ns = {label: _scoped() for label in LABELS}
         self.calls = {label: _scoped() for label in LABELS}
+        self.owned_ns = {label: {owner: 0 for owner in OWNERS} for label in OWNED}
+        self.p3 = {name: 0 for name in (*P3_CLASSES, 'p1_overlap')}
+        self.search_valued = set()
+        self.search_encoded = set()
+        self.search_policy_calls = 0
         self.errors = []
+
+    def _owner(self):
+        for frame in reversed(self.stack):
+            if frame[1] == POLICY_LABEL:
+                return 'policy'
+            if frame[1] == VALUE_LABEL:
+                return 'value'
+        return 'other'
+
+    def _observe(self, label):
+        """P3 bookkeeping from the starting call's arguments (frame 2: 0 _observe, 1 start, 2 the call)."""
+        if label == CONTAINER_LABEL and not self.depth:
+            self.search_valued.clear()
+            self.search_encoded.clear()
+            self.search_policy_calls = 0
+            return
+        if not self.depth or label not in (POLICY_LABEL, VALUE_LABEL, ENCODE_LABEL):
+            return
+        frame = sys._getframe(2)
+        if frame.f_code is not self.stack_code:
+            raise RuntimeError('the starting boundary frame is not where sys.monitoring puts it')
+        local = frame.f_locals
+        game = local.get('game')
+        if game is None:
+            raise RuntimeError(f'{label} was called without a game argument')
+        if label == VALUE_LABEL:
+            self.search_valued.add(self.key(game))
+        elif label == ENCODE_LABEL:
+            if self.stack and self.stack[-1][1] == VALUE_LABEL and local.get('legal_mask') is None:
+                self.search_encoded.add(self.key(game))
+        else:
+            key = self.key(game)
+            self.search_policy_calls += 1
+            if self.search_policy_calls == 1:
+                cls = 'root'
+            elif key in self.search_encoded:
+                cls = 'reusable'
+                if key in self.game_policy_keys:
+                    self.p3['p1_overlap'] += 1
+            elif key in self.search_valued:
+                cls = 'value_cache_hit'
+            else:
+                cls = 'no_value'
+            self.p3[cls] += 1
+            self.game_policy_keys.add(key)
 
     def start(self, code, offset):
         try:
@@ -135,30 +208,36 @@ class NestedTimer:
             if info is None or info[0] is not code:
                 return
             label = info[1]
+            self.stack_code = code
+            self._observe(label)
             scope = 'in' if self.depth else 'out'
             self.calls[label][scope] += 1
             outermost = self.open[label] == 0
             self.open[label] += 1
             if label == CONTAINER_LABEL:
                 self.depth += 1
-            self.stack.append([code, label, scope, outermost, 0, 0, self.cpu_clock(), self.clock()])
+            owner = self._owner() if label in OWNED else None
+            started = self.clock()
+            self.stack.append([code, label, scope, outermost, 0, 0, owner, started, self.cpu_clock()])
         except Exception as exc:  # never raise into the engine; finish() reports it
             self.errors.append(f'start callback failed: {exc!r}')
 
     def end(self, code, offset, value=None):
         try:
-            now = self.clock()
             cpu_now = self.cpu_clock()
+            now = self.clock()
             info = self.codes.get(id(code))
             if info is None or info[0] is not code:
                 return
             if not self.stack or self.stack[-1][0] is not code:
                 self.errors.append(f'unbalanced boundary exit: {info[1]}')
                 return
-            _, label, scope, outermost, child, cpu_child, cpu_started, started = self.stack.pop()
+            _, label, scope, outermost, child, cpu_child, owner, started, cpu_started = self.stack.pop()
             inclusive = now - started
             cpu = cpu_now - cpu_started
             self.self_ns[label][scope] += inclusive - child
+            if owner is not None:
+                self.owned_ns[label][owner] += inclusive - child
             self.self_cpu_ns[label][scope] += cpu - cpu_child
             if outermost:
                 self.incl_ns[label][scope] += inclusive
@@ -189,7 +268,26 @@ class NestedTimer:
                 'self_cpu_seconds': {k: {s: v / sec for s, v in row.items()} for k, row in self.self_cpu_ns.items()},
                 'inclusive_cpu_seconds': {k: {s: v / sec for s, v in row.items()}
                                           for k, row in self.incl_cpu_ns.items()},
-                'calls': {k: dict(row) for k, row in self.calls.items()}}
+                'calls': {k: dict(row) for k, row in self.calls.items()},
+                'owned_seconds': {k: {o: v / sec for o, v in row.items()} for k, row in self.owned_ns.items()},
+                'p3': dict(self.p3)}
+
+
+def calibrate(pairs=10000):
+    """The timer's floor: wall and CPU self time it records for one empty boundary call, as mean ns."""
+    def empty():
+        return None
+
+    label = 'renju/game.py:legal_moves'
+    code = empty.__code__
+    timer = NestedTimer({id(code): (code, label, BOUNDARIES[tuple(label.split(':', 1))])})
+    for _ in range(pairs):
+        timer.start(code, 0)
+        timer.end(code, 0)
+    if timer.errors:
+        raise RuntimeError('calibration failed: ' + '; '.join(timer.errors[:3]))
+    return {'pairs': pairs, 'wall_ns': timer.self_ns[label]['out'] / pairs,
+            'cpu_ns': timer.self_cpu_ns[label]['out'] / pairs}
 
 
 def merge(dst, src):
@@ -338,6 +436,16 @@ def merge_passes(passes):
     return routes, profiles
 
 
+def expansions_of(row):
+    """Expansion counts in the loop. `deferred` counts the childless re-expansions too (rare; not separable)."""
+    calls = row.get('calls', {})
+    searches = calls.get(CONTAINER_LABEL, {}).get('out', 0)
+    expansions = calls.get(EXPAND_LABEL, {}).get('in', 0)
+    leaves = calls.get(LEAF_LABEL, {}).get('in', 0)
+    return {'searches': searches, 'expansions': expansions, 'deferred': max(0, expansions - searches),
+            'leaf_evaluations': leaves}
+
+
 def _route_split(row):
     """Group shares of the timed move time, the search / outside split and the cross-checks of one route."""
     move = row.get('timed_move_seconds', 0.0)
@@ -359,6 +467,9 @@ def _route_split(row):
     in_search = search['in'] + search['out']
     out = {'move_seconds': move, 'puct_loop_seconds': in_search, 'outside_loop_seconds': move - in_search,
            'groups': groups, 'groups_cpu': cpu,
+           'owned_seconds': row.get('owned_seconds', {}),
+           'p3': row.get('p3', {}),
+           'expansions': expansions_of(row),
            'cpu_share_of_wall': {g: {sc: (cpu[g][sc] / groups[g][sc] if groups[g][sc] else None) for sc in SCOPES}
                                  for g in cpu},
            'shares': {g: {s: (v / move if move else None) for s, v in sc.items()} for g, sc in groups.items()}}
@@ -410,6 +521,24 @@ def check_canonical(policy, value):
     return models
 
 
+def check_device(device):
+    if device != DEVICE:
+        raise ValueError(f'the fast7 probe runs fast6 on {DEVICE!r} only (its certification); got {device!r}')
+
+
+def check_certified_runtime(device, certified_hash=None):
+    """The runtime this process would run is the one the committed fast6 evidence certifies."""
+    from analysis import tb_v3_fast6, tb_v3_fast6_evidence
+
+    check_device(device)
+    if certified_hash is None:
+        certified_hash = tb_v3_fast6_evidence.check_fast6_evidence()['runtime_hash_cuda']
+    actual = tb_v3_fast6.runtime_hash(device)
+    if actual != certified_hash:
+        raise ValueError(f'fast6 runtime hash {actual[:12]} is not the certified {certified_hash[:12]}')
+    return actual
+
+
 def check_fast6_worker():
     from analysis import tb_v3_fast6
     from rt30 import fast6
@@ -419,37 +548,41 @@ def check_fast6_worker():
     tb_v3_fast6.check_bound(tb_v3_fast6.PARTS)
 
 
-def _init_worker(model_args, mode):
+def _init_worker(model_args, mode, certified_hash):
     global _worker
     from scripts import fast6_g2
 
     policy, value, device = model_args
+    check_device(device)
     check_canonical(policy, value)
     warmup = s400.measurement_tasks(1, {})[0]
     make_agent = fast6_g2.load_pass('fast6', policy, value, device, warmup)
     check_fast6_worker()
+    check_certified_runtime(device, certified_hash)
     codes = None
     if mode == 'timed':
         codes = boundary_codes()
         left = missing(codes)
         if left:
             raise RuntimeError(f'functions to time were not loaded: {left}')
-    _worker = {'make_agent': make_agent, 'codes': codes, 'mode': mode, 'played': 0}
+    _worker = {'make_agent': make_agent, 'codes': codes, 'mode': mode, 'played': 0,
+               'calibration': calibrate() if mode == 'timed' else None}
 
 
 def _play_in_worker(task):
     worker = _worker
     result = play_task(task, worker['make_agent'], worker['codes'], worker['mode'])
     check_fast6_worker()
+    result['calibration'] = worker['calibration']
     result['worker_order'] = worker['played']
     worker['played'] += 1
     return result
 
 
-def run_pass(mode, tasks, model_args, log=print):
+def run_pass(mode, tasks, model_args, certified_hash, log=print):
     """One pass in a fresh single-worker process, which plays the games in task order."""
     with ProcessPoolExecutor(max_workers=1, mp_context=get_context('spawn'), initializer=_init_worker,
-                             initargs=(model_args, mode)) as pool:
+                             initargs=(model_args, mode, certified_hash)) as pool:
         rows = run_chunks(pool, _play_in_worker, tasks,
                           Progress(f'fast7-probe-{mode}', len(tasks), 'games', log=log), lambda _: 1,
                           unit_name='games')
@@ -459,13 +592,14 @@ def run_pass(mode, tasks, model_args, log=print):
 
 
 def identity_of(args):
-    from analysis import tb_v3_fast6, tb_v3_fast6_evidence
+    from analysis import tb_v3_fast6
 
     policy, value, device = s400.model_paths(args)
+    check_device(device)
     check_canonical(policy, value)
-    tb_v3_fast6_evidence.check_fast6_evidence()
+    runtime_hash = check_certified_runtime(device)
     identity = s400.measurement_identity(args)
-    identity.update(runtime='fast6', runtime_hash=tb_v3_fast6.runtime_hash(device),
+    identity.update(runtime='fast6', runtime_hash=runtime_hash,
                     fast6=tb_v3_fast6.provenance(device), purpose='measurement (T-012 fast7 probe)')
     return identity
 
@@ -478,10 +612,11 @@ def run(args, log=print):
     identity = identity_of(args)
     tasks = s400.measurement_tasks(args.games, identity)
     model_args = s400.model_paths(args)
-    passes = {mode: run_pass(mode, tasks, model_args, log=log) for mode in MODES}
+    passes = {mode: run_pass(mode, tasks, model_args, identity['runtime_hash'], log=log) for mode in MODES}
     by_route, total = summarize(*merge_passes(passes))
     return {'format': FORMAT, 'identity': identity, 'games': args.games, 'python': sys.version.split()[0],
-            'pass_order': list(MODES), 'by_route': by_route, 'total': total, 'method': __doc__.strip()}
+            'pass_order': list(MODES), 'by_route': by_route, 'total': total,
+            'calibration': passes['timed'][0]['calibration'], 'method': __doc__.strip()}
 
 
 def main(argv=None):

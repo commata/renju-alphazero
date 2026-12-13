@@ -33,20 +33,41 @@ def fake_value(game):
     return ((score % 13) - 6) / 6.0
 
 
+def fake_encode(game, legal_mask=None):
+    if legal_mask is None:
+        legal_mask = len(game.legal_moves())
+    return legal_mask
+
+
+VALUE_CACHE = {}
+
+
+def fake_cached_value(game):
+    """Like ValueLeaf: a cache keyed by position, encoding (and so building a legal mask) only on a miss."""
+    key = probe.position_key(game)
+    if key not in VALUE_CACHE:
+        ENCODE(game)
+        VALUE_CACHE[key] = 0.0
+    return VALUE_CACHE[key]
+
+
 def fake_recursive(n):
     return 0 if n == 0 else 1 + fake_recursive(n - 1)
 
 
 POLICY = relocated(fake_policy, 'hybrid/h4_policy.py', '__call__')
 VALUE = relocated(fake_value, 'hybrid/h6_value_leaf.py', '__call__')
+ENCODE = relocated(fake_encode, 'model/encoding.py', 'encode_game')
+CACHED_VALUE = relocated(fake_cached_value, 'hybrid/h6_value_leaf.py', '__call__')
 RECURSIVE = relocated(fake_recursive, 'search/mcts_v5.py', '_forced_v5_move')
 fake_recursive = RECURSIVE  # the recursive call looks the name up in this module
 
 
 def our_codes():
     """The boundary codes that are the engine's real functions or this module's fakes (not other tests' fakes)."""
-    fakes = {id(f.__code__) for f in (POLICY, VALUE, RECURSIVE)}
-    faked = {'hybrid/h4_policy.py:__call__', 'hybrid/h6_value_leaf.py:__call__', 'search/mcts_v5.py:_forced_v5_move'}
+    fakes = {id(f.__code__) for f in (POLICY, VALUE, RECURSIVE, ENCODE, CACHED_VALUE)}
+    faked = {'hybrid/h4_policy.py:__call__', 'hybrid/h6_value_leaf.py:__call__', 'search/mcts_v5.py:_forced_v5_move',
+             'model/encoding.py:encode_game'}
     return {k: v for k, v in probe.boundary_codes().items() if k in fakes or v[1] not in faked}
 
 
@@ -217,7 +238,7 @@ def test_cpu_time_is_kept_apart_from_wall_time():
     codes = our_codes()
     code = POLICY.__code__
     wall = iter([0, 1000, 9000, 10000]).__next__
-    cpu = iter([0, 1000, 2000, 3000]).__next__
+    cpu = iter([0, 1000, 2000, 3000]).__next__  # read inside each wall interval
     timer = probe.NestedTimer(codes, clock=wall, cpu_clock=cpu)
     rec = RECURSIVE.__code__
     timer.start(rec, 0)   # wall 0, cpu 0
@@ -243,3 +264,108 @@ def test_summary_reports_the_cpu_share_of_each_group():
     assert tree['groups_cpu']['value'] == {'in': 0.5, 'out': 0.0}
     assert tree['cpu_share_of_wall']['value']['in'] == pytest.approx(0.25)
     assert tree['cpu_share_of_wall']['solver']['out'] == pytest.approx(1.0)
+
+
+def lazy_search(game, roots, simulations, leaf_value=VALUE):
+    _search_lazy(game, roots, simulations, c_puct=1.5, prior='policy', policy=POLICY, leaf_value=leaf_value,
+                 candidate_limit=8, neighborhood_radius=2, stats=PUCTValueStats(), candidates=_search_candidates_v321)
+
+
+QUIET = ((7, 7), (7, 8), (8, 8), (6, 6))
+
+
+def test_p3_root_policy_alone_is_not_reusable():
+    cost = timed(lambda: lazy_search(position(*QUIET), [(9, 9), (9, 8)], 0))
+    assert cost['p3'] == {'root': 1, 'reusable': 0, 'value_cache_hit': 0, 'no_value': 0, 'p1_overlap': 0}
+
+
+def test_p3_exact_leaf_before_deferred_expansion_is_not_reusable():
+    # Black holds an open four: after the root move every leaf is exact, so no value call encodes anything.
+    game = position((7, 7), (0, 0), (7, 4), (0, 2), (7, 5), (0, 4), (7, 6), (0, 6))
+    cost = timed(lambda: lazy_search(game, [(14, 14)], 2, leaf_value=CACHED_VALUE))
+    assert cost['calls'][VALUE_KEY]['in'] == 0
+    assert cost['calls'][probe.EXPAND_LABEL]['in'] == 2  # the root and one deferred expansion
+    assert cost['p3']['reusable'] == 0
+    assert cost['p3']['no_value'] == 1
+
+
+def test_p3_value_cache_hit_before_deferred_expansion_is_not_reusable():
+    game = position(*QUIET)
+    child = position(*QUIET, (9, 9))
+    VALUE_CACHE.clear()
+    VALUE_CACHE[probe.position_key(child)] = 0.0
+    cost = timed(lambda: lazy_search(game, [(9, 9)], 2, leaf_value=CACHED_VALUE))
+    assert cost['p3']['reusable'] == 0
+    assert cost['p3']['value_cache_hit'] == 1
+
+
+def test_p3_value_encoded_node_expanded_later_is_reusable():
+    VALUE_CACHE.clear()
+    cost = timed(lambda: lazy_search(position(*QUIET), [(9, 9)], 2, leaf_value=CACHED_VALUE))
+    assert cost['p3'] == {'root': 1, 'reusable': 1, 'value_cache_hit': 0, 'no_value': 0, 'p1_overlap': 0}
+    assert probe.expansions_of({'calls': cost['calls']}) == {'searches': 1, 'expansions': 2, 'deferred': 1,
+                                                              'leaf_evaluations': 2}
+    # Legal-move work split by its caller: the policy's own call and the value encoding's.
+    owned = cost['owned_seconds']['renju/game.py:legal_moves']
+    assert owned['policy'] > 0 and owned['value'] > 0
+
+
+def test_p3_counts_p1_overlap_across_moves_of_a_game():
+    VALUE_CACHE.clear()
+    codes = our_codes()
+    timer = probe.NestedTimer(codes)
+    totals = {}
+    with probe.perf.monitoring(timer):
+        for _ in range(2):  # the same search twice in one game: the second reusable call repeats a policy position
+            timer.reset()
+            VALUE_CACHE.clear()
+            lazy_search(position(*QUIET), [(9, 9)], 2, leaf_value=CACHED_VALUE)
+            probe.merge(totals, timer.finish(10 ** 12)['p3'])
+    assert totals['reusable'] == 2
+    assert totals['p1_overlap'] == 1
+
+
+VALUE_KEY = 'hybrid/h6_value_leaf.py:__call__'
+
+
+def test_cpu_device_is_refused_before_anything_runs():
+    with pytest.raises(ValueError, match="'cuda' only"):
+        probe.check_device('cpu')
+    with pytest.raises(ValueError, match="'cuda' only"):
+        probe.check_certified_runtime('cpu', certified_hash='0' * 64)
+    with pytest.raises(ValueError, match="'cuda' only"):
+        probe.check_device('cuda:1')
+
+
+def test_runtime_hash_other_than_the_certified_one_is_refused():
+    if not fast6.available():
+        pytest.skip('tree core not built')
+    with pytest.raises(ValueError, match='not the certified'):
+        probe.check_certified_runtime('cuda', certified_hash='0' * 64)
+    from analysis import tb_v3_fast6
+
+    assert probe.check_certified_runtime('cuda', tb_v3_fast6.runtime_hash('cuda')) == tb_v3_fast6.runtime_hash('cuda')
+
+
+def test_cpu_clock_is_read_inside_the_wall_interval():
+    order = []
+    codes = our_codes()
+
+    def wall():
+        order.append('wall')
+        return len(order)
+
+    def cpu():
+        order.append('cpu')
+        return len(order)
+
+    timer = probe.NestedTimer(codes, clock=wall, cpu_clock=cpu)
+    timer.start(POLICY.__code__, 0)
+    timer.end(POLICY.__code__, 0)
+    assert order == ['wall', 'cpu', 'cpu', 'wall']
+
+
+def test_calibration_reports_the_timer_floor():
+    floor = probe.calibrate(200)
+    assert floor['pairs'] == 200
+    assert floor['wall_ns'] >= 0 and floor['cpu_ns'] >= 0

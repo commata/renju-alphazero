@@ -113,5 +113,26 @@ No runtime code (no fast7) is written in this task.
   - Smoke observation for review: `search/mcts_v321.py` generator expressions still rank high in cProfile under fast6,
     so some candidate-scoring helpers run outside the patched `_search_candidates_v321` (root preparation); the
     timed pass shows where.
+- 2026-12-13 claude: Codex code review of the probe (`79afc1d..bb49bcc`, relayed by the user): BLOCK, 2 majors and 3
+  minors, all addressed:
+  - M1 (P3 overstated): P3 is now counted exactly per search. Positions whose value call ran `encode_game` without a
+    mask are kept; each policy call in the loop is root / reusable / value_cache_hit / no_value, and reusable calls
+    whose position had an earlier policy call in the game are also counted as `p1_overlap`. The plan uses
+    `reusable - p1_overlap` for the conservative estimate.
+  - M2 (CPU device accepted): `check_device` refuses anything but `cuda`, and `check_certified_runtime` compares the
+    runtime hash to be run with the CUDA hash certified by `check_fast6_evidence()`; both run in the parent and in
+    every worker before any game.
+  - m1: docstring and plan say wall minus CPU is time off the CPU (GPU wait, scheduling, I/O), not all removable.
+  - m2: the CPU clock is now read inside the wall interval (start: wall then CPU; end: CPU then wall), and
+    `calibrate()` records the timer's floor per empty boundary pair in the report.
+  - m3: legal-move / mask / encoding time split by nearest caller (policy, value, other); `_expand` and
+    `leaf_evaluation` added as boundaries (group `puct_loop`) for the expansion counts.
+  - Regression tests added for the review's list: root policy only (P3 0), exact leaf then deferred expansion (0),
+    value cache hit then deferred expansion (0), value-encoded node expanded later (1), P1 overlap across moves,
+    CPU device refused, runtime hash mismatch refused, clock read order, calibration.
+  - Verification: `PYTHONPATH=src:. python -m pytest -q tests/test_fast7_probe.py tests/test_selfplay_tree_probe.py
+    tests/test_selfplay_perf_profile.py` -> 52 passed (20 in test_fast7_probe); ruff E,F -> All checks passed;
+    `git diff --check` clean; the in-process smoke (fake models, fast4 + fast6) still runs all three passes with equal
+    records.
 
 ## Review
