@@ -6,13 +6,14 @@
 | Reviewer | codex (code) / user (contract) |
 | Base branch | `feat/v9` |
 | Work branch | `agent/claude/T-011-learn-scale` |
-| Status | open (2026-12-13): contract draft v1 written, waiting for the user's decisions (draft section 9) |
+| Status | open (2026-12-13): contract draft v2 and draft contract JSON (`approved` all false) written, waiting for the user's decisions (draft section 9) |
 | Created | 2026-12-13 by claude (user request after the fast6 certification: resume learning with actor (가) TB-V3 + fast6) |
 
 ## Goal
 
 An approved LEARN-SCALE-1 contract and its tools: one TB-V3 + fast6 S400 self-play run of 10,000 games (plus a
-common 500-game validation set) from H3 + C5, value-only training on the 1,000 / 3,000 / 5,000 / 10,000-game
+common 500-game validation set) from H3 + C5 (not the fast6-certified H6 v3 value; C5 and the arena candidates are
+re-certified in-contract, draft section 5), value-only training on the 1,000 / 3,000 / 5,000 / 10,000-game
 prefixes, offline curves, and two S400 arenas (10,000 vs champion, 10,000 vs 1,000), as in
 `docs/h7r/v9/LEARN-SCALE-1-draft.md`.
 
@@ -22,6 +23,7 @@ Now (draft stage):
 
 - `docs/h7r/v9/LEARN-SCALE-1-draft.md`
 - `docs/agents/tasks/T-011-learn-scale.md`
+- `docs/h7r/v9/LEARN-SCALE-1/learn-scale-contract.draft.json` (draft only, `status: draft`, every `approved` false)
 
 After the user's approval (implementation stage):
 
@@ -58,6 +60,13 @@ After the user's approval (implementation stage):
 - `docs/h7r/r3/R3-S400-ACTOR-1/actor-contract.json` and its records (recipe, start models, arena rules)
 - `docs/h7r/v9/V9-FAST6-1-draft.md` section 6.1, `scripts/fast6_g2.py` (fast6 S400 factory pattern)
 
+## Open questions for the user
+
+- Draft section 9 decision 1: start A (H3 + C5 + re-certification R1-R3, recommended), B (H3 + H6 v3) or C (fast5).
+- Decisions 2-10 as listed in the draft.
+- Whether the `AGENTS.md` section 1 wording in draft section 8 (fast6 with a non-canonical value needs an
+  in-contract same-move re-certification) is acceptable.
+
 ## Log
 
 - 2026-12-13 claude: draft v1. Checked the reviewer's claim that the fast6 certified value model (H6 v3,
@@ -66,6 +75,13 @@ After the user's approval (implementation stage):
   arenas). No new deep research: `SELFPLAY-SCALE-1` (T-002) was written for this experiment; its points
   (record train wmse and the gap, epoch-fixed volume, the early-stop trap) are in the draft, and with no early
   stop the spacing caveat does not apply. Label time from the ACTOR-1 c1 log: 1,000 games, proofs 0.6 min.
+- 2026-12-13 claude: draft v2 on PR 19's branch. Pinned the start model to H3 + C5 and answered the review
+  finding in draft section 5: which fast6 records carry over (only G0-c is model-free), re-certification R1 (C5,
+  the G2 60-game set fast5 vs fast6 at prepare), R2 (each arena candidate, same 60 games), R3 (first 20 pairs of
+  each arena replayed on fast5), a factory that refuses value checkpoints R1 / R2 did not pass, STOP_RUNTIME on any
+  mismatch, `tb_v3_fast6_evidence.py` unchanged. Added the draft contract JSON (approved all false; config SHA and
+  replay anchor copied from the ACTOR-1 contract and checked; arena seeds 9134-9137 tentative). Verified: JSON
+  parses, `agents_pinned.py --changed origin/feat/v9` all free. No code changed, so no pytest / ruff.
 
 ## Review
 
