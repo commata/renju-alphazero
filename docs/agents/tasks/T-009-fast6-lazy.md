@@ -6,7 +6,7 @@
 | Reviewer | codex (code) / user (contract) |
 | Base branch | `feat/v9` |
 | Work branch | `agent/claude/T-009-fast6-lazy` |
-| Status | approved (2026-12-11, draft v5 `5a182b5`); v6 corrections (draft sections 2.1, 2.3, 3) approved 2026-12-13 (user: "v6정정 승인할게"); code review T-010 PASS with minors (`08480b6`, on code `efef14c`; minors fixed in the docs only); waiting for the user's OK to merge into `feat/v9`, then the desktop gates |
+| Status | done (2026-12-13): all four gates PASS, `check_fast6_evidence()` PASS; fast6 is certified for TB-V3 / CUDA (self-play and training experiments only) |
 | Created | 2026-12-09 by claude (user request: "merge하고 D8 계약 초안 진행해줘", after the T-008 result) |
 
 ## Goal
@@ -233,5 +233,10 @@ After the user's approval of the draft (section 7), and only then:
 - 2026-12-13 claude: Codex seventh re-review PASS with minors (`08480b6`). The three minors and the nit are wording;
   fixed in draft sections 10 and 11 only (link order limited to valid model paths; G2 guarantee narrowed to the
   start / end SHA; the late runtime-identity read in all four gates; "two budgets"). No code change after the PASS.
+- 2026-12-13 claude: merged into `feat/v9` (`bbb43ae`, user's OK, no active run). The user ran the gates in the
+  main checkout: G0-b `0cb6863` G0B_PASS, G0-c `560bd48` G0C_PASS, G1 `dd170ff` G1_PASS, G2 `fb038ec` G2_PASS
+  (tree ratio fast6 / fast5 0.367; L only 0.527, C only 0.554). The first G2 attempt was cut by a terminal close
+  during the fast6 pass and left no record; G2 was rerun from the start. Checked here: `check_fast6_evidence()`
+  PASS and `check_track_b_frozen.py --no-models` reports `tb-v3 fast6 evidence` PASS. Result in draft section 6.1.
 
 ## Review
