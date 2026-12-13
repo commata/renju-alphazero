@@ -109,4 +109,29 @@ class-level mutable attributes, module-level object instances, `functools` cache
   checks `trunk_frozen`), so policy and value share the trunk weights. A server that evaluates the value's identity
   symmetry row could also produce the policy logits of that position. Recorded as an 8b candidate in the plan.
 
+- 2026-12-14 claude: fixes after the Codex code review (BLOCK at `44539f4`, user-forwarded).
+  - M1 NumPy: `protocol.planes_to_bytes` copies the uint8 tensor with `ctypes.string_at` (about 4 us, NumPy-free);
+    `bytes_to_planes` already used `torch.frombuffer`. Verified with NumPy uninstalled in the container.
+  - M2 identity: `factory.check_identity(identity, expected=, allowed=, device=)` requires all four model SHA-256
+    (`tb_v3_net.model_identity` keys) to equal the caller's expected set, the value model allowed, the value device
+    and the server mode; `make_agent` takes `expected_models` and `device` (default `cuda`). Tests cover each
+    missing / wrong field.
+  - M3 slot bench: positive-argument checks (`--positions`, `--trials` >= 1, batches >= 2), per-gate comparison
+    counts that must reach the required number (else `BenchError`, no file), `evidence: smoke|desktop`, and
+    `--graphs` runs every gate through the captured CUDA Graph path too.
+  - M4 ipc bench: thread exceptions reach the main thread, answered requests must equal K x requests, channels
+    close in `finally`, server thread / process must stop; any failure raises `BenchError` and writes nothing
+    (test injects a `ServerLost` into one thread).
+  - m1: the sender checks 0 / 1 itself (2, 0.5, -1 refused). m2: throughput records `forward` and `request`
+    levels (policy rows + per-row `masked_softmax`; value requests with D4 expansion and mean). m3: ipc runs the
+    echo server as a thread and as a separate (spawned) process.
+  - Plan: 8a gate needs real fast6 install + independent agents + concurrent games (6.1); value-to-policy 8b
+    candidate conditions (3.5); identity rule (3.8); bench notes (7).
+  - Verification: `PYTHONPATH=src:. python -m pytest -q tests/test_fast8_infer.py tests/test_fast8_bench.py` ->
+    17 passed with NumPy uninstalled (11 + 6); ruff E,F at 120 clean; `agents_pinned.py --changed` clean.
+
 ## Review
+
+- 2026-12-14 codex (user-forwarded): BLOCK at `44539f4`, major 4 / minor 3 (NumPy dependency, partial model
+  identity, slot bench passing without comparisons, ipc bench hiding failed threads; sender 0/1 check, throughput
+  levels, separate-process server). Mask restoration from the legal plane and the static audit confirmed.

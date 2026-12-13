@@ -200,18 +200,62 @@ class FactoryTest(unittest.TestCase):
         self.assertEqual((base.simulations, base.tactical_simulations), (400, 800))
 
     def test_identity_checks(self):
-        from infer.factory import check_identity
+        from infer.factory import MODEL_KEYS, check_identity
 
-        good = {'mode': 'reference', 'models': {'value_checkpoint_sha256': 'a' * 64}, 'value_sha256': 'a' * 64}
-        self.assertEqual(check_identity(good, frozenset(['a' * 64]))['value_checkpoint_sha256'], 'a' * 64)
-        with self.assertRaises(ValueError):
-            check_identity(good, frozenset(['b' * 64]))
-        with self.assertRaises(ValueError):
-            check_identity(dict(good, mode='batched'), frozenset(['a' * 64]))
-        with self.assertRaises(ValueError):
-            check_identity(dict(good, value_sha256='c' * 64), frozenset(['a' * 64]))
-        with self.assertRaises(ValueError):
-            check_identity(dict(good, models=None), frozenset(['a' * 64]))
+        expected = {k: c * 64 for k, c in zip(MODEL_KEYS, 'abcd')}
+        good = {'mode': 'reference', 'device': 'cuda', 'models': dict(expected),
+                'value_sha256': expected['value_checkpoint_sha256']}
+        allowed = frozenset([expected['value_checkpoint_sha256']])
+        self.assertEqual(check_identity(good, expected=expected, allowed=allowed, device='cuda'), expected)
+        bad = [
+            dict(good, mode='batched'),
+            dict(good, device='cpu'),
+            dict(good, value_sha256='e' * 64),
+            dict(good, models=None),
+            dict(good, models={k: v for k, v in expected.items() if k != 'policy_metadata_sha256'}),
+            dict(good, models=dict(expected, policy_checkpoint_sha256='e' * 64)),
+            dict(good, models=dict(expected, value_metadata_sha256='e' * 64)),
+            {k: v for k, v in good.items() if k != 'device'},
+        ]
+        for identity in bad:
+            with self.assertRaises(ValueError, msg=identity):
+                check_identity(identity, expected=expected, allowed=allowed, device='cuda')
+        with self.assertRaises(ValueError):          # the expected value model must itself be allowed
+            check_identity(good, expected=expected, allowed=frozenset(['e' * 64]), device='cuda')
+        with self.assertRaises(ValueError):          # expected must name all four hashes
+            check_identity(good, expected={k: v for k, v in expected.items() if k != 'policy_metadata_sha256'},
+                           allowed=allowed, device='cuda')
+
+
+@unittest.skipIf(torch is None, 'needs torch')
+class ProtocolTest(unittest.TestCase):
+    def test_planes_round_trip_without_numpy(self):
+        from infer.protocol import bytes_to_planes, planes_to_bytes
+        from model.encoding import encode_game
+
+        real = torch.Tensor.numpy
+
+        def no_numpy(*_a, **_k):
+            raise RuntimeError('Numpy is not available')
+
+        torch.Tensor.numpy = no_numpy
+        try:
+            for game in random_games(10, seed=4):
+                planes = encode_game(game)
+                self.assertTrue(torch.equal(bytes_to_planes(planes_to_bytes(planes)), planes))
+        finally:
+            torch.Tensor.numpy = real
+
+    def test_sender_refuses_values_other_than_0_1(self):
+        from infer.protocol import planes_to_bytes
+        from model.encoding import encode_game
+
+        planes = encode_game(Game())
+        for bad in (2.0, 0.5, -1.0):
+            p = planes.clone()
+            p[0, 0, 0] = bad
+            with self.assertRaises(ValueError):
+                planes_to_bytes(p)
 
 
 @unittest.skipIf(torch is None, 'needs torch')

@@ -31,23 +31,67 @@ class BenchSmokeTest(unittest.TestCase):
     def test_slot(self):
         r = self.run_bench('slot', '--random-models', '--device', 'cpu', '--positions', '2', '--trials', '2',
                            '--batch', '4', '--value-batch', '2')
-        for kind, rows in (('policy', 4), ('value', 16)):
-            got = r['result'][kind]
+        self.assertEqual(r['evidence'], 'smoke')
+        self.assertEqual(r['modes'], ['eager'])
+        for key, rows, size in (('policy/eager', 4, 4), ('value/eager', 16, 2)):
+            got = r['result'][key]
             self.assertEqual(got['batch_rows'], rows)
-            self.assertEqual(set(got['gates']), {'run_to_run', 'other_rows', 'slot_position'})
+            self.assertEqual(got['comparisons'], {'run_to_run': 2, 'other_rows': 4, 'slot_position': 2 * size})
             self.assertTrue(got['gates']['run_to_run'])
         self.assertEqual(r['flags']['CUBLAS_WORKSPACE_CONFIG'], ':4096:8')
         self.assertEqual(r['environment']['device'], 'cpu')
         self.assertTrue(r['models']['random_models'])
 
+    def test_slot_refuses_empty_or_unmeasurable_runs(self):
+        import fast8_bench
+
+        base = ['slot', '--random-models', '--device', 'cpu', '--out', '/dev/null']
+        for extra in (['--positions', '0'], ['--trials', '0'], ['--batch', '1'], ['--value-batch', '1'],
+                      ['--graphs']):
+            with self.assertRaises(SystemExit, msg=extra):
+                fast8_bench.main(base + extra)
+
     def test_throughput(self):
         r = self.run_bench('throughput', '--random-models', '--device', 'cpu', '--sizes', '1,4', '--iters', '2')
-        self.assertEqual({(x['head'], x['batch_rows'], x['mode']) for x in r['rows']},
-                         {(h, b, 'eager') for h in ('policy', 'value') for b in (1, 4)})
+        self.assertEqual(r['evidence'], 'smoke')
+        got = {(x['level'], x['head'], x['batch_rows'], x['mode']) for x in r['rows']}
+        want = {(lvl, h, b, 'eager') for lvl in ('forward',) for h in ('policy', 'value') for b in (1, 4)}
+        want |= {('request', 'policy', b, 'eager') for b in (1, 4)}
+        want |= {('request', 'value', 8 * b, 'eager') for b in (1, 4)}
+        self.assertEqual(got, want)
 
-    def test_ipc(self):
-        r = self.run_bench('ipc', '--threads', '1,3', '--requests', '20')
-        self.assertEqual([x['requests'] for x in r['rows']], [20, 60])
+    def test_ipc_thread_and_process_server(self):
+        r = self.run_bench('ipc', '--threads', '1,3', '--requests', '20', '--smoke')
+        self.assertEqual([(x['server'], x['requests']) for x in r['rows']],
+                         [('thread', 20), ('thread', 60), ('process', 20), ('process', 60)])
+        self.assertEqual(r['evidence'], 'smoke')
+
+    def test_ipc_failed_thread_fails_the_bench(self):
+        import fast8_bench
+        from infer import proxy
+
+        real = proxy.Channel.request
+        calls = {'n': 0}
+        lock = __import__('threading').Lock()
+
+        def flaky(self, kind, *payload):
+            with lock:
+                calls['n'] += 1
+                fail = self.game_id == 'g1' and self.seq >= 1
+            if fail:
+                raise proxy.ServerLost('injected')
+            return real(self, kind, *payload)
+
+        proxy.Channel.request = flaky
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                out = Path(tmp) / 'r.json'
+                with self.assertRaises(fast8_bench.BenchError):
+                    fast8_bench.main(['ipc', '--threads', '2', '--requests', '3', '--server', 'thread',
+                                      '--out', str(out)])
+                self.assertFalse(out.exists())
+        finally:
+            proxy.Channel.request = real
 
     def test_models_required(self):
         import fast8_bench

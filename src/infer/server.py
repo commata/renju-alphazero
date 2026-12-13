@@ -122,6 +122,28 @@ class Server:
             self._conns.clear()
 
 
+class EchoBackend:
+    """Transport only (bench 2): decodes the planes as the real server does, answers 225 zeros / 0.0."""
+
+    mode = 'echo'
+
+    def __init__(self):
+        self.identity = {'mode': self.mode}
+
+    def evaluate(self, kind: str, planes_bytes: bytes):
+        bytes_to_planes(planes_bytes)
+        if kind == 'p':
+            return [0.0] * 225
+        if kind == 'v':
+            return 0.0
+        raise ServerError(f'unknown request kind {kind!r}')
+
+
+def echo_server_main(address, authkey: bytes) -> None:
+    """Entry point of a separate server process running the echo backend (bench 2, plan 7)."""
+    Server(EchoBackend(), address, authkey).serve_forever()
+
+
 def start_thread_server(backend, address, authkey: bytes) -> tuple[Server, threading.Thread]:
     """A server in a thread of this process (tests and single-process smoke runs)."""
     server = Server(backend, address, authkey)

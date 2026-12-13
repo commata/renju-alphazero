@@ -28,15 +28,18 @@ class ServerLost(RuntimeError):
 
 
 def planes_to_bytes(planes) -> bytes:
-    """float32 [6,15,15] tensor of 0 / 1 -> 1350 bytes (refuses any other value)."""
+    """float32 [6,15,15] CPU tensor of 0 / 1 -> 1350 bytes (refuses any other value; no NumPy needed)."""
+    import ctypes
+
     import torch
 
-    if tuple(planes.shape) != PLANES_SHAPE or planes.dtype != torch.float32:
-        raise ValueError(f'planes must be float32 {PLANES_SHAPE}, got {planes.dtype} {tuple(planes.shape)}')
-    as_bytes = planes.to(torch.uint8)
-    if not torch.equal(as_bytes.to(torch.float32), planes):
+    if tuple(planes.shape) != PLANES_SHAPE or planes.dtype != torch.float32 or planes.device.type != 'cpu':
+        raise ValueError(f'planes must be float32 {PLANES_SHAPE} on the CPU, got {planes.dtype} '
+                         f'{tuple(planes.shape)} on {planes.device}')
+    if not bool(((planes == 0) | (planes == 1)).all()):
         raise ValueError('planes must hold only 0 and 1')
-    return as_bytes.contiguous().numpy().tobytes()
+    as_bytes = planes.to(torch.uint8).contiguous()
+    return ctypes.string_at(as_bytes.data_ptr(), as_bytes.numel())   # copies while as_bytes is alive
 
 
 def bytes_to_planes(data: bytes):

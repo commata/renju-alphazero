@@ -30,19 +30,42 @@ def load_reference_backend(policy_path: str, value_path: str, device: str):
     return ReferenceBackend(policy, leaf, identity)
 
 
-def check_identity(identity: dict, allowed: frozenset, *, mode: str = 'reference') -> dict:
+MODEL_KEYS = ('policy_checkpoint_sha256', 'policy_metadata_sha256', 'value_checkpoint_sha256',
+              'value_metadata_sha256')   # analysis.tb_v3_net.model_identity
+
+
+def _sha_like(value) -> bool:
+    return isinstance(value, str) and len(value) == 64 and all(c in '0123456789abcdef' for c in value)
+
+
+def check_identity(identity: dict, *, expected: dict, allowed: frozenset, device: str,
+                   mode: str = 'reference') -> dict:
+    """The server's ``hello`` must name exactly the expected models (all four SHA-256), an allowed value model,
+    the required value device and mode. ``expected`` comes from the caller's contract records, never the server."""
     from analysis.tb_v3_fast6_net import check_allowed
 
-    got = identity.get('mode') if isinstance(identity, dict) else None
-    if got != mode:
-        raise ValueError(f'{NAME}: the server runs mode {got!r}, wanted {mode!r}')
+    if not isinstance(expected, dict) or set(expected) != set(MODEL_KEYS) or not all(
+            _sha_like(expected[k]) for k in MODEL_KEYS):
+        raise ValueError(f'{NAME}: expected models must give all of {MODEL_KEYS} as SHA-256')
+    if expected['value_checkpoint_sha256'] not in allowed:
+        raise ValueError(f'{NAME}: the expected value model is not in the allowed set')
+    if not isinstance(identity, dict):
+        raise ValueError(f'{NAME}: the server sent no identity')
+    if identity.get('mode') != mode:
+        raise ValueError(f"{NAME}: the server runs mode {identity.get('mode')!r}, wanted {mode!r}")
+    if identity.get('device') != device:
+        raise ValueError(f"{NAME}: the server's value runs on {identity.get('device')!r}, wanted {device!r}")
     models = identity.get('models')
-    if not isinstance(models, dict):
-        raise ValueError(f'{NAME}: the server reported no model hashes')
+    if not isinstance(models, dict) or set(models) != set(MODEL_KEYS):
+        raise ValueError(f'{NAME}: the server must report exactly {MODEL_KEYS}')
+    for key in MODEL_KEYS:
+        if models[key] != expected[key]:
+            raise ValueError(f'{NAME}: server {key} {str(models[key])[:12]}... is not the expected '
+                             f'{expected[key][:12]}...')
     check_allowed(models, allowed)
-    if identity.get('value_sha256') != models.get('value_checkpoint_sha256'):
+    if identity.get('value_sha256') != models['value_checkpoint_sha256']:
         raise ValueError(f'{NAME}: the server value SHA-256 and its model check disagree')
-    return models
+    return dict(models)
 
 
 def check_engine() -> None:
@@ -74,13 +97,15 @@ def build(policy, leaf, seed: int):
     return agent
 
 
-def make_agent(channel, seed: int, *, allowed: frozenset, trace: list | None = None):
-    """One game's agent: checks, the server's identity, then proxies on ``channel`` (one channel per game)."""
+def make_agent(channel, seed: int, *, expected_models: dict, allowed: frozenset, device: str = 'cuda',
+               trace: list | None = None):
+    """One game's agent: checks, the server's identity, then proxies on ``channel`` (one channel per game).
+    ``device`` is the value device the run must use (CUDA for every certification run, plan 6)."""
     from .proxy import PolicyProxy, ValueProxy
 
     check_engine()
     identity = channel.hello()
-    models = check_identity(identity, frozenset(allowed))
+    models = check_identity(identity, expected=expected_models, allowed=frozenset(allowed), device=device)
     policy = PolicyProxy(channel, checkpoint=identity['policy_checkpoint'],
                          describe=identity.get('policy_describe'), trace=trace)
     leaf = ValueProxy(channel, checkpoint=identity['value_checkpoint'], sha256=identity['value_sha256'],
