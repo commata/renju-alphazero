@@ -99,3 +99,10 @@ After the user's approval (implementation stage):
 
 ## Review
 
+
+- 2026-12-13 codex (relayed by the user): re-review of PR 20 at `1dc60ca`: **PASS** (document review, before
+  implementation). Both BLOCK findings of `4d11657` resolved (recert entry points with four refusal tests;
+  unmask weight restore reproduced with `mask_cross_split`; common replay val via verified cache and direct
+  `train_value`; val tensor SHA and zero extra `union_masks` drops). Section 9: decision 1 option A recommended,
+  2-10 agreed. JSON parses, all six approval flags false, `git diff --check` clean. No training or CUDA run.
+  A separate code review is required after implementation. Not the user's contract approval or merge OK.
