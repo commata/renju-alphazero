@@ -177,6 +177,9 @@ After the user's approval (implementation stage):
 - 2026-12-14 claude: the user approved the prepare stage ("승인할게", 2026-12-14 00:12 KST, after the merge of
   PR 21 with no active run). Only `approved.prepare` set true in `learn-scale-contract.json`; the experiment SHA
   stays `0f874c6c5e54b22ac871214c6c437226da9d12bb0dc937d9a20a3e4091e4d413`. Later stages stay false until approved.
+- 2026-12-14 claude: prepare PASS (`ff8cc85`: R1 60/60 equal, CUDA, workers 8 after the equal and faster 8-worker
+  pass). The user then approved the remaining five stages (suites, selfplay, train, eval, arena; decision card,
+  2026-12-14 01:57 KST). All six `approved` flags true; experiment SHA unchanged (`0f874c6c…`).
 
 ## Review
 
