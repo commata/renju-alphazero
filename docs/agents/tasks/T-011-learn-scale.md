@@ -174,6 +174,9 @@ After the user's approval (implementation stage):
   reads it back with the same experiment SHA. From here every source it pins (learn_scale.py,
   tb_v3_fast6_net.py, learn_scale_seeds.py and the imported h7c / h7r tools) changes only with a new experiment
   SHA and a recorded re-approval. CI maintenance split off as T-013.
+- 2026-12-14 claude: the user approved the prepare stage ("승인할게", 2026-12-14 00:12 KST, after the merge of
+  PR 21 with no active run). Only `approved.prepare` set true in `learn-scale-contract.json`; the experiment SHA
+  stays `0f874c6c5e54b22ac871214c6c437226da9d12bb0dc937d9a20a3e4091e4d413`. Later stages stay false until approved.
 
 ## Review
 
