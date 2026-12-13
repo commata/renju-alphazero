@@ -463,10 +463,12 @@ class RecertVerifyTest(unittest.TestCase):
             c = {'start': {'policy': {'policy_checkpoint_sha256': 'p' * 64, 'policy_metadata_sha256': 'q' * 64},
                            'value': {'value_checkpoint_sha256': C5, 'value_metadata_sha256': 'm' * 64}}}
             r1 = {**self._record(root, _ident(C5)), 'wall_seconds': {'fast5': 9, 'fast6': 5, 'fast6_w8': 4}}
-            rec = {'r1': r1, 'device': 'cuda', 'git': {}, 'verdict': 'PASS', 'passed_models': [C5], 'workers': 8}
+            rec = {'r1': r1, 'device': ls.DEVICE, 'git': {}, 'verdict': 'PASS', 'passed_models': [C5], 'workers': 8}
             ls.verify_prepare(root, c, rec)
             with self.assertRaisesRegex(ValueError, 'worker choice'):
                 ls.verify_prepare(root, c, {**rec, 'workers': 6})
+            with self.assertRaisesRegex(ValueError, "ran on 'cpu'"):   # a CPU record never certifies CUDA
+                ls.verify_prepare(root, c, {**rec, 'device': 'cpu'})
 
     def test_r3_is_recomputed_from_the_replay_file(self):
         import h7r_eval as cli

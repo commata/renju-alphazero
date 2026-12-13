@@ -1680,7 +1680,8 @@ def recompute_recert(root: Path, r: dict, stage: str, model: dict, device: str, 
 
 def verify_prepare(root: Path, c: dict, rec: dict) -> None:
     champ = champion(c)
-    r1 = recompute_recert(root, rec['r1'], 'r1', champ['identity'], rec['device'], rec['git'])
+    require(rec.get('device') == DEVICE, f"prepare: R1 ran on {rec.get('device')!r}, the contract certifies {DEVICE}")
+    r1 = recompute_recert(root, rec['r1'], 'r1', champ['identity'], DEVICE, rec['git'])
     ok = r1['verdict'] == 'PASS'
     require(rec['verdict'] == ('PASS' if ok else 'STOP_RUNTIME'), 'prepare: the verdict does not recompute')
     require(rec['passed_models'] == ([champ['identity']['value_checkpoint_sha256']] if ok else []),

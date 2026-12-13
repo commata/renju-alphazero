@@ -6,7 +6,7 @@
 | Reviewer | codex (code) / user (contract) |
 | Base branch | `feat/v9` |
 | Work branch | `agent/claude/T-011-learn-scale` |
-| Status | open (2026-12-13): Codex re-review BLOCK on aa66634 (2 majors) addressed; awaiting re-review; then write-contract. Draft JSON `approved` flags stay false (stage approval is separate) |
+| Status | open (2026-12-13): Codex re-review BLOCK on 7b70e90 (CUDA check) addressed; awaiting re-review; then write-contract. Draft JSON `approved` flags stay false (stage approval is separate) |
 | Created | 2026-12-13 by claude (user request after the fast6 certification: resume learning with actor (가) TB-V3 + fast6) |
 
 ## Goal
@@ -169,3 +169,9 @@ After the user's approval (implementation stage):
   - `FAIL: test_no_source_outside_analysis_imports_it (test_analysis_threats.AnalysisIsolationTest.test_no_source_outside_analysis_imports_it)`
   - `FAIL: test_no_source_outside_hybrid_imports_it (test_renjunet.TrackIsolationTest.test_no_source_outside_hybrid_imports_it)`
   - `FAIL: test_seed_registry_is_sound (test_v9_d_arena.ContractTest.test_seed_registry_is_sound)`
+- 2026-12-13 claude: fix for the Codex re-review BLOCK on `7b70e90`: `verify_prepare` refuses a prepare record whose
+  device is not the contract's `cuda` and recomputes R1 with `DEVICE`, never the recorded device. Test added (a CPU
+  record is refused); `python3 -m pytest -q tests/test_learn_scale.py` -> 48 passed; ruff -> All checks passed.
+  Open (outside this task, reviewer's note): the already failing isolation tests `test_never_a_canonical_path` and
+  `test_no_source_outside_hybrid_imports_it` also list `tb_v3_fast6_net.py` / `learn_scale.py`; their allow lists
+  should be updated in a separate CI maintenance task.
