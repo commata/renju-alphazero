@@ -99,12 +99,33 @@
     "tb_v3_fast6_evidence.check_fast6_evidence()",
     "tb_v3.check_identity(); tb_v2_value.config_hash() == tb_v2_runtime.ENGINE_HASH",
     "track_b_guard.check_runtime_sources(); tb_v3_fast5.check_sources(); tb_v3_fast6.check_sources(); tb_v3_fast6.check_bound(PARTS)",
-    "tb_v3_net.check_models; value checkpoint SHA in this contract's R1 / R2 pass list",
+    "tb_v3_net.check_models; plus the entry point's allowed models (entry_points)",
     "MCTSV8Agent(..., **{**TB_V2_VALUE, **budget(8)}, **ENGINE_OPTIONS) (merged dict; separate unpacking repeats simulations); then simulations == 400 and tactical_simulations == 800",
     "E4v2AttackAgent(base, attack=True, config=tb_v3.ATTACK)"
    ],
    "isolation": "fast5 only in pools without a fast6 binding (frozen_bindings() true, installed_parts() empty); fast6 workers installed_parts() == PARTS; never mixed in one process",
-   "compare_order": "identity first (engine hash, runtime name and hash, four model SHA-256 and model hash, budget 400/800, derived seeds), mismatch -> STOP_RUNTIME without content comparison; then content without time / identity fields"
+   "compare_order": "identity first (engine hash, runtime name and hash, four model SHA-256 and model hash, budget 400/800, derived seeds), mismatch -> STOP_RUNTIME without content comparison; then content without time / identity fields",
+   "entry_points": {
+    "make_recert_agent": {
+     "stages": [
+      "r1",
+      "r2"
+     ],
+     "side": "fast6 side of the R1 / R2 pair check only",
+     "allowed": "r1: the contract's C5 (4e28a62a...); r2: the SHA the train record names as that condition's selected candidate (best.pt must hash to it)",
+     "reads": "contract JSON and train record only, never the pass records"
+    },
+    "make_agent": {
+     "selfplay": "models in the committed R1 pass record (prepare.json) = C5",
+     "arena_and_R3": "each of the two models in a committed R1 or R2 pass record (prepare.json / eval.json), verdict PASS"
+    },
+    "tests": [
+     "make_agent refuses a model with no pass record (C5 before R1 included)",
+     "make_recert_agent refuses a SHA that is neither C5 nor a train-record candidate",
+     "make_recert_agent refuses a stage other than r1 / r2",
+     "an R2-failed candidate cannot build an arena agent"
+    ]
+   }
   },
   "failure": "STOP_RUNTIME for that model / stage; no automatic fall-back to fast5 (a new user decision and re-approval)",
   "evidence_checker": "analysis.tb_v3_fast6_evidence stays unchanged (canonical models only); learn_scale.py verify checks R1-R3"
@@ -258,7 +279,7 @@
  "split": {
   "stage": "learn_scale.py split",
   "steps": [
-   "train run (8821) rows -> train, validation run (8822) rows -> val; lift only the salt-split cross_split_duplicate masks, keep probe masks",
+   "train run (8821) rows -> train, validation run (8822) rows -> val; lift only rows whose flags are exactly ['cross_split_duplicate']: value_mask False, flag removed, weight restored (proof_* 1.0, outcome 0.1, anything else STOP_SPLIT); rows with other flags (probe_position, outcome_conflicts_proof) and unlabelled rows stay masked with weight 0; restored count checked against the label report, every unmasked row weight > 0",
    "common cycle val: mask validation rows whose position is in the full 10,000-game train run or in replay train, once",
    "common replay val: mask H6 v3 replay val rows whose position is in the full 10,000-game train run or in replay train, once",
    "re-check with h6_labels.mask_cross_split and check_leakage (imported, unchanged)"
@@ -266,10 +287,11 @@
   "per_condition": "own prefix train rows + the same common val rows",
   "checks": [
    "union_masks inside the trainer drops 0 rows in every condition (cycle_val_dropped == replay_val_dropped == 0), else STOP_SPLIT",
-   "cycle val and replay val row count, weight sum and content SHA-256 equal across the four conditions",
+   "cycle val and replay val tensors actually passed to train_value: row count, weight sum and content SHA-256 equal across the four conditions, else STOP_SPLIT",
    "parent (C5) replay val reference measured on the common replay val"
   ],
-  "records": "games generated and games actually trained on (after probe drops), train rows and weight sum, per condition"
+  "records": "games generated and games actually trained on (after probe drops), train rows and weight sum, per condition",
+  "replay_path": "learn_scale.py train does not call h7c_train_value.run (it reads the replay cache itself and needs labels_sha256 == anchor); it loads the original replay cache with verify_hash, checks labels_sha256 == anchor and split SHA-256, applies the split stage's common replay val keep list (SHA-256 recorded), repeats run's other checks by importing them (parent meta, check_cycle_cache, value_rows_source, parent SHA == self-play models), then calls h7c_train.train_value and writes the same record / checkpoint format"
  },
  "review": [
   {
@@ -284,6 +306,18 @@
     "major: factory checks (recertification.factory)"
    ],
    "addressed_in": "draft v2"
+  },
+  {
+   "date": "2026-12-13",
+   "by": "user",
+   "on": "4d11657 (PR 20)",
+   "verdict": "BLOCK",
+   "start_model_opinion": "A",
+   "findings": [
+    "blocker: recertification / factory circular dependency (recertification.factory.entry_points)",
+    "major: unmask weight restore and replay val path (split.steps, split.replay_path)"
+   ],
+   "addressed_in": "draft v3"
   }
  ]
 }

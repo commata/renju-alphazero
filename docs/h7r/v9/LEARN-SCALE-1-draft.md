@@ -1,6 +1,6 @@
 # LEARN-SCALE-1: 세대당 S400 자가대국 판수 곡선 (value 학습) 계약 초안
 
-- 상태: **초안 v2 (미승인).** 실행·기록은 아무것도 하지 않았다. 사용자가 §9의 결정 항목을 승인한 뒤 도구를 구현하고, Codex 리뷰를 거쳐 계약 JSON을 고정한다. 계약 초안 JSON(`docs/h7r/v9/LEARN-SCALE-1/learn-scale-contract.draft.json`)은 `approved`가 모두 `false`다.
+- 상태: **초안 v3 (미승인).** 실행·기록은 아무것도 하지 않았다. 사용자가 §9의 결정 항목을 승인한 뒤 도구를 구현하고, Codex 리뷰를 거쳐 계약 JSON을 고정한다. 계약 초안 JSON(`docs/h7r/v9/LEARN-SCALE-1/learn-scale-contract.draft.json`)은 `approved`가 모두 `false`다.
 - 작성일: 2026-12-13
 - 근거:
   - 계획: `docs/h7r/v9/V9-POST-LEARN-PLAN.md` §5(판수 곡선), §6(시간 단축), §7(결정 항목)
@@ -11,6 +11,7 @@
 - 범위: R3 개발 실험. champion, canonical, 웹은 바꾸지 않는다. `STRONGER`도 독립 확인 후보일 뿐이다.
 - 작업 파일: `docs/agents/tasks/T-011-learn-scale.md`
 - v2 변경: 리뷰 지적(fast6 G2 인증 value `a0fcccc4…` ≠ ACTOR-1 시작 champion C5 `4e28a62a…`)에 답해 시작 모델을 못박고(§2, §5.1), fast6 인증이 어디까지 C5에 넘어오는지와 필요한 재인증을 §5에 다시 썼다. 사용자 리뷰(`dd48a68`, BLOCK 4건)를 반영했다: 생성 커밋 하나(§3.1), 공통 검증 마스크(§4.1), 후보 결측 표(§6.1), factory 검사 범위(§5.4). 계약 초안 JSON을 추가했다.
+- v3 변경: 사용자 리뷰(PR 20 `4d11657`, BLOCK 2건)를 반영했다: 재인증과 factory의 순환 의존(§5.4 진입점 표), 마스크 해제 때 가중치 복원과 공통 replay val을 학습기에 넘기는 경로(§4.1).
 
 ---
 
@@ -64,12 +65,21 @@ H3 + C5 champion에서 출발해, TB-V3 + fast6 S400 자가대국 10,000판을 �
 
 - 기존 학습기의 `union_masks`는 val 행 중 어느 train 분할(cycle train 또는 replay train)에 있는 국면을 지운다. 그대로 두면 접두 판수가 클수록 지워지는 cycle val·replay val 행이 늘어 조건마다 검증셋이 달라진다. ACTOR-1 c1에서는 probe 중복으로 10판이 빠지고 val 476행이 cross-split 중복으로 가려졌다(`c1/labels.json`).
 - `h7c_labels.py`(고정)는 게임마다 salt `h7c-v1`로 5% val을 정하고 그 기준으로 cross-split 마스크를 건다. 이 계약은 run으로 분할하므로 `learn_scale.py`의 `split` 단계가 라벨 행을 다시 나눈다:
-  1. 학습 run(8821) 행은 전부 `train`, 검증 run(8822) 행은 전부 `val`로 바꾼다. salt 분할 때문에 붙은 `cross_split_duplicate` 마스크만 풀고, probe 마스크는 그대로 둔다.
+  1. 학습 run(8821) 행은 전부 `train`, 검증 run(8822) 행은 전부 `val`로 바꾼다. salt 분할 때문에 붙은 `cross_split_duplicate` 마스크만 푼다. `h6_labels.mask_cross_split`은 `value_mask = True`와 `weight = 0.0`을 함께 쓰므로, 풀 때 둘 다 되돌린다:
+     - 대상: `flags`가 정확히 `['cross_split_duplicate']`인 행만. `mask_cross_split`은 이미 가려진 행을 건너뛰고 probe 마스크는 그 전에 걸리므로(`h7c_labels.py`), 이 조건이면 다른 마스크 원인이 없다.
+     - 복원: `value_mask = False`, flag 제거, `label_kind`가 `proof_*`이면 `weight = 1.0`(proof_weight), `outcome`이면 `0.1`(outcome_weight). 다른 `label_kind`(`unlabelled`)가 나오면 `STOP_SPLIT`.
+     - 보존: `probe_position`, `outcome_conflicts_proof` 등 다른 flag가 있는 행과 `unlabelled` 행은 손대지 않는다(마스크와 가중치 0 그대로).
+     - 검사: 복원한 행 수를 라벨 보고서의 `cross_split_masked` 합과 대조하고, 복원 뒤 모든 unmasked 행의 `weight > 0`(캐시 생성기 `h6_value_cache`의 조건)을 확인한다.
   2. **공통 cycle val:** 검증 run 행 중 학습 run 10,000판 전체(train) 또는 replay train(H6 v3 캐시)에 있는 국면을 한 번 마스크한다. 학습 run 안의 중복은 train끼리이므로 그대로 둔다.
   3. **공통 replay val:** H6 v3 replay val 행 중 학습 run 10,000판 전체 또는 replay train에 있는 국면을 한 번 마스크한다.
   4. `h6_labels.mask_cross_split`·`check_leakage`(import만)로 다시 검사한다.
+- **공통 replay val을 학습기에 넘기는 경로:** `scripts/h7c_train_value.py`(고정)의 `run`은 replay 캐시를 직접 읽고 그 `labels_sha256`이 replay anchor와 같아야 하므로, 미리 마스크한 replay val을 받을 수 없다. 그래서 `learn_scale.py train`은 `run`을 부르지 않고 같은 검사를 거친 뒤 `h7c_train.train_value`를 직접 부른다:
+  1. 원본 replay 캐시(`data/tactical/h6/value_cache_v3`)를 `load_value_cache(verify_hash=True)`로 읽고, `labels_sha256`이 anchor `b80f617f…`와 같고 split SHA-256이 manifest와 같은지 확인한다.
+  2. split 단계가 기록한 공통 replay val 유지 목록(행 index, SHA-256 기록)을 적용한다. 원본 replay train은 그대로 둔다.
+  3. `h7c_train_value.py`의 나머지 검사(parent 메타, `check_cycle_cache`, `value_rows_source`, parent SHA = 자가대국 모델)를 그 함수들을 import해서 그대로 거친다.
+  4. `train_value(cfg, parent, cycle, replay)`를 부르고, 같은 형식의 `record.json`·`best.pt`·`best.json`을 쓴다. 기록에 원본 replay 캐시 SHA와 공통 replay val 목록 SHA를 함께 남긴다.
 - 조건별 라벨 파일은 "자기 접두 train 행 + 같은 공통 val 행"이다. 접두는 10,000판의 부분집합이므로, 학습기 안의 `union_masks`는 어느 조건에서도 **0행을 지워야 한다.** train 기록의 `cycle_val_dropped`·`replay_val_dropped`가 0이 아니면 `STOP_SPLIT`.
-- 네 조건이 같은 검증셋을 쓴다는 검사: 조건마다 마스크 뒤 cycle val·replay val의 행 수, 가중치 합, 행 내용의 SHA-256(국면 hash, 값, 가중치 순서 고정)을 기록하고 네 조건이 모두 같아야 한다. parent(C5)의 replay val 기준값도 같은 공통 replay val로 잰다.
+- 네 조건이 같은 검증셋을 쓴다는 검사: 조건마다 **`train_value`에 실제로 넘긴** cycle val·replay val 텐서의 행 수, 가중치 합, 내용 SHA-256(국면 평면, 값, 가중치, 순서 고정)을 기록하고 네 조건이 모두 같아야 한다. 하나라도 다르면 `STOP_SPLIT`. parent(C5)의 replay val 기준값도 같은 공통 replay val로 잰다.
 - 판수는 두 가지를 따로 기록한다: 생성 판수(1,000 / 3,000 / 5,000 / 10,000)와 실제 학습에 쓴 판수(probe 등으로 빠진 판을 뺀 수), 그리고 train 행 수·가중치 합.
 
 ### 4.2 학습량과 지표
@@ -121,9 +131,21 @@ H3 + C5 champion에서 출발해, TB-V3 + fast6 S400 자가대국 10,000판을 �
 1. **fast6 인증:** `tb_v3_fast6_evidence.check_fast6_evidence()` 통과(G0-b / G0-c / G1 / G2 기록과 checkout의 runtime hash `b1baf662…`).
 2. **동결 엔진:** `tb_v3.check_identity()`(엔진 hash `d0ef0da6…`, 코드 manifest), `tb_v2_value.config_hash() == tb_v2_runtime.ENGINE_HASH`.
 3. **runtime 소스:** `track_b_guard.check_runtime_sources()`, `tb_v3_fast5.check_sources()`, `tb_v3_fast6.check_sources()`, `tb_v3_fast6.check_bound(tb_v3_fast6.PARTS)`(부분 binding 금지).
-4. **모델:** `tb_v3_net.check_models`(경로, 구조, value leaf SHA, H3 trunk 위의 value head). 그리고 value 체크포인트 SHA가 이 계약의 R1·R2 통과 목록에 있어야 한다(없으면 거부).
+4. **모델:** `tb_v3_net.check_models`(경로, 구조, value leaf SHA, H3 trunk 위의 value head). 그리고 아래 진입점 표의 허용 조건.
 5. **예산:** 설정은 딕셔너리를 먼저 병합해서 넘긴다: `MCTSV8Agent(seed=…, root_policy=…, leaf_value=…, **{**tb_v2_value.TB_V2_VALUE, **budget(8)}, **tb_v2_value.ENGINE_OPTIONS)`. v1 초안의 `**TB_V2_VALUE, **budget(8)`처럼 따로 펼치면 `simulations`가 두 번 들어가 `TypeError`가 난다. 만든 뒤 agent의 `simulations == 400`, `tactical_simulations == 800`을 확인한다.
 6. **구성:** `E4v2AttackAgent(base, attack=True, config=tb_v3.ATTACK)`.
+
+**진입점과 허용 모델 (사용자 리뷰 PR 20, blocker: 순환 의존 해소).** R1을 처음 돌릴 때 C5는 아직 통과 목록에 없으므로, 재인증 전용 진입점을 따로 둔다.
+
+| 진입점 | 쓰는 단계 | 허용하는 value 체크포인트 |
+|---|---|---|
+| `make_recert_agent` | R1, R2 짝 검사의 fast6 쪽만 | R1: 계약에 고정된 C5(`4e28a62a…`). R2: 이 계약의 `train` 기록이 그 조건의 선택 후보로 적은 SHA(그리고 `best.pt`가 그 SHA) |
+| `make_agent` | `selfplay` | R1 통과 기록(`prepare.json`)에 있는 모델 = C5 |
+| `make_agent` | 아레나, R3 | 그 아레나의 두 모델이 각각 R1 또는 R2 통과 기록에 있어야 함 |
+
+- `make_recert_agent`는 통과 기록을 읽지 않고, 계약 JSON과 train 기록만 읽는다. 단계 이름을 인자로 받아 `r1` / `r2` 외에는 거부한다. 재인증 대국 결과는 통과 목록을 만들 뿐, 학습 자료나 판정에 쓰지 않는다.
+- `make_agent`는 통과 기록(R1은 `prepare.json`, R2는 `eval.json`)을 읽고, 기록이 커밋되어 있고(작업 트리와 HEAD 일치) 판정이 PASS이며 모델 SHA가 들어 있을 때만 만든다.
+- 시험(`tests/test_learn_scale.py`): (1) `make_agent`가 통과 기록에 없는 모델(C5 포함, R1 전)을 거부, (2) `make_recert_agent`가 C5도 train 후보도 아닌 SHA를 거부, (3) `make_recert_agent`가 `r1`/`r2` 밖의 단계 이름을 거부, (4) R2 실패 후보로 아레나 agent 생성 거부. 모델 없이 도는 가짜 체크포인트·기록으로 시험한다.
 
 재인증 짝 검사(R1–R3)와 아레나의 규칙:
 
@@ -190,7 +212,7 @@ v1의 "1,000판 후보가 없으면 champion을 대신 둔다"는 버렸다. 그
 ## 9. 결정이 필요한 항목
 
 1. **actor와 시작 모델:** TB-V3 + fast6, S400.
-   - **A (권고):** H3 + C5에서 출발하고 §5.3의 재인증(R1 출발 모델, R2 아레나 후보, R3 아레나 표본)을 한다. 추가 비용 약 1.8시간.
+   - **A (권고, 사용자 리뷰도 A 권고):** H3 + C5에서 출발하고 §5.3의 재인증(R1 출발 모델, R2 아레나 후보, R3 아레나 표본)을 한다. 추가 비용 약 1.8시간.
    - B: H3 + H6 v3(fast6 인증 모델)에서 출발한다. R1이 필요 없지만 champion이 C5에서 바뀌고 ACTOR-1 c1 재현이 아니게 된다. 후보에는 R2·R3가 여전히 필요하다.
    - C: 학습 자가대국과 아레나 모두 fast5로 한다. 재인증이 필요 없지만 자가대국 약 45시간(G2 fast5 실측 시간당 232판으로 10,500판), 아레나 약 18시간으로 늘어난다.
 2. **판수 조건:** 1,000 / 3,000 / 5,000 / 10,000. (권고)
@@ -216,4 +238,8 @@ v1의 "1,000판 후보가 없으면 champion을 대신 둔다"는 버렸다. 그
   2. major, `union_masks` 때문에 조건마다 검증셋이 달라짐: run 분할과 공통 마스크를 10,000판 전체·replay train 기준으로 한 번 만들고, 학습기의 추가 마스크 0행과 네 조건의 val 행 수·가중치 합·SHA-256 일치를 검사, 생성 판수와 학습 사용 판수를 따로 기록(§4.1).
   3. major, 1,000판 후보 결측 때 champion 대체: 버리고 `AUX_NO_CANDIDATE` 표로 고정(§6.1).
   4. major, factory 검사 범위와 `simulations` 중복 인자: 검사 목록, 병합된 예산 딕셔너리, process 격리, identity 먼저 비교(§5.4).
+- 2026-12-13, 사용자 리뷰(PR 20 `4d11657`, **BLOCK**, 2건). 시작 모델은 A 권고. v3에서 반영했다.
+  1. blocker, R1·R2와 factory의 순환 의존: 재인증 전용 진입점 `make_recert_agent`(C5 또는 train 기록의 후보 SHA만)와 일반 진입점 `make_agent`(R1·R2 통과 기록의 모델만)를 나누고, 거부 시험 4개를 적었다(§5.4).
+  2. major, 마스크 해제와 replay 적용: `cross_split_duplicate`만 있는 행에 `value_mask`와 가중치(proof 1.0, outcome 0.1)를 함께 복원, probe 등 다른 마스크 보존, 원본 replay 캐시 SHA 검증 뒤 공통 replay val 적용, `h7c_train_value.run` 대신 같은 검사를 거쳐 `train_value` 직접 호출, 실제로 넘긴 val 텐서의 동일성 검사(§4.1).
+  - §9 의견: ① A, ②–⑩ 동의(⑤는 위 마스크 규칙 보완 후). 승인은 아직 아니다.
   - §9 결정 의견(① ② ③ ④ ⑧ ⑨ ⑩ 동의, ⑤ ⑥ ⑦ 조건부 동의)은 각 항목에 조건과 함께 적었다. 승인은 아직 아니다.

@@ -6,7 +6,7 @@
 | Reviewer | codex (code) / user (contract) |
 | Base branch | `feat/v9` |
 | Work branch | `agent/claude/T-011-learn-scale` |
-| Status | open (2026-12-13): contract draft v2 and draft contract JSON (`approved` all false) written, waiting for the user's decisions (draft section 9) |
+| Status | open (2026-12-13): contract draft v3 and draft contract JSON (`approved` all false) written, waiting for the user's decisions (draft section 9) |
 | Created | 2026-12-13 by claude (user request after the fast6 certification: resume learning with actor (가) TB-V3 + fast6) |
 
 ## Goal
@@ -89,6 +89,13 @@ After the user's approval (implementation stage):
   `AUX_NO_CANDIDATE` instead of the champion stand-in; the factory check list with the merged budget dict,
   process isolation and identity-before-content comparison. Draft JSON updated, approvals still all false.
   Implementation scope adds a `split` stage to `scripts/learn_scale.py` (no new file).
+- 2026-12-13 claude: draft v3 for the user's review of PR 20 (`4d11657`, BLOCK, 2 findings; start model A
+  recommended). Split the factory into `make_recert_agent` (R1 / R2 fast6 side only: the contract's C5 or the
+  train record's candidate SHA) and `make_agent` (selfplay: R1-passed; arena / R3: R1- or R2-passed), with four
+  refusal tests. Unmasking restores weight with value_mask (proof 1.0, outcome 0.1) only for rows flagged
+  exactly `cross_split_duplicate`; `learn_scale.py train` re-runs `h7c_train_value.run`'s checks and calls
+  `train_value` directly with the verified replay cache and the common replay val, and checks the val tensors
+  actually passed are equal across conditions. Approvals still all false.
 
 ## Review
 
