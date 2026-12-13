@@ -6,7 +6,7 @@
 | Reviewer | codex (code) / user (plan and verdict) |
 | Base branch | `feat/v9` |
 | Work branch | `agent/claude/T-012-fast7-preresearch` |
-| Status | open: plan draft v1 awaiting the user's review (no approvals recorded) |
+| Status | open: plan draft v2 (Codex BLOCK on v1 addressed) awaiting re-review (no approvals recorded) |
 | Created | 2026-12-13 by claude (user request: run LEARN-SCALE-1 on fast6 now, develop fast7 in parallel) |
 
 ## Goal
@@ -39,9 +39,16 @@ No runtime code (no fast7) is written in this task.
 ## Done criteria
 
 - [ ] User reviewed the plan (section 9 decisions recorded here with the user's words; none marked otherwise).
-- [ ] `scripts/fast7_probe.py` plays games on the fast6 runtime without rebinding names (observes function objects
-      via `sys.monitoring`, as T-008), so `rt30.fast6.frozen_bindings()` / `tb_v3_fast6.check_bound` stay valid;
-      three passes with identical game records; solver split by function; non-tree route shares.
+- [ ] `scripts/fast7_probe.py` plays games on the fast6 runtime (canonical models only) without rebinding names
+      (observes function objects via `sys.monitoring`, as T-008). Every pass checks
+      `rt30.fast6.installed_parts() == PARTS` and `tb_v3_fast6.check_bound()`; `frozen_bindings()` is a fast5-process
+      check and is expected to be false here. Hooks follow the fast6 path (`puct_value_lazy._search_lazy`,
+      `rt30.fast6.search_candidates` with direct and fallback answers split, deferred / skipped expansions). Three
+      passes with identical game records; time outside the PUCT search split by function (Python vs C); non-tree
+      route shares.
+- [ ] C5 analysed from existing records only (LEARN-SCALE-1 `prepare.json` R1, and the self-play JSONL via
+      `scripts/selfplay_time_profile.py` after the run, read only). No C5 probe without a separate approval
+      (AGENTS.md section 1 limits candidate models on fast6 to `learn_scale` tools).
 - [ ] Unit tests (random weights, CPU) and ruff pass; Codex review PASS before the desktop run.
 - [ ] Desktop measurement done by the user in an idle window; aggregates written into the plan's result section.
 - [ ] Verdict stated exactly by plan section 5; next step proposed (`V9-FAST7-1-draft.md` or deferral).
@@ -53,9 +60,17 @@ No runtime code (no fast7) is written in this task.
 - `docs/agents/tasks/T-008-tree-probe.md` (probe design, Codex findings on estimates vs bounds)
 - `docs/h7r/v9/research/V9-SPEED-RESEARCH.md` (T-007 candidates, exactness classes)
 - `docs/h7r/v9/LEARN-SCALE-1-draft.md` sections 5 (fast6 re-certification), 7 (schedule), 9 decision 7 (workers)
+- `docs/h7r/v9/V9-FAST6-1/g2.json` (`v8_tree_seconds` vs `tree_seconds` vs `all_seconds`), `docs/h7r/v9/LEARN-SCALE-1/prepare.json` (R1)
 
 ## Log
 
 - 2026-12-13 claude: task and plan draft v1 created at the user's request. No approvals recorded.
+- 2026-12-13 claude: Codex review of v1 (`80f3b59`, relayed by the user; Codex's own record is `624315a` on the local
+  branch `agent/codex/T-012-review`): BLOCK, 4 majors. All four checked against the code and records and addressed
+  in plan v2 (plan section 10): P2 dropped (`h4_policy.py:33` already calls the policy head only); P3 / P4 premises
+  corrected (fast6 computes value on the first visit and policy on the second selection; `legal_black_points` already
+  pre-counts axes); probe hooks and checks moved to the fast6 path, C5 limited to existing records; time split
+  recomputed from `g2.json` (PUCT search 60.3 %, tree-move time outside the search 28.1 %, non-tree routes 11.6 %)
+  and the C5 baseline taken from R1 (fast6, 8 workers, 499 games/h). Priority now S1 > P1 > P4 > P3.
 
 ## Review
