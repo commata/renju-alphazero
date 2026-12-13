@@ -11,9 +11,11 @@
 # the arenas also resume their own files under runs/.
 # selfplay is ONE stage from ONE generator commit (draft section 3.1): while its resume file exists and its record
 # is not committed, the runner does not pull, and the tool refuses a HEAD other than the recorded commit.
-# Stops: STOP_RUNTIME after prepare (R1) or eval (R2). The arena verdicts (R3 included) are the judge's.
-# Optional: LEARN_SCALE_WORKERS (GPU processes, 6 or 8, default 6). prepare records it (8 only after its 6-worker
-# equality pass) and every later pool stage refuses another value.
+# Stops: any recorded STOP_* verdict (R1 at prepare, R2 at eval, R3 or illegal moves at an arena, ...), checked after
+# every stage, also for a stage that was already recorded, so a rerun never goes past a stop. The tool refuses the
+# same on its own (a stage after a STOP_* record does not start).
+# Workers: prepare chooses 6 or 8 (8 only if the 8-worker R1 fast6 pass equals the 6-worker one and was faster) and
+# every later pool stage uses the recorded value.
 set -euo pipefail
 
 BRANCH=feat/v9
@@ -222,19 +224,22 @@ main() {
   publish_local_records
   (cd src && python -m rt30.vcfcore.build --if-stale && python -m rt30.treecore.build --if-stale)
   python scripts/check_track_b_frozen.py
-  local workers=(-- --workers "${LEARN_SCALE_WORKERS:-6}") stage
+  run_all "$last"
+}
+
+# run_all LAST: the stages in order, stopping at a STOP_* record, a non-PASS prepare / eval, or after LAST
+run_all() {
+  local last=$1 stage verdict
   for stage in "${STAGES[@]}"; do
-    case "$stage" in
-      prepare|selfplay|eval|arena-main|arena-aux) run_stage "$stage" "${workers[@]}" ;;
-      *) run_stage "$stage" ;;
-    esac
+    run_stage "$stage"
     report "$stage"
-    if [ "$stage" = prepare ] && [ "$(field "$DOCS/prepare.json" "r['verdict']")" != PASS ]; then
-      say "R1 failed: STOP_RUNTIME (draft section 5.3); self-play is not opened"
+    verdict="$(field "$DOCS/$stage.json" "r.get('verdict') or ''")"
+    if [[ "$verdict" == STOP_* ]]; then
+      say "$stage recorded $verdict: the experiment stops here (draft sections 5.3 and 6.1); later stages not run"
       return 0
     fi
-    if [ "$stage" = eval ] && [ "$(field "$DOCS/eval.json" "r['verdict']")" != PASS ]; then
-      say "R2 failed: STOP_RUNTIME (draft section 5.3); the arenas are not opened"
+    if { [ "$stage" = prepare ] || [ "$stage" = eval ]; } && [ "$verdict" != PASS ]; then
+      say "$stage recorded '$verdict', not PASS: later stages not run"
       return 0
     fi
     if [ "$stage" = "$last" ] && [ "$stage" != judge ]; then
@@ -245,4 +250,5 @@ main() {
   say "done"
 }
 
-main "$@"
+# LEARN_SCALE_SOURCE_ONLY=1: define the functions only (tests drive run_all with stand-ins for the stages)
+[ "${LEARN_SCALE_SOURCE_ONLY:-}" = 1 ] || main "$@"

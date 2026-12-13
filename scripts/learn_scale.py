@@ -8,8 +8,9 @@ Stages (each requires the previous stage's committed record; approvals: prepare,
 labels / split / cache / train, eval, arena for arena-main / arena-aux / judge):
     prepare     models, config, replay anchor, seeds (registry and committed JSON), probe files, empty runs folder,
                 the fast6 certification records, then R1: H3 + C5 on the G2 game set (seed 8800, cycle 1, games
-                10-69) on fast5 and on fast6 (``make_recert_agent('r1')``); every game equal or STOP_RUNTIME. With 8
-                workers also a fast6 pass with 6 workers, every game equal (else 8 is refused)
+                10-69) on fast5 and on fast6 (``make_recert_agent('r1')``), 6 workers; every game equal or
+                STOP_RUNTIME. Then the worker check: the fast6 pass again with 8 workers; 8 is used only if every game
+                equals the 6-worker pass and the 8-worker pass was faster, else 6
     suites      O1-ls-a then O1-ls-b (600 openings each), excluding every pinned earlier suite and contract sample
     selfplay    the validation run (8822, games 0-499) then the training run (8821, games 0-9,999), ONE stage from
                 ONE clean generator commit (``h7c_train.rows_source`` needs one): the commit is written to a resume
@@ -28,7 +29,9 @@ labels / split / cache / train, eval, arena for arena-main / arena-aux / judge):
                 suite replayed on fast5, every game equal)
     arena-aux   10,000 vs 1,000, same; AUX_NO_CANDIDATE without a 1,000 candidate
     judge       verdicts by the contract's table
-    verify      re-check a published record (clean commit, approval, contract SHA; the judge recomputed)
+    verify      re-check a published record (clean commit, approval, contract SHA); R1 / R2 / R3 recomputed from
+                their raw files, the arena blocks and the judge recomputed
+A stage refuses to start while an earlier record carries a STOP_* verdict.
 
     python scripts/learn_scale.py write-contract       # after the Codex code review; approvals all false
     bash scripts/learn_scale_run.sh                    # the user's runner on the desktop, after approval
@@ -193,9 +196,25 @@ def jsonl_gz_write(path: Path, rows) -> str:
     return file_sha256(path)
 
 
+def terminate_last_line(path: Path) -> None:
+    """Before an append: a file whose last (complete, already loaded) row lacks its newline gets one, so the next
+    row never lands on the same line. The frozen loaders cut an unreadable last line before this is called."""
+    if path.is_file() and path.stat().st_size > 0:
+        with path.open('rb+') as handle:
+            handle.seek(-1, os.SEEK_END)
+            if handle.read(1) != b'\n':
+                handle.write(b'\n')
+                handle.flush()
+                os.fsync(handle.fileno())
+
+
 def jsonl_gz_read(path: Path) -> list[dict]:
     with gzip.open(path, 'rt', encoding='utf-8') as handle:
         return [json.loads(line) for line in handle if line.strip()]
+
+
+MODEL_KEYS = ('policy_checkpoint_sha256', 'policy_metadata_sha256', 'value_checkpoint_sha256',
+              'value_metadata_sha256')
 
 
 def model_identity(c: dict, value: dict) -> dict:
@@ -315,8 +334,9 @@ def contract_body(root=ROOT, sources=SOURCES) -> dict:
                   'suite': {label: s for label, s in seeds.SUITE_ORDER},
                   'arena': seeds.ARENA_GAME_SEEDS, 'bootstrap': seeds.BOOTSTRAP_SEED, 'policy': seeds.POLICY},
         'workers': {'choices': list(WORKER_CHOICES), 'default': DEFAULT_WORKERS, 'labels': LABELS_WORKERS,
-                    'rule': '8 only if a 6-worker fast6 pass of the R1 games is equal game for game; fixed at '
-                            'prepare for every later pool stage'},
+                    'rule': 'prepare runs R1 with 6 workers, then the R1 fast6 pass with 8 workers: 8 only if '
+                            'every game equals the 6-worker pass and it was faster; fixed at prepare for every '
+                            'later pool stage'},
         'stages': {s: APPROVAL[s] for s in STAGES},
         'output': {'records': f'{D}/<stage>.json', 'runs': RUNS, 'suites': [suite_path(lb) for lb, _ in
                                                                             seeds.SUITE_ORDER]},
@@ -355,10 +375,20 @@ def load_contract(path=None, root=ROOT, stage=None, *, check_sources: bool = Tru
     return c, file_sha256(path), experiment_sha256(c)
 
 
+def check_not_stopped(root: Path, stage: str) -> None:
+    """No stage after a record whose verdict is a STOP_* (R1 / R2 / R3, split, source, illegal moves)."""
+    for s in STAGES[:STAGES.index(stage)]:
+        path = Path(root) / record_path(s)
+        if path.is_file():
+            verdict = str(json.loads(path.read_text(encoding='utf-8')).get('verdict') or '')
+            require(not verdict.startswith('STOP_'), f'{s} recorded {verdict}: the experiment stopped there')
+
+
 def _begin(args, root: Path, stage: str) -> tuple[dict, str, str, dict | None]:
     c, sha, eid = load_contract(getattr(args, 'contract', None), root, stage)
     out = root / record_path(stage)
     require(not out.exists(), f'{out} exists: never overwritten')
+    check_not_stopped(root, stage)
     prev = committed_record(root, PREVIOUS[stage], eid) if stage in PREVIOUS else None
     return c, sha, eid, prev
 
@@ -424,9 +454,31 @@ def expected_worker(mode: str, device: str) -> dict:
             'budget': [400, 800]}
 
 
+def loaded_models(side: dict) -> dict:
+    """The four SHA-256 of the files a fast5 side loaded (``check_models`` in ``h7c_budget`` ties the loaded models
+    to these paths), hashed once per worker process."""
+    from analysis import tb_v3_net
+
+    key = ('models', side['policy'], side['value'])
+    if key not in _W:
+        _W[key] = tb_v3_net.model_identity(side['policy'], side['value'])
+    return _W[key]
+
+
+def check_side_models(side: dict, actual: dict) -> None:
+    """The models the agent was built with are exactly the side's expected identity (the contract's or the train
+    record's four SHA-256), on fast5 and on fast6."""
+    want = side.get('models')
+    require(isinstance(want, dict) and set(want) == set(MODEL_KEYS), 'a side without its expected model identity')
+    got = {k: (actual or {}).get(k) for k in MODEL_KEYS}
+    bad = sorted(k for k in MODEL_KEYS if got[k] != want[k])
+    require(not bad, f'the agent loaded other models than expected: {bad}')
+
+
 def make_side(side: dict, seed: int, device: str):
     """One side's agent in a worker: fast5 (R3 / R1 / R2 reference), fast6 re-certification, or fast6 by the pass
-    records. ``side``: {'policy', 'value', 'mode': fast5 | recert | agent, 'stage', 'value_sha256', 'passed'}."""
+    records. ``side``: {'policy', 'value', 'models' (four SHA-256), 'mode': fast5 | recert | agent, 'stage',
+    'value_sha256', 'passed'}."""
     from analysis import tb_v3_fast6_net as net
 
     mode = side['mode']
@@ -436,6 +488,7 @@ def make_side(side: dict, seed: int, device: str):
         require(_W.get('runtime') == 'fast5', 'a fast5 agent outside a fast5 worker')
         agent = hb.make_budget_agent(FACTOR, side['policy'], side['value'], seed, device)
         net.check_budget(agent)
+        check_side_models(side, loaded_models(side))
     elif mode == 'recert':
         require(_W.get('runtime') == 'fast6', 'a fast6 agent outside a fast6 worker')
         agent = net.make_recert_agent(side['stage'], side['policy'], side['value'], seed, device,
@@ -443,6 +496,8 @@ def make_side(side: dict, seed: int, device: str):
     else:
         require(mode == 'agent' and _W.get('runtime') == 'fast6', f'side mode {mode!r} in a {_W.get("runtime")} worker')
         agent = net.make_agent(side['policy'], side['value'], seed, device, passed=frozenset(side['passed']))
+    if mode != 'fast5':
+        check_side_models(side, getattr(agent, 'learn_scale_models', None))
     _W['agent'] = agent
     return agent
 
@@ -587,7 +642,7 @@ def compare_passes(passes: dict, identities: dict, workers: dict, key: str, want
     ref = {r[key]: untimed({k: v for k, v in r.items() if k not in ident_keys}) for r in passes[names[0]]}
     for name in names[1:]:
         diffs = {}
-        for r in passes[name]:
+        for r in sorted(passes[name], key=lambda r: r[key]):  # key order: live and raw-file rows compare alike
             d = first_difference(ref[r[key]], untimed({k: v for k, v in r.items() if k not in ident_keys}))
             if d is not None:
                 diffs[str(r[key])] = d
@@ -606,11 +661,12 @@ def tree_seconds(rows: list[dict]) -> float:
 
 def run_recert(stage: str, model: dict, workers: int, device: str, git: dict, raw: Path, *,
                extra_fast6_workers: int | None = None, threads_for_tests: bool = False, log=print) -> dict:
-    """R1 / R2: the G2 game set with ``model`` on fast5 and on fast6 (``make_recert_agent(stage)``); with
-    ``extra_fast6_workers`` also a fast6 pass at that worker count (the 6-vs-8 check). Raw rows to ``raw``."""
+    """R1 / R2: the G2 game set with ``model`` on fast5 and on fast6 (``make_recert_agent(stage)``); the verdict is
+    fast5 vs fast6 only. With ``extra_fast6_workers`` also a fast6 pass at that worker count, compared with the fast6
+    pass separately (the worker check: it never changes the R1 verdict). Raw rows of every pass to ``raw``."""
     require(stage in ('r1', 'r2'), stage)
     ident = model['identity']
-    base = {'policy': model['policy'], 'value': model['value']}
+    base = {'policy': model['policy'], 'value': model['value'], 'models': ident}
     sides = {'fast5': {**base, 'mode': 'fast5'},
              'fast6': {**base, 'mode': 'recert', 'stage': stage, 'value_sha256': ident['value_checkpoint_sha256']}}
     identities = {'fast5': selfplay_identity(seeds.RECERT_SEED, ident, device, git, 'fast5', f'learn-scale-{stage}'),
@@ -627,12 +683,19 @@ def run_recert(stage: str, model: dict, workers: int, device: str, git: dict, ra
                                 f'{stage}-{name}', threads_for_tests=threads_for_tests, log=log)
         walls[name] = round(perf_counter() - started, 1)
     workers_want = {name: expected_worker(mode, device) for name, mode, _ in plan}
-    result = compare_passes(passes, identities, workers_want, 'game_index', list(seeds.RECERT_INDICES))
+    want = list(seeds.RECERT_INDICES)
+    result = compare_passes({k: passes[k] for k in ('fast5', 'fast6')}, identities, workers_want, 'game_index', want)
+    extra = None
+    if extra_fast6_workers is not None:
+        name = f'fast6_w{extra_fast6_workers}'
+        extra = {'workers': extra_fast6_workers,
+                 **compare_passes({'fast6': passes['fast6'], name: passes[name]}, identities, workers_want,
+                                  'game_index', want)}
     raw_sha = jsonl_gz_write(raw, ({'pass': name, **r} for name in passes
                                    for r in sorted(passes[name], key=lambda r: r['game_index'])))
     t5, t6 = tree_seconds(passes['fast5']), tree_seconds(passes['fast6'])
     return {'stage': stage, 'model': ident, 'workers': {name: n for name, _, n in plan},
-            'identities': identities, **result, 'wall_seconds': walls,
+            'identities': identities, **result, 'worker_check': extra, 'wall_seconds': walls,
             'time_ratio_tree_descriptive': (t6 / t5) if t5 > 0 else None,
             'raw': {'path': raw.as_posix(), 'sha256': raw_sha}}
 
@@ -648,8 +711,7 @@ def prepare(args, root=ROOT, log=print) -> dict:
     root = Path(root)
     c, sha, eid, _ = _begin(args, root, 'prepare')
     device = _check_device(args)
-    workers = getattr(args, 'workers', None) or DEFAULT_WORKERS
-    require(workers in WORKER_CHOICES, f'--workers {workers}: one of {WORKER_CHOICES}')
+    require(getattr(args, 'workers', None) is None, '--workers: prepare chooses the worker count itself')
     guard = Guard(root, contract_path(getattr(args, 'contract', None), root), c, [VALUE_CONFIG_PATH, DRAFT])
     bad = {k: v for k, v in seeds.conflicts(root).items() if v}
     require(not bad, f'seed conflicts: {bad}')
@@ -667,12 +729,13 @@ def prepare(args, root=ROOT, log=print) -> dict:
     require(not left, f'{RUNS} is not empty: {left[:5]}')
     evidence = tb_v3_fast6_evidence.check_fast6_evidence(root)
     git = guard.start['git']
-    r1 = run_recert('r1', {**champ, 'policy': str(root / H3_PATH), 'value': str(root / C5_VALUE_PATH)}, workers,
-                    device, git, root / RUNS / 'recert' / 'r1.jsonl.gz',
-                    extra_fast6_workers=6 if workers == 8 else None,
+    r1 = run_recert('r1', {**champ, 'policy': str(root / H3_PATH), 'value': str(root / C5_VALUE_PATH)},
+                    DEFAULT_WORKERS, device, git, root / RUNS / 'recert' / 'r1.jsonl.gz',
+                    extra_fast6_workers=max(WORKER_CHOICES),
                     threads_for_tests=getattr(args, 'threads_for_tests', False), log=log)
     r1['raw']['path'] = Path(r1['raw']['path']).relative_to(root).as_posix()
     passed = r1['verdict'] == 'PASS'
+    workers = choose_workers(r1)
     rec = {'format': record_format('prepare'), **log_field(args, 'prepare'), **stamp(sha, eid, guard.check()),
            'verdict': 'PASS' if passed else 'STOP_RUNTIME', 'workers': workers, 'device': device,
            'models': models, 'replay_anchor_labels_sha256': rm['labels_sha256'],
@@ -682,6 +745,16 @@ def prepare(args, root=ROOT, log=print) -> dict:
     p1.publish(root / record_path('prepare'), rec)
     log(f"[learn-scale] prepare {rec['verdict']}: R1 {r1['verdict']} ({r1['reasons'][0]})", flush=True)
     return rec
+
+
+def choose_workers(r1: dict) -> int:
+    """8 workers only if the 8-worker fast6 pass equals the 6-worker one game for game and was faster; else 6."""
+    check = r1.get('worker_check') or {}
+    n = check.get('workers')
+    if n is None or check.get('verdict') != 'PASS':
+        return DEFAULT_WORKERS
+    walls = r1['wall_seconds']
+    return n if walls[f'fast6_w{n}'] < walls['fast6'] else DEFAULT_WORKERS
 
 
 def passed_models(root: Path, eid: str, *, through: str) -> frozenset:
@@ -813,8 +886,8 @@ def selfplay_stage(args, root=ROOT, log=print) -> dict:
     check_generator(root / RUNS / 'selfplay' / 'generator.json', git)
     champ = champion(c)
     require(champ['identity']['value_checkpoint_sha256'] in passed, 'C5 is not R1-passed')
-    side = {'policy': str(root / H3_PATH), 'value': str(root / C5_VALUE_PATH), 'mode': 'agent',
-            'passed': sorted(passed)}
+    side = {'policy': str(root / H3_PATH), 'value': str(root / C5_VALUE_PATH), 'models': champ['identity'],
+            'mode': 'agent', 'passed': sorted(passed)}
     runs = {}
     for name, run_seed, games in (('validation', seeds.VAL_RUN_SEED, VAL_GAMES),
                                   ('train', seeds.TRAIN_RUN_SEED, TRAIN_GAMES)):
@@ -822,6 +895,7 @@ def selfplay_stage(args, root=ROOT, log=print) -> dict:
         identity = selfplay_identity(run_seed, champ['identity'], device, git, 'fast6')
         jsonl = root / RUNS / 'selfplay' / f'{name}.jsonl'
         finished = sp.load_finished(jsonl, identity, log=log)
+        terminate_last_line(jsonl)
         todo = [{'identity': identity, 'game_index': i, 'game_seed': sp.game_seed(run_seed, CYCLE, i),
                  'opening_seed': sp.opening_seed(run_seed, CYCLE, i), 'side': side, 'device': device}
                 for i in range(games) if i not in finished]
@@ -1069,8 +1143,45 @@ def apply_keep(data: dict, keep: list) -> dict:
     return select_rows(data, torch.tensor(keep, dtype=torch.bool))
 
 
+def as_json(value):
+    return json.loads(json.dumps(value))
+
+
+def write_json_atomic(path: Path, body: dict) -> None:
+    tmp = path.with_name(path.name + '.tmp')
+    tmp.write_text(json.dumps(body, indent=1) + '\n', encoding='utf-8')
+    os.replace(tmp, path)
+
+
+def check_resumed(out: Path, record: dict, want: dict, n: int) -> None:
+    """A condition finished by an interrupted train stage is reused only if it is this experiment's run of these
+    inputs: format, cycle, config, every input SHA, the experiment SHA, condition and val digests, and (if it chose a
+    candidate) the candidate files and their metadata."""
+    from hybrid import h7c_train as tr
+
+    for k in ('format', 'cycle', 'config', 'inputs', 'learn_scale'):
+        require(as_json(record.get(k)) == as_json(want[k]), f'{out}: a run of another {k}: remove it to train again')
+    cand = record.get('candidate')
+    require((record.get('verdict') == 'CANDIDATE') == (cand is not None), f'{out}: verdict and candidate disagree')
+    if cand is None:
+        require(not (out / 'best.pt').exists() and not (out / 'best.json').exists(),
+                f'{out}: candidate files without a candidate in the record')
+        return
+    require(tr.file_sha256(out / 'best.pt') == cand['checkpoint_sha256']
+            and tr.file_sha256(out / 'best.json') == cand['metadata_sha256'],
+            f'{out}: the candidate files are not the record\'s')
+    meta = json.loads((out / 'best.json').read_text(encoding='utf-8'))
+    inputs = want['inputs']
+    require(meta.get('learn_scale_condition') == n and as_json(meta.get('config')) == as_json(want['config'])
+            and meta.get('parent_value_checkpoint_sha256') == inputs['parent_checkpoint_sha256']
+            and as_json(meta.get('training_sources')) == {'cycle_labels_sha256': inputs['cycle_labels_sha256'],
+                                                          'replay_anchor_labels_sha256': inputs['replay_labels_sha256']}
+            and as_json(meta.get('source_models')) == as_json(inputs['source']['models']),
+            f'{out}: the candidate metadata is not of this condition\'s run')
+
+
 def train_condition(n: int, c: dict, root: Path, split_rec: dict, cache_rec: dict, device: str, git: dict,
-                    log=print) -> dict:
+                    log=print, *, eid: str) -> dict:
     """``h7c_train_value.run`` for one condition, with the common replay val: the same checks, the same outputs."""
     import h7c_train_value as tv
 
@@ -1107,29 +1218,29 @@ def train_condition(n: int, c: dict, root: Path, split_rec: dict, cache_rec: dic
     digests = {'cycle_val': val_digest(cycle['val']), 'replay_val': val_digest(replay['val'])}
     cfg = tr.ValueConfig.from_dict({**json.loads((root / VALUE_CONFIG_PATH).read_text(encoding='utf-8')),
                                     'device': device})
+    want = {'format': tv.FORMAT, 'cycle': CYCLE, 'config': tr.config_dict(cfg),
+            'inputs': {'parent_checkpoint_sha256': parent_shas['value_checkpoint_sha256'],
+                       'parent_metadata_sha256': parent_shas['value_metadata_sha256'],
+                       'config_sha256': tr.file_sha256(root / VALUE_CONFIG_PATH), 'selfplay_run_seed': None,
+                       'cycle_labels_sha256': cman['labels_sha256'], 'replay_labels_sha256': rman['labels_sha256'],
+                       'source': source,
+                       'cycle_cache_splits': {k: v['sha256'] for k, v in cman['splits'].items()},
+                       'replay_cache_splits': {k: v['sha256'] for k, v in rman['splits'].items()},
+                       'recipe_decision_sha256': None},
+            'learn_scale': {'experiment_sha256': eid, 'condition': n, 'val_digests': digests,
+                            'cache_manifest_sha256': cmeta['manifest_sha256'],
+                            'replay_val_keep_sha256': split_rec['replay_val_keep']['sha256']}}
     if (out / 'record.json').is_file():  # a finished condition of an interrupted stage: re-checked, reused
         record = json.loads((out / 'record.json').read_text(encoding='utf-8'))
-        require(record.get('learn_scale', {}).get('val_digests') == digests
-                and record['inputs']['cycle_labels_sha256'] == cman['labels_sha256'],
-                f'{out}: a run of other inputs')
+        check_resumed(out, record, want, n)
         return record
-    require(not (out / 'best.pt').exists(), f'{out} holds a partial run: remove it to train again')
+    require(not (out / 'best.pt').exists() and not (out / 'best.json').exists(),
+            f'{out} holds a partial run: remove it to train again')
     parent = load_checkpoint(parent_path, ModelConfig(**parent_meta['model_config']), device=device)
     result = tr.train_value(cfg, parent, cycle, replay, log=log)
     dropped = result['record']['union_masking']
     require(all(v == 0 for v in dropped.values()), f'STOP_SPLIT: the trainer dropped val rows {dropped}')
-    record = {'format': tv.FORMAT, 'cycle': CYCLE, 'config': tr.config_dict(cfg), 'git': git,
-              'inputs': {'parent_checkpoint_sha256': parent_shas['value_checkpoint_sha256'],
-                         'parent_metadata_sha256': parent_shas['value_metadata_sha256'],
-                         'config_sha256': tr.file_sha256(root / VALUE_CONFIG_PATH), 'selfplay_run_seed': None,
-                         'cycle_labels_sha256': cman['labels_sha256'], 'replay_labels_sha256': rman['labels_sha256'],
-                         'source': source,
-                         'cycle_cache_splits': {k: v['sha256'] for k, v in cman['splits'].items()},
-                         'replay_cache_splits': {k: v['sha256'] for k, v in rman['splits'].items()},
-                         'recipe_decision_sha256': None},
-              'learn_scale': {'condition': n, 'val_digests': digests,
-                              'replay_val_keep_sha256': split_rec['replay_val_keep']['sha256']},
-              **result['record']}
+    record = {**want, 'git': git, **result['record']}
     out.mkdir(parents=True, exist_ok=True)
     if result['state'] is not None:
         parent.load_state_dict(result['state'])
@@ -1153,7 +1264,7 @@ def train_condition(n: int, c: dict, root: Path, split_rec: dict, cache_rec: dic
         (out / 'best.json.tmp').replace(out / 'best.json')
         record['candidate'] = {'checkpoint_sha256': tr.file_sha256(out / 'best.pt'),
                                'metadata_sha256': tr.file_sha256(out / 'best.json')}
-    (out / 'record.json').write_text(json.dumps(record, indent=1) + '\n', encoding='utf-8')
+    write_json_atomic(out / 'record.json', record)
     return record
 
 
@@ -1173,7 +1284,7 @@ def train_stage(args, root=ROOT, log=print) -> dict:
     records = {}
     for n in CONDITIONS:
         log(f'[learn-scale] train: condition {n}', flush=True)
-        records[n] = train_condition(n, c, root, split_rec, prev, device, guard.start['git'], log=log)
+        records[n] = train_condition(n, c, root, split_rec, prev, device, guard.start['git'], log=log, eid=eid)
     check_val_digests(records)
     conds = {str(n): {'verdict': r['verdict'], 'best': r.get('best'), 'parent_val': r.get('parent_val'),
                       'candidate': r.get('candidate'), 'union_masking': r['union_masking'],
@@ -1240,10 +1351,14 @@ def eval_stage(args, root=ROOT, log=print) -> dict:
         offline[str(n)] = None if model is None else offline_metrics(root, c, split_rec, cache_rec,
                                                                      root / model['value'], n, device)
     r2, passed = {}, []
+    no_main = candidate_model(c, root, prev, 10000) is None
     for n in ARENA_CONDITIONS:
         model = candidate_model(c, root, prev, n)
         if model is None:
             r2[str(n)] = {'verdict': 'NO_CANDIDATE'}
+            continue
+        if no_main:  # END_NO_CANDIDATE: no arena is played, so no candidate needs fast6
+            r2[str(n)] = {'verdict': 'SKIPPED_NO_10000'}
             continue
         res = run_recert('r2', {**model, 'policy': str(root / model['policy']), 'value': str(root / model['value'])},
                          workers, device, guard.start['git'], root / RUNS / 'recert' / f'r2_{n}.jsonl.gz',
@@ -1306,15 +1421,14 @@ def arm_tasks(name: str, seed: int, openings: list[dict]) -> list[dict]:
 
 
 def side_of(model: dict, root: Path, mode: str, passed=None) -> dict:
-    side = {'policy': str(root / model['policy']), 'value': str(root / model['value']), 'mode': mode}
+    side = {'policy': str(root / model['policy']), 'value': str(root / model['value']), 'models': model['identity'],
+            'mode': mode}
     if mode == 'agent':
         side['passed'] = sorted(passed)
     return side
 
 
 def judge_block(tables: dict, stats: dict = STATS) -> dict:
-    import h7r_budget as b1
-
     from hybrid import h7r_eval as ev
 
     labels = [label for label, _ in seeds.SUITE_ORDER]
@@ -1325,8 +1439,17 @@ def judge_block(tables: dict, stats: dict = STATS) -> dict:
                                 stats['alpha_one_sided'], unit='class')
     illegal = any(tables[n]['tested_illegal'] > 0 or not tables[n]['valid'] for n in labels)
     return {'bounds': {'P': main['P'], 'unit': 'opening', 'units': {n: len(strata[n]) for n in labels}},
-            'reading': b1.label(main['P']), 'sensitivity_class_level': {'P': sens['P'], 'reading': b1.label(sens['P'])},
+            'reading': reading(main['P']), 'sensitivity_class_level': {'P': sens['P'], 'reading': reading(sens['P'])},
             'per_suite': {n: ev.arm_summary(tables[n], stats) for n in labels}, 'illegal': illegal}
+
+
+def reading(p: dict) -> str:
+    """The contract's reading of one bound pair (delta ``DELTA``): the block reading and the verdict agree."""
+    if p['lower_one_sided'] > 0:
+        return 'STRONGER'
+    if p['upper_one_sided'] < -DELTA:
+        return 'WEAKER'
+    return 'NOT_ESTABLISHED'
 
 
 def decide(block: dict | None, *, r3_ok: bool) -> str:
@@ -1334,12 +1457,7 @@ def decide(block: dict | None, *, r3_ok: bool) -> str:
         return 'STOP_RUNTIME'
     if block['illegal']:
         return 'STOP_ILLEGAL'
-    p = block['bounds']['P']
-    if p['lower_one_sided'] > 0:
-        return 'STRONGER'
-    if p['upper_one_sided'] < -DELTA:
-        return 'WEAKER'
-    return 'NOT_ESTABLISHED'
+    return reading(block['bounds']['P'])
 
 
 def r3_compare(fast6_games: list[dict], fast5_games: list[dict], keys: list[str], workers: dict) -> dict:
@@ -1395,6 +1513,7 @@ def arena_stage(args, root=ROOT, log=print, *, arena: str) -> dict:
         jsonl.parent.mkdir(parents=True, exist_ok=True)
         finished = ar.load_finished(jsonl, {t['key'] for t in tasks}, sig, log=log)
         cli.check_games(list(finished.values()), tasks, name, sig)
+        terminate_last_line(jsonl)
         todo = [{**t, 'context': ctx} for t in tasks if t['key'] not in finished]
         log(f'[learn-scale] {name}: {len(tasks)} games ({len(finished)} done)', flush=True)
         started = perf_counter()
@@ -1438,26 +1557,153 @@ def arena_stage(args, root=ROOT, log=print, *, arena: str) -> dict:
     return rec
 
 
-def recompute_arena(root: Path, rec: dict) -> dict:
-    """The arena block and verdict recomputed from the raw game files of the record."""
+def read_jsonl(path: Path) -> list[dict]:
+    return [json.loads(line) for line in path.read_text(encoding='utf-8').splitlines() if line.strip()]
+
+
+def recompute_r3(root: Path, arm: dict, r3: dict, games: dict, tasks: list[dict], device: str) -> dict:
+    """R3 of one suite from its raw fast5 replay file and the arena's game file (never the stored verdict)."""
+    import h7r_eval as cli
+
+    raw = root / r3['raw']['path']
+    require(raw.is_file() and file_sha256(raw) == r3['raw']['sha256'], f'{raw}: the R3 raw file is missing or changed')
+    replay = jsonl_gz_read(raw)
+    r3_tasks = [t for t in tasks if t['pair'] < R3_PAIRS]
+    cli.check_games(replay, tasks, arm['name'], arm['signature'])
+    keys = [t['key'] for t in r3_tasks]
+    return r3_compare([games[k] for k in keys if k in games], replay, keys,
+                      {'fast6': expected_worker('fast6', device), 'fast5': expected_worker('fast5', device)})
+
+
+def recompute_arena(root: Path, rec: dict, c: dict | None = None) -> dict:
+    """The arena's R3 results, block and verdict recomputed from the raw game files of the record."""
+    import h7r_eval as cli
+
     from hybrid import h7r_eval as ev
     from hybrid import h7r_openings as op
 
-    tables = {}
+    tables, r3 = {}, {}
     for label, arm in rec['arms'].items():
         p = root / arm['jsonl']
         require(file_sha256(p) == arm['jsonl_sha256'], f'{p}: SHA changed')
-        games = {}
-        for line in p.read_text(encoding='utf-8').splitlines():
-            if line.strip():
-                g = json.loads(line)
-                games[g['key']] = g
+        games = {g['key']: g for g in read_jsonl(p)}
+        require(cli._sha_json(arm['identity']) == arm['signature'], f'{label}: the signature is not its identity')
+        require(arm['identity']['tested']['identity'] == rec['tested']
+                and arm['identity']['opponent']['identity'] == rec['opponent'], f'{label}: other models than recorded')
         body = json.loads((root / arm['suite']['path']).read_text(encoding='utf-8'))
         openings = op.pick(body, PAIRS, arm['seed'])
         tasks = arm_tasks(arm['name'], arm['seed'], openings)
+        cli.check_games(list(games.values()), tasks, arm['name'], arm['signature'])
         tables[label] = ev.pair_table([games[t['key']] for t in tasks], openings)
+        r3[label] = recompute_r3(root, arm, rec['r3'][label], games, tasks, arm['identity']['device'])
+    r3_ok = all(r['verdict'] == 'PASS' for r in r3.values())
     block = judge_block(tables)
-    return {'block': block, 'verdict': decide(block, r3_ok=rec['r3_ok'])}
+    return {'block': block, 'r3': r3, 'r3_ok': r3_ok, 'verdict': decide(block, r3_ok=r3_ok)}
+
+
+def recompute_recert(root: Path, r: dict, stage: str, model: dict, device: str, git: dict) -> dict:
+    """R1 / R2 from the raw file: its SHA, the model the contract or the train record names, the identities and
+    derived seeds of every pass, the exact game set, then fast5 vs fast6 (and the worker check) compared again."""
+    import h7c_selfplay as sp
+
+    require(r.get('stage') == stage and r.get('model') == model, f'{stage}: re-certified another model')
+    raw = root / r['raw']['path']
+    require(raw.is_file() and file_sha256(raw) == r['raw']['sha256'],
+            f'{raw}: the {stage} raw file is missing or changed')
+    rows = jsonl_gz_read(raw)
+    names = list(r['workers'])
+    extra = r.get('worker_check')
+    want_names = ['fast5', 'fast6'] + ([f"fast6_w{extra['workers']}"] if extra else [])
+    require(names == want_names, f'{stage}: passes {names}, expected {want_names}')
+    passes = {n: [{k: v for k, v in row.items() if k != 'pass'} for row in rows if row.get('pass') == n]
+              for n in names}
+    require(sum(len(v) for v in passes.values()) == len(rows), f'{stage}: rows of an unknown pass')
+    purpose = f'learn-scale-{stage}'
+    identities = {n: selfplay_identity(seeds.RECERT_SEED, model, device, git, 'fast5' if n == 'fast5' else 'fast6',
+                                       purpose) for n in names}
+    require(as_json(identities) == as_json(r['identities']), f'{stage}: the recorded identities are not recomputed')
+    for n, prows in passes.items():
+        for row in prows:
+            i = row.get('game_index')
+            require(row.get('game_seed') == sp.game_seed(seeds.RECERT_SEED, CYCLE, i)
+                    and row.get('opening_seed') == sp.opening_seed(seeds.RECERT_SEED, CYCLE, i),
+                    f'{stage} {n}: game {i} was not played with its derived seeds')
+    workers = {n: expected_worker('fast5' if n == 'fast5' else 'fast6', device) for n in names}
+    want = list(seeds.RECERT_INDICES)
+    out = compare_passes({k: passes[k] for k in ('fast5', 'fast6')}, identities, workers, 'game_index', want)
+    if extra:
+        n = want_names[2]
+        out['worker_check'] = {'workers': extra['workers'],
+                               **compare_passes({'fast6': passes['fast6'], n: passes[n]}, identities, workers,
+                                                'game_index', want)}
+    for k in ('verdict', 'failure', 'reasons', 'passes'):
+        require(as_json(out[k]) == as_json(r[k]), f'{stage}: {k} does not recompute')
+    if extra:
+        require(as_json(out['worker_check']) == as_json(extra), f'{stage}: the worker check does not recompute')
+    return out
+
+
+def verify_prepare(root: Path, c: dict, rec: dict) -> None:
+    champ = champion(c)
+    r1 = recompute_recert(root, rec['r1'], 'r1', champ['identity'], rec['device'], rec['git'])
+    ok = r1['verdict'] == 'PASS'
+    require(rec['verdict'] == ('PASS' if ok else 'STOP_RUNTIME'), 'prepare: the verdict does not recompute')
+    require(rec['passed_models'] == ([champ['identity']['value_checkpoint_sha256']] if ok else []),
+            'prepare: the passed models do not recompute')
+    require(rec['workers'] == choose_workers(rec['r1']), 'prepare: the worker choice does not recompute')
+
+
+def verify_eval(root: Path, c: dict, eid: str, rec: dict) -> None:
+    train_rec = committed_record(root, 'train', eid)
+
+    def ident(n):
+        t = train_rec['conditions'][str(n)]
+        if t['verdict'] != 'CANDIDATE':
+            return None
+        return model_identity(c, {'value_checkpoint_sha256': t['candidate']['checkpoint_sha256'],
+                                  'value_metadata_sha256': t['candidate']['metadata_sha256']})
+    no_main = ident(10000) is None
+    passed, failed = [], []
+    for n in ARENA_CONDITIONS:
+        r, m = rec['r2'][str(n)], ident(n)
+        if m is None or no_main:
+            require(r == {'verdict': 'NO_CANDIDATE' if m is None else 'SKIPPED_NO_10000'},
+                    f'eval: condition {n} should not have been re-certified')
+            continue
+        out = recompute_recert(root, r, 'r2', m, DEVICE, rec['git'])
+        if out['verdict'] == 'PASS':
+            passed.append(m['value_checkpoint_sha256'])
+        else:
+            failed.append(str(n))
+    require(rec['passed_models'] == passed and rec['failed'] == failed
+            and rec['verdict'] == ('STOP_RUNTIME' if failed else 'PASS'), 'eval: R2 does not recompute')
+
+
+def verify_arena(root: Path, c: dict, eid: str, rec: dict, arena: str) -> None:
+    train_rec = committed_record(root, 'train', eid)
+    plan = arena_plan(arena, train_rec)
+    if not plan['play']:
+        require(rec['played'] is False and rec['verdict'] == plan['verdict'], f'arena-{arena}: plan does not recompute')
+        return
+    require(rec['played'] is True, f'arena-{arena}: should have been played')
+    t = train_rec['conditions']
+    cand = lambda n: model_identity(c, {'value_checkpoint_sha256': t[str(n)]['candidate']['checkpoint_sha256'],  # noqa: E731
+                                        'value_metadata_sha256': t[str(n)]['candidate']['metadata_sha256']})
+    want_opp = champion(c)['identity'] if plan['opponent'] == 'champion' else cand(1000)
+    require(rec['tested'] == cand(plan['tested']) and rec['opponent'] == want_opp,
+            f'arena-{arena}: not the planned models')
+    passed = passed_models(root, eid, through='eval')
+    require(rec['tested']['value_checkpoint_sha256'] in passed
+            and rec['opponent']['value_checkpoint_sha256'] in passed, f'arena-{arena}: a model not R1 / R2-passed')
+    require(set(rec['arms']) == set(seeds.ARENA_GAME_SEEDS[arena])
+            and all(rec['arms'][lb]['seed'] == sd for lb, sd in seeds.ARENA_GAME_SEEDS[arena].items()),
+            f'arena-{arena}: not the registered suites and seeds')
+    again = recompute_arena(root, rec, c)
+    for label, r in again['r3'].items():
+        for k in ('verdict', 'failure', 'reasons', 'passes'):
+            require(as_json(r[k]) == as_json(rec['r3'][label][k]), f'arena-{arena} R3 {label}: {k} does not recompute')
+    require(again['r3_ok'] == rec['r3_ok'] and as_json(again['block']) == rec['block']
+            and again['verdict'] == rec['verdict'], f'arena-{arena}: R3, the block or the verdict does not recompute')
 
 
 # --- judge -----------------------------------------------------------------------------------------------------------
@@ -1506,7 +1752,9 @@ def verify(args, root=ROOT) -> dict:
     stage = args.stage
     rec = json.loads((root / record_path(stage)).read_text(encoding='utf-8'))
     check_stamp(c, eid, rec, stage, root, contract_rel=crel)
-    if stage == 'suites':
+    if stage == 'prepare':
+        verify_prepare(root, c, rec)
+    elif stage == 'suites':
         check_suites_record(root, rec, c)
     elif stage == 'selfplay':
         require(rec['generator_git'] == rec['git'], 'selfplay: the generator commit is not the record commit')
@@ -1516,10 +1764,10 @@ def verify(args, root=ROOT) -> dict:
         check_val_digests({n: {'learn_scale': {'val_digests': t['val_digests']}} for n, t in rec['conditions'].items()})
         require(all(all(v == 0 for v in t['union_masking'].values()) for t in rec['conditions'].values()),
                 'train: the trainer dropped val rows')
-    elif stage in ('arena-main', 'arena-aux') and rec['played']:
-        again = recompute_arena(root, rec)
-        require(json.loads(json.dumps(again['block'])) == rec['block'] and again['verdict'] == rec['verdict'],
-                f'{stage}: the block or verdict does not recompute')
+    elif stage == 'eval':
+        verify_eval(root, c, eid, rec)
+    elif stage in ('arena-main', 'arena-aux'):
+        verify_arena(root, c, eid, rec, stage.split('-')[1])
     elif stage == 'judge':
         main, aux = committed_record(root, 'arena-main', eid), committed_record(root, 'arena-aux', eid)
         want = judge_of(main, aux, committed_record(root, 'eval', eid)['offline'])

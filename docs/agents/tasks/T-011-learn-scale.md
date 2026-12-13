@@ -6,7 +6,7 @@
 | Reviewer | codex (code) / user (contract) |
 | Base branch | `feat/v9` |
 | Work branch | `agent/claude/T-011-learn-scale` |
-| Status | open (2026-12-13): tools implemented (awaiting Codex code review); then write-contract. Draft JSON `approved` flags stay false (stage approval is separate) |
+| Status | open (2026-12-13): Codex code review BLOCK on 0d3f303 (7 findings) addressed; awaiting re-review; then write-contract. Draft JSON `approved` flags stay false (stage approval is separate) |
 | Created | 2026-12-13 by claude (user request after the fast6 certification: resume learning with actor (가) TB-V3 + fast6) |
 
 ## Goal
@@ -123,3 +123,20 @@ After the user's approval (implementation stage):
   scripts/learn_scale_run.sh` OK. Engine stages (R1 / R2 / R3, selfplay, train, arena) were not run here: they need
   the desktop. Least sure: resume paths of selfplay / train / arena after an interrupt, the R3 fast5 replay
   comparison on content minus time fields, and the train_value direct call mirroring `h7c_train_value.run` checks.
+- 2026-12-13 claude: fixes for the Codex code review BLOCK on `0d3f303` (all seven). B1: a stage refuses to start
+  after any STOP_* record (`check_not_stopped` in `_begin`); the runner checks every stage's recorded verdict, also
+  for an already recorded stage, and stops at STOP_* (loop moved into `run_all`, sourceable for tests). B2: `verify`
+  recomputes R1 (prepare), R2 (eval) and R3 (arenas) from the raw files: file SHA, the contract / train record model,
+  recomputed identities and derived seeds, the exact game set, fast5 vs fast6 and the worker check compared again,
+  verdict, passed models and worker choice recomputed; R3 feeds the recomputed r3_ok into the verdict; arena models,
+  signatures, suites and seeds checked. `compare_passes` iterates rows in key order so live and raw-file results are
+  identical. M1: every side carries its expected four SHA-256; fast6 checks `agent.learn_scale_models`, fast5 the
+  hashed loaded files. M2: a resumed condition must match format, cycle, config, every input SHA, the experiment SHA,
+  condition, cache manifest, val digests, and its candidate files and metadata; `record.json` written atomically.
+  M3: `terminate_last_line` before every append (selfplay, arena). Minor: block reading uses the contract delta
+  (same as the verdict); prepare always runs the 8-worker fast6 pass and picks 8 only if equal and faster; with no
+  10,000 candidate no R2 runs (`SKIPPED_NO_10000`). Verification: `python3 -m pytest -q tests/test_learn_scale.py`
+  -> 40 passed (15 new regression tests); ruff on the four Python files -> All checks passed; `bash -n` OK;
+  `git diff --check` OK. CI `full-tests` on `0d3f303` fails with the same 19 failures / errors as on `a37c376`
+  (feat/v9 content before this PR: missing pytest in that job, shallow-clone `git show`, frozen-hash checks);
+  every `test_learn_scale` test passes there.

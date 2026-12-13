@@ -352,5 +352,269 @@ class RunnerTest(unittest.TestCase):
         self.assertIn('selfplay_pinned', text)
 
 
+def _ident(name):
+    return {'policy_checkpoint_sha256': 'p' * 64, 'policy_metadata_sha256': 'q' * 64,
+            'value_checkpoint_sha256': name, 'value_metadata_sha256': 'm' * 64}
+
+
+class StopTest(unittest.TestCase):
+    """Review B1: nothing runs after a STOP_* record (the tool and the runner)."""
+
+    def test_tool_refuses_a_stage_after_a_stop(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp) / ls.D
+            d.mkdir(parents=True)
+            (d / 'eval.json').write_text(json.dumps({'verdict': 'PASS'}), encoding='utf-8')
+            ls.check_not_stopped(Path(tmp), 'arena-aux')
+            (d / 'arena-main.json').write_text(json.dumps({'verdict': 'STOP_RUNTIME'}), encoding='utf-8')
+            for stage in ('arena-aux', 'judge'):
+                with self.assertRaisesRegex(ValueError, 'arena-main recorded STOP_RUNTIME'):
+                    ls.check_not_stopped(Path(tmp), stage)
+            ls.check_not_stopped(Path(tmp), 'arena-main')
+
+    def _run(self, verdicts: dict) -> str:
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp) / ls.D
+            d.mkdir(parents=True)
+            for stage in ls.STAGES:
+                body = {} if verdicts.get(stage) is None else {'verdict': verdicts[stage]}
+                (d / f'{stage}.json').write_text(json.dumps(body), encoding='utf-8')
+            script = (f'set -euo pipefail; LEARN_SCALE_SOURCE_ONLY=1 source {ROOT}/scripts/learn_scale_run.sh; '
+                      'run_stage() { echo "ran $1"; }; report() { :; }; run_all judge')
+            out = subprocess.run(['bash', '-c', script], cwd=tmp, capture_output=True, text=True, check=True)
+            return out.stdout
+
+    def test_runner_stops_after_an_r3_failure(self):
+        out = self._run({'prepare': 'PASS', 'eval': 'PASS', 'arena-main': 'STOP_RUNTIME'})
+        self.assertIn('ran arena-main', out)
+        self.assertNotIn('ran arena-aux', out)
+        self.assertNotIn('ran judge', out)
+        self.assertIn('arena-main recorded STOP_RUNTIME', out)
+
+    def test_runner_runs_through_without_a_stop(self):
+        out = self._run({'prepare': 'PASS', 'eval': 'PASS', 'arena-main': 'NOT_ESTABLISHED',
+                         'arena-aux': 'AUX_NO_CANDIDATE'})
+        self.assertIn('ran judge', out)
+        self.assertIn('done', out)
+        out = self._run({'prepare': 'STOP_RUNTIME'})
+        self.assertNotIn('ran suites', out)
+
+
+class RecertVerifyTest(unittest.TestCase):
+    """Review B2: R1 / R2 / R3 are recomputed from their raw files, never taken from the stored verdict."""
+
+    def setUp(self):
+        self.patches = [mock.patch.object(ls, 'selfplay_identity', side_effect=lambda seed, model, dev, git, rt, pur:
+                                          {'run': seed, 'models': model, 'runtime': rt, 'purpose': pur}),
+                        mock.patch.object(ls, 'expected_worker', side_effect=lambda mode, dev: {'runtime': mode})]
+        for p in self.patches:
+            p.start()
+
+    def tearDown(self):
+        for p in self.patches:
+            p.stop()
+
+    def _record(self, root: Path, model: dict, *, differ: bool = False) -> dict:
+        import h7c_selfplay as sp
+
+        names, passes, identities = ('fast5', 'fast6', 'fast6_w8'), {}, {}
+        for n in names:
+            rt = 'fast5' if n == 'fast5' else 'fast6'
+            identities[n] = ls.selfplay_identity(seeds.RECERT_SEED, model, 'cuda', {}, rt, 'learn-scale-r1')
+            passes[n] = [{**identities[n], 'game_index': i, 'game_seed': sp.game_seed(seeds.RECERT_SEED, ls.CYCLE, i),
+                          'opening_seed': sp.opening_seed(seeds.RECERT_SEED, ls.CYCLE, i),
+                          'moves': [[i, 1 if (differ and n == 'fast6' and i == 12) else 0]],
+                          'worker_identity': {'runtime': rt}, 'seconds': 0.5}
+                         for i in seeds.RECERT_INDICES]
+        workers = {n: {'runtime': 'fast5' if n == 'fast5' else 'fast6'} for n in names}
+        want = list(seeds.RECERT_INDICES)
+        result = ls.compare_passes({k: passes[k] for k in ('fast5', 'fast6')}, identities, workers, 'game_index', want)
+        check = {'workers': 8, **ls.compare_passes({'fast6': passes['fast6'], 'fast6_w8': passes['fast6_w8']},
+                                                   identities, workers, 'game_index', want)}
+        raw = root / 'r1.jsonl.gz'
+        sha = ls.jsonl_gz_write(raw, ({'pass': n, **r} for n in names for r in passes[n]))
+        return {'stage': 'r1', 'model': model, 'workers': {'fast5': 6, 'fast6': 6, 'fast6_w8': 8},
+                'identities': identities, **result, 'worker_check': check, 'wall_seconds': {},
+                'raw': {'path': 'r1.jsonl.gz', 'sha256': sha}}
+
+    def test_recomputes_and_refuses_a_missing_or_changed_raw_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root, model = Path(tmp), _ident(C5)
+            rec = self._record(root, model)
+            self.assertEqual(ls.recompute_recert(root, rec, 'r1', model, 'cuda', {})['verdict'], 'PASS')
+            with self.assertRaisesRegex(ValueError, 'another model'):
+                ls.recompute_recert(root, rec, 'r1', _ident(V10K), 'cuda', {})
+            (root / 'r1.jsonl.gz').unlink()
+            with self.assertRaisesRegex(ValueError, 'missing or changed'):
+                ls.recompute_recert(root, rec, 'r1', model, 'cuda', {})
+
+    def test_a_stored_pass_over_differing_games_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root, model = Path(tmp), _ident(C5)
+            rec = self._record(root, model, differ=True)
+            self.assertEqual(rec['verdict'], 'FAIL')
+            forged = {**rec, 'verdict': 'PASS', 'failure': None}
+            with self.assertRaisesRegex(ValueError, 'does not recompute'):
+                ls.recompute_recert(root, forged, 'r1', model, 'cuda', {})
+
+    def test_prepare_verdict_and_workers_recompute(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            c = {'start': {'policy': {'policy_checkpoint_sha256': 'p' * 64, 'policy_metadata_sha256': 'q' * 64},
+                           'value': {'value_checkpoint_sha256': C5, 'value_metadata_sha256': 'm' * 64}}}
+            r1 = {**self._record(root, _ident(C5)), 'wall_seconds': {'fast5': 9, 'fast6': 5, 'fast6_w8': 4}}
+            rec = {'r1': r1, 'device': 'cuda', 'git': {}, 'verdict': 'PASS', 'passed_models': [C5], 'workers': 8}
+            ls.verify_prepare(root, c, rec)
+            with self.assertRaisesRegex(ValueError, 'worker choice'):
+                ls.verify_prepare(root, c, {**rec, 'workers': 6})
+
+    def test_r3_is_recomputed_from_the_replay_file(self):
+        import h7r_eval as cli
+
+        tasks = [{'key': f'k{i}', 'pair': i // 2} for i in range(30)]
+        games = {t['key']: {'key': t['key'], 'moves': [1], 'worker_identity': {'runtime': 'fast6'}} for t in tasks}
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(cli, 'check_games'):
+            root = Path(tmp)
+            r3_keys = [t['key'] for t in tasks if t['pair'] < ls.R3_PAIRS]
+            replay = [{**games[k], 'worker_identity': {'runtime': 'fast5'}} for k in r3_keys]
+            replay[3] = {**replay[3], 'moves': [2]}
+            sha = ls.jsonl_gz_write(root / 'r3.jsonl.gz', replay)
+            r3 = {'verdict': 'PASS', 'raw': {'path': 'r3.jsonl.gz', 'sha256': sha}}
+            arm = {'name': 'a', 'signature': 's'}
+            self.assertEqual(ls.recompute_r3(root, arm, r3, games, tasks, 'cuda')['verdict'], 'FAIL')
+            with self.assertRaisesRegex(ValueError, 'missing or changed'):
+                ls.recompute_r3(root, arm, {**r3, 'raw': {**r3['raw'], 'sha256': '0' * 64}}, games, tasks, 'cuda')
+
+
+class ModelIdentityTest(unittest.TestCase):
+    """Review M1: the four SHA-256 of what the agent loaded must be the expected ones, on fast5 and fast6."""
+
+    def test_fast6_side_with_other_policy_is_refused(self):
+        from types import SimpleNamespace
+
+        want = _ident(C5)
+        agent = SimpleNamespace(learn_scale_models={**want, 'policy_checkpoint_sha256': 'x' * 64})
+        side = {'mode': 'agent', 'policy': 'p', 'value': 'v', 'passed': [C5], 'models': want}
+        with mock.patch.dict(ls._W, {'runtime': 'fast6'}, clear=True), \
+                mock.patch.object(net, 'make_agent', return_value=agent):
+            with self.assertRaisesRegex(ValueError, 'policy_checkpoint_sha256'):
+                ls.make_side(side, 1, 'cuda')
+            agent.learn_scale_models = dict(want)
+            self.assertIs(ls.make_side(side, 1, 'cuda'), agent)
+        with self.assertRaisesRegex(ValueError, 'without its expected'):
+            ls.check_side_models({'models': None}, want)
+
+    def test_fast5_side_checks_the_loaded_files(self):
+        import h7c_budget as hb
+
+        want = _ident(C5)
+        side = {'mode': 'fast5', 'policy': 'p', 'value': 'v', 'models': want}
+        with mock.patch.dict(ls._W, {'runtime': 'fast5'}, clear=True), \
+                mock.patch.object(hb, 'make_budget_agent', return_value='agent'), \
+                mock.patch.object(net, 'check_budget'), \
+                mock.patch.object(ls, 'loaded_models', return_value={**want, 'value_metadata_sha256': 'z' * 64}):
+            with self.assertRaisesRegex(ValueError, 'value_metadata_sha256'):
+                ls.make_side(side, 1, 'cuda')
+
+
+class ResumeTest(unittest.TestCase):
+    """Review M2 / M3: a resumed condition must be this run's; an append never joins two rows."""
+
+    def _want(self):
+        return {'format': 'f', 'cycle': 1, 'config': {'epochs': 3, 'seed': 1},
+                'inputs': {'config_sha256': 'c' * 64, 'parent_checkpoint_sha256': C5, 'cycle_labels_sha256': 'l',
+                           'replay_labels_sha256': 'r', 'source': {'models': _ident(C5)}},
+                'learn_scale': {'experiment_sha256': 'e', 'condition': 1000, 'val_digests': {'x': 1}}}
+
+    def test_other_config_or_inputs_are_not_reused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out, want = Path(tmp), self._want()
+            ls.check_resumed(out, {**want, 'verdict': 'NO_CANDIDATE'}, want, 1000)
+            stale = {**want, 'verdict': 'NO_CANDIDATE', 'config': {'epochs': 99, 'seed': 1}}
+            with self.assertRaisesRegex(ValueError, 'another config'):
+                ls.check_resumed(out, stale, want, 1000)
+            stale = {**want, 'verdict': 'NO_CANDIDATE', 'inputs': {**want['inputs'], 'config_sha256': 'd' * 64}}
+            with self.assertRaisesRegex(ValueError, 'another inputs'):
+                ls.check_resumed(out, stale, want, 1000)
+            other = {**want['learn_scale'], 'experiment_sha256': 'o'}
+            stale = {**want, 'verdict': 'NO_CANDIDATE', 'learn_scale': other}
+            with self.assertRaisesRegex(ValueError, 'another learn_scale'):
+                ls.check_resumed(out, stale, want, 1000)
+
+    def test_candidate_files_and_metadata_are_checked(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out, want = Path(tmp), self._want()
+            (out / 'best.pt').write_bytes(b'pt')
+            meta = {'learn_scale_condition': 1000, 'config': want['config'], 'parent_value_checkpoint_sha256': C5,
+                    'training_sources': {'cycle_labels_sha256': 'l', 'replay_anchor_labels_sha256': 'r'},
+                    'source_models': _ident(C5)}
+            (out / 'best.json').write_text(json.dumps(meta), encoding='utf-8')
+            cand = {'checkpoint_sha256': ls.file_sha256(out / 'best.pt'),
+                    'metadata_sha256': ls.file_sha256(out / 'best.json')}
+            rec = {**want, 'verdict': 'CANDIDATE', 'candidate': cand}
+            ls.check_resumed(out, rec, want, 1000)
+            with self.assertRaisesRegex(ValueError, 'not of this condition'):
+                ls.check_resumed(out, rec, want, 3000)
+            (out / 'best.pt').write_bytes(b'other')
+            with self.assertRaisesRegex(ValueError, "not the record's"):
+                ls.check_resumed(out, rec, want, 1000)
+            with self.assertRaisesRegex(ValueError, 'candidate files without'):
+                ls.check_resumed(out, {**want, 'verdict': 'NO_CANDIDATE'}, want, 1000)
+
+    def test_append_after_a_row_without_newline(self):
+        import h7c_arena as ar
+        import h7c_selfplay as sp
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'g.jsonl'
+            path.write_text('{"game_index":0,"r":1}', encoding='utf-8')     # complete row, newline lost
+            self.assertEqual(set(sp.load_finished(path, {'r': 1}, log=lambda *a, **k: None)), {0})
+            ls.terminate_last_line(path)
+            with path.open('a', encoding='utf-8') as fh:
+                fh.write('{"game_index":1,"r":1}\n')
+            self.assertEqual(set(sp.load_finished(path, {'r': 1}, log=lambda *a, **k: None)), {0, 1})
+            ls.terminate_last_line(path)
+            self.assertEqual(path.read_text(encoding='utf-8').count('\n'), 2)   # nothing added to a clean end
+            arena = Path(tmp) / 'a.jsonl'
+            arena.write_text('{"key":"k0","signature":"s"}\n{"key":"k1","signature":"s"}', encoding='utf-8')
+            self.assertEqual(set(ar.load_finished(arena, {'k0', 'k1', 'k2'}, 's', log=lambda *a, **k: None)),
+                             {'k0', 'k1'})
+            ls.terminate_last_line(arena)
+            with arena.open('a', encoding='utf-8') as fh:
+                fh.write('{"key":"k2","signature":"s"}\n')
+            self.assertEqual(len(ls.read_jsonl(arena)), 3)
+
+
+class MinorRulesTest(unittest.TestCase):
+    def test_block_reading_agrees_with_the_verdict(self):
+        p = {'lower_one_sided': -0.05, 'upper_one_sided': -0.01}
+        block = {'illegal': False, 'bounds': {'P': p}}
+        self.assertEqual(ls.reading(p), 'NOT_ESTABLISHED')
+        self.assertEqual(ls.decide(block, r3_ok=True), ls.reading(p))
+        self.assertEqual(ls.reading({'lower_one_sided': -0.05, 'upper_one_sided': -0.021}), 'WEAKER')
+
+    def test_worker_choice(self):
+        ok = {'workers': 8, 'verdict': 'PASS'}
+        self.assertEqual(ls.choose_workers({'worker_check': ok, 'wall_seconds': {'fast6': 10, 'fast6_w8': 8}}), 8)
+        self.assertEqual(ls.choose_workers({'worker_check': ok, 'wall_seconds': {'fast6': 8, 'fast6_w8': 10}}), 6)
+        bad = {'workers': 8, 'verdict': 'FAIL'}
+        self.assertEqual(ls.choose_workers({'worker_check': bad, 'wall_seconds': {'fast6': 10, 'fast6_w8': 1}}), 6)
+        self.assertEqual(ls.choose_workers({'worker_check': None, 'wall_seconds': {}}), 6)
+
+    def test_no_r2_without_a_10000_candidate(self):
+        train = {'conditions': {'10000': {'verdict': 'NO_CANDIDATE'},
+                                '1000': {'verdict': 'CANDIDATE', 'candidate': {'checkpoint_sha256': V1K,
+                                                                               'metadata_sha256': 'm' * 64}}}}
+        c = {'start': {'policy': {'policy_checkpoint_sha256': 'p' * 64, 'policy_metadata_sha256': 'q' * 64}}}
+        rec = {'r2': {'10000': {'verdict': 'NO_CANDIDATE'}, '1000': {'verdict': 'SKIPPED_NO_10000'}},
+               'passed_models': [], 'failed': [], 'verdict': 'PASS', 'git': {}}
+        with mock.patch.object(ls, 'committed_record', return_value=train), \
+                mock.patch.object(ls, 'recompute_recert') as again:
+            ls.verify_eval(Path('.'), c, 'e', rec)
+            again.assert_not_called()
+            with self.assertRaisesRegex(ValueError, 'should not have been re-certified'):
+                ls.verify_eval(Path('.'), c, 'e', {**rec, 'r2': {**rec['r2'], '1000': {'verdict': 'PASS'}}})
+
+
 if __name__ == '__main__':
     unittest.main()
