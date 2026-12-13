@@ -6,7 +6,7 @@
 | Reviewer | codex (code) / user (contract) |
 | Base branch | `feat/v9` |
 | Work branch | `agent/claude/T-011-learn-scale` |
-| Status | open (2026-12-13): draft v3 decisions approved by the user (all ten, decision 1 option A); next: implementation, Codex code review, write-contract. Draft JSON `approved` flags stay false (stage approval is separate) |
+| Status | open (2026-12-13): tools implemented (awaiting Codex code review); then write-contract. Draft JSON `approved` flags stay false (stage approval is separate) |
 | Created | 2026-12-13 by claude (user request after the fast6 certification: resume learning with actor (가) TB-V3 + fast6) |
 
 ## Goal
@@ -47,7 +47,7 @@ After the user's approval (implementation stage):
 ## Done criteria
 
 - [x] The user approves the draft decisions (section 9); the approval is recorded in the draft and here (2026-12-13, draft section 9.1).
-- [ ] Tools and tests implemented; pytest and ruff output in the Log.
+- [x] Tools and tests implemented; pytest and ruff output in the Log.
 - [ ] Codex code review PASS.
 - [ ] Contract JSON written and committed; the user runs the runner.
 - [ ] Result section and verdicts written from the committed records.
@@ -109,3 +109,17 @@ After the user's approval (implementation stage):
   `train_value`; val tensor SHA and zero extra `union_masks` drops). Section 9: decision 1 option A recommended,
   2-10 agreed. JSON parses, all six approval flags false, `git diff --check` clean. No training or CUDA run.
   A separate code review is required after implementation. Not the user's contract approval or merge OK.
+- 2026-12-13 claude: implementation on `claude/project-thread-hwrls8` (PR into `feat/v9`). New:
+  `src/hybrid/learn_scale_seeds.py` (registry; `conflicts(repo)` empty against every prior registry),
+  `src/analysis/tb_v3_fast6_net.py` (candidate fast6 S400 factory: `make_recert_agent('r1'|'r2', value_sha256)` and
+  `make_agent(passed)`; merged budget dict 400 / 800, identity, runtime sources, fast6 binding, evidence and model
+  checks before the agent is built), `scripts/learn_scale.py` (stages prepare … judge, verify, write-contract),
+  `scripts/learn_scale_run.sh` (desktop runner after `v9_d_confirm_run.sh`; no commit / push / pull while selfplay
+  runs, HEAD must equal the generator commit), `tests/test_learn_scale.py`. Edited `AGENTS.md` section 1 (draft
+  section 8 wording) and `docs/h7r/v9/V9-POST-LEARN-PLAN.md` (status after fast6). The contract JSON is not written
+  yet (after the Codex PASS). Optional 3,000 / 5,000 arenas are not implemented (a later decision, draft section 6).
+  Verification (cloud, no models / GPU / data): `python3 -m pytest -q tests/test_learn_scale.py` -> 25 passed;
+  `ruff check --select E,F --line-length 120` on the four new Python files -> All checks passed; `bash -n
+  scripts/learn_scale_run.sh` OK. Engine stages (R1 / R2 / R3, selfplay, train, arena) were not run here: they need
+  the desktop. Least sure: resume paths of selfplay / train / arena after an interrupt, the R3 fast5 replay
+  comparison on content minus time fields, and the train_value direct call mirroring `h7c_train_value.run` checks.

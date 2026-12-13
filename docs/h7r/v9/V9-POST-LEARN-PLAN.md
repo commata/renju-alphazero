@@ -4,6 +4,8 @@
 - 작성일: 2026-12-06
 - 근거 문서: `V9-ENTRY-2.md`(§1.1–§1.3), `V9-VS-V8.md`(§1 신경망 행, §4), `V9-TACTICS-1-draft.md`(§5.2), `V9-D-ARENA-1-draft.md`(§1), `docs/h7r/research/RL-SURVEY-1.md`(§4, §5), `docs/h7-rl-plan.md`(§1.3), `docs/h7r/r3/R3-S400-WINDOW-1-draft.md`, `docs/h7r/r3/R3-S400-ACTOR-1/c1–c3/selfplay.json`, `docs/h7-c1.md`(처리량 검토, 2026-10-23)
 
+- 갱신 (2026-12-13, fast6 뒤): actor는 (가) TB-V3 + fast6, S400으로 정했다(V9-D1 동결 엔진은 S400 CUDA로만 인증되어 있고 처리량이 낮아 이번 실험의 actor로 쓰지 않는다). 판수 곡선 실험(§5)은 `LEARN-SCALE-1`로 계약 초안 v3가 승인되었고(10개 결정 모두, ①은 H3 + C5 출발과 계약 안 재인증 R1–R3), 도구는 `scripts/learn_scale.py`, `scripts/learn_scale_run.sh`, `src/analysis/tb_v3_fast6_net.py`(후보 모델용 fast6 S400 factory, 재인증 통과 모델만)로 구현했다. 순서는 Codex 코드 리뷰 PASS → `write-contract`로 계약 JSON 고정 → 사용자 실행 승인 → 데스크톱 실행이다. §1 표의 2번(동결 v9 엔진용 후보 모델 factory)은 이 실험에서는 TB-V3 엔진의 fast6 factory로 대신한다. 수치와 판정 규칙은 `docs/h7r/v9/LEARN-SCALE-1-draft.md`가 정하며, 이 문서의 §5와 다르면 초안이 우선한다.
+
 ---
 
 ## 0. 요약
