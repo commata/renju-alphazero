@@ -6,7 +6,7 @@
 | Reviewer | codex (code) / user (contract) |
 | Base branch | `feat/v9` |
 | Work branch | `agent/claude/T-011-learn-scale` |
-| Status | open (2026-12-13): Codex re-review BLOCK on 7b70e90 (CUDA check) addressed; awaiting re-review; then write-contract. Draft JSON `approved` flags stay false (stage approval is separate) |
+| Status | open (2026-12-13): Codex code review PASS on 5d5f5df; contract JSON written (experiment SHA 0f874c6c…, every approval false); next: merge PR 21 (user OK, no active run), then the user's stage approvals. Draft JSON `approved` flags stay false (stage approval is separate) |
 | Created | 2026-12-13 by claude (user request after the fast6 certification: resume learning with actor (가) TB-V3 + fast6) |
 
 ## Goal
@@ -48,8 +48,9 @@ After the user's approval (implementation stage):
 
 - [x] The user approves the draft decisions (section 9); the approval is recorded in the draft and here (2026-12-13, draft section 9.1).
 - [x] Tools and tests implemented; pytest and ruff output in the Log.
-- [ ] Codex code review PASS.
-- [ ] Contract JSON written and committed; the user runs the runner.
+- [x] Codex code review PASS (5d5f5df, 2026-12-13).
+- [x] Contract JSON written and committed (approvals all false).
+- [ ] The user approves the stages and runs the runner.
 - [ ] Result section and verdicts written from the committed records.
 
 ## Context
@@ -99,16 +100,6 @@ After the user's approval (implementation stage):
 - 2026-12-13 claude: recorded the user's approval of all ten section 9 decisions (decision 1: option A, H3 + C5
   with re-certification) and of the merge order PR 20 -> PR 19 -> `feat/v9` after the desktop active-run check.
   The actual experiment run needs a separate approval.
-
-## Review
-
-
-- 2026-12-13 codex (relayed by the user): re-review of PR 20 at `1dc60ca`: **PASS** (document review, before
-  implementation). Both BLOCK findings of `4d11657` resolved (recert entry points with four refusal tests;
-  unmask weight restore reproduced with `mask_cross_split`; common replay val via verified cache and direct
-  `train_value`; val tensor SHA and zero extra `union_masks` drops). Section 9: decision 1 option A recommended,
-  2-10 agreed. JSON parses, all six approval flags false, `git diff --check` clean. No training or CUDA run.
-  A separate code review is required after implementation. Not the user's contract approval or merge OK.
 - 2026-12-13 claude: implementation on `claude/project-thread-hwrls8` (PR into `feat/v9`). New:
   `src/hybrid/learn_scale_seeds.py` (registry; `conflicts(repo)` empty against every prior registry),
   `src/analysis/tb_v3_fast6_net.py` (candidate fast6 S400 factory: `make_recert_agent('r1'|'r2', value_sha256)` and
@@ -175,3 +166,22 @@ After the user's approval (implementation stage):
   Open (outside this task, reviewer's note): the already failing isolation tests `test_never_a_canonical_path` and
   `test_no_source_outside_hybrid_imports_it` also list `tb_v3_fast6_net.py` / `learn_scale.py`; their allow lists
   should be updated in a separate CI maintenance task.
+- 2026-12-13 claude: Codex final code review PASS on `5d5f5df` (reviews: `0d3f303` BLOCK 7, `aa66634` BLOCK 2,
+  `7b70e90` BLOCK 1, `5d5f5df` PASS 0 open; recorded on Codex's local branch `agent/codex/T-011-review`, `04f86d2`).
+  Wrote the contract with `python3 scripts/learn_scale.py write-contract`:
+  `docs/h7r/v9/LEARN-SCALE-1/learn-scale-contract.json`, status `fixed`, experiment SHA-256
+  `0f874c6c5e54b22ac871214c6c437226da9d12bb0dc937d9a20a3e4091e4d413`, every `approved` false; `load_contract`
+  reads it back with the same experiment SHA. From here every source it pins (learn_scale.py,
+  tb_v3_fast6_net.py, learn_scale_seeds.py and the imported h7c / h7r tools) changes only with a new experiment
+  SHA and a recorded re-approval. CI maintenance split off as T-013.
+
+## Review
+
+- 2026-12-13 codex (relayed by the user): re-review of PR 20 at `1dc60ca`: **PASS** (document review, before
+  implementation). Both BLOCK findings of `4d11657` resolved (recert entry points with four refusal tests;
+  unmask weight restore reproduced with `mask_cross_split`; common replay val via verified cache and direct
+  `train_value`; val tensor SHA and zero extra `union_masks` drops). Section 9: decision 1 option A recommended,
+  2-10 agreed. JSON parses, all six approval flags false, `git diff --check` clean. No training or CUDA run.
+  A separate code review is required after implementation. Not the user's contract approval or merge OK.
+- 2026-12-13 codex (relayed by the user): PASS at `5d5f5df`; earlier BLOCKs at `0d3f303`, `aa66634`, `7b70e90` all
+  resolved (AGENTS.md 2.11).
