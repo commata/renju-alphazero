@@ -3,7 +3,7 @@
  "contract_id": "LEARN-SCALE-1",
  "status": "fixed",
  "approved": {
-  "prepare": false,
+  "prepare": true,
   "suites": false,
   "selfplay": false,
   "train": false,
