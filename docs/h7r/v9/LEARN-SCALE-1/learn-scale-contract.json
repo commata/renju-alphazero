@@ -1,0 +1,503 @@
+{
+ "format": "v9-learn-scale-contract-v1",
+ "contract_id": "LEARN-SCALE-1",
+ "status": "fixed",
+ "approved": {
+  "prepare": false,
+  "suites": false,
+  "selfplay": false,
+  "train": false,
+  "eval": false,
+  "arena": false
+ },
+ "purpose": "R3 development experiment: from H3 + C5, one TB-V3 + fast6 S400 self-play run of 10,000 games (plus a common 500-game validation run); value-only training on the 1,000 / 3,000 / 5,000 / 10,000-game prefixes with the unchanged ACTOR-1 recipe; offline curves; S400 arenas 10,000 vs champion (primary) and 10,000 vs 1,000 (secondary). Never a promotion",
+ "draft": {
+  "path": "docs/h7r/v9/LEARN-SCALE-1-draft.md",
+  "sha256": "8734ffdbc2aed4d01f3f9d610c753edb5d809d22ebc5f166c97a45f4ae0c4af9",
+  "draft_json": "docs/h7r/v9/LEARN-SCALE-1/learn-scale-contract.draft.json",
+  "task": "docs/agents/tasks/T-011-learn-scale.md",
+  "approval": "user 2026-12-13: all ten section 9 decisions, decision 1 option A (draft section 9.1)"
+ },
+ "basis": {
+  "actor_contract": {
+   "path": "docs/h7r/r3/R3-S400-ACTOR-1/actor-contract.json",
+   "sha256": "9cfdf032ed8443c9cb1d7bf2123f954cf43c8def27e715846302a8f9c8ce1512"
+  },
+  "fast6_g2": {
+   "path": "docs/h7r/v9/V9-FAST6-1/g2.json",
+   "sha256": "52033e33c7e8176d5046be8dd9bc11bf034beb460f7c9c2bfc5bceb9a6a9834d"
+  }
+ },
+ "single_variable_change": {
+  "changed": "number of S400 self-play games one value generation trains on: 1,000 / 3,000 / 5,000 / 10,000 (prefixes of one run)",
+  "unchanged": "engine, actor budget, start models, self-play rules, labels, cache, ACTOR-1 value recipe and selection rule",
+  "note": "epochs fixed: training steps and replay rows seen grow with the games (data and volume together)"
+ },
+ "engine": {
+  "id": "TB-V3",
+  "engine_hash": "d0ef0da6b8b922cf3020acf6ff6090424a3f321079b658abd88833dd4ce5f85b"
+ },
+ "runtime": {
+  "name": "fast6",
+  "runtime_hash": "b1baf662e015b2ea543928d2a1670f7d097846bc9c83e2a8b08b41b18a7e38fd",
+  "fast5_runtime_hash": "7c727150922dc87207e61447e26f9348cec4a19d15a61d16d00e6f209d98ad0e",
+  "certified_models": {
+   "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+   "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+   "value_checkpoint_sha256": "a0fcccc401a833a08994e21cd7e963d5e7adc7a7cff715de14259bbed733ceca",
+   "value_metadata_sha256": "51fd3fa4623314d415e1c75140c048a88daf9526098bd38ef771e11929d306ea"
+  },
+  "note": "fast6 is certified with the canonical models only; C5 and the arena candidates are re-certified in this contract (recertification)"
+ },
+ "start": {
+  "policy": {
+   "path": "runs/h3_policy_64x4/best.pt",
+   "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+   "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609"
+  },
+  "value": {
+   "path": "runs/h7c/c5/value/best.pt",
+   "value_checkpoint_sha256": "4e28a62a4a31e462ea116a28d625a80bf2833fdcb30dccbd308b7271c2803024",
+   "value_metadata_sha256": "1fcb49ead057881e964c4fac81f99968ee86f7494701343c6083eb82516008f1"
+  },
+  "champion": "H3 + C5: self-play actor, parent value of every condition, primary arena opponent"
+ },
+ "recertification": {
+  "games": {
+   "seed": 8800,
+   "cycle": 1,
+   "indices": [
+    10,
+    69
+   ]
+  },
+  "compare": "identity first (engine, runtime and hash, four model SHA-256 and model hash, budget 400 / 800, derived seeds, worker bindings), then every game equal to fast5 without time and identity fields; fast5 only in processes without a fast6 binding",
+  "R1": "prepare: H3 + C5 (make_recert_agent r1: the contract C5 only)",
+  "R2": "eval: each arena candidate (10000; 1000) (make_recert_agent r2: the train record candidate only)",
+  "R3": "after each arena: the first 10 pairs per suite replayed on fast5, every game equal",
+  "agent": "make_agent: self-play R1-passed (C5); arenas and R3 R1- or R2-passed models only",
+  "failure": "STOP_RUNTIME; no automatic fall-back to fast5"
+ },
+ "selfplay": {
+  "rules": "h7c_selfplay.play_game unchanged",
+  "opening_rule": {
+   "random_plies": 2,
+   "radius": 2
+  },
+  "sampling": {
+   "format": "h7c-sampling-v1",
+   "plies": 4,
+   "temperature": 1.0
+  },
+  "target_format": "h7c-target-v1",
+  "actor_budget_factor": 8,
+  "device": "cuda",
+  "train_run": {
+   "run_seed": 8821,
+   "cycle": 1,
+   "games": 10000
+  },
+  "validation_run": {
+   "run_seed": 8822,
+   "cycle": 1,
+   "games": 500
+  },
+  "generator": "one stage, one clean commit, nothing committed until both runs finish; resume from another HEAD or a dirty tree: STOP_SOURCE",
+  "early_stop": null
+ },
+ "labels": {
+  "from_ply": 5,
+  "outcome_weight": 0.1,
+  "proof_weight": 1.0,
+  "prove_losses": false,
+  "vct1": false,
+  "probe_game_min_ply": 4,
+  "fast": "fast4",
+  "split_salt": "h7c-v1",
+  "val_fraction": 0.05,
+  "workers": 12,
+  "probe_files": [
+   "tests/fixtures/stage7_probes_defense_v1.json",
+   "tests/fixtures/stage7_probes_v1.json",
+   "tests/fixtures/v8_budget_probes_v1.json",
+   "tests/fixtures/v8c_divergence_probes_v1.json",
+   "tests/fixtures/v8c_root_probes_v1.json",
+   "tests/fixtures/vct_probes_v1.json",
+   "docs/mcts-v8-results/probe_web_v8_loss_20261007.json",
+   "docs/mcts-v8-results/e1/e1_manifest.json",
+   "docs/mcts-v8-results/e1h/e1h_manifest.json",
+   "docs/mcts-v8-results/e1s/e1s_manifest.json",
+   "docs/h6/h6_fresh_dev_probes_v1.json",
+   "docs/h6/h6_fresh_dev_probes_v2.json",
+   "docs/h6/h6_fresh_final_probes_v1.json"
+  ]
+ },
+ "split": {
+  "train": 8821,
+  "val": 8822,
+  "unmask": "rows flagged exactly cross_split_duplicate: value_mask False, flag removed, weight restored (proof_* 1.0, outcome 0.1, other kinds STOP_SPLIT); other masks kept",
+  "common_val": "val rows and replay val rows whose position is in the full 10,000-game train run or replay train, masked once",
+  "checks": "trainer union_masks drops 0; val tensors equal across conditions; else STOP_SPLIT"
+ },
+ "conditions": {
+  "games": [
+   1000,
+   3000,
+   5000,
+   10000
+  ],
+  "prefix": "train run games 0..N-1"
+ },
+ "training": {
+  "mode": "VALUE_ONLY",
+  "trainer": "src/hybrid/h7c_train.py train_value (h7c_train_value.run checks repeated)",
+  "config_path": "configs/h7c/c1_value.json",
+  "config_sha256": "d151bc73923549e1e68787a98b676483a21dbda6f89258f01c9768609311aaa0",
+  "seed": 20261025,
+  "parent_value": "C5",
+  "mix": "cycle:replay = 50:50 per epoch",
+  "replay_cache": "data/tactical/h6/value_cache_v3",
+  "replay_anchor_labels_sha256": "b80f617f203b7bf1a579ff48a1056fe4d54fa2b1718818d5d83187a7ecda5084",
+  "selection": "among 10 evenly spaced evaluations, eligible = replay_val.weighted_mse <= 1.05 * parent.replay_val.weighted_mse; best = lowest objective = 0.5 * (cycle_val.weighted_mse + replay_val.weighted_mse) (first on tie); none: NO_CANDIDATE"
+ },
+ "offline_eval": {
+  "metrics": [
+   "common val weighted MSE and sign accuracy",
+   "replay val weighted MSE",
+   "train weighted MSE (no augmentation) and val - train gap"
+  ],
+  "use": "descriptive only"
+ },
+ "suites": {
+  "order": [
+   [
+    "ls-a",
+    202612131
+   ],
+   [
+    "ls-b",
+    202612132
+   ]
+  ],
+  "count": 600,
+  "rule": "O1",
+  "seed_policy": "learn-scale-seeds-v1",
+  "exclude": {
+   "sources": [
+    {
+     "path": "docs/h7r/suites/O0.json",
+     "sha256": "f6da0ed5ccff77dc65c3237d7d27ebcce223ed5bd432255392346a244a365ea9"
+    },
+    {
+     "path": "docs/h7r/suites/O1.json",
+     "sha256": "50b0e75ffef87d8111cebe36b350929461e0827a5a4443a7d837aa63a70ecdc9"
+    },
+    {
+     "path": "docs/h7r/suites/O2.json",
+     "sha256": "28b4424b19fe9112e23ef02ede536c76669e6969aa33f74c50116778f657d768"
+    },
+    {
+     "path": "docs/h7r/suites/O1-confirm-main.json",
+     "sha256": "c9530c410771e71006b900ca2965e30fb62fd3d8bd3dd4aa4bcedd652e3af3e5"
+    },
+    {
+     "path": "docs/h7r/suites/O1-confirm-anchor.json",
+     "sha256": "a33ae38b9317738ea20574457fea0ba02101d4a50e2275fc43df38e98979a920"
+    },
+    {
+     "path": "docs/h7r/suites/O1-dev-a.json",
+     "sha256": "07179bcd0bdeac037553674cf2dddaa9f5c70017d406e8f952bb206baf440b5b"
+    },
+    {
+     "path": "docs/h7r/suites/O1-dev-b.json",
+     "sha256": "5c94ee7a043d130d5a97c954b67ce1416890bed9d532fd5f196082cc2dc10d79"
+    },
+    {
+     "path": "docs/h7r/suites/O1-dev-c.json",
+     "sha256": "309178135227a2a2435da764be67436dabc2477635d0271e2aad75d68d474357"
+    },
+    {
+     "path": "docs/h7r/suites/O1-dev-d.json",
+     "sha256": "bb12745be2846e155c4f8388338d07329635fa9e5bbe7cf23104e80322076427"
+    },
+    {
+     "path": "docs/h7r/suites/O1-confirm-b2.json",
+     "sha256": "bf700f32a641e6142d5df0b383a397cca790fe5f32591dd753abb326acfd7324"
+    },
+    {
+     "path": "docs/h7r/suites/O1-dev-e.json",
+     "sha256": "bf4c62494a6b54cee5a58b0162507e212c00746e9868dde7b52cbfc9c8ad742c"
+    },
+    {
+     "path": "docs/h7r/suites/O1-dev-f.json",
+     "sha256": "4f6761e6b5c57f2b89098d505983edc8098895a8a024403dba2fc542aeb5ad50"
+    },
+    {
+     "path": "docs/h7r/suites/O1-v9-a.json",
+     "sha256": "859e1ca1fd9e1d02cb0aa48c3e904b289c63bc1c82548a96a2d40e9a2bde0ddf"
+    },
+    {
+     "path": "docs/h7r/suites/O1-v9-b.json",
+     "sha256": "b5c2185c3c96a42bca1dd01f577e287bd65552cc4d2211b53916ff6da64ce609"
+    },
+    {
+     "path": "docs/h7r/suites/O1-v9c-a.json",
+     "sha256": "a224748d9431f2004f3dd0f14249753b6b9a8800575948a8d2fcc06db5a615a9"
+    },
+    {
+     "path": "docs/h7r/suites/O1-v9c-b.json",
+     "sha256": "9d17fe886cdaa22e09eeb5c03c73f8cf000562de207ae85fc89c5c62719c934f"
+    },
+    {
+     "path": "docs/h7r/contracts/R1-HDEV-1.json",
+     "sha256": "348fecda98c4122dd45abc918c6203683873837cdd5f5c8219f7ac9c187a68b0"
+    },
+    {
+     "path": "docs/h7r/contracts/R1-PILOT-1.json",
+     "sha256": "15293ca9f010159552774cf3df6901da3578608558693857b9ead11dbb406c9f"
+    },
+    {
+     "path": "docs/h7r/contracts/R1-SMOKE-1.json",
+     "sha256": "42e9ac6b7b274b2ff72eaa8bd27bf2b220707a2a244a21d3cc444e75fdb6b737"
+    },
+    {
+     "path": "docs/h7r/contracts/R1-SMOKE-HOLDOUT.json",
+     "sha256": "a56b0ac6ccdf71b49040895f726f32d990b95fcbf6aaa595f6c8a69a0184b6a6"
+    },
+    {
+     "path": "docs/h7r/contracts/R2-P1-A1-ARENA-1.json",
+     "sha256": "94b9603d12f378d65f0b3ff858e4735a4cb4be528ef475319dfa4828d69091e6"
+    },
+    {
+     "path": "docs/h7r/contracts-v2/R2-S400-PRESERVE-ARENA-1.json",
+     "sha256": "31676204d9c9633c1445e4a8c5b21369e09011a9ff23caf84e801c0384b6d9c0"
+    },
+    {
+     "path": "docs/h7r/contracts-v2/R2-S400-TRAIN-ARENA-1.json",
+     "sha256": "71c7fb43fb95e8bbd024d8516207835d55d308cad4609fda6959622ef1961136"
+    },
+    {
+     "path": "docs/h7r/contracts-v2/R3-POLICY-LOOP-ARENA-1.json",
+     "sha256": "42615a2530bc14b26e2304cf228737a75e95f89adf1181f7f832ab15f9e3b95f"
+    },
+    {
+     "path": "docs/h7r/contracts-v2/R3-POLICY-LOOP-ARENA-2.json",
+     "sha256": "560dcb1e39ef81f4cba6507541a4af88e8dc381f409840645cebf1a121e068be"
+    },
+    {
+     "path": "docs/h7r/contracts-v2/R3-POLICY-LOOP-ARENA-3.json",
+     "sha256": "6abdc13780bda6f06813cab55165da8bd18379ed76f021a7c52d2bf1ff9d257a"
+    },
+    {
+     "path": "docs/h7r/contracts-v2/R3-S400-ACTOR-ARENA-1.json",
+     "sha256": "2626f28797a4651745ca99786d070a3cf55215b7ec7a726458ccff91e5105cb1"
+    },
+    {
+     "path": "docs/h7r/contracts-v2/R3-S400-ACTOR-ARENA-2.json",
+     "sha256": "2e95ba6d1cb41fb4e18ab5b602137975ba0ffefc4fd798ddcd74520862a4de25"
+    },
+    {
+     "path": "docs/h7r/contracts-v2/R3-S400-ACTOR-ARENA-3.json",
+     "sha256": "737a1e3016549af237edc65ecb8fc92fa1e685c69e1015ae3d0f9e60f751f42d"
+    },
+    {
+     "path": "docs/h7r/contracts-v2/R3-S400-REARENA-1-ARENA.json",
+     "sha256": "3d02a5f52dbd383daf0654a4c18c2f28800582e0cbf95bdf09af517a9216e7b3"
+    }
+   ]
+  }
+ },
+ "arena": {
+  "budget": "S400 vs S400",
+  "pairs_per_suite": 600,
+  "device": "cuda",
+  "runtime": "fast6 both sides",
+  "main": {
+   "tested": 10000,
+   "opponent": "champion",
+   "seeds": {
+    "ls-a": 9134,
+    "ls-b": 9135
+   }
+  },
+  "aux": {
+   "tested": 10000,
+   "opponent": 1000,
+   "seeds": {
+    "ls-a": 9136,
+    "ls-b": 9137
+   }
+  },
+  "stats": {
+   "suite_weights": "50:50",
+   "alpha_one_sided": 0.025,
+   "bootstrap": {
+    "samples": 20000,
+    "seed": 20261311,
+    "method": "percentile",
+    "unit": "opening pair"
+   }
+  },
+  "optional": "3000 / 5000 vs champion only by a later recorded decision (not in these tools)"
+ },
+ "rules": {
+  "delta": 0.02,
+  "table": [
+   "10000 NO_CANDIDATE: END_NO_CANDIDATE (aux skipped)",
+   "1000 NO_CANDIDATE: aux AUX_NO_CANDIDATE",
+   "generator commit changed or dirty during selfplay: STOP_SOURCE",
+   "trainer drops a val row or the val tensors differ across conditions: STOP_SPLIT",
+   "R1 / R2 / R3 mismatch: STOP_RUNTIME",
+   "illegal (tested > 0 or opponent illegal pairs): STOP_ILLEGAL",
+   "lower > 0: STRONGER (independent confirmation required)",
+   "upper < -0.02: WEAKER",
+   "otherwise: NOT_ESTABLISHED"
+  ],
+  "multiplicity": "main and aux reported separately, no correction"
+ },
+ "seeds": {
+  "selfplay_run": {
+   "train": 8821,
+   "validation": 8822
+  },
+  "recert": 8800,
+  "training": 20261025,
+  "suite": {
+   "ls-a": 202612131,
+   "ls-b": 202612132
+  },
+  "arena": {
+   "main": {
+    "ls-a": 9134,
+    "ls-b": 9135
+   },
+   "aux": {
+    "ls-a": 9136,
+    "ls-b": 9137
+   }
+  },
+  "bootstrap": 20261311,
+  "policy": "learn-scale-seeds-v1"
+ },
+ "workers": {
+  "choices": [
+   6,
+   8
+  ],
+  "default": 6,
+  "labels": 12,
+  "rule": "prepare runs R1 with 6 workers, then the R1 fast6 pass with 8 workers: 8 only if every game equals the 6-worker pass and it was faster; fixed at prepare for every later pool stage"
+ },
+ "stages": {
+  "prepare": "prepare",
+  "suites": "suites",
+  "selfplay": "selfplay",
+  "labels": "train",
+  "split": "train",
+  "cache": "train",
+  "train": "train",
+  "eval": "eval",
+  "arena-main": "arena",
+  "arena-aux": "arena",
+  "judge": "arena"
+ },
+ "output": {
+  "records": "docs/h7r/v9/LEARN-SCALE-1/<stage>.json",
+  "runs": "runs/h7r/LEARN-SCALE-1",
+  "suites": [
+   "docs/h7r/suites/O1-ls-a.json",
+   "docs/h7r/suites/O1-ls-b.json"
+  ]
+ },
+ "sources": [
+  {
+   "path": "scripts/learn_scale.py",
+   "sha256": "de22de7562570552076c09606159e4da57abb75a0d0a958580290daf9e3c4964"
+  },
+  {
+   "path": "src/hybrid/learn_scale_seeds.py",
+   "sha256": "dd3cd02b3dcb145e0106f4932c40f624f6e8e40495681ca15ec27e064e35ea00"
+  },
+  {
+   "path": "src/analysis/tb_v3_fast6_net.py",
+   "sha256": "14ef33b0460bc0fdfd187943b1a923d21f29c6f7a2345ce461444e1524088559"
+  },
+  {
+   "path": "src/analysis/tb_v3_fast6_evidence.py",
+   "sha256": "20b5cdd8567a8211e6ec5e74891a443456e73364468547ae7eaf0ddad8cd3219"
+  },
+  {
+   "path": "scripts/h7c_selfplay.py",
+   "sha256": "eeca66c1edcbdedefaeaa3c7800163475b368cc9b1356f3d558a1b8136257f6a"
+  },
+  {
+   "path": "scripts/h7c_labels.py",
+   "sha256": "f90a3eb364c53e97eb61563359df6cd516e079046df1d5165d778217b979c996"
+  },
+  {
+   "path": "scripts/build_h6_value_cache.py",
+   "sha256": "4d682e2e71994a71edad0f3dd026e82d7aa615c4f310c26a4c73d831a9f2bba3"
+  },
+  {
+   "path": "src/hybrid/h6_value_cache.py",
+   "sha256": "45ace308f7bf9509123f69f18d24177b899872f42f998bb01e6540d322b9cbcd"
+  },
+  {
+   "path": "src/hybrid/h6_labels.py",
+   "sha256": "971e89cf422410ffb632802d4496b49cbf140a9fa878e5a9232520938c775d63"
+  },
+  {
+   "path": "scripts/h7c_train_value.py",
+   "sha256": "00c572ef5b6c6017026a1adede5206cb701ae481f7c802db56caa68be6dbc09e"
+  },
+  {
+   "path": "src/hybrid/h7c_train.py",
+   "sha256": "ceaea83320ef2fad92e85f0072a9a4c440e34c1b0d607255d26f3a5388c5c488"
+  },
+  {
+   "path": "src/hybrid/h6_value_train.py",
+   "sha256": "5d0094504abe4d7dbc0f964bd879344b8e3159951cce6b1dc8b37772d7f77770"
+  },
+  {
+   "path": "scripts/h7c_budget.py",
+   "sha256": "4a9adbd26379a19a097fa8c9648834ad87a9f4cec38af79d22e655fbb5f36117"
+  },
+  {
+   "path": "scripts/h7c_arena.py",
+   "sha256": "f34f2207820e1e6b10f466f60157326053517dc3438e07b7ce2b8bf7914785de"
+  },
+  {
+   "path": "scripts/h7r_eval.py",
+   "sha256": "2a59def2413ff4ab87bfe85c09c24e8d0aeaddd920310ed1f2b61822bfcab19c"
+  },
+  {
+   "path": "scripts/h7r_p1.py",
+   "sha256": "4796f49f7d12a402a447554abe5b5f5fbfb568569a56892a78ea71debfcd4f12"
+  },
+  {
+   "path": "scripts/h7r_budget.py",
+   "sha256": "f644f15504661fe0eb13fea0a93ba7b3e74ede0287d64358b93ac839359ae696"
+  },
+  {
+   "path": "scripts/h7r_s400_actor.py",
+   "sha256": "9a992d2382a5594d5316bcf9611827e5f12061f51ba24f4cef8b33e4a8d9941b"
+  },
+  {
+   "path": "scripts/h7r_s400_arena.py",
+   "sha256": "8dd7b617b96a24ce4311ae0eedad8a42082ce665ef975fd9e0467683e97ef887"
+  },
+  {
+   "path": "scripts/h7r_dev_suites.py",
+   "sha256": "2c05710a1417c6b5da3735ac3b37a6616fa8e62cd9e5584bd0bb49a5202d9573"
+  },
+  {
+   "path": "src/hybrid/h7r_eval.py",
+   "sha256": "6b7b197babdff170a27948d697c60728693681429627127d258f5d002ff27d1e"
+  },
+  {
+   "path": "src/hybrid/h7r_openings.py",
+   "sha256": "d97eba732ded4fb58422e63317147f213c8724b22d4469da4cfd828626cfd09e"
+  }
+ ],
+ "scope": "development only: no champion change, canonical change, confirmation or promotion"
+}
