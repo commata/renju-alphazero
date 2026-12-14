@@ -515,10 +515,30 @@ def summarize(routes, profiles):
 
 # --- workers -------------------------------------------------------------------------------------------------------
 
-def check_canonical(policy, value):
-    from analysis import tb_v3, tb_v3_net
+def _sha256(path):
+    import hashlib
 
-    models = tb_v3_net.model_identity(policy, value)
+    digest = hashlib.sha256()
+    with open(path, 'rb') as handle:
+        for block in iter(lambda: handle.read(1 << 20), b''):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def model_files(policy, value):
+    """The four SHA-256 of a model pair, keyed as `tb_v3.MODELS` (checkpoint and metadata files, by file bytes)."""
+    policy, value = Path(policy), Path(value)
+    return {'policy_checkpoint_sha256': _sha256(policy),
+            'policy_metadata_sha256': _sha256(policy.with_suffix('.json')),
+            'value_checkpoint_sha256': _sha256(value),
+            'value_metadata_sha256': _sha256(value.with_name('best.json'))}
+
+
+def check_canonical(policy, value):
+    # Hashed here rather than through the candidate-model module: this tool never builds candidate models.
+    from analysis import tb_v3
+
+    models = model_files(policy, value)
     if models != tb_v3.MODELS:
         raise ValueError('the fast7 probe runs fast6 with the canonical models only (tb_v3.MODELS); AGENTS.md '
                          'section 1 keeps candidate models on fast6 to the learn_scale tools')

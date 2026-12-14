@@ -145,6 +145,12 @@ No runtime code (no fast7) is written in this task.
   clean checkout); the user runs on the desktop (AGENTS.md 2.2 check idle):
   `python -u scripts/fast7_probe.py --policy-checkpoint <H3 canonical> --value-checkpoint <H6 v3 canonical>
   --device cuda --games 10 --output runs/agents/claude/t012/probe.json` (about 45-60 min).
+- 2026-12-14 claude: CI on `13bd185` showed the probe in `test_tb_v3_net.test_never_a_canonical_path`'s user list
+  (that test already fails on the base). `check_canonical` now hashes the four model files itself and compares them
+  with `tb_v3.MODELS`, so the probe no longer names the candidate-model module; behaviour is unchanged (same keys,
+  same check). 53 tests, ruff and `git diff --check` pass. `tests/test_fast7_probe.py` still needs pytest, which the
+  CI unittest runner lacks, like the existing probe tests (`test_selfplay_tree_probe`, `test_selfplay_cprofile`);
+  that CI gap belongs to T-013. Small post-PASS change: Codex may want to glance at it before the merge.
 
 ## Review
 
