@@ -129,9 +129,20 @@ class-level mutable attributes, module-level object instances, `functools` cache
     candidate conditions (3.5); identity rule (3.8); bench notes (7).
   - Verification: `PYTHONPATH=src:. python -m pytest -q tests/test_fast8_infer.py tests/test_fast8_bench.py` ->
     17 passed with NumPy uninstalled (11 + 6); ruff E,F at 120 clean; `agents_pinned.py --changed` clean.
+- 2026-12-14 claude: re-review minors (codex, PASS with minors at `e486279`):
+  - m1: throughput splits `compute` (network on a device-resident input) from `forward_transfer` (copy in,
+    network, copy out); `Runner.run` makes exactly one device-to-host copy in eager and graph mode (the graph's
+    extra `.clone()` is gone).
+  - m2: ipc threads connect and send one warm-up request of each kind, then meet at a barrier; timing starts
+    after it and set-up is recorded as `init_seconds`. A failure before the barrier aborts it (test covers a
+    failure in the warm-up and one in the timed part).
+  - Verification: `PYTHONPATH=src:. python -m pytest -q tests/test_fast8_bench.py` -> 6 passed (2 subtests),
+    NumPy absent; ruff E,F at 120 clean. `test_fast8_infer.py` untouched (17-test pass at `e486279` stands).
 
 ## Review
 
 - 2026-12-14 codex (user-forwarded): BLOCK at `44539f4`, major 4 / minor 3 (NumPy dependency, partial model
   identity, slot bench passing without comparisons, ipc bench hiding failed threads; sender 0/1 check, throughput
   levels, separate-process server). Mask restoration from the legal plane and the static audit confirmed.
+- 2026-12-14 codex (user-forwarded): PASS with minors at `e486279` (17 tests, no NumPy). Minors: forward timing
+  includes transfers and the graph path copied twice; ipc timing included connection and first-request set-up.

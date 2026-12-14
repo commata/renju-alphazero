@@ -141,7 +141,8 @@ def value_fn(torch, net, device):
 
 class Runner:
     """Fixed-batch runner: ``eager`` calls ``fn`` each time; ``graph`` replays one CUDA Graph captured on a static
-    input of ``size`` rows. ``run(x_cpu)`` returns the output on the CPU (a copy)."""
+    input of ``size`` rows. ``run(x_cpu)`` copies the input in and the output out (a new CPU tensor, the same copy
+    for both modes); ``load`` + ``compute`` time the network alone on a device-resident input."""
 
     def __init__(self, torch, fn, size: int, device: str, mode: str):
         from model.config import BOARD_SIZE, INPUT_PLANE_NAMES
@@ -164,13 +165,24 @@ class Runner:
         elif mode != 'eager':
             raise ValueError(mode)
 
-    def run(self, x_cpu):
+    def load(self, x_cpu) -> None:
         with self.torch.inference_mode():
             self.x.copy_(x_cpu)
+
+    def compute(self):
+        """The network on the resident input; the output stays on the device (graph: the static buffer)."""
+        with self.torch.inference_mode():
             if self.mode == 'graph':
                 self.graph.replay()
-                return self.out.cpu().clone()
-            return self.fn(self.x).cpu()
+                return self.out
+            return self.fn(self.x)
+
+    def run(self, x_cpu):
+        self.load(x_cpu)
+        out = self.compute()
+        # One device-to-host copy in both modes. On a CPU device (eager only) ``.cpu()`` is a no-op and ``fn``
+        # already returned a fresh tensor; a graph never runs on the CPU.
+        return out.cpu() if out.device.type != 'cpu' else out.clone()
 
 
 def stack(torch, rows):
@@ -307,13 +319,16 @@ def bench_throughput(args) -> dict:
         if args.device.startswith('cuda'):
             x = x.pin_memory()
         for mode in modes:
-            # forward: trunk + head on `size` network rows
+            # trunk + head on `size` network rows: 'compute' = network alone on a resident input,
+            # 'forward_transfer' = host-to-device copy + network + device-to-host copy
             for head, net in (('policy', pnet), ('value', vnet)):
                 body = policy_fn(net) if head == 'policy' else (lambda t, _n=net: _n.value_head(_n.trunk(t)))
                 runner = Runner(torch, body, size, args.device, mode)
-                seconds = timed(torch, lambda _r=runner: _r.run(x), args.iters, args.device)
-                rows_out.append({'level': 'forward', 'head': head, 'mode': mode, 'batch_rows': size,
-                                 'ms_per_batch': seconds * 1e3, 'rows_per_s': size / seconds})
+                runner.load(x)
+                for level, step in (('compute', runner.compute), ('forward_transfer', lambda _r=runner: _r.run(x))):
+                    seconds = timed(torch, step, args.iters, args.device)
+                    rows_out.append({'level': level, 'head': head, 'mode': mode, 'batch_rows': size,
+                                     'ms_per_batch': seconds * 1e3, 'rows_per_s': size / seconds})
             # request: the server's work for `size` policy requests / `size` value requests (8 rows each)
             prunner = Runner(torch, policy_fn(pnet), size, args.device, mode)
 
@@ -355,6 +370,9 @@ def ipc_round(k: int, requests: int, server: str) -> dict:
     from infer.server import EchoBackend, echo_server_main, start_thread_server
 
     payload = bytes(PLANES_BYTES)
+    # Every thread connects and sends one warm-up request of each kind (the server process imports and builds its
+    # backend lazily), then all wait at the barrier: the timed part starts only when every connection is ready.
+    ready = threading.Barrier(k + 1)
     samples: list[float] = []
     errors: list[BaseException] = []
     lock = threading.Lock()
@@ -372,6 +390,9 @@ def ipc_round(k: int, requests: int, server: str) -> dict:
             ch = None
             try:
                 ch = Channel(address, AUTH, f'g{g}', timeout=60)
+                ch.request('p', payload)
+                ch.request('v', payload)
+                ready.wait(600)
                 mine = []
                 for i in range(requests):
                     started = time.perf_counter()
@@ -380,6 +401,7 @@ def ipc_round(k: int, requests: int, server: str) -> dict:
                 with lock:
                     samples.extend(mine)
             except BaseException as exc:  # noqa: BLE001 - reported by the main thread
+                ready.abort()
                 with lock:
                     errors.append(exc)
             finally:
@@ -387,13 +409,21 @@ def ipc_round(k: int, requests: int, server: str) -> dict:
                     ch.close()
 
         threads = [threading.Thread(target=game, args=(g,), daemon=True) for g in range(k)]
-        started = time.perf_counter()
+        init_started = time.perf_counter()
+        init = wall = None
         try:
             for t in threads:
                 t.start()
+            try:
+                ready.wait(600)
+                started = time.perf_counter()
+                init = started - init_started
+            except threading.BrokenBarrierError:
+                pass  # a thread failed before the timed part; its error is reported below
             for t in threads:
                 t.join(600)
-            wall = time.perf_counter() - started
+            if init is not None:
+                wall = time.perf_counter() - started
         finally:
             if srv is not None:
                 srv.stop()
@@ -409,10 +439,13 @@ def ipc_round(k: int, requests: int, server: str) -> dict:
             raise BenchError(f'{server} k={k}: the server process did not stop')
     if errors:
         raise BenchError(f'{server} k={k}: {len(errors)} game thread(s) failed: {errors[0]!r}')
+    if wall is None:
+        raise BenchError(f'{server} k={k}: the threads never reached the timed part')
     if len(samples) != k * requests:
         raise BenchError(f'{server} k={k}: {len(samples)} requests answered, wanted {k * requests}')
     samples.sort()
-    return {'server': server, 'threads': k, 'requests': len(samples),
+    return {'server': server, 'threads': k, 'requests': len(samples), 'init_seconds': init,
+            'warmup_requests_per_thread': 2,
             'rtt_us_p50': statistics.median(samples) * 1e6,
             'rtt_us_p99': samples[int(0.99 * (len(samples) - 1))] * 1e6,
             'requests_per_s': len(samples) / wall}

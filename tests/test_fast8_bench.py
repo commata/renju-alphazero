@@ -55,7 +55,8 @@ class BenchSmokeTest(unittest.TestCase):
         r = self.run_bench('throughput', '--random-models', '--device', 'cpu', '--sizes', '1,4', '--iters', '2')
         self.assertEqual(r['evidence'], 'smoke')
         got = {(x['level'], x['head'], x['batch_rows'], x['mode']) for x in r['rows']}
-        want = {(lvl, h, b, 'eager') for lvl in ('forward',) for h in ('policy', 'value') for b in (1, 4)}
+        levels = ('compute', 'forward_transfer')
+        want = {(lvl, h, b, 'eager') for lvl in levels for h in ('policy', 'value') for b in (1, 4)}
         want |= {('request', 'policy', b, 'eager') for b in (1, 4)}
         want |= {('request', 'value', 8 * b, 'eager') for b in (1, 4)}
         self.assertEqual(got, want)
@@ -64,9 +65,18 @@ class BenchSmokeTest(unittest.TestCase):
         r = self.run_bench('ipc', '--threads', '1,3', '--requests', '20', '--smoke')
         self.assertEqual([(x['server'], x['requests']) for x in r['rows']],
                          [('thread', 20), ('thread', 60), ('process', 20), ('process', 60)])
+        for row in r['rows']:  # warm-up and connection set-up are outside the timed part
+            self.assertGreater(row['init_seconds'], 0)
+            self.assertEqual(row['warmup_requests_per_thread'], 2)
         self.assertEqual(r['evidence'], 'smoke')
 
     def test_ipc_failed_thread_fails_the_bench(self):
+        # seq 1 fails during the warm-up (before the barrier), seq 3 inside the timed part
+        for first_bad in (1, 3):
+            with self.subTest(first_bad=first_bad):
+                self._ipc_fails(first_bad)
+
+    def _ipc_fails(self, first_bad):
         import fast8_bench
         from infer import proxy
 
@@ -77,7 +87,7 @@ class BenchSmokeTest(unittest.TestCase):
         def flaky(self, kind, *payload):
             with lock:
                 calls['n'] += 1
-                fail = self.game_id == 'g1' and self.seq >= 1
+                fail = self.game_id == 'g1' and self.seq >= first_bad
             if fail:
                 raise proxy.ServerLost('injected')
             return real(self, kind, *payload)
