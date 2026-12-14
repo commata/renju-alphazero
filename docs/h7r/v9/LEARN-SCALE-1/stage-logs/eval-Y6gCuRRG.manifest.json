@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "eval-Y6gCuRRG.log",
+ "logs": [
+  {
+   "original": "runs/h7r/LEARN-SCALE-1/logs/eval-Y6gCuRRG.log",
+   "copy": "docs/h7r/v9/LEARN-SCALE-1/stage-logs/eval-Y6gCuRRG.log",
+   "bytes": 2920,
+   "sha256": "aec8c1f43529540316377cfa22bf5c2393656cd61baf96b78a19dfb8d6b5fe62"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}
