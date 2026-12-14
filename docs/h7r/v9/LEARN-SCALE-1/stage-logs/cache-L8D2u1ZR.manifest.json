@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "cache-L8D2u1ZR.log",
+ "logs": [
+  {
+   "original": "runs/h7r/LEARN-SCALE-1/logs/cache-L8D2u1ZR.log",
+   "copy": "docs/h7r/v9/LEARN-SCALE-1/stage-logs/cache-L8D2u1ZR.log",
+   "bytes": 46,
+   "sha256": "16cf790201eac65029ccb5650604026afb436a1dc8cdf501d56a2099a18b1aba"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}
