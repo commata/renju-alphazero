@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "judge-pODZl5WL.log",
+ "logs": [
+  {
+   "original": "runs/h7r/LEARN-SCALE-1/logs/judge-pODZl5WL.log",
+   "copy": "docs/h7r/v9/LEARN-SCALE-1/stage-logs/judge-pODZl5WL.log",
+   "bytes": 109,
+   "sha256": "dc9a0ae220d1f8c571b3d722a01b4f7bc1750db3939468ae60bac5d67c5ba275"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}
