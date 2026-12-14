@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "split-pBwO7TDe.log",
+ "logs": [
+  {
+   "original": "runs/h7r/LEARN-SCALE-1/logs/split-pBwO7TDe.log",
+   "copy": "docs/h7r/v9/LEARN-SCALE-1/stage-logs/split-pBwO7TDe.log",
+   "bytes": 102,
+   "sha256": "c2755677e3195902accf373a9c64295449e355092aae2a85ea1303197db010cc"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}

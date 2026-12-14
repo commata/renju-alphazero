@@ -1,0 +1,75 @@
+{
+ "format": "v9-learn-scale-split-v1",
+ "log_name": "split-pBwO7TDe.log",
+ "contract_id": "LEARN-SCALE-1",
+ "experiment_sha256": "0f874c6c5e54b22ac871214c6c437226da9d12bb0dc937d9a20a3e4091e4d413",
+ "contract_file_sha256": "3cf701c1a8ecb6bbbaf933ce0f9a9627e1136e47f25f489a1e3901e568dfc4e7",
+ "git": {
+  "commit": "efa93847ac375035e46cab3f0a8dc4f16213ca8d",
+  "dirty": false
+ },
+ "restored": {
+  "proof": 1283,
+  "outcome": 8865
+ },
+ "cross_split_with_other_flags": 0,
+ "common_val": {
+  "cycle_val_rows_masked": 11118,
+  "replay_val_rows": 106274,
+  "replay_val_rows_dropped": 215
+ },
+ "replay_cache_splits": {
+  "train": "bedea484532f25385b0598ab0ce813bef894583ddf5449dbc496d74657e7b2c7",
+  "val": "a84ce0f076e5ee905fd50471272c77446af006b10b1272808397745a53ae6939"
+ },
+ "replay_val_keep": {
+  "path": "runs/h7r/LEARN-SCALE-1/split/replay_val_keep.json",
+  "sha256": "b10c56a71f86491d4c8e2c2a544eb2e16d716ff7b469019b191063de10fc74f4"
+ },
+ "conditions": {
+  "1000": {
+   "games_generated": 1000,
+   "games_trained": 994,
+   "train_rows_labelled": 40440,
+   "train_weight_sum": 8865.300000000001,
+   "val_rows_labelled": 8491,
+   "val_weight_sum": 2100.1,
+   "val_rows_sha256": "bc6f31a4f6faa036fd22f5c18b7cb7f5daf8e37df96b97cc2464c4b1d61478c6",
+   "rows": "runs/h7r/LEARN-SCALE-1/cond_1000/value_rows.jsonl.gz",
+   "rows_sha256": "8e88fa532a459547f8b50cf34dd2fbbec0f28f37476287f55858be5792c92979"
+  },
+  "3000": {
+   "games_generated": 3000,
+   "games_trained": 2981,
+   "train_rows_labelled": 116613,
+   "train_weight_sum": 26219.7,
+   "val_rows_labelled": 8491,
+   "val_weight_sum": 2100.1,
+   "val_rows_sha256": "bc6f31a4f6faa036fd22f5c18b7cb7f5daf8e37df96b97cc2464c4b1d61478c6",
+   "rows": "runs/h7r/LEARN-SCALE-1/cond_3000/value_rows.jsonl.gz",
+   "rows_sha256": "b35a3e4b9fd40ab173c87ce637c1b78399c96c06c95aff45ec3e25424f146af3"
+  },
+  "5000": {
+   "games_generated": 5000,
+   "games_trained": 4967,
+   "train_rows_labelled": 188389,
+   "train_weight_sum": 43159.6,
+   "val_rows_labelled": 8491,
+   "val_weight_sum": 2100.1,
+   "val_rows_sha256": "bc6f31a4f6faa036fd22f5c18b7cb7f5daf8e37df96b97cc2464c4b1d61478c6",
+   "rows": "runs/h7r/LEARN-SCALE-1/cond_5000/value_rows.jsonl.gz",
+   "rows_sha256": "9990fafd33bc8756a48bb76d15d9d249c26a3999992079103bdf86ffff232377"
+  },
+  "10000": {
+   "games_generated": 10000,
+   "games_trained": 9936,
+   "train_rows_labelled": 373284,
+   "train_weight_sum": 85948.2,
+   "val_rows_labelled": 8491,
+   "val_weight_sum": 2100.1,
+   "val_rows_sha256": "bc6f31a4f6faa036fd22f5c18b7cb7f5daf8e37df96b97cc2464c4b1d61478c6",
+   "rows": "runs/h7r/LEARN-SCALE-1/cond_10000/value_rows.jsonl.gz",
+   "rows_sha256": "2b471a669e5ebbbb608818ad0ea3407677a1508caea8bb137ea4cd3a7477f76b"
+  }
+ }
+}
