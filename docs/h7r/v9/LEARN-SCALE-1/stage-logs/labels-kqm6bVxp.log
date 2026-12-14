@@ -1,0 +1,8 @@
+[h7c-proofs] 10,433 games (67 dropped: probe), 393,112 positions, 12 worker(s)
+[h7c-proofs] 85,829/393,112 positions  21.8%  1.0 min  ETA 4 min  550/2,609 chunks
+[h7c-proofs] 169,347/393,112 positions  43.1%  2.0 min  ETA 3 min  1,109/2,609 chunks
+[h7c-proofs] 266,035/393,112 positions  67.7%  3.0 min  ETA 1 min  1,779/2,609 chunks
+[h7c-proofs] 361,704/393,112 positions  92.0%  4.0 min  ETA 0 min  2,395/2,609 chunks
+[h7c-proofs] 393,112/393,112 positions  100.0%  4.4 min  ETA 0 min  2,609/2,609 chunks
+{"log_name": "labels-kqm6bVxp.log"}
+__EXIT__ 0

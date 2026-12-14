@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "labels-kqm6bVxp.log",
+ "logs": [
+  {
+   "original": "runs/h7r/LEARN-SCALE-1/logs/labels-kqm6bVxp.log",
+   "copy": "docs/h7r/v9/LEARN-SCALE-1/stage-logs/labels-kqm6bVxp.log",
+   "bytes": 554,
+   "sha256": "8cef4420c555ecdfe4e7e19530992912a9ffa694379688a364d9a214b85eec0f"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}
