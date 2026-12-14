@@ -6,7 +6,7 @@
 | Reviewer | codex (code) / user (plan and verdict) |
 | Base branch | `feat/v9` |
 | Work branch | `agent/claude/T-012-fast7-preresearch` |
-| Status | review: probe tool implemented (`scripts/fast7_probe.py`), awaiting Codex code review |
+| Status | review passed (Codex PASS at `ef7cdac`); merge after LEARN-SCALE-1 ends with the user's OK, then the desktop run |
 | Created | 2026-12-13 by claude (user request: run LEARN-SCALE-1 on fast6 now, develop fast7 in parallel) |
 
 ## Goal
@@ -49,7 +49,7 @@ No runtime code (no fast7) is written in this task.
 - [ ] C5 analysed from existing records only (LEARN-SCALE-1 `prepare.json` R1, and the self-play JSONL via
       `scripts/selfplay_time_profile.py` after the run, read only). No C5 probe without a separate approval
       (AGENTS.md section 1 limits candidate models on fast6 to `learn_scale` tools).
-- [ ] Unit tests (random weights, CPU) and ruff pass; Codex review PASS before the desktop run.
+- [x] Unit tests (random weights, CPU) and ruff pass; Codex review PASS before the desktop run (PASS at `ef7cdac`).
 - [ ] Desktop measurement done by the user in an idle window; aggregates written into the plan's result section.
 - [ ] Verdict stated exactly by plan section 5; next step proposed (`V9-FAST7-1-draft.md` or deferral).
 
@@ -140,5 +140,15 @@ No runtime code (no fast7) is written in this task.
   (`game.history`); P1's overlap keeps the position key. Regression test `test_p3_transposition_is_two_nodes` (fails on
   `8d58ad7`, passes now). Verification: the three probe test files -> 53 passed; ruff E,F clean; `git diff --check`
   clean.
+- 2026-12-14 claude: Codex re-review of `8d58ad7..ef7cdac` (relayed by the user): PASS, no further findings. Next,
+  in order: LEARN-SCALE-1 ends; merge into `feat/v9` with the user's OK while no run is active (the probe needs a
+  clean checkout); the user runs on the desktop (AGENTS.md 2.2 check idle):
+  `python -u scripts/fast7_probe.py --policy-checkpoint <H3 canonical> --value-checkpoint <H6 v3 canonical>
+  --device cuda --games 10 --output runs/agents/claude/t012/probe.json` (about 45-60 min).
 
 ## Review
+
+- 2026-12-14 codex (relayed by the user): probe code review of `8d58ad7..ef7cdac`: PASS. The transposition
+  counter-example now gives root 1 / reusable 6 / value cache hit 1 / P1 overlap 0, as expected; 53 tests, ruff and
+  `git diff --check` pass; no frozen source changed. Earlier rounds: `79afc1d..bb49bcc` BLOCK (2 majors, 3 minors),
+  `bb49bcc..8d58ad7` BLOCK (1 major), all addressed in the Log.
