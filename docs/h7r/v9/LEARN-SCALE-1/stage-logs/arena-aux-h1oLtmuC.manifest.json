@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "arena-aux-h1oLtmuC.log",
+ "logs": [
+  {
+   "original": "runs/h7r/LEARN-SCALE-1/logs/arena-aux-h1oLtmuC.log",
+   "copy": "docs/h7r/v9/LEARN-SCALE-1/stage-logs/arena-aux-h1oLtmuC.log",
+   "bytes": 21909,
+   "sha256": "fd38e9bd517f836bb9fb0674a5fdea375affd4f271c12f478ea79afd4cc38292"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}
