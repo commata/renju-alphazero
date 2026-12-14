@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "train-vacp1LEp.log",
+ "logs": [
+  {
+   "original": "runs/h7r/LEARN-SCALE-1/logs/train-vacp1LEp.log",
+   "copy": "docs/h7r/v9/LEARN-SCALE-1/stage-logs/train-vacp1LEp.log",
+   "bytes": 3509,
+   "sha256": "8bc90ffeb0846d3170a294d09a36d17fe1445eb13d5d2390a014ef8a4d7ff323"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}
