@@ -1,0 +1,116 @@
+{
+ "format": "v9-learn-scale-selfplay-v1",
+ "log_name": "selfplay-Gzt25sdw.log",
+ "contract_id": "LEARN-SCALE-1",
+ "experiment_sha256": "0f874c6c5e54b22ac871214c6c437226da9d12bb0dc937d9a20a3e4091e4d413",
+ "contract_file_sha256": "3cf701c1a8ecb6bbbaf933ce0f9a9627e1136e47f25f489a1e3901e568dfc4e7",
+ "git": {
+  "commit": "e1f408f637db6930b26dc19995f1516577076277",
+  "dirty": false
+ },
+ "generator_git": {
+  "commit": "e1f408f637db6930b26dc19995f1516577076277",
+  "dirty": false
+ },
+ "workers": 8,
+ "models": {
+  "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+  "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+  "value_checkpoint_sha256": "4e28a62a4a31e462ea116a28d625a80bf2833fdcb30dccbd308b7271c2803024",
+  "value_metadata_sha256": "1fcb49ead057881e964c4fac81f99968ee86f7494701343c6083eb82516008f1"
+ },
+ "passed_models": [
+  "4e28a62a4a31e462ea116a28d625a80bf2833fdcb30dccbd308b7271c2803024"
+ ],
+ "runtime": "fast6",
+ "runs": {
+  "validation": {
+   "run_seed": 8822,
+   "games": 500,
+   "jsonl": "runs/h7r/LEARN-SCALE-1/selfplay/validation.jsonl",
+   "jsonl_sha256": "15129d2b8d2e1c8ed5f576753924eb0e7f5a68d8ed70034e170590193997b638",
+   "wall_seconds": 3373.5,
+   "summary": {
+    "games": 500,
+    "results": {
+     "white": 167,
+     "black": 307,
+     "draw": 26
+    },
+    "moves": 20693,
+    "routes": {
+     "tree": 9994,
+     "stage4": 3562,
+     "stage2": 3846,
+     "own_vct2": 245,
+     "own_vct": 413,
+     "own_vcf": 1288,
+     "stage3": 460,
+     "stage1": 474,
+     "stage5": 411
+    },
+    "events": {
+     "sampled": 1890,
+     "engine": 18693,
+     "no_distribution": 110
+    },
+    "target_kinds": {
+     "visits": 9940,
+     "none": 7873,
+     "proof_one_hot": 2880
+    },
+    "length_mean": 44.39,
+    "move_seconds": {
+     "mean": 1.2492,
+     "p99": 5.3814,
+     "max": 9.9245
+    },
+    "game_minutes": 433.0
+   }
+  },
+  "train": {
+   "run_seed": 8821,
+   "games": 10000,
+   "jsonl": "runs/h7r/LEARN-SCALE-1/selfplay/train.jsonl",
+   "jsonl_sha256": "986591203a97d1d4db9be12a5f41e0224863ffeb84c5038ad1aa76a438de3ff8",
+   "wall_seconds": 56825.8,
+   "summary": {
+    "games": 10000,
+    "results": {
+     "white": 3572,
+     "black": 6026,
+     "draw": 402
+    },
+    "moves": 397267,
+    "routes": {
+     "tree": 186732,
+     "stage4": 71153,
+     "stage5": 7603,
+     "stage2": 74020,
+     "own_vct2": 4762,
+     "own_vct": 8365,
+     "own_vcf": 25588,
+     "stage3": 9446,
+     "stage1": 9598
+    },
+    "events": {
+     "sampled": 37569,
+     "engine": 357267,
+     "no_distribution": 2431
+    },
+    "target_kinds": {
+     "visits": 185618,
+     "none": 153890,
+     "proof_one_hot": 57759
+    },
+    "length_mean": 42.73,
+    "move_seconds": {
+     "mean": 1.1383,
+     "p99": 4.9743,
+     "max": 14.2588
+    },
+    "game_minutes": 7571.7
+   }
+  }
+ }
+}
