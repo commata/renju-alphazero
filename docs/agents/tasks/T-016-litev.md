@@ -63,7 +63,7 @@ files above, `src/rt30/fast*.py`, `src/hybrid/h6_value_leaf.py`, `h4_policy.py`,
   mismatches, replays per worker), G2 from derived seeds, pass identities, `games_by_worker` (8 workers, each with
   games) and `replays_by_worker`; `g2_analyze` fails unless 8 workers played in each pass; `game_seconds` quantiles
   per pass; production `make_agent` checks the records once per runtime hash and record bytes. m1 (G1 resume) left
-  as is (Codex: acceptable). 35 tests (58 subtests) pass; ruff clean. Re-review range `d07f40a..<fix>`.
+  as is (Codex: acceptable). 35 tests (58 subtests) pass; ruff clean. Re-review range `d07f40a..e6e43f4`.
 
 ## Review
 
