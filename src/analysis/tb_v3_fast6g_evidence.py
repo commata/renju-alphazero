@@ -153,6 +153,35 @@ def _derive_seed(seed: int, *parts) -> int:
     return int.from_bytes(hashlib.sha256(payload.encode('utf-8')).digest()[:8], 'big')
 
 
+def derived_seeds(indices, seed: int = 8800, cycle: int = 1) -> list[dict]:
+    """The pre-registered seeds of measurement games (``h7c_selfplay.game_seed`` / ``opening_seed``)."""
+    return [{'index': i, 'game_seed': _derive_seed(seed, 'h7c', cycle, i),
+             'opening_seed': _derive_seed(seed, 'h7c-opening', cycle, i)} for i in indices]
+
+
+def g2_identity(mode: str, git: dict, hashes: dict) -> dict:
+    """The run identity every game of a G2 pass carries: ``h7c_selfplay.run_identity`` for the canonical models on
+    CUDA (cycle 1, seed 8800), the S400 measurement budget, and the pass's runtime. The gate tool writes it and this
+    module rebuilds it, so a pass carrying anything else fails."""
+    import sys
+
+    from . import tb_v3
+
+    for path in (ROOT, ROOT / 'scripts'):
+        if str(path) not in sys.path:
+            sys.path.insert(0, str(path))
+    import h7c_selfplay as selfplay
+
+    if mode not in G2_PASSES:
+        raise ValueError(f'pass {mode!r}')
+    base = selfplay.run_identity(G2_GAMES['cycle'], G2_GAMES['seed'], dict(tb_v3.MODELS), 'cuda')
+    return {**base, 'purpose': 'measurement', 'generator_git': {'git_commit': git['git_commit'],
+                                                                'git_dirty': git['git_dirty']},
+            'actor_budget_factor': 8, 'actor_budget_name': 'S400',
+            'budget': {'simulations': 400, 'tactical_simulations': 800}, 'runtime': mode, 'runtime_hash': hashes[mode],
+            'litev_pass': mode}
+
+
 def _g0_game_ok(c: dict) -> bool:
     keys = ('shadow_comparisons', 'graph_replays', 'calls', 'cache_hits', 'shadow_mismatches', 'shadow_invalid')
     return (isinstance(c, dict) and all(_count(c.get(k)) for k in keys)
@@ -172,6 +201,9 @@ def _check_g0(g0: dict) -> None:
     if (not isinstance(rows, list) or sorted(r.get('game_index') for r in rows if isinstance(r, dict))
             != list(range(lo, hi + 1)) or len(rows) != G0_GAME_COUNT):
         _fail('g0', 'the per-game rows are not games 70-89, each once')
+    seeds = {d['index']: (d['game_seed'], d['opening_seed']) for d in derived_seeds(range(lo, hi + 1))}
+    if any((r.get('game_seed'), r.get('opening_seed')) != seeds[r['game_index']] for r in rows):
+        _fail('g0', 'a game was not played from its pre-registered game and opening seeds')
     if not all(_positive(r.get('plies')) and _g0_game_ok(r.get('counts')) for r in rows):
         _fail('g0', 'a game is empty, or its comparisons, graph replays and cache misses do not agree, or it has a '
                     'mismatch or an invalid output')
@@ -233,19 +265,16 @@ def _check_g2(g2: dict, hashes: dict) -> None:
     games = g2.get('games') or {}
     if {k: games.get(k) for k in G2_GAMES} != G2_GAMES or g2.get('workers') != G2_WORKERS:
         _fail('g2', 'not the pre-registered games or workers')
-    seed, cycle = G2_GAMES['seed'], G2_GAMES['cycle']
     lo, hi = G2_GAMES['indices']
-    derived = [{'index': i, 'game_seed': _derive_seed(seed, 'h7c', cycle, i),
-                'opening_seed': _derive_seed(seed, 'h7c-opening', cycle, i)} for i in range(lo, hi + 1)]
-    if games.get('derived') != derived:
+    if games.get('derived') != derived_seeds(range(lo, hi + 1)):
         _fail('g2', 'the derived game and opening seeds are not those of seed 8800, cycle 1, games 10-69')
     if g2.get('failure') is not None:
         _fail('g2', f"correctness failure {g2.get('failure')}")
     identities = g2.get('identities') or {}
-    if set(identities) != set(G2_PASSES) or any(
-            (identities[m].get('runtime'), identities[m].get('runtime_hash'), identities[m].get('litev_pass'))
-            != (m, hashes[m], m) for m in G2_PASSES):
-        _fail('g2', 'the passes did not carry fast6 and fast6g on these runtimes')
+    git = {'git_commit': g2.get('git_commit'), 'git_dirty': g2.get('git_dirty')}
+    if set(identities) != set(G2_PASSES) or any(identities[m] != g2_identity(m, git, hashes) for m in G2_PASSES):
+        _fail('g2', 'a pass identity is not the pre-registered one (models, engine, device, budget, cycle, seed, '
+                    'runtime)')
     passes = g2.get('passes') or {}
     if set(passes) != set(G2_PASSES):
         _fail('g2', f'passes {sorted(passes)}, wanted {list(G2_PASSES)}')
@@ -255,7 +284,7 @@ def _check_g2(g2: dict, hashes: dict) -> None:
         if (p.get('complete') is not True or p.get('games') != G2_GAME_COUNT or p.get('identity_mismatch_games') != []
                 or p.get('worker_mismatch_games') != [] or p.get('bad_time_games') != []
                 or p.get('differences') != {} or p.get('counter_differences') != {}
-                or p.get('same_as_fast6') != G2_GAME_COUNT
+                or p.get('same_as_fast6') != G2_GAME_COUNT or p.get('seed_mismatch_games') != []
                 or not _finite(p.get('wall_seconds')) or not p['wall_seconds'] > 0):
             _fail('g2', f'{mode}: not 60 complete games equal to fast6 on its own runtime with finite times')
         if (not isinstance(by_worker, dict) or len(by_worker) != G2_WORKERS

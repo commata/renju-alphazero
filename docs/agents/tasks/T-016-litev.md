@@ -64,11 +64,19 @@ files above, `src/rt30/fast*.py`, `src/hybrid/h6_value_leaf.py`, `h4_policy.py`,
   games) and `replays_by_worker`; `g2_analyze` fails unless 8 workers played in each pass; `game_seconds` quantiles
   per pass; production `make_agent` checks the records once per runtime hash and record bytes. m1 (G1 resume) left
   as is (Codex: acceptable). 35 tests (58 subtests) pass; ruff clean. Re-review range `d07f40a..e6e43f4`.
+- 2026-12-15 claude: Codex re-review BLOCK on `d07f40a..f4af91b` (G2: pass identity checked on 3 fields only;
+  both passes on the same wrong seeds passed). Fixed: `tb_v3_fast6g_evidence.g2_identity` builds the whole pass
+  identity (selfplay run identity for the canonical models on CUDA, cycle 1, seed 8800, S400, runtime), the gate
+  writes it and the evidence compares it exactly; `derived_seeds` gives the pre-registered seeds, `g2_analyze` and
+  `g0_verdict` check every game's seeds against them (`seed_mismatch_games`), and the evidence checks G0 per-game
+  seeds and G2's empty seed mismatches. Regression tests for the five cases. 35 tests (66 subtests) pass; ruff clean.
+  Re-review range `f4af91b..<fix>`.
 
 ## Review
 
 - 2026-12-15 codex: BLOCK at `d07f40a` (major 3, minor 3); graph capture, G0 cache balance, G1 pairing and G2
   timing window found sound.
+- 2026-12-15 codex: BLOCK at `f4af91b` (M2 remainder: G2 identity and seeds); M1, M3, minors resolved.
 
 - 2026-12-15 codex: BLOCK at `7b25359` (major 1, driver version validation); section 1 coverage and no-mutation PASS.
 - 2026-12-15 codex: PASS at `2d8a5b6` (re-review `7b25359..2d8a5b6`; driver validation, WSL fallback, no file on

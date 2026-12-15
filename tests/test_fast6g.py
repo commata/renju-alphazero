@@ -187,7 +187,10 @@ class EvidenceTest(unittest.TestCase):
     def g0(self, **counts):
         game = {'shadow_comparisons': 600, 'graph_replays': 600, 'calls': 1500, 'cache_hits': 900,
                 'shadow_mismatches': 0, 'shadow_invalid': 0, 'shadow_max_abs_diff': 0.0, **counts}
-        rows = [{'game_index': 70 + i, 'plies': 40, 'counts': dict(game), 'pid': i % 8} for i in range(20)]
+        from analysis.tb_v3_fast6g_evidence import derived_seeds
+
+        rows = [{'game_index': d['index'], 'game_seed': d['game_seed'], 'opening_seed': d['opening_seed'],
+                 'plies': 40, 'counts': dict(game), 'pid': i % 8} for i, d in enumerate(derived_seeds(range(70, 90)))]
         totals = {'games': 20, 'comparisons': 12000, 'graph_replays': 12000, 'calls': 30000, 'cache_hits': 18000,
                   'mismatches': 0, 'invalid': 0}
         return {'games': {'seed': 8800, 'cycle': 1, 'indices': [70, 89], 'count': 20}, 'counts': totals,
@@ -212,6 +215,9 @@ class EvidenceTest(unittest.TestCase):
         tampered.append(g)
         g = self.g0()
         g['per_game'].pop()
+        tampered.append(g)
+        g = self.g0()
+        g['per_game'][2]['game_seed'] = 123
         tampered.append(g)
         for g in tampered:
             with self.assertRaises(RuntimeError):
@@ -274,12 +280,15 @@ class EvidenceTest(unittest.TestCase):
         workers = {str(p): 8 if p < 4 else 7 for p in range(8)}
         p = {'complete': True, 'games': 60, 'identity_mismatch_games': [], 'worker_mismatch_games': [],
              'bad_time_games': [], 'differences': {}, 'counter_differences': {}, 'same_as_fast6': 60,
-             'games_by_worker': workers}
+             'seed_mismatch_games': [], 'games_by_worker': workers}
         derived = [{'index': i, 'game_seed': _derive_seed(8800, 'h7c', 1, i),
                     'opening_seed': _derive_seed(8800, 'h7c-opening', 1, i)} for i in range(10, 70)]
-        out = {'games': {'seed': 8800, 'cycle': 1, 'indices': [10, 69], 'derived': derived}, 'workers': 8,
+        from analysis.tb_v3_fast6g_evidence import g2_identity
+
+        git = {'git_commit': 'c' * 40, 'git_dirty': False}
+        out = {**git, 'games': {'seed': 8800, 'cycle': 1, 'indices': [10, 69], 'derived': derived}, 'workers': 8,
                'failure': None,
-               'identities': {m: {'runtime': m, 'runtime_hash': self.HASHES[m], 'litev_pass': m} for m in self.HASHES},
+               'identities': {m: g2_identity(m, git, self.HASHES) for m in self.HASHES},
                'passes': {'fast6': {**p, 'wall_seconds': 600.0},
                           'fast6g': {**p, 'wall_seconds': 480.0, 'graph_replays': 16,
                                      'replays_by_worker': {k: 2 for k in workers}, 'workers_without_replays': []}},
@@ -319,6 +328,15 @@ class EvidenceTest(unittest.TestCase):
         cases.append(g)
         g = self.g2()
         g['identities']['fast6g']['runtime_hash'] = 'c' * 64
+        cases.append(g)
+        for field, value in (('models', {}), ('value_device', 'cpu'),                 # Codex re-review cases
+                             ('budget', {'simulations': 50, 'tactical_simulations': 100}), ('run_seed', 123),
+                             ('cycle', 2), ('engine_hash', '0' * 64), ('extra', 1)):
+            g = self.g2()
+            g['identities']['fast6g'][field] = value
+            cases.append(g)
+        g = self.g2()
+        g['passes']['fast6g']['seed_mismatch_games'] = [10]
         cases.append(g)
         for i, g in enumerate(cases):
             with self.subTest(case=i), self.assertRaises(RuntimeError):
@@ -396,8 +414,11 @@ class GateVerdictTest(unittest.TestCase):
     def g0_rows(self, n=20, **counts):
         base = {'shadow_comparisons': 600, 'graph_replays': 600, 'calls': 1500, 'cache_hits': 900,
                 'shadow_mismatches': 0, 'shadow_invalid': 0, 'shadow_max_abs_diff': 0.0}
-        return [{'game_index': 70 + i, 'truncated': False, 'plies': 40, 'counts': {**base, **counts},
-                 'worker': self.WORKER} for i in range(n)]
+        from analysis.tb_v3_fast6g_evidence import derived_seeds
+
+        return [{'game_index': d['index'], 'game_seed': d['game_seed'], 'opening_seed': d['opening_seed'],
+                 'truncated': False, 'plies': 40, 'counts': {**base, **counts}, 'worker': self.WORKER}
+                for d in derived_seeds(range(70, 70 + n))]
 
     def test_g0_verdict(self):
         import fast6g_gate as gate
@@ -410,6 +431,9 @@ class GateVerdictTest(unittest.TestCase):
                 self.assertEqual(gate.g0_verdict(rows, self.WORKER)['verdict'], 'G0_FAIL')
         rows = self.g0_rows()
         rows[3] = {**rows[3], 'worker': {'w': 2}}
+        self.assertEqual(gate.g0_verdict(rows, self.WORKER)['verdict'], 'G0_FAIL')
+        rows = self.g0_rows()
+        rows[3] = {**rows[3], 'opening_seed': 456}
         self.assertEqual(gate.g0_verdict(rows, self.WORKER)['verdict'], 'G0_FAIL')
 
     @staticmethod
@@ -480,8 +504,13 @@ class GateVerdictTest(unittest.TestCase):
         def ply():
             return {'ply': 4, 'route': 'tree', 'seconds': 0.5, 'played': [7, 7]}
 
+        from analysis.tb_v3_fast6g_evidence import derived_seeds
+
+        seeds = {d['index']: d for d in derived_seeds(range(10, 70))}
+
         def records(mode):
-            return [{'game_index': i, 'truncated': False, 'plies': [ply()], 'moves': [[7, 7]], 'runtime': mode,
+            return [{'game_index': i, 'game_seed': seeds[i]['game_seed'], 'opening_seed': seeds[i]['opening_seed'],
+                     'truncated': False, 'plies': [ply()], 'moves': [[7, 7]], 'runtime': mode,
                      'litev_pass': mode, 'game_seconds': 1.0} for i in range(10, 70)]
 
         def extra(counters, n, mode):
@@ -511,6 +540,13 @@ class GateVerdictTest(unittest.TestCase):
                 out = gate.g2_analyze(*args)
                 self.assertEqual(out['verdict'], 'G2_FAIL')
                 self.assertNotIn('speedup', out)
+        passes, identities, workers = self.g2_passes()
+        for mode in passes:                                              # both passes on the same wrong seeds
+            for r in passes[mode][0]:
+                r.update(game_seed=123, opening_seed=456)
+        out = gate.g2_analyze(passes, identities, workers)
+        self.assertEqual(out['verdict'], 'G2_FAIL')
+        self.assertEqual(len(out['passes']['fast6g']['seed_mismatch_games']), 60)
         passes, identities, workers = self.g2_passes()
         for e in passes['fast6'][2].values():
             e['pid'] = 1                                                 # Codex M3: one worker played them all

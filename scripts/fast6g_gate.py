@@ -330,15 +330,12 @@ def selfplay_tasks(indices, identity: dict) -> list[dict]:
              'opening_seed': selfplay.opening_seed(selfplay.MEASURE_SEED, CYCLE, i)} for i in indices]
 
 
-def run_identity(c: dict, mode: str, device: str) -> dict:
-    import h7c_budget as budget
-    import h7c_selfplay as selfplay
+def run_identity(c: dict, mode: str) -> dict:
+    """``tb_v3_fast6g_evidence.g2_identity``: the evidence check rebuilds the same identity."""
+    from analysis.tb_v3_fast6g_evidence import g2_identity
 
-    base = selfplay.run_identity(CYCLE, selfplay.MEASURE_SEED, c['models'], device)
-    runtime = c['ident']['fast6g_runtime_hash'] if mode == 'fast6g' else c['ident']['fast6_runtime_hash']
-    return {**base, 'purpose': 'measurement', 'generator_git': c['git'], 'actor_budget_factor': 8,
-            'actor_budget_name': 'S400', 'budget': budget.budget(8), 'runtime': mode, 'runtime_hash': runtime,
-            'litev_pass': mode}
+    hashes = {'fast6': c['ident']['fast6_runtime_hash'], 'fast6g': c['ident']['fast6g_runtime_hash']}
+    return g2_identity(mode, c['git'], hashes)
 
 
 # --- G0: shadow run -----------------------------------------------------------------------------------------------
@@ -350,7 +347,8 @@ def _g0_game(task: dict) -> dict:
     shown = len(_W['leaf'].shadow_examples)
     row = selfplay.play_game(task, make_agent=lambda seed: make_agent('s400', seed))
     counts = delta(leaf_counters(), before)
-    return {'game_index': task['game_index'], 'truncated': row['truncated'], 'plies': len(row['plies']),
+    return {'game_index': task['game_index'], 'game_seed': row['game_seed'], 'opening_seed': row['opening_seed'],
+            'truncated': row['truncated'], 'plies': len(row['plies']),
             'counts': counts, 'examples': _W['leaf'].shadow_examples[shown:], 'pid': os.getpid(),
             'worker': _W['identity']}
 
@@ -362,7 +360,10 @@ def _g0_chunk(tasks):
 def g0_verdict(rows: list[dict], worker: dict) -> dict:
     """Per game: comparisons = graph replays = calls - cache hits, no mismatch, no invalid output, the expected
     worker; then 20 games and at least 10,000 comparisons."""
+    from analysis.tb_v3_fast6g_evidence import derived_seeds
+
     keys = ('comparisons', 'graph_replays', 'calls', 'cache_hits', 'mismatches', 'invalid')
+    seeds = {d['index']: (d['game_seed'], d['opening_seed']) for d in derived_seeds(G0_INDICES)}
     total = {k: 0 for k in keys}
     bad, reasons = [], []
     for r in sorted(rows, key=lambda r: r['game_index']):
@@ -386,6 +387,8 @@ def g0_verdict(rows: list[dict], worker: dict) -> dict:
             problems.append('incomplete game')
         if r['worker'] != worker:
             problems.append('worker identity')
+        if (r.get('game_seed'), r.get('opening_seed')) != seeds.get(r['game_index']):
+            problems.append('seeds not the pre-registered ones')
         if problems:
             bad.append({'game_index': r['game_index'], 'problems': problems})
     indices = sorted(r['game_index'] for r in rows)
@@ -406,7 +409,7 @@ def cmd_g0(args, parser) -> int:
 
     c = check_common(parser, args)
     worker = expected_worker('fast6g', c['ident'], c['models'], c['code'], shadow=True)
-    tasks = selfplay_tasks(G0_INDICES, run_identity(c, 'fast6g', 'cuda'))
+    tasks = selfplay_tasks(G0_INDICES, run_identity(c, 'fast6g'))
     print(f'[fast6g-g0] {len(tasks)} games, {args.workers} workers, shadow comparisons', flush=True)
     progress = Progress('fast6g-g0', len(tasks), 'games')
     with ProcessPoolExecutor(max_workers=args.workers, mp_context=get_context('spawn'), initializer=init_worker,
@@ -420,8 +423,8 @@ def cmd_g0(args, parser) -> int:
             'workers': args.workers, 'worker_environments': [json.loads(e) for e in envs],
             'counts': result['counts'], 'bad_games': result['bad_games'], 'max_abs_diff': result['max_abs_diff'],
             'examples': [e for r in rows for e in r['examples']][:20],
-            'per_game': [{k: r[k] for k in ('game_index', 'plies', 'counts', 'pid')} for r in
-                         sorted(rows, key=lambda r: r['game_index'])]}
+            'per_game': [{k: r[k] for k in ('game_index', 'game_seed', 'opening_seed', 'plies', 'counts', 'pid')}
+                         for r in sorted(rows, key=lambda r: r['game_index'])]}
     return finish(parser, args, c, FORMATS['g0'], result['verdict'], result['reasons'], body)
 
 
@@ -680,7 +683,7 @@ def g2_analyze(passes: dict, identities: dict, workers: dict, worker_count: int 
     and counters), graph replays, then the speed."""
     from h7c_throughput import first_difference
 
-    from analysis.tb_v3_fast6g_evidence import speed_verdict
+    from analysis.tb_v3_fast6g_evidence import derived_seeds, speed_verdict
     from scripts.fast6_g2 import content, pass_summary, quantiles
 
     reasons, out = [], {'passes': {}}
@@ -688,12 +691,15 @@ def g2_analyze(passes: dict, identities: dict, workers: dict, worker_count: int 
         return {**out, 'verdict': 'G2_FAIL', 'failure': 'identity', 'reasons': ['passes missing']}
     identity_keys = set().union(*(set(i) for i in identities.values()))
     want = list(G2_INDICES)
+    seeds = {d['index']: (d['game_seed'], d['opening_seed']) for d in derived_seeds(G2_INDICES)}
     for mode in G2_PASSES:
         records, wall, extra = passes[mode]
         wanted = {k: identities[mode].get(k, '<absent>') for k in identity_keys}
         bad_identity = [r['game_index'] for r in records
                         if {k: r.get(k, '<absent>') for k in identity_keys} != wanted]
         bad_worker = [i for i in want if (extra.get(i) or {}).get('worker_identity') != workers[mode]]
+        bad_seeds = sorted(r['game_index'] for r in records
+                           if (r.get('game_seed'), r.get('opening_seed')) != seeds.get(r['game_index']))
         incomplete = sorted(r['game_index'] for r in records) != want or any(r['truncated'] or not r['plies']
                                                                            for r in records)
         bad_times = [r['game_index'] for r in records if not all(_finite(p.get('seconds')) for p in r['plies'])
@@ -711,6 +717,7 @@ def g2_analyze(passes: dict, identities: dict, workers: dict, worker_count: int 
         if summary:
             summary['game_seconds'] = quantiles([r['game_seconds'] for r in records])
         out['passes'][mode] = {**summary, 'identity_mismatch_games': bad_identity, 'worker_mismatch_games': bad_worker,
+                               'seed_mismatch_games': bad_seeds,
                                'bad_time_games': bad_times, 'complete': not incomplete,
                                'games_by_worker': dict(sorted(games_by.items())),
                                'graph_replays': sum(replays.values()),
@@ -720,6 +727,7 @@ def g2_analyze(passes: dict, identities: dict, workers: dict, worker_count: int 
         if len(games_by) != worker_count or not all(n >= 1 for n in games_by.values()):
             reasons.append(f'{mode}: {len(games_by)} workers played games, wanted {worker_count} each with a game')
         for name, why in ((bad_identity, 'games carry another identity'),
+                          (bad_seeds, 'games not played from their pre-registered seeds'),
                           (bad_worker, 'games ended in a worker not on the pass identity'),
                           (bad_times, 'times not finite')):
             if name:
@@ -765,7 +773,7 @@ def cmd_g2(args, parser) -> int:
     c = check_common(parser, args, workers=WORKERS)
     check_prior(parser, args, c, ('g0', 'g1'))
     c['before'] = g0.run_state(c['inputs'])
-    identities = {m: run_identity(c, m, 'cuda') for m in G2_PASSES}
+    identities = {m: run_identity(c, m) for m in G2_PASSES}
     workers = {m: expected_worker(m, c['ident'], c['models'], c['code']) for m in G2_PASSES}
     passes = {}
     for mode in G2_PASSES:
@@ -778,8 +786,9 @@ def cmd_g2(args, parser) -> int:
                                                                                 key=lambda r: r['game_index'])])
     envs = sorted({json.dumps(e['worker_identity']['environment'], sort_keys=True)
                    for m in G2_PASSES for e in passes[m][2].values()})
-    seeds = [{'index': t['game_index'], 'game_seed': t['game_seed'], 'opening_seed': t['opening_seed']}
-             for t in selfplay_tasks(G2_INDICES, {})]
+    from analysis.tb_v3_fast6g_evidence import derived_seeds
+
+    seeds = derived_seeds(G2_INDICES)
     body = {'games': {'seed': 8800, 'cycle': CYCLE, 'indices': [G2_INDICES.start, G2_INDICES.stop - 1],
                       'derived': seeds},
             'workers': args.workers, 'worker_environments': [json.loads(e) for e in envs],
