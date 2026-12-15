@@ -1,6 +1,7 @@
 # V9-LITEV-1: fast6g, value를 CUDA Graph로 재생하는 TB-V3 정확 실행판 (초안)
 
-- 상태: **초안 (2026-12-15). 승인 전.** 구현과 게이트 실행은 사용자 승인 뒤에 한다.
+- 상태: **초안 v2 (2026-12-15). 승인 전.** 구현과 게이트 실행은 사용자 승인 뒤에 한다.
+  - v2: Codex 문서 검토(`f79eae4`, BLOCK, major 4 / minor 2)를 반영했다(§9).
 - 근거:
   - T-012 프로브: 신경망이 fast6 S400 시간의 40%(value 19%)를 차지한다.
   - 벤치 6 `equiv`: value CUDA Graph와 지금의 eager가 256/256 비트 동일하다.
@@ -26,7 +27,23 @@
 - CUDA Graph는 캡처할 때 고른 커널을 그대로 다시 실행한다. torch 플래그는 운영 기본값 그대로 둔다(TF32 등을 건드리지 않는다).
 - 캐시(`ValueLeaf._cache`), 호출 수와 적중 수, 반환 형식(`float`)은 바뀌지 않는다. `__call__` 경로는 동결 `h6_value_leaf.py`의 것을 그대로 쓰고 `_fn`만 바꾼다.
 - 증거는 증명이 아니라 G0 / G1 / G2로 확인한다. 벤치 6의 무작위 국면 256개 일치는 사전 근거일 뿐이다.
-- **환경 고정:** 비트 동일성은 GPU, 드라이버, torch, CUDA, cuDNN 버전에 묶인다. 인증 기록에 이 값을 남기고, factory는 실행 환경이 인증 기록과 다르면 멈춘다(재인증 필요).
+- **환경 고정:** 비트 동일성은 하드웨어, 소프트웨어 버전, 연산 설정에 묶인다(벤치 6의 TF32 대조가 그 예다). 아래 값을 **읽기만 하고** 바꾸지 않는다. 운영 설정은 그대로 둔다.
+
+| 구분 | 기록하고 대조하는 값 |
+|---|---|
+| GPU | 이름, compute capability |
+| 소프트웨어 | 드라이버, torch, CUDA, cuDNN 버전 |
+| TF32 | `torch.backends.cudnn.allow_tf32`, `torch.backends.cuda.matmul.allow_tf32` |
+| FP32 matmul | `torch.get_float32_matmul_precision()` |
+| cuDNN | `benchmark`, `deterministic` |
+| 결정론 | `torch.are_deterministic_algorithms_enabled()` |
+| 환경변수 | `CUBLAS_WORKSPACE_CONFIG`, `NVIDIA_TF32_OVERRIDE` |
+
+- 이 환경이 맞아야 하는 시점은 셋이다.
+  1. G0 / G1 / G2의 각 worker가 graph를 캡처하기 직전. 값은 이 초안이 승인될 때 사전 고정한다(§3).
+  2. 커밋된 인증 기록을 검증할 때. 세 기록의 환경이 서로 같고 사전 고정값과 같아야 한다.
+  3. 뒤의 학습 계약이 fast6g를 실제로 쓸 때. 운영 factory가 graph 캡처 직전에 인증 기록의 환경과 대조한다.
+- CPU CI(`check_track_b_frozen.py`)는 기록끼리의 일관성과 소스 SHA만 본다. 실제 CUDA 환경 대조는 실행 factory가 한다.
 
 ## 2. 파일
 
@@ -35,10 +52,20 @@
 | 파일 | 내용 |
 |---|---|
 | `src/rt30/value_graph.py` | `GraphValueLeaf`: 동결 `ValueLeaf`를 상속한다. CUDA에서만 만들 수 있고, 생성 시 `_fn`을 [1,6,15,15] 정적 버퍼로 캡처한 뒤 `_fn`을 재생 함수로 바꾼다. 캡처 전 예열은 별도 스트림에서 3회. 그래프와 정적 버퍼는 인스턴스마다 하나다 |
-| `src/analysis/tb_v3_fast6g.py` | runtime identity(`runtime = 'TB-V3 Resolve/fast6g'`, runtime hash = fast6 runtime hash + `value_graph.py` SHA-256 + 이 파일), S400 factory `make_tb_v3_fast6g_agent`. fast6 설치와 검사(`tb_v3_fast6_net`과 같은 순서)를 거친 뒤 value leaf만 `GraphValueLeaf`로 만든다. 인증 환경 검사 포함 |
-| `src/analysis/tb_v3_fast6g_evidence.py` | `check_fast6g_evidence()`: 커밋된 G0 / G1 / G2 기록이 모두 PASS이고 지금 체크아웃의 같은 runtime hash에서 공식 실행으로 만들어졌는지 확인한다(fast6 evidence와 같은 역할) |
+| `src/analysis/tb_v3_fast6g.py` | runtime identity(`runtime = 'TB-V3 Resolve/fast6g'`, runtime hash = fast6 runtime hash + `value_graph.py` SHA-256 + 이 파일). fast6 설치와 검사를 거친 뒤 value leaf만 `GraphValueLeaf`로 바꾼다. **예산별 생성 경로 두 개**와 **용도별 진입점 두 개**를 둔다(아래) |
+| `src/analysis/tb_v3_fast6g_evidence.py` | `check_fast6g_evidence()`: 커밋된 G0 / G1 / G2 기록의 **정확성 판정**이 모두 PASS이고, 지금 체크아웃의 같은 runtime hash에서 공식 실행으로 만들어졌으며, 세 기록의 환경이 같은지 확인한다. 속도 판정(§6)은 보지 않는다. 채택 여부는 `check_fast6g_adoption()`이 따로 본다 |
+| `docs/h7r/v9/V9-LITEV-1/adoption.json` | 채택 기록(§6). G2 속도 판정과, `SPEED_MARGINAL`일 때는 사용자의 채택 결정을 남긴다. runtime hash 밖이다 |
 | `scripts/fast6g_gate.py` | G0 그림자 실행, G1 재생, G2 짝 측정(§5). fast6 게이트 도구는 기록이 그 SHA를 잠그므로 고치지 않고, 필요한 함수만 import한다 |
-| `tests/test_fast6g.py` | CPU 단위 시험: factory의 fail-closed(CPU 장치, 다른 모델, 다른 환경, 예산 400/800), 캐시와 계수기 의미, identity |
+| `tests/test_fast6g.py` | CPU 단위 시험: 두 생성 경로의 예산(50/100, 400/800), 두 진입점의 fail-closed(CPU 장치, 다른 모델, 다른 환경, 인증·채택 기록 없음), 캐시와 계수기 의미, identity |
+
+**예산별 생성 경로 (Codex M1):**
+- 아레나 예산 경로(G1 전용): `make_tb_v3_fast6g_arena_agent(policy, leaf, seed, …)`. fast6 G1이 쓰는 `tb_v3_fast6.make_tb_v3_fast6_agent`와 같은 구성(일반 50, 전술 100, E4-v2 공격 설정, 시드 파생)이고 value leaf만 `GraphValueLeaf`다.
+- S400 경로(G0, G2, 학습): fast6 G2의 `make_fast6_budget_agent`와 같은 구성(일반 400, 전술 800)이고 value leaf만 다르다.
+- 두 경로 모두 agent를 만든 직후 실제 예산을 검사하고, 다르면 멈춘다.
+
+**용도별 진입점 (Codex m2):**
+- 게이트 진입점: fast6 인증(`check_fast6_evidence`), 정식 모델 SHA 4개, 소스, 빌드, 사전 고정 환경(§1)을 확인한다. fast6g 인증 기록은 요구하지 않는다(처음 게이트를 돌 때는 아직 없다).
+- 운영 진입점: 게이트 진입점의 검사에 더해 `check_fast6g_evidence()`와 `check_fast6g_adoption()`을 요구한다. 학습 계약은 이 진입점만 쓴다.
 
 ### 2.2 고치는 기존 파일 (Claude만, 이 초안의 승인으로)
 
@@ -55,28 +82,38 @@
 
 - TB-V3 / fast6g / CUDA, S400(일반 400, 전술 800)과 G1의 E4-v2 아레나 예산.
 - 모델은 정식 4개(`tb_v3.MODELS`)다. 다른 value 체크포인트로 쓰려면 fast6과 같이 계약 안에서 재인증한다.
-- 인증 환경: 이 데스크톱의 RTX 5070, 기록된 드라이버 / torch / CUDA / cuDNN 버전.
+- 인증 환경: 이 데스크톱의 RTX 5070과 §1 표의 값. 승인 시점에 데스크톱에서 한 번 읽어(`scripts/fast6g_gate.py env`) 이 문서에 사전 고정값으로 적는다. 벤치 6의 기록(torch 2.14.0+cu130, CUDA 13.0, cuDNN 92400, TF32: cuDNN 켜짐 / matmul 꺼짐, 결정론 꺼짐, 두 환경변수 없음)이 예상값이다.
 
 ## 4. 바뀌어도 되는 기록 필드 (사전 고정)
 
-- fast6과 같다. identity 필드(`runtime`, `runtime_hash` 등)와 시간 필드(`seconds`, `game_seconds`)만 다를 수 있다. 나머지 기록 전체(수, `visits`, `target`, 결정 필드)가 같아야 한다.
+- **비교 기준은 언제나 fast6이다(짝 비교).** fast6g 기록과 같은 입력·시드의 fast6 기록을 비교한다.
+- identity 필드(`runtime`, `runtime_hash` 등)와 시간 필드(`seconds`, `game_seconds`)만 다를 수 있다.
+- 나머지 기록 전체가 같아야 한다. 수, `visits`, `target`, 결정 필드, 그리고 `tree.nn_calls`와 `tree.prior_fallbacks`도 포함한다. fast6 G1이 원본 아레나 기록과 비교할 때 두 카운터의 감소를 허용한 것(지연 확장 때문)과 달리, fast6g는 fast6과 호출 수까지 같아야 한다.
 
 ## 5. 게이트 (G0 → G1 → G2, 앞이 통과해야 다음을 돈다)
 
 ### G0 그림자 실행 (데스크톱, 실제 탐색 국면)
 
-- fast6 S400 self-play를 돌리면서, 캐시에 없는 value 호출마다 eager와 graph를 둘 다 계산해 비트 단위로 비교한다. agent에는 eager 값을 돌려준다.
-- 대국: 측정 시드 8800, cycle 1, index 70–89의 20판(G2와 겹치지 않는다. `check_seeds(..., measurement=True)` 통과).
-- 출력 검증: 두 값 모두 유한한 float32이고 [−1, 1] 안이어야 한다.
-- 판정: 비교 10,000회 이상, 불일치 0이면 `G0_PASS`. 비교 수와 불일치 수, 최대 차이를 보고한다.
+- fast6 S400 self-play를 돌리면서, 캐시에 없는 value 호출마다 eager와 graph를 둘 다 계산해 비트 단위로 비교한다. agent에는 eager 값을 돌려준다(그래서 탐색은 fast6과 같다).
+- graph 쪽은 **운영용 `GraphValueLeaf`의 재생 함수 그 자체**를 부른다. 그림자 전용 재구현을 쓰지 않는다. graph가 실패하면 eager로 대신하지 않고 G0를 멈춘다.
+- 대국: 측정 시드 8800, cycle 1, index 70–89의 20판(G2와 겹치지 않는다. `check_seeds(..., measurement=True)` 통과). **20판이 모두 끝나야** 판정한다.
+- 출력 검증: 두 값 모두 shape `[1]`, float32, 유한, [−1, 1] 안이어야 한다.
+- **누락 방지 검산 (Codex m1):** 예열과 캡처 호출을 뺀 수로, `비교 횟수 = 실제 graph 재생 횟수 = value.calls − value.cache_hits`가 worker마다, 그리고 합계로 성립해야 한다. 동결 `ValueLeaf`의 `calls`와 `cache_hits`를 쓴다.
+- 판정: 검산 성립, 비교 10,000회 이상, 불일치 0이면 `G0_PASS`. 비교 수, 불일치 수, 최대 차이를 보고한다.
 - 예상 시간: 약 30분.
 
 ### G1 재생 (데스크톱, CUDA)
 
-- fast6 G1과 같은 입력과 비교 규칙: E4-v2 아레나 200대국, 3,201수(`docs/h7/h7_e4v2_arena.json`).
-- 대국마다 `make_tb_v3_fast6g_agent`로 아레나 시드에서 agent를 만들고 기록된 수순 위에서 수를 고르게 한다.
-- 판정: 수 불일치 0, 결정 불일치 0, 기록 불일치 0이면 `G1_PASS`.
-- 예상 시간: 1시간 안팎.
+- 입력: fast6 G1과 같은 E4-v2 아레나 200대국, 3,201수(`docs/h7/h7_e4v2_arena.json`, SHA-256 확인).
+- **두 패스의 짝 재생 (Codex M2):** 같은 입력과 같은 시드로
+  1. fast6 패스: `tb_v3_fast6.make_tb_v3_fast6_agent`(아레나 예산 50/100) → 기준 기록
+  2. fast6g 패스: 아레나 예산 경로(§2.1) → 비교 기록
+  - 패스마다 새 프로세스 풀이다(§2.3).
+- 비교: 수, 결정 필드, E4-v2 단계, `tree.nn_calls`, `tree.prior_fallbacks`, 그 밖의 시간 외 기록 전부가 두 패스에서 같아야 한다(§4).
+- 원본 아레나 기록과의 비교는 보고만 한다. fast6 G1의 규칙(수·결정 일치, 두 카운터는 기준 이하)으로 fast6g 패스를 따로 확인하고 결과를 기록에 남긴다.
+- fast6g 패스의 실제 graph 재생 횟수를 기록한다(0이면 실패).
+- 판정: 짝 비교에서 수·결정·기록 불일치가 모두 0이면 `G1_PASS`.
+- 예상 시간: 두 패스로 약 2시간.
 
 ### G2 짝 측정 (데스크톱, S400 self-play, 8 worker)
 
@@ -84,37 +121,60 @@
 - worker 수: **8**(LEARN-SCALE-1 운영과 같음. fast6 G2의 6과 다르다). 패스마다 새 프로세스 풀, 같은 대국 순서, 준비 뒤 계시.
   1. fast6 (기준)
   2. fast6g (판정 대상)
-- 동일성: 60판 기록이 fast6과 같아야 한다(§4). 하나라도 다르면 `G2_FAIL`이고 속도는 판정하지 않는다.
+- 동일성: 60판 기록이 fast6과 같아야 한다(§4, 두 카운터 포함). 하나라도 다르면 `G2_FAIL`이고 속도는 판정하지 않는다.
+- fast6g 패스의 실제 graph 재생 횟수를 worker마다 기록한다(0이면 실패).
 - 속도 지표 (사전 고정): **패스 전체 경과 시간의 비** `fast6 / fast6g`(전체 가속비). tree 수 시간의 비, route별 시간, 판당 시간 분포, 대국 / 시간도 보고한다.
 - 속도 판정 (사전 고정, 사용자 제안값):
 
 | 전체 가속비 | 판정 | 권고 |
 |---|---|---|
-| 1.15배 이상 | `G2_PASS` | fast6g 채택 |
-| 1.05~1.15배 | `G2_MARGINAL` | 유지 비용과 학습 일정으로 사용자가 판단 |
-| 1.05배 미만 | `G2_LOW` | 채택하지 않음, lite 개발 우선순위 하향 |
+| 1.15배 이상 | `SPEED_PASS` | fast6g 채택 |
+| 1.05~1.15배 | `SPEED_MARGINAL` | 유지 비용과 학습 일정으로 사용자가 판단 |
+| 1.05배 미만 | `SPEED_LOW` | 채택하지 않음, lite 개발 우선순위 하향 |
+
+- G2 기록은 두 판정을 따로 남긴다: 정확성(`G2_PASS` / `G2_FAIL`)과 속도(위 표).
 
 - 예상 시간: 약 40분.
 
-**모든 게이트 공통:** 깨끗한 트리, 도구 SHA-256, runtime hash, 모델 SHA-256, 입력 SHA-256, 인증 환경(GPU 이름, 드라이버, torch, CUDA, cuDNN), git 커밋을 기록한다. 공식 순서는 G0 → G1 → G2이고, 게이트 사이에 runtime 소스가 바뀌면 G0부터 다시 돈다. 진행 출력은 `run_chunks`와 `Progress`를 쓴다(AGENTS.md §1). 실행 전 활성 실행 확인과 `check_track_b_frozen.py`를 거친다.
+**모든 게이트 공통:** 깨끗한 트리, 도구 SHA-256, runtime hash, 모델 SHA-256, 입력 SHA-256, §1의 환경 전체(worker마다 캡처 직전 값), git 커밋을 기록한다. 환경이 사전 고정값과 다르면 worker가 캡처 전에 멈춘다. 공식 순서는 G0 → G1 → G2이고, 게이트 사이에 runtime 소스가 바뀌면 G0부터 다시 돈다. 진행 출력은 `run_chunks`와 `Progress`를 쓴다(AGENTS.md §1). 실행 전 활성 실행 확인과 `check_track_b_frozen.py`를 거친다.
 
 ## 6. 판정과 그 뒤
 
-- **G0 / G1 PASS, G2_PASS:** 기록 세 개를 커밋한다. `check_fast6g_evidence()`가 통과하면 fast6g는 'TB-V3 / fast6g / CUDA 인증' 실행판이다. 다음 학습 계약이 이름으로 지정해 쓴다.
-- **G2_MARGINAL:** 기록은 커밋하고, 채택 여부를 사용자가 정한다.
-- **G0 / G1 / G2 동일성 FAIL:** 채택하지 않는다. 불일치 국면과 환경을 보고하고 원인을 찾는다.
-- **G2_LOW:** 채택하지 않는다. 기준은 사후에 바꾸지 않는다.
+**정확성 인증과 운영 채택을 나눈다 (Codex M4):**
+
+| 결과 | 정확성 인증 (`check_fast6g_evidence`) | 운영 채택 (`check_fast6g_adoption`) |
+|---|---|---|
+| G0 / G1 / G2 동일성 통과 + `SPEED_PASS` | PASS | 채택 (기록만으로) |
+| 동일성 통과 + `SPEED_MARGINAL` | PASS | 사용자가 결정. `adoption.json`에 사용자 결정이 있을 때만 채택 |
+| 동일성 통과 + `SPEED_LOW` | PASS | 채택하지 않음 |
+| 동일성 실패 | FAIL | 금지 |
+
+- 동일성이 통과하면 결과와 상관없이 세 기록을 커밋한다. 그래서 `check_track_b_frozen.py`의 evidence 검사는 속도 판정 때문에 실패하지 않는다.
+- 운영 진입점(§2.1)은 정확성 인증과 채택을 둘 다 요구한다. `adoption.json`은 Claude가 사용자의 결정을 받아 쓰고, runtime hash에는 넣지 않는다.
+- 동일성 FAIL: 채택하지 않는다. 불일치 국면과 환경을 보고하고 원인을 찾는다.
+- 속도 기준은 사후에 바꾸지 않는다.
 - 어느 경우든 그다음은 사용자 계획의 4단계(lite-P 개발 여부 결정)다.
 
 ## 7. 순서와 비용 (계획용)
 
 1. 확장한 벤치 6(`cdc1e3e`) 데스크톱 실행, 약 5분. `lite_v` 구성의 8프로세스 이득을 먼저 본다. 이득이 거의 없으면 이 초안을 다시 검토한다.
-2. 이 초안의 Codex 문서 검토, 사용자 승인.
-3. 구현(약 2–3일), Codex 코드 리뷰.
-4. 데스크톱 게이트: G0 30분, G1 1시간, G2 40분.
+2. 이 초안의 Codex 문서 재검토, 사용자 승인. 승인 직후 데스크톱에서 환경을 한 번 읽어 사전 고정값을 적는다(§3).
+3. 구현(약 3일), Codex 코드 리뷰.
+4. 데스크톱 게이트: G0 30분, G1 2시간(두 패스), G2 40분.
 
 ## 8. 사용자 결정이 필요한 것
 
 1. 이 초안의 승인 여부.
-2. G2 속도 문턱(1.15 / 1.05)을 사전 고정값으로 확정할지.
-3. G2를 8 worker로 잴지(이 초안), 아니면 fast6 G2와 같은 6 worker로 잴지.
+2. G2 속도 문턱(1.15 / 1.05)을 사전 고정값으로 확정할지. Codex 권고: 유지.
+3. G2를 8 worker로 잴지(이 초안), 아니면 fast6 G2와 같은 6 worker로 잴지. Codex 권고: 8 worker.
+
+## 9. 검토 대응 (v2, Codex 문서 검토 `f79eae4`)
+
+| 지적 | 대응 |
+|---|---|
+| M1 G1 예산과 factory 충돌 | 예산별 생성 경로 둘(아레나 50/100은 G1 전용, S400 400/800은 G0·G2·학습), 생성 직후 예산 검사(§2.1) |
+| M2 G1 비교 기준 | G1을 fast6 대 fast6g 짝 재생으로 바꾸고 `nn_calls`, `prior_fallbacks`까지 완전 일치 요구. 원본 아레나 비교는 보고만(§4, §5 G1) |
+| M3 환경 고정 항목 | TF32 두 플래그, matmul precision, cuDNN benchmark/deterministic, 결정론 설정, 두 환경변수, compute capability 추가. 세 시점에서 대조(§1, §3) |
+| M4 MARGINAL과 인증 충돌 | 정확성 인증과 운영 채택 분리, `adoption.json`(runtime hash 밖)(§2.1, §6) |
+| m1 G0 누락 방지 | 비교 = graph 재생 = calls − cache_hits 검산, 운영 재생 함수 사용, eager 대체 금지, 20판 완료, G1·G2 재생 횟수 기록(§5) |
+| m2 진입점 구분 | 게이트 진입점과 운영 진입점 분리(§2.1) |
