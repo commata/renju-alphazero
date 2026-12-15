@@ -6,7 +6,7 @@
 | Reviewer | codex (code) / user |
 | Base branch | `feat/v9` |
 | Work branch | `claude/project-thread-h9rlsj` (session branch) |
-| Status | in progress |
+| Status | review PASS (`4d4bc56`); desktop bench 6 pending |
 | Created | 2026-12-15 by claude (user decision in the fast8 thread: "가벼운 방식 먼저 (서버 없음)") |
 
 ## Goal
@@ -68,3 +68,5 @@ As T-014: everything PINNED (frozen engines, fast4 / fast5 / fast6 sources, `src
   identity claim). Graph capture of `ValueLeaf._fn` with D4 and the int32 bit comparison confirmed.
 - 2026-12-15 codex (user-forwarded): BLOCK at `f408ee5`, major 1 (outputs of the timed calls not validated) and
   minor 1 (no model identity check across process-count rounds). M2, m2, m3 resolved.
+- 2026-12-15 codex (user-forwarded): PASS at `4d4bc56` (timed-output validation and cross-round identity check
+  resolved; CPU tests 11/11, ruff, diff check). Desktop bench 6 may run on an idle desktop.
