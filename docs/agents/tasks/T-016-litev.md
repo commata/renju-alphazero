@@ -54,7 +54,7 @@ files above, `src/rt30/fast*.py`, `src/hybrid/h6_value_leaf.py`, `h4_policy.py`,
   section 2.1, approved with the draft. Verified: `PYTHONPATH=src:. python3 -m pytest -q tests/test_fast6g.py
   tests/test_fast6g_gate.py` (30 passed, 48 subtests) and ruff E,F on the changed files (clean). CUDA paths (graph
   capture, the three gates) are not run in the cloud. Not yet done (needs the user's OK, draft section 2.2):
-  the `check_track_b_frozen.py` entry and the AGENTS.md section 1 paragraph. Review range `2d8a5b6..<step 2>`.
+  the `check_track_b_frozen.py` entry and the AGENTS.md section 1 paragraph. Review range `733c42f..516c400`.
 
 ## Review
 
