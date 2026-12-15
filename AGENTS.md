@@ -82,6 +82,9 @@ stop and ask the user.
   `LEARN-SCALE-1` R1–R3). Candidate models run on fast6 only through `analysis.tb_v3_fast6_net` (`make_recert_agent`
   for the re-certification stages, `make_agent` for models whose re-certification passed), and only `learn_scale`
   tools may use it; it is never canonical.
+- Value checkpoints with a wider value head than `tb_v3_net.ARCHITECTURE` (1 x 64; that lock stays) run only through
+  `analysis.tb_v3_head_net` (`VALUE-HEAD-1`: heads 8 x 128 and 16 x 128 on the frozen H3 trunk, fast5 or fast6, R1 / R3
+  re-certified in the contract). Only `value_head` tools (`scripts/value_head.py`) may use it; it is never canonical.
 - Branches: `feat/h6-value` is frozen (H6, TB-V3, fast5 and its evidence); H7-c training is on `feat/h7-c1`; v9
   development (stage 1 on: `V9-OBSERVE-1`, `R3-S400-POLICY-GATE-1`, later v9 engine steps, `LEARN-SCALE-1`) is on
   `feat/v9`, branched from the training line at `fdb6d12`. It may take `feat/h7-c1` by merge; never merge the web line
