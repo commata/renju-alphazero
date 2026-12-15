@@ -1,0 +1,343 @@
+{
+ "format": "v9-learn-scale-eval-v1",
+ "log_name": "eval-Y6gCuRRG.log",
+ "contract_id": "LEARN-SCALE-1",
+ "experiment_sha256": "0f874c6c5e54b22ac871214c6c437226da9d12bb0dc937d9a20a3e4091e4d413",
+ "contract_file_sha256": "3cf701c1a8ecb6bbbaf933ce0f9a9627e1136e47f25f489a1e3901e568dfc4e7",
+ "git": {
+  "commit": "28f7cfb9ddac2c94b2d5f36ae4c5773a6a260f92",
+  "dirty": false
+ },
+ "offline": {
+  "parent_C5": {
+   "common_val": {
+    "weighted_mse": 0.3212667405605316,
+    "sign_acc": 0.7290434837341309,
+    "states": 8491
+   },
+   "replay_val": {
+    "weighted_mse": 0.5770636796951294,
+    "sign_acc": 0.6605568528175354,
+    "states": 106059
+   },
+   "train": {
+    "weighted_mse": 0.3668762743473053,
+    "sign_acc": 0.697211503982544,
+    "states": 373284
+   },
+   "val_minus_train": -0.04560953378677368
+  },
+  "1000": {
+   "common_val": {
+    "weighted_mse": 0.3136313557624817,
+    "sign_acc": 0.7330434918403625,
+    "states": 8491
+   },
+   "replay_val": {
+    "weighted_mse": 0.5786888003349304,
+    "sign_acc": 0.6594536900520325,
+    "states": 106059
+   },
+   "train": {
+    "weighted_mse": 0.3487415611743927,
+    "sign_acc": 0.7062675356864929,
+    "states": 40440
+   },
+   "val_minus_train": -0.03511020541191101
+  },
+  "3000": {
+   "common_val": {
+    "weighted_mse": 0.3095181882381439,
+    "sign_acc": 0.7361739277839661,
+    "states": 8491
+   },
+   "replay_val": {
+    "weighted_mse": 0.5774543285369873,
+    "sign_acc": 0.6610754132270813,
+    "states": 106059
+   },
+   "train": {
+    "weighted_mse": 0.3511040508747101,
+    "sign_acc": 0.7038462162017822,
+    "states": 116613
+   },
+   "val_minus_train": -0.04158586263656616
+  },
+  "5000": {
+   "common_val": {
+    "weighted_mse": 0.306139200925827,
+    "sign_acc": 0.7366956472396851,
+    "states": 8491
+   },
+   "replay_val": {
+    "weighted_mse": 0.5775035619735718,
+    "sign_acc": 0.6615657210350037,
+    "states": 106059
+   },
+   "train": {
+    "weighted_mse": 0.3495180010795593,
+    "sign_acc": 0.7068093419075012,
+    "states": 188389
+   },
+   "val_minus_train": -0.0433788001537323
+  },
+  "10000": {
+   "common_val": {
+    "weighted_mse": 0.2984572947025299,
+    "sign_acc": 0.7401739358901978,
+    "states": 8491
+   },
+   "replay_val": {
+    "weighted_mse": 0.577450156211853,
+    "sign_acc": 0.6615657210350037,
+    "states": 106059
+   },
+   "train": {
+    "weighted_mse": 0.3446294963359833,
+    "sign_acc": 0.7079672813415527,
+    "states": 373284
+   },
+   "val_minus_train": -0.04617220163345337
+  }
+ },
+ "r2": {
+  "10000": {
+   "stage": "r2",
+   "model": {
+    "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+    "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+    "value_checkpoint_sha256": "849ec47c2dd3e0e83b1b85d16fdd14188ef30620b572d92e926a8d2bc1d8774f",
+    "value_metadata_sha256": "a49fbb8e062afdaa0808464b55c48978c854888d142e141361bc46eabcfabb86"
+   },
+   "workers": {
+    "fast5": 8,
+    "fast6": 8
+   },
+   "identities": {
+    "fast5": {
+     "format": "h7c-selfplay-v1",
+     "cycle": 1,
+     "run_seed": 8800,
+     "engine_id": "TB-V3",
+     "engine_hash": "d0ef0da6b8b922cf3020acf6ff6090424a3f321079b658abd88833dd4ce5f85b",
+     "runtime": "fast5",
+     "runtime_hash": "7c727150922dc87207e61447e26f9348cec4a19d15a61d16d00e6f209d98ad0e",
+     "value_device": "cuda",
+     "models": {
+      "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+      "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+      "value_checkpoint_sha256": "849ec47c2dd3e0e83b1b85d16fdd14188ef30620b572d92e926a8d2bc1d8774f",
+      "value_metadata_sha256": "a49fbb8e062afdaa0808464b55c48978c854888d142e141361bc46eabcfabb86"
+     },
+     "model_hash": "3dc3664aa4e5e0ac7721a12445ef2102172a0e6a4dcf4abcfceff63e86296381",
+     "frozen_models": false,
+     "opening_rule": {
+      "random_plies": 2,
+      "radius": 2
+     },
+     "sampling": {
+      "format": "h7c-sampling-v1",
+      "plies": 4,
+      "temperature": 1.0
+     },
+     "target_format": "h7c-target-v1",
+     "generator_git": {
+      "commit": "28f7cfb9ddac2c94b2d5f36ae4c5773a6a260f92",
+      "dirty": false
+     },
+     "actor_budget_factor": 8,
+     "actor_budget_name": "S400",
+     "purpose": "learn-scale-r2"
+    },
+    "fast6": {
+     "format": "h7c-selfplay-v1",
+     "cycle": 1,
+     "run_seed": 8800,
+     "engine_id": "TB-V3",
+     "engine_hash": "d0ef0da6b8b922cf3020acf6ff6090424a3f321079b658abd88833dd4ce5f85b",
+     "runtime": "fast6",
+     "runtime_hash": "b1baf662e015b2ea543928d2a1670f7d097846bc9c83e2a8b08b41b18a7e38fd",
+     "value_device": "cuda",
+     "models": {
+      "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+      "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+      "value_checkpoint_sha256": "849ec47c2dd3e0e83b1b85d16fdd14188ef30620b572d92e926a8d2bc1d8774f",
+      "value_metadata_sha256": "a49fbb8e062afdaa0808464b55c48978c854888d142e141361bc46eabcfabb86"
+     },
+     "model_hash": "3dc3664aa4e5e0ac7721a12445ef2102172a0e6a4dcf4abcfceff63e86296381",
+     "frozen_models": false,
+     "opening_rule": {
+      "random_plies": 2,
+      "radius": 2
+     },
+     "sampling": {
+      "format": "h7c-sampling-v1",
+      "plies": 4,
+      "temperature": 1.0
+     },
+     "target_format": "h7c-target-v1",
+     "generator_git": {
+      "commit": "28f7cfb9ddac2c94b2d5f36ae4c5773a6a260f92",
+      "dirty": false
+     },
+     "actor_budget_factor": 8,
+     "actor_budget_name": "S400",
+     "purpose": "learn-scale-r2"
+    }
+   },
+   "passes": {
+    "fast5": {
+     "games": 60,
+     "identity_mismatch": [],
+     "worker_mismatch": [],
+     "complete": true
+    },
+    "fast6": {
+     "games": 60,
+     "identity_mismatch": [],
+     "worker_mismatch": [],
+     "complete": true,
+     "same": 60,
+     "differences": {}
+    }
+   },
+   "verdict": "PASS",
+   "failure": null,
+   "reasons": [
+    "every game of ['fast6'] equal to fast5 after the identity checks"
+   ],
+   "worker_check": null,
+   "wall_seconds": {
+    "fast5": 1023.2,
+    "fast6": 398.9
+   },
+   "time_ratio_tree_descriptive": 0.3655224293792367,
+   "raw": {
+    "path": "runs/h7r/LEARN-SCALE-1/recert/r2_10000.jsonl.gz",
+    "sha256": "0cf2dcf66f2e039da74ab89b0f54edd189d06cfd8941407d1105de1c8aac55a5"
+   }
+  },
+  "1000": {
+   "stage": "r2",
+   "model": {
+    "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+    "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+    "value_checkpoint_sha256": "6678d4b228249a92c3765ce09143e1a330413f3bebd3905b3324e4f3ed1c1924",
+    "value_metadata_sha256": "4e219e5229247f8e8dd42af1bc93cf842cb48bd2a647b034a00b2e8dce0e9f0e"
+   },
+   "workers": {
+    "fast5": 8,
+    "fast6": 8
+   },
+   "identities": {
+    "fast5": {
+     "format": "h7c-selfplay-v1",
+     "cycle": 1,
+     "run_seed": 8800,
+     "engine_id": "TB-V3",
+     "engine_hash": "d0ef0da6b8b922cf3020acf6ff6090424a3f321079b658abd88833dd4ce5f85b",
+     "runtime": "fast5",
+     "runtime_hash": "7c727150922dc87207e61447e26f9348cec4a19d15a61d16d00e6f209d98ad0e",
+     "value_device": "cuda",
+     "models": {
+      "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+      "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+      "value_checkpoint_sha256": "6678d4b228249a92c3765ce09143e1a330413f3bebd3905b3324e4f3ed1c1924",
+      "value_metadata_sha256": "4e219e5229247f8e8dd42af1bc93cf842cb48bd2a647b034a00b2e8dce0e9f0e"
+     },
+     "model_hash": "3c57523343e6125941f21882a9f19ac4d47591bf27fa37c8cd43caba7c4e261f",
+     "frozen_models": false,
+     "opening_rule": {
+      "random_plies": 2,
+      "radius": 2
+     },
+     "sampling": {
+      "format": "h7c-sampling-v1",
+      "plies": 4,
+      "temperature": 1.0
+     },
+     "target_format": "h7c-target-v1",
+     "generator_git": {
+      "commit": "28f7cfb9ddac2c94b2d5f36ae4c5773a6a260f92",
+      "dirty": false
+     },
+     "actor_budget_factor": 8,
+     "actor_budget_name": "S400",
+     "purpose": "learn-scale-r2"
+    },
+    "fast6": {
+     "format": "h7c-selfplay-v1",
+     "cycle": 1,
+     "run_seed": 8800,
+     "engine_id": "TB-V3",
+     "engine_hash": "d0ef0da6b8b922cf3020acf6ff6090424a3f321079b658abd88833dd4ce5f85b",
+     "runtime": "fast6",
+     "runtime_hash": "b1baf662e015b2ea543928d2a1670f7d097846bc9c83e2a8b08b41b18a7e38fd",
+     "value_device": "cuda",
+     "models": {
+      "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+      "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+      "value_checkpoint_sha256": "6678d4b228249a92c3765ce09143e1a330413f3bebd3905b3324e4f3ed1c1924",
+      "value_metadata_sha256": "4e219e5229247f8e8dd42af1bc93cf842cb48bd2a647b034a00b2e8dce0e9f0e"
+     },
+     "model_hash": "3c57523343e6125941f21882a9f19ac4d47591bf27fa37c8cd43caba7c4e261f",
+     "frozen_models": false,
+     "opening_rule": {
+      "random_plies": 2,
+      "radius": 2
+     },
+     "sampling": {
+      "format": "h7c-sampling-v1",
+      "plies": 4,
+      "temperature": 1.0
+     },
+     "target_format": "h7c-target-v1",
+     "generator_git": {
+      "commit": "28f7cfb9ddac2c94b2d5f36ae4c5773a6a260f92",
+      "dirty": false
+     },
+     "actor_budget_factor": 8,
+     "actor_budget_name": "S400",
+     "purpose": "learn-scale-r2"
+    }
+   },
+   "passes": {
+    "fast5": {
+     "games": 60,
+     "identity_mismatch": [],
+     "worker_mismatch": [],
+     "complete": true
+    },
+    "fast6": {
+     "games": 60,
+     "identity_mismatch": [],
+     "worker_mismatch": [],
+     "complete": true,
+     "same": 60,
+     "differences": {}
+    }
+   },
+   "verdict": "PASS",
+   "failure": null,
+   "reasons": [
+    "every game of ['fast6'] equal to fast5 after the identity checks"
+   ],
+   "worker_check": null,
+   "wall_seconds": {
+    "fast5": 1058.2,
+    "fast6": 407.9
+   },
+   "time_ratio_tree_descriptive": 0.3620737270499389,
+   "raw": {
+    "path": "runs/h7r/LEARN-SCALE-1/recert/r2_1000.jsonl.gz",
+    "sha256": "94b78125a9a109a9021d30e94a9e7a1623404e38905a39d6e47db947b0e546e8"
+   }
+  }
+ },
+ "passed_models": [
+  "849ec47c2dd3e0e83b1b85d16fdd14188ef30620b572d92e926a8d2bc1d8774f",
+  "6678d4b228249a92c3765ce09143e1a330413f3bebd3905b3324e4f3ed1c1924"
+ ],
+ "verdict": "PASS",
+ "failed": []
+}

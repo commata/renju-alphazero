@@ -6,7 +6,7 @@
 | Reviewer | codex (code) / user (contract) |
 | Base branch | `feat/v9` |
 | Work branch | `agent/claude/T-011-learn-scale` |
-| Status | open (2026-12-13): Codex code review PASS on 5d5f5df; contract JSON written (experiment SHA 0f874c6c…, every approval false); next: merge PR 21 (user OK, no active run), then the user's stage approvals. Draft JSON `approved` flags stay false (stage approval is separate) |
+| Status | done (2026-12-15): run complete; main and aux verdicts NOT_ESTABLISHED; result in docs/h7r/v9/LEARN-SCALE-1-result.md (the draft is pinned) |
 | Created | 2026-12-13 by claude (user request after the fast6 certification: resume learning with actor (가) TB-V3 + fast6) |
 
 ## Goal
@@ -50,8 +50,8 @@ After the user's approval (implementation stage):
 - [x] Tools and tests implemented; pytest and ruff output in the Log.
 - [x] Codex code review PASS (5d5f5df, 2026-12-13).
 - [x] Contract JSON written and committed (approvals all false).
-- [ ] The user approves the stages and runs the runner.
-- [ ] Result section and verdicts written from the committed records.
+- [x] The user approves the stages and runs the runner (2026-12-14/15).
+- [x] Result section and verdicts written from the committed records (`docs/h7r/v9/LEARN-SCALE-1-result.md`).
 
 ## Context
 
@@ -180,6 +180,11 @@ After the user's approval (implementation stage):
 - 2026-12-14 claude: prepare PASS (`ff8cc85`: R1 60/60 equal, CUDA, workers 8 after the equal and faster 8-worker
   pass). The user then approved the remaining five stages (suites, selfplay, train, eval, arena; decision card,
   2026-12-14 01:57 KST). All six `approved` flags true; experiment SHA unchanged (`0f874c6c…`).
+- 2026-12-15 claude: the run finished (records `ff8cc85`..`c35819d`, all from clean commits, each verified by the
+  runner on the desktop). Main (10,000 vs C5): P -0.90%p [-1.98, +0.21], NOT_ESTABLISHED; aux (10,000 vs 1,000):
+  -0.31%p [-1.35, +0.75], NOT_ESTABLISHED; R1, R2, R3 all PASS; no illegal moves. Offline cycle-val wMSE improves
+  with games (0.3213 C5 -> 0.2985 at 10,000), replay val flat. Re-ran `verify` here for suites, split, train and
+  judge (pass; the rest need the raw files under runs/). Result written in `docs/h7r/v9/LEARN-SCALE-1-result.md` (the draft is pinned by the contract).
 
 ## Review
 

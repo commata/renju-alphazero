@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "arena-main-wC2CavZf.log",
+ "logs": [
+  {
+   "original": "runs/h7r/LEARN-SCALE-1/logs/arena-main-wC2CavZf.log",
+   "copy": "docs/h7r/v9/LEARN-SCALE-1/stage-logs/arena-main-wC2CavZf.log",
+   "bytes": 19953,
+   "sha256": "24890a57ed68894403f35cf2d0240ea6a0cbf2fd0d76e3ab4d7a275b9121b35a"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}

@@ -1,0 +1,390 @@
+{
+ "format": "v9-value-head-contract-v1",
+ "contract_id": "VALUE-HEAD-1",
+ "status": "fixed",
+ "approved": {
+  "prepare": true,
+  "suites": true,
+  "train": true,
+  "arena": true
+ },
+ "purpose": "R3 development experiment: C5 value head widened to 8x128 and 16x128 and retrained with the unchanged LEARN-SCALE-1 recipe on its condition 10000 data; each candidate vs H3 + C5 in an S400 arena (1,200 pairs), Holm over the two. Never a promotion",
+ "draft": {
+  "path": "docs/h7r/v9/VALUE-HEAD-1-draft.md",
+  "sha256": "c84ee963c5ae3d83ab06c9eceb5aa2c5d10ead68c5f0214626d7a982d029c2f9",
+  "diagnosis": "docs/h7r/v9/VALUE-DIAG-1-result.md",
+  "task": "docs/agents/tasks/T-015-value-head.md",
+  "approval": "user 2026-12-15: all eight section 9 decisions as recommended (draft section 9.1)"
+ },
+ "basis": {
+  "learn_scale_contract": {
+   "path": "docs/h7r/v9/LEARN-SCALE-1/learn-scale-contract.json",
+   "sha256": "3cf701c1a8ecb6bbbaf933ce0f9a9627e1136e47f25f489a1e3901e568dfc4e7"
+  },
+  "learn_scale_records": {
+   "prepare": {
+    "path": "docs/h7r/v9/LEARN-SCALE-1/prepare.json",
+    "sha256": "1f36af6ccdc3ae2070d008a43e214adab62aa6eefdd46be4b5fc632a31864d8c"
+   },
+   "split": {
+    "path": "docs/h7r/v9/LEARN-SCALE-1/split.json",
+    "sha256": "87c45bf5593fccaeacd19188629db8ceb5997e49b8dd6208755171b670abc44f"
+   },
+   "cache": {
+    "path": "docs/h7r/v9/LEARN-SCALE-1/cache.json",
+    "sha256": "a1afd25db5ade7aeaba14642331af79d9fd44c0ba67ee31f4064cf82369eb156"
+   },
+   "train": {
+    "path": "docs/h7r/v9/LEARN-SCALE-1/train.json",
+    "sha256": "71ef70987400174378883048859f4005aad00899f841f79f63f989a315782547"
+   }
+  }
+ },
+ "single_variable_change": {
+  "changed": "value head size: 1x64 (C5, LEARN-SCALE-1 10000) -> 8x128 and 16x128, widened from C5 so the value is unchanged before training",
+  "unchanged": "policy and trunk (H3, frozen), training data (LEARN-SCALE-1 condition 10000 cache + replay anchor), recipe and selection rule, engine and S400 budget",
+  "scope": "a STRONGER candidate is stronger than the current champion; the head size alone vs the LEARN-SCALE-1 10000 candidate is not separated (draft section 1)"
+ },
+ "engine": {
+  "id": "TB-V3",
+  "engine_hash": "d0ef0da6b8b922cf3020acf6ff6090424a3f321079b658abd88833dd4ce5f85b"
+ },
+ "runtime": {
+  "name": "fast6",
+  "runtime_hash": "b1baf662e015b2ea543928d2a1670f7d097846bc9c83e2a8b08b41b18a7e38fd",
+  "fast5_runtime_hash": "7c727150922dc87207e61447e26f9348cec4a19d15a61d16d00e6f209d98ad0e",
+  "certified_models": {
+   "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+   "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+   "value_checkpoint_sha256": "a0fcccc401a833a08994e21cd7e963d5e7adc7a7cff715de14259bbed733ceca",
+   "value_metadata_sha256": "51fd3fa4623314d415e1c75140c048a88daf9526098bd38ef771e11929d306ea"
+  },
+  "note": "fast6 is certified with the canonical models only; C5 and both candidates are re-certified in this contract (R1, R3)"
+ },
+ "start": {
+  "policy": {
+   "path": "runs/h3_policy_64x4/best.pt",
+   "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+   "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609"
+  },
+  "value": {
+   "path": "runs/h7c/c5/value/best.pt",
+   "value_checkpoint_sha256": "4e28a62a4a31e462ea116a28d625a80bf2833fdcb30dccbd308b7271c2803024",
+   "value_metadata_sha256": "1fcb49ead057881e964c4fac81f99968ee86f7494701343c6083eb82516008f1"
+  },
+  "champion": "H3 + C5: parent of both candidates and the opponent of both arenas"
+ },
+ "candidates": {
+  "h8": {
+   "name": "h8x128",
+   "value_channels": 8,
+   "value_hidden": 128
+  },
+  "h16": {
+   "name": "h16x128",
+   "value_channels": 16,
+   "value_hidden": 128
+  }
+ },
+ "training": {
+  "mode": "VALUE_ONLY",
+  "trainer": "src/hybrid/h7c_train.py train_value",
+  "parent": "C5 widened by scripts/value_diag.py widen_value_head (new weights: torch seed 0)",
+  "config_path": "configs/h7c/c1_value.json",
+  "config_sha256": "d151bc73923549e1e68787a98b676483a21dbda6f89258f01c9768609311aaa0",
+  "data": "LEARN-SCALE-1 condition 10000 value cache + replay anchor with the split record keep list, every input checked by SHA-256 against the LEARN-SCALE-1 records",
+  "selection": "among 10 evenly spaced evaluations, eligible = replay_val.weighted_mse <= 1.05 * parent.replay_val.weighted_mse; best = lowest objective = 0.5 * (cycle_val.weighted_mse + replay_val.weighted_mse) (first on tie); none: NO_CANDIDATE",
+  "offline": "value_diag metrics (calibrated and raw val WMSE, saturation 0.90 / 0.95): descriptive only"
+ },
+ "recertification": {
+  "games": {
+   "seed": 8800,
+   "cycle": 1,
+   "indices": [
+    10,
+    69
+   ]
+  },
+  "R1": "recert stage: C5 and every candidate, fast5 and fast6 with 8 workers, every game equal; C5 also fast6 with 6 workers equal to the 8-worker pass",
+  "R3": "after each arena: the first 10 pairs per suite replayed on fast5, every game equal",
+  "factory": "src/analysis/tb_v3_head_net.py: S400 on both runtimes, allowed models C5 / the train record candidates, trunk and policy head bit-equal to H3",
+  "failure": "STOP_RUNTIME; no automatic fall-back to fast5"
+ },
+ "suites": {
+  "order": [
+   [
+    "vh-a",
+    202612151
+   ],
+   [
+    "vh-b",
+    202612152
+   ]
+  ],
+  "count": 600,
+  "rule": "O1",
+  "seed_policy": "value-head-seeds-v1",
+  "exclude": {
+   "sources": [
+    {
+     "path": "docs/h7r/suites/O0.json",
+     "sha256": "f6da0ed5ccff77dc65c3237d7d27ebcce223ed5bd432255392346a244a365ea9"
+    },
+    {
+     "path": "docs/h7r/suites/O1.json",
+     "sha256": "50b0e75ffef87d8111cebe36b350929461e0827a5a4443a7d837aa63a70ecdc9"
+    },
+    {
+     "path": "docs/h7r/suites/O2.json",
+     "sha256": "28b4424b19fe9112e23ef02ede536c76669e6969aa33f74c50116778f657d768"
+    },
+    {
+     "path": "docs/h7r/suites/O1-confirm-main.json",
+     "sha256": "c9530c410771e71006b900ca2965e30fb62fd3d8bd3dd4aa4bcedd652e3af3e5"
+    },
+    {
+     "path": "docs/h7r/suites/O1-confirm-anchor.json",
+     "sha256": "a33ae38b9317738ea20574457fea0ba02101d4a50e2275fc43df38e98979a920"
+    },
+    {
+     "path": "docs/h7r/suites/O1-dev-a.json",
+     "sha256": "07179bcd0bdeac037553674cf2dddaa9f5c70017d406e8f952bb206baf440b5b"
+    },
+    {
+     "path": "docs/h7r/suites/O1-dev-b.json",
+     "sha256": "5c94ee7a043d130d5a97c954b67ce1416890bed9d532fd5f196082cc2dc10d79"
+    },
+    {
+     "path": "docs/h7r/suites/O1-dev-c.json",
+     "sha256": "309178135227a2a2435da764be67436dabc2477635d0271e2aad75d68d474357"
+    },
+    {
+     "path": "docs/h7r/suites/O1-dev-d.json",
+     "sha256": "bb12745be2846e155c4f8388338d07329635fa9e5bbe7cf23104e80322076427"
+    },
+    {
+     "path": "docs/h7r/suites/O1-confirm-b2.json",
+     "sha256": "bf700f32a641e6142d5df0b383a397cca790fe5f32591dd753abb326acfd7324"
+    },
+    {
+     "path": "docs/h7r/suites/O1-dev-e.json",
+     "sha256": "bf4c62494a6b54cee5a58b0162507e212c00746e9868dde7b52cbfc9c8ad742c"
+    },
+    {
+     "path": "docs/h7r/suites/O1-dev-f.json",
+     "sha256": "4f6761e6b5c57f2b89098d505983edc8098895a8a024403dba2fc542aeb5ad50"
+    },
+    {
+     "path": "docs/h7r/suites/O1-v9-a.json",
+     "sha256": "859e1ca1fd9e1d02cb0aa48c3e904b289c63bc1c82548a96a2d40e9a2bde0ddf"
+    },
+    {
+     "path": "docs/h7r/suites/O1-v9-b.json",
+     "sha256": "b5c2185c3c96a42bca1dd01f577e287bd65552cc4d2211b53916ff6da64ce609"
+    },
+    {
+     "path": "docs/h7r/suites/O1-v9c-a.json",
+     "sha256": "a224748d9431f2004f3dd0f14249753b6b9a8800575948a8d2fcc06db5a615a9"
+    },
+    {
+     "path": "docs/h7r/suites/O1-v9c-b.json",
+     "sha256": "9d17fe886cdaa22e09eeb5c03c73f8cf000562de207ae85fc89c5c62719c934f"
+    },
+    {
+     "path": "docs/h7r/suites/O1-ls-a.json",
+     "sha256": "a52b4fb40274492ac6dd99a43ecf1f54f5aa388d6da04d675cdf90bbc927916d"
+    },
+    {
+     "path": "docs/h7r/suites/O1-ls-b.json",
+     "sha256": "7b4d73c7626a193238dad07291be38051dae4108134f40fe5275842a74ce605c"
+    },
+    {
+     "path": "docs/h7r/v9/LEARN-SCALE-1/learn-scale-contract.draft.json",
+     "sha256": "0f30bdf5c8a4d6251dd2688ca96dcab009fbefb01a607a135678579136bf6dba"
+    },
+    {
+     "path": "docs/h7r/v9/LEARN-SCALE-1/learn-scale-contract.json",
+     "sha256": "3cf701c1a8ecb6bbbaf933ce0f9a9627e1136e47f25f489a1e3901e568dfc4e7"
+    }
+   ]
+  }
+ },
+ "arena": {
+  "budget": "S400 vs S400",
+  "pairs_per_suite": 600,
+  "device": "cuda",
+  "runtime": "fast6 both sides",
+  "h8": {
+   "tested": "h8x128",
+   "opponent": "C5",
+   "seeds": {
+    "vh-a": 9141,
+    "vh-b": 9142
+   }
+  },
+  "h16": {
+   "tested": "h16x128",
+   "opponent": "C5",
+   "seeds": {
+    "vh-a": 9143,
+    "vh-b": 9144
+   }
+  },
+  "stats": {
+   "suite_weights": "50:50",
+   "bootstrap": {
+    "samples": 20000,
+    "seed": 20261511,
+    "method": "percentile",
+    "unit": "opening pair"
+   },
+   "p_value": "p = (1 + #{P* <= 0}) / (1 + B); a draw P* = 0 counts against the candidate; an approximate (percentile bootstrap) test"
+  }
+ },
+ "rules": {
+  "delta": 0.02,
+  "alpha_one_sided": 0.025,
+  "holm_levels": [
+   0.0125,
+   0.025
+  ],
+  "table": [
+   "any arena STOP_RUNTIME (R1 / R3) or STOP_ILLEGAL: the whole judge stops, no candidate verdict",
+   "both NO_CANDIDATE: END_NO_CANDIDATE",
+   "NO_CANDIDATE candidate: p = 1, family size stays 2",
+   "Holm: the smaller p (h8 first on a tie) rejects at p <= 0.0125, then the other at p <= 0.025",
+   "rejected: STRONGER",
+   "not rejected and the 98.75th percentile of P* < -0.02: WEAKER",
+   "otherwise: NOT_ESTABLISHED",
+   "next head: both STRONGER h8x128, one STRONGER that one, none VALUE-TARGET-1"
+  ]
+ },
+ "seeds": {
+  "recert": 8800,
+  "suite": {
+   "vh-a": 202612151,
+   "vh-b": 202612152
+  },
+  "arena": {
+   "h8": {
+    "vh-a": 9141,
+    "vh-b": 9142
+   },
+   "h16": {
+    "vh-a": 9143,
+    "vh-b": 9144
+   }
+  },
+  "bootstrap": 20261511,
+  "policy": "value-head-seeds-v1"
+ },
+ "workers": {
+  "pool": 8,
+  "check": 6,
+  "rule": "every pool stage uses 8 workers (LEARN-SCALE-1 prepare); the C5 R1 fast6 pass is also played with 6 workers and must equal the 8-worker pass, else STOP_RUNTIME"
+ },
+ "stages": {
+  "prepare": "prepare",
+  "suites": "suites",
+  "train": "train",
+  "recert": "train",
+  "arena-h8": "arena",
+  "arena-h16": "arena",
+  "judge": "arena"
+ },
+ "output": {
+  "records": "docs/h7r/v9/VALUE-HEAD-1/<stage>.json",
+  "runs": "runs/h7r/VALUE-HEAD-1",
+  "suites": [
+   "docs/h7r/suites/O1-vh-a.json",
+   "docs/h7r/suites/O1-vh-b.json"
+  ]
+ },
+ "sources": [
+  {
+   "path": "scripts/value_head.py",
+   "sha256": "c3cc8fba69fca8a7770ad494d58549c43991728d0a8ea9c3e05200ad57d4486c"
+  },
+  {
+   "path": "src/hybrid/value_head_seeds.py",
+   "sha256": "114581ff25ab0b433a492e3a22339b3c47f049e4f570dfc2ff4fe62723bd3b44"
+  },
+  {
+   "path": "src/analysis/tb_v3_head_net.py",
+   "sha256": "fd3c117cd571e32cdd8b76f9ffa203436f1e52d768fea98e65a6d1a5b3c69856"
+  },
+  {
+   "path": "scripts/value_diag.py",
+   "sha256": "6852e31c2dfac85f74b3438e4c74e26098a0861e159d5e2ca3a9bb34a7570afc"
+  },
+  {
+   "path": "scripts/learn_scale.py",
+   "sha256": "de22de7562570552076c09606159e4da57abb75a0d0a958580290daf9e3c4964"
+  },
+  {
+   "path": "src/analysis/tb_v3_net.py",
+   "sha256": "f973597c1f4858a4f161702369dc3788cdf9a4cd4f0d84de4779354c64a5f52b"
+  },
+  {
+   "path": "src/analysis/tb_v3_fast6_evidence.py",
+   "sha256": "20b5cdd8567a8211e6ec5e74891a443456e73364468547ae7eaf0ddad8cd3219"
+  },
+  {
+   "path": "src/hybrid/h6_value_leaf.py",
+   "sha256": "31c3f8c19b3e06df024963e65d025cc96a2a253c1ed6d12c65d3a142f0cfcfbb"
+  },
+  {
+   "path": "scripts/h7c_selfplay.py",
+   "sha256": "eeca66c1edcbdedefaeaa3c7800163475b368cc9b1356f3d558a1b8136257f6a"
+  },
+  {
+   "path": "scripts/h7c_train_value.py",
+   "sha256": "00c572ef5b6c6017026a1adede5206cb701ae481f7c802db56caa68be6dbc09e"
+  },
+  {
+   "path": "src/hybrid/h7c_train.py",
+   "sha256": "ceaea83320ef2fad92e85f0072a9a4c440e34c1b0d607255d26f3a5388c5c488"
+  },
+  {
+   "path": "src/hybrid/h6_value_train.py",
+   "sha256": "5d0094504abe4d7dbc0f964bd879344b8e3159951cce6b1dc8b37772d7f77770"
+  },
+  {
+   "path": "src/hybrid/h6_value_cache.py",
+   "sha256": "45ace308f7bf9509123f69f18d24177b899872f42f998bb01e6540d322b9cbcd"
+  },
+  {
+   "path": "scripts/h7c_arena.py",
+   "sha256": "f34f2207820e1e6b10f466f60157326053517dc3438e07b7ce2b8bf7914785de"
+  },
+  {
+   "path": "scripts/h7r_eval.py",
+   "sha256": "2a59def2413ff4ab87bfe85c09c24e8d0aeaddd920310ed1f2b61822bfcab19c"
+  },
+  {
+   "path": "scripts/h7r_p1.py",
+   "sha256": "4796f49f7d12a402a447554abe5b5f5fbfb568569a56892a78ea71debfcd4f12"
+  },
+  {
+   "path": "scripts/h7r_budget.py",
+   "sha256": "f644f15504661fe0eb13fea0a93ba7b3e74ede0287d64358b93ac839359ae696"
+  },
+  {
+   "path": "scripts/h7r_dev_suites.py",
+   "sha256": "2c05710a1417c6b5da3735ac3b37a6616fa8e62cd9e5584bd0bb49a5202d9573"
+  },
+  {
+   "path": "src/hybrid/h7r_eval.py",
+   "sha256": "6b7b197babdff170a27948d697c60728693681429627127d258f5d002ff27d1e"
+  },
+  {
+   "path": "src/hybrid/h7r_openings.py",
+   "sha256": "d97eba732ded4fb58422e63317147f213c8724b22d4469da4cfd828626cfd09e"
+  },
+  {
+   "path": "src/model/network.py",
+   "sha256": "fc832003f3e1e89c7afb7d7d7773477ddefcc9ea724331446048a098302f01ee"
+  }
+ ],
+ "scope": "development only: no champion change, canonical change, confirmation or promotion"
+}

@@ -1,0 +1,50 @@
+{
+ "format": "v9-learn-scale-judge-v1",
+ "log_name": "judge-pODZl5WL.log",
+ "contract_id": "LEARN-SCALE-1",
+ "experiment_sha256": "0f874c6c5e54b22ac871214c6c437226da9d12bb0dc937d9a20a3e4091e4d413",
+ "contract_file_sha256": "3cf701c1a8ecb6bbbaf933ce0f9a9627e1136e47f25f489a1e3901e568dfc4e7",
+ "git": {
+  "commit": "2967c13ac07a93977b7ae28338d9cc5a2991cb6a",
+  "dirty": false
+ },
+ "main": {
+  "verdict": "NOT_ESTABLISHED",
+  "P": {
+   "estimate": -0.008958,
+   "lower_one_sided": -0.01979,
+   "upper_one_sided": 0.00208
+  }
+ },
+ "aux": {
+  "verdict": "NOT_ESTABLISHED",
+  "P": {
+   "estimate": -0.003125,
+   "lower_one_sided": -0.01354,
+   "upper_one_sided": 0.0075
+  }
+ },
+ "offline_common_val": {
+  "1000": {
+   "weighted_mse": 0.3136313557624817,
+   "sign_acc": 0.7330434918403625,
+   "states": 8491
+  },
+  "3000": {
+   "weighted_mse": 0.3095181882381439,
+   "sign_acc": 0.7361739277839661,
+   "states": 8491
+  },
+  "5000": {
+   "weighted_mse": 0.306139200925827,
+   "sign_acc": 0.7366956472396851,
+   "states": 8491
+  },
+  "10000": {
+   "weighted_mse": 0.2984572947025299,
+   "sign_acc": 0.7401739358901978,
+   "states": 8491
+  }
+ },
+ "scope": "development reading: STRONGER only names a candidate for an independent confirmation"
+}

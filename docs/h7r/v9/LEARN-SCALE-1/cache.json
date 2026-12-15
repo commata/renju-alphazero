@@ -1,0 +1,273 @@
+{
+ "format": "v9-learn-scale-cache-v1",
+ "log_name": "cache-L8D2u1ZR.log",
+ "contract_id": "LEARN-SCALE-1",
+ "experiment_sha256": "0f874c6c5e54b22ac871214c6c437226da9d12bb0dc937d9a20a3e4091e4d413",
+ "contract_file_sha256": "3cf701c1a8ecb6bbbaf933ce0f9a9627e1136e47f25f489a1e3901e568dfc4e7",
+ "git": {
+  "commit": "f0c020f94c5dd33205cc9534931b5a2c9a1d2b6d",
+  "dirty": false
+ },
+ "conditions": {
+  "1000": {
+   "cache_dir": "runs/h7r/LEARN-SCALE-1/cond_1000/value_cache",
+   "manifest_sha256": "a7ce5f0d6e59f3587c66c4b3474b99e6fdffb74855ea6659030ca90dc8b34a5b",
+   "splits": {
+    "train": {
+     "states": 40440,
+     "games": 994,
+     "weight_sum": 8865.300052277744,
+     "by_kind": {
+      "outcome": {
+       "states": 35083,
+       "weight_sum": 3508.300052277744,
+       "weight_share": 0.3957339324771487,
+       "sign": {
+        "+1": 10041,
+        "-1": 13162,
+        "0": 11880
+       }
+      },
+      "proof": {
+       "states": 5357,
+       "weight_sum": 5357.0,
+       "weight_share": 0.6042660675228513,
+       "sign": {
+        "+1": 4417,
+        "-1": 940,
+        "0": 0
+       }
+      }
+     },
+     "masked_rows_dropped": 0,
+     "sha256": "edfe90696645205f369d4fb33e0183209864bd8c19e2c7147ce44d129857363b"
+    },
+    "val": {
+     "states": 8491,
+     "games": 265,
+     "weight_sum": 2100.1000105813146,
+     "by_kind": {
+      "outcome": {
+       "states": 7101,
+       "weight_sum": 710.1000105813146,
+       "weight_share": 0.3381267592036041,
+       "sign": {
+        "+1": 1785,
+        "-1": 2575,
+        "0": 2741
+       }
+      },
+      "proof": {
+       "states": 1390,
+       "weight_sum": 1390.0,
+       "weight_share": 0.6618732407963959,
+       "sign": {
+        "+1": 1150,
+        "-1": 240,
+        "0": 0
+       }
+      }
+     },
+     "masked_rows_dropped": 11118,
+     "sha256": "529a9247a35676d98aebfc22b60a929ab2bd1ec23795d93620a518eb7d4e456c"
+    }
+   },
+   "labels_sha256": "16c87e902c97e834a180efae599607c0695be01203c27b11405b65718059b35a"
+  },
+  "3000": {
+   "cache_dir": "runs/h7r/LEARN-SCALE-1/cond_3000/value_cache",
+   "manifest_sha256": "17149bd27a846b172af54312d097dd5fa96b8838095ef05b0c0e68c20012f645",
+   "splits": {
+    "train": {
+     "states": 116613,
+     "games": 2981,
+     "weight_sum": 26219.700149662793,
+     "by_kind": {
+      "outcome": {
+       "states": 100437,
+       "weight_sum": 10043.700149662793,
+       "weight_share": 0.3830593062595326,
+       "sign": {
+        "+1": 30221,
+        "-1": 39636,
+        "0": 30580
+       }
+      },
+      "proof": {
+       "states": 16176,
+       "weight_sum": 16176.0,
+       "weight_share": 0.6169406937404673,
+       "sign": {
+        "+1": 13334,
+        "-1": 2842,
+        "0": 0
+       }
+      }
+     },
+     "masked_rows_dropped": 0,
+     "sha256": "45dbc56ea35d60711d1d79cd97df991c16d28568f38ceafb9c1101d7ba128c63"
+    },
+    "val": {
+     "states": 8491,
+     "games": 265,
+     "weight_sum": 2100.1000105813146,
+     "by_kind": {
+      "outcome": {
+       "states": 7101,
+       "weight_sum": 710.1000105813146,
+       "weight_share": 0.3381267592036041,
+       "sign": {
+        "+1": 1785,
+        "-1": 2575,
+        "0": 2741
+       }
+      },
+      "proof": {
+       "states": 1390,
+       "weight_sum": 1390.0,
+       "weight_share": 0.6618732407963959,
+       "sign": {
+        "+1": 1150,
+        "-1": 240,
+        "0": 0
+       }
+      }
+     },
+     "masked_rows_dropped": 11118,
+     "sha256": "529a9247a35676d98aebfc22b60a929ab2bd1ec23795d93620a518eb7d4e456c"
+    }
+   },
+   "labels_sha256": "0c8ec7b3f2728d98f15416b431d66170868e7dc54b4758839581a61237d15bb9"
+  },
+  "5000": {
+   "cache_dir": "runs/h7r/LEARN-SCALE-1/cond_5000/value_cache",
+   "manifest_sha256": "66e2db20924ea15da4f1c116b47d8416bb4f2fb1719b7701aa114d4278360432",
+   "splits": {
+    "train": {
+     "states": 188389,
+     "games": 4967,
+     "weight_sum": 43159.60024045408,
+     "by_kind": {
+      "outcome": {
+       "states": 161366,
+       "weight_sum": 16136.600240454078,
+       "weight_share": 0.37388205985580525,
+       "sign": {
+        "+1": 50291,
+        "-1": 65975,
+        "0": 45100
+       }
+      },
+      "proof": {
+       "states": 27023,
+       "weight_sum": 27023.0,
+       "weight_share": 0.6261179401441948,
+       "sign": {
+        "+1": 22261,
+        "-1": 4762,
+        "0": 0
+       }
+      }
+     },
+     "masked_rows_dropped": 0,
+     "sha256": "f8070375615c7d055ba77541da3be1690676ce9a47a16075e208b36cd3de02e7"
+    },
+    "val": {
+     "states": 8491,
+     "games": 265,
+     "weight_sum": 2100.1000105813146,
+     "by_kind": {
+      "outcome": {
+       "states": 7101,
+       "weight_sum": 710.1000105813146,
+       "weight_share": 0.3381267592036041,
+       "sign": {
+        "+1": 1785,
+        "-1": 2575,
+        "0": 2741
+       }
+      },
+      "proof": {
+       "states": 1390,
+       "weight_sum": 1390.0,
+       "weight_share": 0.6618732407963959,
+       "sign": {
+        "+1": 1150,
+        "-1": 240,
+        "0": 0
+       }
+      }
+     },
+     "masked_rows_dropped": 11118,
+     "sha256": "529a9247a35676d98aebfc22b60a929ab2bd1ec23795d93620a518eb7d4e456c"
+    }
+   },
+   "labels_sha256": "58eae21a06d20730a5ac0dbd7a5241a0ad27ea04ccd44c85cba15223e146cf1c"
+  },
+  "10000": {
+   "cache_dir": "runs/h7r/LEARN-SCALE-1/cond_10000/value_cache",
+   "manifest_sha256": "cc5a756cc03221f3a6816149341dec0ef1c3991d66e376a27e4f6f8e4dc1cedb",
+   "splits": {
+    "train": {
+     "states": 373284,
+     "games": 9935,
+     "weight_sum": 85948.20047573745,
+     "by_kind": {
+      "outcome": {
+       "states": 319262,
+       "weight_sum": 31926.200475737453,
+       "weight_share": 0.3714586262309236,
+       "sign": {
+        "+1": 100703,
+        "-1": 132099,
+        "0": 86460
+       }
+      },
+      "proof": {
+       "states": 54022,
+       "weight_sum": 54022.0,
+       "weight_share": 0.6285413737690764,
+       "sign": {
+        "+1": 44480,
+        "-1": 9542,
+        "0": 0
+       }
+      }
+     },
+     "masked_rows_dropped": 219,
+     "sha256": "265f773d448ebc348d785f883520b32b78583af836741c208839fcf6aebaba39"
+    },
+    "val": {
+     "states": 8491,
+     "games": 265,
+     "weight_sum": 2100.1000105813146,
+     "by_kind": {
+      "outcome": {
+       "states": 7101,
+       "weight_sum": 710.1000105813146,
+       "weight_share": 0.3381267592036041,
+       "sign": {
+        "+1": 1785,
+        "-1": 2575,
+        "0": 2741
+       }
+      },
+      "proof": {
+       "states": 1390,
+       "weight_sum": 1390.0,
+       "weight_share": 0.6618732407963959,
+       "sign": {
+        "+1": 1150,
+        "-1": 240,
+        "0": 0
+       }
+      }
+     },
+     "masked_rows_dropped": 11118,
+     "sha256": "529a9247a35676d98aebfc22b60a929ab2bd1ec23795d93620a518eb7d4e456c"
+    }
+   },
+   "labels_sha256": "a1ea4dc69ef564a41f88ddabb63e856a39ea3cb4b803c6709d4989e64c61d888"
+  }
+ }
+}
