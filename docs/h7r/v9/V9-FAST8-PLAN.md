@@ -329,7 +329,8 @@ T-012 프로브에서 신경망이 fast6 S400 시간의 40%를 차지했다. pol
 
 - 각 worker가 지금처럼 모델을 들고 있되, value는 `ValueLeaf._fn`을 캡처한 CUDA Graph로 다시 재생하고, policy는 GPU에서 CUDA Graph(trunk + policy head)로 계산한 뒤 GPU에서 `masked_softmax`를 적용한다.
 - 추정: 프로세스 1개 기준 약 1.45~1.5배. 서버 방식의 상한(약 1.6배)보다 약 10% 낮지만 서버, IPC, 대국 스레드, 8a 게이트가 필요 없다.
-- 등급: value graph가 지금의 eager 결과와 비트 단위로 같으면 value 쪽은 착수를 바꾸지 않는다. policy를 CPU에서 GPU로 옮기는 것은 수치가 바뀌므로 B급이다. 따라서 lite 전체는 B급이고, 새 runtime ID와 비열등 아레나(하한 −0.03)가 필요하다.
+- 등급: 벤치 6에서 value graph가 무작위 국면 전부에서 eager와 비트 단위로 같으면, value graph가 A급일 **가능성**이 확인된 것이다. A급 인증은 그 뒤 실제 탐색 재생 검사(같은 착수)로 따로 받는다. policy를 CPU에서 GPU로 옮기는 것은 수치가 바뀌므로 B급이다. 따라서 lite 전체는 B급이고, 새 runtime ID와 비열등 아레나(하한 −0.03)가 필요하다.
+- 해석 범위: 벤치 6의 시간은 신경망 호출 구간만 잰 것이다. 합법수 생성, 인코딩, 딕셔너리 변환, value 캐시, 탐색은 빠져 있다. 또 `contention`은 쉬지 않고 호출하는 포화 부하 시험이다. 따라서 `lite_speedup_per_call`은 호출 구간의 가속비이고, 자가대국 전체 가속비로 바로 바꿔 쓰지 않는다. 전체 배율은 T-012의 신경망 비중(40%)과 함께 추정한다.
 - 벤치 6(`scripts/fast8_lite_bench.py`, T-015)으로 두 가지를 먼저 확인한다.
   - `equiv`: value graph와 eager의 비트 동일성, policy GPU와 CPU의 차이 및 최선수 변화
   - `contention`: worker 8개가 GPU를 나눠 쓸 때의 호출당 지연

@@ -28,6 +28,7 @@ import argparse
 import copy
 import hashlib
 import json
+import os
 import random
 import statistics
 import sys
@@ -38,6 +39,9 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / 'src') not in sys.path:
     sys.path.insert(0, str(ROOT / 'src'))
 
+INTERPRETATION = ('latencies cover the network call only (encoded input in, CPU tensor out): no legal-move generation, '
+                  'encoding, dict conversion, value cache or search work; contention is a saturated load test. '
+                  'Neither is a self-play speed-up; equiv on random positions is evidence, not a same-move proof.')
 POLICY_SHARE = 0.39   # T-012: 31,844 policy calls vs about 50,000 value forwards (tree route, 10 games)
 
 
@@ -58,7 +62,8 @@ def flags(torch) -> dict:
 
 def environment(torch, device: str) -> dict:
     env = {'torch': torch.__version__, 'cuda': torch.version.cuda, 'python': sys.version.split()[0],
-           'device': device, 'threads': torch.get_num_threads(), 'flags': flags(torch)}
+           'device': device, 'threads': torch.get_num_threads(), 'flags': flags(torch),
+           'CUBLAS_WORKSPACE_CONFIG': os.environ.get('CUBLAS_WORKSPACE_CONFIG')}   # read only, never set
     if device.startswith('cuda') and torch.cuda.is_available():
         env.update(device_name=torch.cuda.get_device_name(0), cudnn=torch.backends.cudnn.version())
     return env
@@ -116,8 +121,11 @@ class Models:
             rp = RootPolicy(policy, threads=1)                                   # as tb_v3_fast6_net.loaded()
             leaf = ValueLeaf(value, device=device, threads=1, expected_sha256=None)
             pnet, self.value_fn = rp.model, leaf._fn
-            self.record = {'random_models': False, 'policy': str(policy), 'policy_sha256': sha256(policy),
-                           'value': str(value), 'value_sha256': leaf.sha256}
+            self.record = {'random_models': False, 'policy': str(policy), 'value': str(value),
+                           'policy_checkpoint_sha256': sha256(policy),
+                           'policy_metadata_sha256': sha256(Path(policy).with_suffix('.json')),
+                           'value_checkpoint_sha256': leaf.sha256,
+                           'value_metadata_sha256': sha256(Path(value).with_name('best.json'))}
         self.pnet_cpu = pnet
         self.pnet_gpu = copy.deepcopy(pnet).to(device).eval()
         shape = (1, len(INPUT_PLANE_NAMES), BOARD_SIZE, BOARD_SIZE)
@@ -177,6 +185,20 @@ class Models:
             return masked_softmax(logits, mask.unsqueeze(0).to(self.device))[0].cpu()
 
 
+def check_value(torch, v, where: str) -> None:
+    """A value output must be one finite float32 in [-1, 1]: a NaN on both paths is not 'identical'."""
+    if v.dtype != torch.float32 or tuple(v.shape) != (1,) or not bool(torch.isfinite(v).all()) \
+            or not -1.0 <= float(v[0]) <= 1.0:
+        raise BenchError(f'{where}: invalid value output {v!r}')
+
+
+def check_policy(torch, probs, mask, where: str) -> None:
+    """A policy output must be finite, non-negative, sum to 1, and put zero on every illegal move."""
+    if tuple(probs.shape) != (mask.numel(),) or not bool(torch.isfinite(probs).all()) or bool((probs < 0).any()) \
+            or abs(float(probs.double().sum()) - 1.0) > 1e-4 or bool((probs[~mask] != 0).any()):
+        raise BenchError(f'{where}: invalid policy output')
+
+
 def _bits_equal(torch, a, b) -> bool:
     return a.dtype == b.dtype and a.shape == b.shape and torch.equal(a.view(torch.int32), b.view(torch.int32))
 
@@ -197,12 +219,17 @@ def bench_equiv(args) -> dict:
     pool = positions(args.positions, args.seed)
     v_same = v_run = p_gpu_same = argmax_changes = 0
     v_max = p_max = 0.0
-    for planes, mask in pool:
-        ve, vg = m.value_eager(planes), m.value_graph(planes)
+    for i, (planes, mask) in enumerate(pool):
+        ve, vg, ve2, vg2 = m.value_eager(planes), m.value_graph(planes), m.value_eager(planes), m.value_graph(planes)
+        for name, v in (('value eager', ve), ('value graph', vg), ('value eager again', ve2),
+                        ('value graph again', vg2)):
+            check_value(torch, v, f'position {i} {name}')
         v_same += _bits_equal(torch, ve, vg)
-        v_run += _bits_equal(torch, vg, m.value_graph(planes)) and _bits_equal(torch, ve, m.value_eager(planes))
+        v_run += _bits_equal(torch, vg, vg2) and _bits_equal(torch, ve, ve2)
         v_max = max(v_max, float((ve.double() - vg.double()).abs().max()))
         pc, pe, pg = m.policy_cpu(planes, mask), m.policy_gpu(planes, mask, graph=False), m.policy_gpu(planes, mask)
+        for name, pr in (('policy cpu', pc), ('policy gpu eager', pe), ('policy gpu graph', pg)):
+            check_policy(torch, pr, mask, f'position {i} {name}')
         p_gpu_same += _bits_equal(torch, pe, pg)
         p_max = max(p_max, float((pc.double() - pg.double()).abs().max()))
         argmax_changes += int(int(pc.argmax()) != int(pg.argmax()))
@@ -225,15 +252,16 @@ def bench_equiv(args) -> dict:
         latency[name] = _lat(samples)
     return {'bench': 'lite-equiv', 'evidence': evidence(args.random_models, args.device), 'models': m.record,
             'graphs': m.graphs, 'positions': n, 'seed': args.seed,
-            'value': {'graph_vs_eager_identical': v_same, 'compared': n, 'all_identical': v_same == n,
-                      'run_to_run_identical': v_run, 'max_abs_diff': v_max},
+            'value': {'graph_vs_eager_identical': v_same, 'compared': n, 'run_to_run_identical': v_run,
+                      'all_identical': v_same == n and v_run == n, 'max_abs_diff': v_max},
             'policy': {'gpu_graph_vs_gpu_eager_identical': p_gpu_same, 'compared': n,
                        'max_abs_diff_vs_cpu': p_max, 'argmax_changes_vs_cpu': argmax_changes},
-            'latency': latency, 'environment': environment(torch, args.device)}
+            'latency': latency, 'environment': environment(torch, args.device), 'interpretation': INTERPRETATION}
 
 
 def _worker(rank, conf, barrier, queue):
-    """One self-play-like process: today's calls, then the lite calls, each phase started together."""
+    """One self-play-like process. Phases never overlap: today warm-up, barrier, today timed, barrier, lite warm-up,
+    barrier, lite timed, barrier. Times are ``time.monotonic`` (system-wide on Linux) so the parent can check it."""
     try:
         import torch
 
@@ -243,15 +271,17 @@ def _worker(rank, conf, barrier, queue):
         pool = positions(32, conf['seed'] + rank)
         rng = random.Random(conf['seed'] * 100 + rank)
         kinds = ['p' if rng.random() < POLICY_SHARE else 'v' for _ in range(conf['calls'])]
-        out = {}
+        out = {'record': m.record, 'flags': flags(torch), 'threads': torch.get_num_threads(),
+               'CUBLAS_WORKSPACE_CONFIG': os.environ.get('CUBLAS_WORKSPACE_CONFIG')}
         for phase, pcall, vcall in (('today', m.policy_cpu, m.value_eager), ('lite', m.policy_gpu, m.value_graph)):
+            warmup_start = time.monotonic()
             for i in range(10):
                 planes, mask = pool[i % len(pool)]
-                pcall(planes, mask)
-                vcall(planes)
+                check_policy(torch, pcall(planes, mask), mask, f'rank {rank} {phase} warm-up policy')
+                check_value(torch, vcall(planes), f'rank {rank} {phase} warm-up value')
             barrier.wait(600)
             lat = {'p': [], 'v': []}
-            started = time.perf_counter()
+            start = time.monotonic()
             for i, kind in enumerate(kinds):
                 planes, mask = pool[i % len(pool)]
                 t0 = time.perf_counter()
@@ -260,7 +290,11 @@ def _worker(rank, conf, barrier, queue):
                 else:
                     vcall(planes)
                 lat[kind].append(time.perf_counter() - t0)
-            out[phase] = {'wall': time.perf_counter() - started, 'p': lat['p'], 'v': lat['v']}
+            if conf.get('test_delay') and rank == 0 and phase == 'today':
+                time.sleep(conf['test_delay'])   # tests only: a slow worker must not let the others start lite
+            end = time.monotonic()
+            barrier.wait(600)
+            out[phase] = {'warmup_start': warmup_start, 'start': start, 'end': end, 'p': lat['p'], 'v': lat['v']}
         queue.put((rank, 'ok', out))
     except BaseException as exc:  # noqa: BLE001 - reported by the parent
         barrier.abort()
@@ -294,14 +328,22 @@ def contention_round(procs: int, conf: dict) -> dict:
     if sorted(results) != list(range(procs)) or any(w.exitcode != 0 for w in workers):
         codes = [w.exitcode for w in workers]
         raise BenchError(f'procs={procs}: workers {sorted(results)} reported, exit codes {codes}')
-    row = {'procs': procs}
+    setup = {k: results[0][k] for k in ('record', 'flags', 'threads', 'CUBLAS_WORKSPACE_CONFIG')}
+    for rank, r in results.items():
+        if {k: r[k] for k in setup} != setup:
+            raise BenchError(f'procs={procs}: worker {rank} loaded other models or settings than worker 0')
+    today_end = max(r['today']['end'] for r in results.values())
+    lite_warmup = min(r['lite']['warmup_start'] for r in results.values())
+    if lite_warmup < today_end:
+        raise BenchError(f'procs={procs}: the lite warm-up started before every worker finished today')
+    row = {'procs': procs, 'workers': setup, 'phases_separated': True}
     for phase in ('today', 'lite'):
         p = [x for r in results.values() for x in r[phase]['p']]
         v = [x for r in results.values() for x in r[phase]['v']]
         if len(p) + len(v) != procs * conf['calls'] or not p or not v:
             raise BenchError(f'procs={procs} {phase}: {len(p) + len(v)} calls timed, wanted {procs * conf["calls"]}')
-        wall = max(r[phase]['wall'] for r in results.values())
-        row[phase] = {'policy': _lat(p), 'value': _lat(v), 'calls_per_s': (len(p) + len(v)) / wall,
+        span = max(r[phase]['end'] for r in results.values()) - min(r[phase]['start'] for r in results.values())
+        row[phase] = {'policy': _lat(p), 'value': _lat(v), 'span_s': span, 'calls_per_s': (len(p) + len(v)) / span,
                       'mean_call_us': (sum(p) + sum(v)) / (len(p) + len(v)) * 1e6}
     row['lite_speedup_per_call'] = row['today']['mean_call_us'] / row['lite']['mean_call_us']
     return row
@@ -312,15 +354,14 @@ def bench_contention(args) -> dict:
     if args.calls < 1 or not procs or min(procs) < 1:
         raise SystemExit('--procs and --calls must be positive')
     conf = {'policy': args.policy, 'value': args.value, 'random_models': args.random_models,
-            'device': args.device, 'seed': args.seed, 'calls': args.calls}
+            'device': args.device, 'seed': args.seed, 'calls': args.calls, 'test_delay': args.test_delay}
     rows = [contention_round(p, conf) for p in procs]
     import torch
 
     return {'bench': 'lite-contention', 'evidence': evidence(args.random_models, args.device),
             'policy_share': POLICY_SHARE, 'calls_per_proc': args.calls, 'rows': rows,
-            'models': {'policy_sha256': sha256(args.policy), 'value_sha256': sha256(args.value)}
-            if not args.random_models else {'random_models': True},
-            'environment': environment(torch, args.device)}
+            'models': rows[0]['workers']['record'], 'environment': environment(torch, args.device),
+            'interpretation': INTERPRETATION}
 
 
 def parser() -> argparse.ArgumentParser:
@@ -338,6 +379,7 @@ def parser() -> argparse.ArgumentParser:
     sub.choices['equiv'].add_argument('--calls', type=int, default=2000)
     sub.choices['contention'].add_argument('--procs', default='1,2,4,8')
     sub.choices['contention'].add_argument('--calls', type=int, default=3000, help='timed calls per process and phase')
+    sub.choices['contention'].add_argument('--test-delay', type=float, default=0.0, help=argparse.SUPPRESS)
     return p
 
 

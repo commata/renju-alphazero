@@ -43,5 +43,21 @@ As T-014: everything PINNED (frozen engines, fast4 / fast5 / fast6 sources, `src
   calls then lite calls, barrier per phase, T-012 call mix 39 : 61, p50 / p99 per kind, calls/s). Verification:
   `python -m pytest -q tests/test_fast8_lite_bench.py` -> 4 passed (CPU, no NumPy); ruff E,F at 120 clean;
   `agents_pinned.py` free for all files.
+- 2026-12-15 claude: codex BLOCK fixes (`6ae8cc5` -> this commit):
+  - M1: every output is validated (value: float32, shape [1], finite, in [-1, 1]; policy: finite, non-negative,
+    sums to 1, zero on illegal moves) and an invalid one raises `BenchError`; `all_identical` needs both the first
+    and the repeated comparison to match on every position.
+  - M2: phases never overlap (today warm-up, barrier, timed, barrier, lite warm-up, barrier, timed, barrier); the
+    parent re-checks with system-wide monotonic times and computes calls/s over first start to last end.
+  - m1: each worker reports the four model SHA-256 (checkpoints and metadata), torch flags, thread count and the
+    `CUBLAS_WORKSPACE_CONFIG` value it saw (read only); the parent refuses workers that differ.
+  - m2 / m3: an `interpretation` field in both records and plan section 12 limit the claims (network-call only,
+    saturated load, equiv is evidence of a possible A-class value graph, certification needs a search replay).
+  - Tests: NaN on both paths, invalid policy, run-to-run mismatch, slow worker with phases kept apart.
+    `python -m pytest -q tests/test_fast8_lite_bench.py` -> 8 passed; ruff E,F at 120 clean.
 
 ## Review
+
+- 2026-12-15 codex (user-forwarded): BLOCK at `6ae8cc5`, major 2 (NaN / repeat mismatch counted as identical;
+  contention phases could overlap) and minor 3 (model identity and worker settings, interpretation, scope of the
+  identity claim). Graph capture of `ValueLeaf._fn` with D4 and the int32 bit comparison confirmed.

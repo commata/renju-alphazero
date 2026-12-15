@@ -35,8 +35,62 @@ class LiteBenchTest(unittest.TestCase):
         r = self.run_bench('contention', '--random-models', '--device', 'cpu', '--procs', '1,2', '--calls', '20')
         self.assertEqual([row['procs'] for row in r['rows']], [1, 2])
         for row in r['rows']:
+            self.assertTrue(row['phases_separated'])
+            self.assertEqual(row['workers']['threads'], 1)
+            self.assertIn('CUBLAS_WORKSPACE_CONFIG', row['workers'])
             for phase in ('today', 'lite'):
                 self.assertEqual(row[phase]['policy']['n'] + row[phase]['value']['n'], 20 * row['procs'])
+        self.assertIn('interpretation', r)
+
+    def test_slow_worker_keeps_phases_apart(self):
+        # worker 0 is held 0.5 s at the end of 'today'; nobody may start the lite warm-up before it is done
+        r = self.run_bench('contention', '--random-models', '--device', 'cpu', '--procs', '2', '--calls', '10',
+                           '--test-delay', '0.5')
+        row = r['rows'][0]
+        self.assertTrue(row['phases_separated'])
+        self.assertGreaterEqual(row['today']['span_s'], 0.5)
+
+    def _equiv_with(self, **patches):
+        import fast8_lite_bench
+
+        saved = {name: getattr(fast8_lite_bench.Models, name) for name in patches}
+        try:
+            for name, factory in patches.items():
+                setattr(fast8_lite_bench.Models, name, factory(saved[name]))
+            return self.run_bench('equiv', '--random-models', '--device', 'cpu', '--positions', '4', '--calls', '2')
+        finally:
+            for name, fn in saved.items():
+                setattr(fast8_lite_bench.Models, name, fn)
+
+    def test_nan_on_both_paths_is_not_identical(self):
+        import fast8_lite_bench
+        import torch
+
+        nan = lambda real: lambda self, planes: torch.full((1,), float('nan'))  # noqa: E731
+        with self.assertRaises(fast8_lite_bench.BenchError):
+            self._equiv_with(value_eager=nan, value_graph=nan)
+
+    def test_invalid_policy_fails(self):
+        import fast8_lite_bench
+
+        def uniform(real):
+            return lambda self, planes, mask, graph=True: real(self, planes, mask, graph) * 0 + 1 / mask.numel()
+        with self.assertRaises(fast8_lite_bench.BenchError):   # mass on illegal moves
+            self._equiv_with(policy_gpu=uniform)
+
+    def test_run_to_run_mismatch_clears_all_identical(self):
+        calls = {'n': 0}
+
+        def flaky(real):
+            def fn(self, planes):
+                calls['n'] += 1
+                v = real(self, planes)
+                return v if calls['n'] % 2 else (v * 0.5)   # every repeat differs, still a valid value
+            return fn
+        r = self._equiv_with(value_graph=flaky)
+        self.assertEqual(r['value']['graph_vs_eager_identical'], 4)
+        self.assertEqual(r['value']['run_to_run_identical'], 0)
+        self.assertFalse(r['value']['all_identical'])
 
     def test_refusals(self):
         import fast8_lite_bench
