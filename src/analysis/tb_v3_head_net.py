@@ -84,8 +84,8 @@ def check_architecture(config: dict, what: str) -> tuple[int, int]:
 
 
 def check_trunk(policy_model, value_model, key) -> None:
-    """The value checkpoint's trunk and policy head are the H3 policy checkpoint's, tensor for tensor (once per pair
-    of loaded models in a process)."""
+    """The value checkpoint's trunk and policy head are the H3 policy checkpoint's, tensor for tensor: the same names,
+    dtypes, shapes and bytes (once per pair of loaded models in a process)."""
     import torch
 
     if _TRUNK.get(key):
@@ -96,9 +96,17 @@ def check_trunk(policy_model, value_model, key) -> None:
     if not keys or keys != vkeys:
         raise ValueError(f'{NAME}: the value network has other trunk / policy-head tensors than H3')
     for k in keys:
-        if p[k].shape != v[k].shape or not torch.equal(p[k].cpu(), v[k].cpu()):
-            raise ValueError(f'{NAME}: {k} of the value network is not the H3 tensor')
+        if p[k].dtype != v[k].dtype or p[k].shape != v[k].shape or not torch.equal(raw_bytes(p[k]), raw_bytes(v[k])):
+            raise ValueError(f'{NAME}: {k} of the value network is not the H3 tensor (dtype, shape and bytes)')
     _TRUNK[key] = True
+
+
+def raw_bytes(t):
+    """The tensor's bytes (row-major, on the CPU) as uint8, so the trunk compare is bit for bit: +0.0 and -0.0
+    differ, as do NaN payloads; integer buffers and 0-d tensors work too."""
+    import torch
+
+    return t.detach().cpu().reshape(-1).contiguous().view(torch.uint8)
 
 
 def check_models(policy, leaf, policy_checkpoint, value_checkpoint) -> dict:

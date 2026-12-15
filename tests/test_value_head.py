@@ -83,29 +83,57 @@ class ContractTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'approved before'):
                 vh.load_contract(self._write(Path(tmp), {s: s == 'arena' for s in vh.APPROVALS}), ROOT)
 
-    def test_load_contract_refuses_changed_core_parameters(self):
+    def _refused(self, msg: str, **change):
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(vh, 'committed', return_value=True):
-            no = {s: False for s in vh.APPROVALS}
-            body = vh.contract_body(ROOT)
-            rules = {**body['rules'], 'holm_levels': [0.025, 0.025]}
-            with self.assertRaisesRegex(ValueError, 'core contract parameters'):
-                vh.load_contract(self._write(Path(tmp), no, rules=rules), ROOT)
-            cands = {**body['candidates'], 'h8': {'name': 'h8x128', 'value_channels': 8, 'value_hidden': 64}}
-            with self.assertRaisesRegex(ValueError, 'core contract parameters'):
-                vh.load_contract(self._write(Path(tmp), no, candidates=cands), ROOT)
+            with self.assertRaisesRegex(ValueError, msg):
+                vh.load_contract(self._write(Path(tmp), {s: False for s in vh.APPROVALS}, **change), ROOT)
+
+    def test_load_contract_refuses_any_changed_field(self):
+        """Codex review of 44c6ce7 (M1): sources emptied, 2 bootstrap draws, R1 seed 123 each passed before."""
+        body = vh.contract_body(ROOT)
+        self._refused('source list', sources=[])
+        arena = json.loads(json.dumps(body['arena']))
+        arena['stats']['bootstrap']['samples'] = 2
+        self._refused(r"differs from this checkout in \['arena'\]", arena=arena)
+        recert = json.loads(json.dumps(body['recertification']))
+        recert['games']['seed'] = 123
+        self._refused(r"differs from this checkout in \['recertification'\]", recertification=recert)
+        self._refused(r"\['seeds'\]", seeds={**body['seeds'], 'recert': 123})
+        self._refused(r"\['rules'\]", rules={**body['rules'], 'holm_levels': [0.025, 0.025]})
+        cands = {**body['candidates'], 'h8': {'name': 'h8x128', 'value_channels': 8, 'value_hidden': 64}}
+        self._refused(r"\['candidates'\]", candidates=cands)
+        self._refused(r"\['draft'\]", draft={**body['draft'], 'sha256': '0' * 64})
+        basis = json.loads(json.dumps(body['basis']))
+        basis['learn_scale_contract']['sha256'] = '0' * 64
+        self._refused(r"\['basis'\]", basis=basis)
 
     def test_load_contract_refuses_changed_sources_and_basis(self):
-        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(vh, 'committed', return_value=True):
-            no = {s: False for s in vh.APPROVALS}
-            body = vh.contract_body(ROOT)
-            sources = [dict(r) for r in body['sources']]
-            sources[0]['sha256'] = '0' * 64
-            with self.assertRaisesRegex(ValueError, 'pinned sources'):
-                vh.load_contract(self._write(Path(tmp), no, sources=sources), ROOT)
-            basis = json.loads(json.dumps(body['basis']))
-            basis['learn_scale_records']['train']['sha256'] = '0' * 64
-            with self.assertRaisesRegex(ValueError, 'LEARN-SCALE-1 records changed'):
-                vh.load_contract(self._write(Path(tmp), no, basis=basis), ROOT)
+        body = vh.contract_body(ROOT)
+        sources = [dict(r) for r in body['sources']]
+        sources[0]['sha256'] = '0' * 64
+        self._refused('pinned sources', sources=sources)
+        self._refused('source list', sources=body['sources'] + body['sources'][:1])        # duplicate
+        self._refused('source list', sources=body['sources'][1:])                          # missing
+        self._refused('source list', sources=body['sources'] + [{'path': 'AGENTS.md', 'sha256': '0' * 64}])
+        basis = json.loads(json.dumps(body['basis']))
+        basis['learn_scale_records']['train']['sha256'] = '0' * 64
+        self._refused('LEARN-SCALE-1 records changed', basis=basis)
+
+    def test_suite_exclusions(self):
+        body = vh.contract_body(ROOT)
+        refs = body['suites']['exclude']['sources']
+        with mock.patch.object(vh, 'committed', return_value=True):
+            vh.check_exclusions(ROOT, refs)
+            with self.assertRaisesRegex(ValueError, 'twice'):
+                vh.check_exclusions(ROOT, refs + refs[:1])
+            with self.assertRaisesRegex(ValueError, 'miss'):
+                vh.check_exclusions(ROOT, [r for r in refs if 'O1-ls-a' not in r['path']])
+            with self.assertRaisesRegex(ValueError, 'not a suite exclusion file'):
+                vh.check_exclusions(ROOT, refs + [{'path': 'AGENTS.md', 'sha256': '0' * 64}])
+            bad = [dict(r) for r in refs]
+            bad[0]['sha256'] = '0' * 64
+            with self.assertRaisesRegex(ValueError, 'not the committed exclusion file'):
+                vh.check_exclusions(ROOT, bad)
 
 
 class _Model:
@@ -163,6 +191,20 @@ class FactoryTest(unittest.TestCase):
             net.check_trunk(policy, shape, 'e')
         with self.assertRaisesRegex(ValueError, 'other trunk'):
             net.check_trunk(_Model({'value_head.0.weight': torch.ones(1)}), _Model({}), 'f')
+
+    def test_trunk_compare_is_bit_for_bit(self):
+        """Codex review of 44c6ce7 (m1): torch.equal let +0.0 / -0.0 and FP32 / FP64 through."""
+        base = {'trunk.w': torch.zeros(3), 'trunk.bn.num_batches_tracked': torch.tensor(7),
+                'policy_head.s': torch.tensor(0.5)}
+        policy = _Model(base)
+        net.check_trunk(policy, _Model({k: v.clone() for k, v in base.items()}), 'ok')
+        for i, (k, v) in enumerate((('trunk.w', torch.tensor([0.0, -0.0, 0.0])),
+                                    ('trunk.w', torch.zeros(3, dtype=torch.float64)),
+                                    ('trunk.bn.num_batches_tracked', torch.tensor(7, dtype=torch.int32)),
+                                    ('trunk.bn.num_batches_tracked', torch.tensor(8)),
+                                    ('policy_head.s', torch.tensor([0.5])))):
+            with self.assertRaisesRegex(ValueError, 'not the H3 tensor'):
+                net.check_trunk(policy, _Model({**base, k: v}), f'bad{i}')
 
     def test_widened_candidate_loads_as_an_h6_2a_leaf_on_the_parent_trunk(self):
         """What the train stage writes (H6-2a metadata, widened head) is what ValueLeaf and the factory accept."""
@@ -388,6 +430,119 @@ class ResumeTest(unittest.TestCase):
             (d / 'best.pt').write_bytes(b'stale')
             with self.assertRaisesRegex(ValueError, 'candidate files without'):
                 vh.check_resumed(d, self._rec(d, verdict='NO_CANDIDATE'), self._want())
+
+
+IDENT = {'policy_checkpoint_sha256': 'p' * 64, 'policy_metadata_sha256': 'q' * 64,
+         'value_checkpoint_sha256': C5, 'value_metadata_sha256': 'm' * 64}
+CAND = {**IDENT, 'value_checkpoint_sha256': H8, 'value_metadata_sha256': 'n' * 64}
+
+
+class _Agent:
+    def __init__(self, models):
+        self.value_head_models = {**models, 'value_head': [1, 64]}
+
+
+class LoadedModelsTest(unittest.TestCase):
+    """Codex review of 44c6ce7 (M2): every R1 / R3 / arena game records both sides' loaded models."""
+
+    def test_check_loaded(self):
+        want = {'tested_loaded_models': CAND, 'opponent_loaded_models': IDENT}
+        row = {'key': 'k', 'tested_loaded_models': [CAND], 'opponent_loaded_models': [IDENT]}
+        vh.check_loaded([row], want, 'x')
+        for bad in ({**row, 'tested_loaded_models': [IDENT], 'opponent_loaded_models': [CAND]},       # swapped
+                    {**row, 'tested_loaded_models': [{**CAND, 'value_metadata_sha256': 'z' * 64}]},     # one SHA
+                    {**row, 'opponent_loaded_models': []},
+                    {k: v for k, v in row.items() if k != 'tested_loaded_models'},
+                    {**row, 'tested_loaded_models': [CAND, IDENT]}):
+            with self.assertRaisesRegex(ValueError, 'expected loaded models'):
+                vh.check_loaded([row, bad], want, 'x')
+
+    def test_arena_chunk_records_each_side(self):
+        import h7c_arena as ar
+
+        tested, opponent = {'models': CAND, 'name': 't'}, {'models': IDENT, 'name': 'o'}
+
+        def play(task, make_tested, make_opponent, max_plies=None):
+            make_tested('side', 1)
+            make_opponent(2)
+            make_opponent(3)                       # a rebuilt side keeps one entry
+            return {'key': task['key']}
+        task = {'key': 'k1', 'opening_id': 'o1',
+                'context': {'sides': {'tested': tested, 'opponent': opponent}, 'device': 'cpu', 'arm': 'a'}}
+        with mock.patch.object(ar, 'play_game', side_effect=play), \
+                mock.patch.object(vh, 'make_side', side_effect=lambda side, seed, device: _Agent(side['models'])), \
+                mock.patch.object(vh.ls, 'worker_identity', return_value={'runtime': 'fast6'}):
+            rows = vh._arena_chunk([task])
+        self.assertEqual(rows[0]['tested_loaded_models'], [CAND])
+        self.assertEqual(rows[0]['opponent_loaded_models'], [IDENT])
+        vh.check_loaded(rows, {'tested_loaded_models': CAND, 'opponent_loaded_models': IDENT}, 'arena')
+
+    def test_selfplay_chunk_records_the_model(self):
+        import h7c_selfplay as sp
+
+        def play(task, make_agent, max_plies=None):
+            make_agent(1)
+            make_agent(2)
+            return {'game_index': task['game_index']}
+        task = {'game_index': 10, 'side': {'models': CAND}, 'device': 'cpu'}
+        with mock.patch.object(sp, 'play_game', side_effect=play), \
+                mock.patch.object(vh, 'make_side', side_effect=lambda side, seed, device: _Agent(side['models'])), \
+                mock.patch.object(vh.ls, 'worker_identity', return_value={'runtime': 'fast5'}):
+            rows = vh._selfplay_chunk([task])
+        self.assertEqual(rows[0]['loaded_models'], [CAND])
+        with self.assertRaisesRegex(ValueError, 'expected loaded models'):
+            vh.check_loaded(rows, {'loaded_models': IDENT}, 'R1')
+
+
+class VerifyTrainTest(unittest.TestCase):
+    """Codex review of 44c6ce7 (m2): the train summary must be the candidate run record, field for field."""
+
+    def _setup(self, root: Path):
+        cfg = json.loads((ROOT / vh.VALUE_CONFIG_PATH).read_text(encoding='utf-8'))
+        (root / vh.VALUE_CONFIG_PATH).parent.mkdir(parents=True)
+        (root / vh.VALUE_CONFIG_PATH).write_text(json.dumps(cfg), encoding='utf-8')
+        inputs = {'x': 1}
+        cands = {}
+        for arena in vh.CANDIDATES:
+            body = {**vh.candidate_want({}, arena, inputs, cfg), 'experiment_sha256': 'e', 'verdict': 'NO_CANDIDATE',
+                    'record': {'verdict': 'NO_CANDIDATE', 'best': None, 'parent_val': {'replay': 0.5},
+                               'total_steps': 100,
+                               'union_masking': {'cycle_val_dropped': 0, 'replay_val_dropped': 0}},
+                    'candidate': None, 'seconds': 1.0, 'params': 10}
+            d = root / vh.cand_dir(arena)
+            d.mkdir(parents=True)
+            (d / 'record.json').write_text(json.dumps(body), encoding='utf-8')
+            cands[arena] = vh.train_summary(body, vh.file_sha256(d / 'record.json'))
+        return {'inputs': inputs, 'candidates': cands, 'verdict': 'PASS'}
+
+    def test_summary_fields_recompute(self):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(vh, 'check_ls_inputs', return_value={'x': 1}):
+            root = Path(tmp)
+            rec = self._setup(root)
+            vh.verify_train(root, {}, 'e', rec)
+            for k, v in (('total_steps', 99), ('parent_val', {'replay': 0.4}), ('offline', {'a': 1}),
+                         ('params', 11)):
+                bad = json.loads(json.dumps(rec))
+                bad['candidates']['h8'][k] = v
+                with self.assertRaisesRegex(ValueError, 'summary'):
+                    vh.verify_train(root, {}, 'e', bad)
+
+
+class VerifyPrepareTest(unittest.TestCase):
+    def test_device_evidence_and_reference_recompute(self):
+        from analysis import tb_v3_fast6_evidence
+
+        lsp = json.loads((ROOT / vh.LS_RECORDS['prepare']).read_text(encoding='utf-8'))
+        rec = {'verdict': 'PASS', 'device': 'cuda', 'inputs': {'x': 1}, 'fast6_evidence': {'ok': True},
+               'learn_scale_r1_reference': {'verdict': lsp['r1']['verdict'], 'workers': lsp['workers']}}
+        with mock.patch.object(vh, 'check_ls_inputs', return_value={'x': 1}), \
+                mock.patch.object(tb_v3_fast6_evidence, 'check_fast6_evidence', return_value={'ok': True}):
+            vh.verify_prepare(ROOT, {}, rec)
+            for k, v, msg in (('device', 'cpu', 'device'), ('fast6_evidence', {'ok': False}, 'evidence'),
+                              ('inputs', {'x': 2}, 'inputs'),
+                              ('learn_scale_r1_reference', {'verdict': 'FAIL', 'workers': 8}, 'reference')):
+                with self.assertRaisesRegex(ValueError, msg):
+                    vh.verify_prepare(ROOT, {}, {**rec, k: v})
 
 
 class StopTest(unittest.TestCase):

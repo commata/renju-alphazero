@@ -73,4 +73,19 @@ false); each stage approval is the user's separate decision.
   `learn_scale._W` / `run_pool` in spawn workers; the H6-2a metadata of widened heads (tested: ValueLeaf loads it and the
   factory's architecture and trunk checks accept it); the trunk tensor compare (exact `torch.equal` on CPU).
 
+- 2026-12-15 claude: Codex code review of 44c6ce7 (BLOCK, Major 2 / Minor 2), all addressed:
+  M1 `load_contract` now rebuilds `contract_body` and refuses any difference except the approval flags (source list
+  order / duplicates / missing / extra, source SHA, draft SHA, LEARN-SCALE-1 contract and record SHA, bootstrap,
+  recertification seeds, rules, ...); the suite exclusion list (fixed at write-contract) is checked by
+  `check_exclusions`. M2 every R1 row records `loaded_models`, every arena and R3 row `tested_loaded_models` and
+  `opponent_loaded_models` (the four SHA-256 read from each built agent); checked live, on resume, by `verify_recert`
+  and `verify_arena` / R3 recompute. m1 trunk compare checks dtype, shape and raw bytes (+0.0 / -0.0, FP32 / FP64,
+  integer and 0-d buffers tested). m2 `verify_train` rebuilds each candidate summary from its run record;
+  `verify_prepare` re-checks device, inputs, fast6 evidence and the LS R1 reference.
+  `python -m pytest -q tests/test_value_head.py tests/test_learn_scale.py tests/test_value_diag.py`: 125 passed; ruff
+  E,F clean; `bash -n`, `git diff --check` clean.
+
 ## Review
+
+- 2026-12-15 codex (relayed by the user): BLOCK at 44c6ce7, Major 2 (contract not checked in full; arena / R3 rows
+  without the loaded models), Minor 2 (trunk compare not bit-exact; verify scope of train / prepare).
