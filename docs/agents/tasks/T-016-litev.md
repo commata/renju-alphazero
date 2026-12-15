@@ -85,3 +85,8 @@ files above, `src/rt30/fast*.py`, `src/hybrid/h6_value_leaf.py`, `h4_policy.py`,
   seeds in both passes caught 60 + 60 with G2_FAIL; 35 CPU tests, ruff). Next: official G0 -> G1 -> G2 on the desktop
   (worktree `~/renju-wt/fast8` at `aba0eeb` or later docs-only commits, records to `runs/agents/claude/litev/`,
   committed afterwards by Claude), only once VALUE-HEAD-1 has finished and the idle check passes.
+- 2026-12-15 claude: official gates ran on the desktop at `56995e3` (clean tree). G0_PASS (84,678 replays, 0 mismatches,
+  max diff 0), G1_PASS (200 games, 3,201 moves, counters equal, 76,017 replays), G2_PASS (60/60 equal, speed-up
+  1.438, SPEED_PASS). Records committed under `docs/h7r/v9/V9-LITEV-1/` with `adoption.json` (adopt, by rule).
+  `check_fast6g_evidence()` and `check_fast6g_adoption()` pass on the committed files. Open: the
+  `check_track_b_frozen.py` entry and the AGENTS.md section 1 paragraph (user's OK), then the PR to `feat/v9`.
