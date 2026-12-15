@@ -323,3 +323,15 @@ Codex 검토 권고를 함께 적었다. Claude 권고도 같다.
 | m3 | 8b 비트 동일 비교 범위가 불명확 | §6.1 구분을 적용하고 반복·단독 재생·도착 순서·재개·W/K 변경 시험 5개를 명시 | §6.2 |
 | m4 | "경과 − CPU = GPU 대기의 하한"은 부정확 | "CPU를 쓰지 않은 경과 시간"으로 정의하고 참고 지표로만 씀 | §10 |
 
+## 12. 가벼운 방식 (lite, 2026-12-15 사용자 결정)
+
+T-012 프로브에서 신경망이 fast6 S400 시간의 40%를 차지했다. policy는 CPU에서 호출당 2.0 ms, value는 CUDA eager로 호출당 1.17 ms다. 수요는 초당 약 1,100건으로, 사전 벤치에서 잰 용량의 10분의 1 수준이다(`/mnt/project-files/fast8/prebench/t012-fast8-estimate-2026-12-15.md`). 이 수요에서는 여러 대국을 묶는 이득이 작다. 그래서 첫 단계는 서버 없이 간다.
+
+- 각 worker가 지금처럼 모델을 들고 있되, value는 `ValueLeaf._fn`을 캡처한 CUDA Graph로 다시 재생하고, policy는 GPU에서 CUDA Graph(trunk + policy head)로 계산한 뒤 GPU에서 `masked_softmax`를 적용한다.
+- 추정: 프로세스 1개 기준 약 1.45~1.5배. 서버 방식의 상한(약 1.6배)보다 약 10% 낮지만 서버, IPC, 대국 스레드, 8a 게이트가 필요 없다.
+- 등급: value graph가 지금의 eager 결과와 비트 단위로 같으면 value 쪽은 착수를 바꾸지 않는다. policy를 CPU에서 GPU로 옮기는 것은 수치가 바뀌므로 B급이다. 따라서 lite 전체는 B급이고, 새 runtime ID와 비열등 아레나(하한 −0.03)가 필요하다.
+- 벤치 6(`scripts/fast8_lite_bench.py`, T-015)으로 두 가지를 먼저 확인한다.
+  - `equiv`: value graph와 eager의 비트 동일성, policy GPU와 CPU의 차이 및 최선수 변화
+  - `contention`: worker 8개가 GPU를 나눠 쓸 때의 호출당 지연
+- 서버 방식(§3~§7)은 망을 키우는 단계로 미룬다. 128ch 10-block에서는 여러 대국을 묶는 가치가 크다(벤치 1).
+
