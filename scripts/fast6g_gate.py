@@ -36,12 +36,12 @@ def git_state() -> dict:
 def cmd_env(args) -> dict:
     import torch
 
-    from rt30.value_graph import read_environment
+    from rt30.value_graph import is_driver_version, read_environment
 
     env = read_environment(torch, args.device)
     if args.device.startswith('cuda'):
-        if not env['driver']:
-            raise SystemExit('fast6g env: the NVIDIA driver version could not be read (nvidia-smi)')
+        if not is_driver_version(env['driver']):
+            raise SystemExit(f"fast6g env: no valid NVIDIA driver version from nvidia-smi (got {env['driver']!r})")
     elif not args.allow_cpu:
         raise SystemExit('fast6g env: the pinned environment is a CUDA one; --allow-cpu is for tests only')
     return {'format': 'fast6g-env-v1', 'purpose': 'V9-LITEV-1 section 3 pinned environment (read only)',

@@ -61,6 +61,47 @@ class EnvironmentTest(unittest.TestCase):
         with mock.patch.object(value_graph.subprocess, 'run', side_effect=OSError):
             self.assertIsNone(value_graph.driver_version())
 
+    def _smi(self, answers):
+        """Fake subprocess.run: one answer per NVIDIA_SMI path; an exception instance is raised."""
+        from rt30 import value_graph
+
+        calls = []
+
+        def run(cmd, **kw):
+            calls.append(cmd[0])
+            ans = answers[len(calls) - 1]
+            if isinstance(ans, Exception):
+                raise ans
+            return mock.Mock(stdout=ans)
+        return mock.patch.object(value_graph.subprocess, 'run', side_effect=run), calls
+
+    def test_driver_version_rejects_non_versions(self):
+        from rt30 import value_graph
+
+        for bad in ('N/A\n', '[Not Supported]\n', 'No devices were found\n', '\n', '591.44 extra\n',
+                    '591\n', '591.44\n570.10\n'):
+            patch, _ = self._smi([bad, bad])
+            with self.subTest(bad=bad), patch:
+                self.assertIsNone(value_graph.driver_version())
+
+    def test_driver_version_accepts_versions(self):
+        from rt30 import value_graph
+
+        for good, want in (('591.44\n', '591.44'), ('535.104.05\n', '535.104.05'), ('591.44\n591.44\n', '591.44')):
+            patch, calls = self._smi([good])
+            with self.subTest(good=good), patch:
+                self.assertEqual(value_graph.driver_version(), want)
+                self.assertEqual(calls, ['nvidia-smi'])
+
+    def test_driver_version_falls_back_to_wsl_path(self):
+        from rt30 import value_graph
+
+        for first in ('N/A\n', OSError('no such file')):
+            patch, calls = self._smi([first, '591.44\n'])
+            with self.subTest(first=first), patch:
+                self.assertEqual(value_graph.driver_version(), '591.44')
+                self.assertEqual(calls, list(value_graph.NVIDIA_SMI))
+
 
 class EnvCommandTest(unittest.TestCase):
     def test_cpu_smoke(self):
@@ -83,16 +124,17 @@ class EnvCommandTest(unittest.TestCase):
                 fast6g_gate.main(['env', '--device', 'cpu', '--out', str(out)])
             self.assertFalse(out.exists())
 
-    def test_cuda_without_driver_refused(self):
+    def test_cuda_without_valid_driver_refused(self):
         import fast6g_gate
 
-        fake = {k: None for k in KEYS} | {'device': 'cuda', 'driver': None}
-        with tempfile.TemporaryDirectory() as tmp, \
-                mock.patch('rt30.value_graph.read_environment', return_value=fake):
-            out = Path(tmp) / 'env.json'
-            with self.assertRaises(SystemExit):
-                fast6g_gate.main(['env', '--device', 'cuda', '--out', str(out)])
-            self.assertFalse(out.exists())
+        for driver in (None, '', 'N/A', '[Not', 'No'):
+            fake = {k: None for k in KEYS} | {'device': 'cuda', 'driver': driver}
+            with self.subTest(driver=driver), tempfile.TemporaryDirectory() as tmp, \
+                    mock.patch('rt30.value_graph.read_environment', return_value=fake):
+                out = Path(tmp) / 'env.json'
+                with self.assertRaises(SystemExit):
+                    fast6g_gate.main(['env', '--device', 'cuda', '--out', str(out)])
+                self.assertFalse(out.exists())
 
 
 if __name__ == '__main__':

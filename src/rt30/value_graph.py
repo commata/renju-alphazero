@@ -11,22 +11,36 @@ capture, with the pinned one. Nothing here sets a flag or a variable: production
 from __future__ import annotations
 
 import os
+import re
 import subprocess
 
 ENV_VARS = ('CUBLAS_WORKSPACE_CONFIG', 'NVIDIA_TF32_OVERRIDE')
 NVIDIA_SMI = ('nvidia-smi', '/usr/lib/wsl/lib/nvidia-smi')   # WSL puts it outside PATH on some installs
 
 
+DRIVER_RE = re.compile(r'\d+(?:\.\d+)+')   # e.g. 591.44 or 535.104.05
+
+
+def is_driver_version(value) -> bool:
+    """True only for a numeric dotted version; nvidia-smi also prints 'N/A', '[Not Supported]' or error text."""
+    return isinstance(value, str) and DRIVER_RE.fullmatch(value) is not None
+
+
 def driver_version() -> str | None:
-    """The NVIDIA driver version from ``nvidia-smi``, or ``None`` when no tool answers (CPU machines)."""
+    """The NVIDIA driver version from ``nvidia-smi``, or ``None`` when no tool gives a valid one.
+
+    Each path in ``NVIDIA_SMI`` is tried in turn; an answer that is not a dotted numeric version (on any GPU line)
+    counts as no answer, so the next path is tried. Several GPUs must report the same version.
+    """
     for exe in NVIDIA_SMI:
         try:
             out = subprocess.run([exe, '--query-gpu=driver_version', '--format=csv,noheader'], capture_output=True,
-                                 text=True, timeout=30, check=True).stdout.split()
+                                 text=True, timeout=30, check=True).stdout
         except (OSError, subprocess.SubprocessError):
             continue
-        if out:
-            return out[0]
+        lines = [line.strip() for line in out.splitlines() if line.strip()]
+        if lines and all(is_driver_version(v) for v in lines) and len(set(lines)) == 1:
+            return lines[0]
     return None
 
 
