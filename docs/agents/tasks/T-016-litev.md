@@ -42,7 +42,7 @@ files above, `src/rt30/fast*.py`, `src/hybrid/h6_value_leaf.py`, `h4_policy.py`,
 - 2026-12-15 claude: Codex BLOCK (`d15464f..7b25359`, M1: `driver_version()` took the first word of any output, so
   `N/A`, `[Not Supported]`, `No devices were found` passed). Fixed: `is_driver_version` (dotted numeric only, every
   GPU line valid and equal), the WSL path is tried when the first answer is invalid, `env` refuses anything else and
-  writes no file. 10 tests (17 subtests) pass; ruff clean. Re-review range `7b25359..<fix commit>`.
+  writes no file. 10 tests (17 subtests) pass; ruff clean. Re-review range `7b25359..bfe5cf3`.
 
 ## Review
 
