@@ -243,12 +243,17 @@ def bench_equiv(args) -> dict:
                        ('value_graph_lite', lambda p, k: m.value_graph(p))):
         for i in range(10):
             call(*pool[i % n])
-        samples = []
+        samples, outputs = [], []
         for i in range(args.calls):
             planes, mask = pool[i % n]
             started = time.perf_counter()
-            call(planes, mask)
+            outputs.append(call(planes, mask))
             samples.append(time.perf_counter() - started)
+        for i, result in enumerate(outputs):   # validated after the clock stops, so checks cost no time
+            if name.startswith('policy'):
+                check_policy(torch, result, pool[i % n][1], f'{name} timed call {i}')
+            else:
+                check_value(torch, result, f'{name} timed call {i}')
         latency[name] = _lat(samples)
     return {'bench': 'lite-equiv', 'evidence': evidence(args.random_models, args.device), 'models': m.record,
             'graphs': m.graphs, 'positions': n, 'seed': args.seed,
@@ -280,25 +285,40 @@ def _worker(rank, conf, barrier, queue):
                 check_policy(torch, pcall(planes, mask), mask, f'rank {rank} {phase} warm-up policy')
                 check_value(torch, vcall(planes), f'rank {rank} {phase} warm-up value')
             barrier.wait(600)
+            if conf.get('test_nan_after') and phase == 'lite':   # tests only: break the value inside the timing
+                vcall = _nan_after(vcall, conf['test_nan_after'])
             lat = {'p': [], 'v': []}
+            outputs = []
             start = time.monotonic()
             for i, kind in enumerate(kinds):
                 planes, mask = pool[i % len(pool)]
                 t0 = time.perf_counter()
-                if kind == 'p':
-                    pcall(planes, mask)
-                else:
-                    vcall(planes)
+                outputs.append(pcall(planes, mask) if kind == 'p' else vcall(planes))
                 lat[kind].append(time.perf_counter() - t0)
             if conf.get('test_delay') and rank == 0 and phase == 'today':
                 time.sleep(conf['test_delay'])   # tests only: a slow worker must not let the others start lite
             end = time.monotonic()
             barrier.wait(600)
+            for i, (kind, result) in enumerate(zip(kinds, outputs)):   # after the phase: no cost in the timing
+                if kind == 'p':
+                    check_policy(torch, result, pool[i % len(pool)][1], f'rank {rank} {phase} timed call {i}')
+                else:
+                    check_value(torch, result, f'rank {rank} {phase} timed call {i}')
             out[phase] = {'warmup_start': warmup_start, 'start': start, 'end': end, 'p': lat['p'], 'v': lat['v']}
         queue.put((rank, 'ok', out))
     except BaseException as exc:  # noqa: BLE001 - reported by the parent
         barrier.abort()
         queue.put((rank, 'error', repr(exc)))
+
+
+def _nan_after(call, n: int):
+    count = [0]
+
+    def wrapped(planes):
+        count[0] += 1
+        out = call(planes)
+        return out * float('nan') if count[0] > n else out
+    return wrapped
 
 
 def contention_round(procs: int, conf: dict) -> dict:
@@ -354,8 +374,12 @@ def bench_contention(args) -> dict:
     if args.calls < 1 or not procs or min(procs) < 1:
         raise SystemExit('--procs and --calls must be positive')
     conf = {'policy': args.policy, 'value': args.value, 'random_models': args.random_models,
-            'device': args.device, 'seed': args.seed, 'calls': args.calls, 'test_delay': args.test_delay}
+            'device': args.device, 'seed': args.seed, 'calls': args.calls, 'test_delay': args.test_delay,
+            'test_nan_after': args.test_nan_after}
     rows = [contention_round(p, conf) for p in procs]
+    for row in rows[1:]:
+        if row['workers'] != rows[0]['workers']:
+            raise BenchError(f"procs={row['procs']}: other models or settings than procs={rows[0]['procs']}")
     import torch
 
     return {'bench': 'lite-contention', 'evidence': evidence(args.random_models, args.device),
@@ -380,6 +404,7 @@ def parser() -> argparse.ArgumentParser:
     sub.choices['contention'].add_argument('--procs', default='1,2,4,8')
     sub.choices['contention'].add_argument('--calls', type=int, default=3000, help='timed calls per process and phase')
     sub.choices['contention'].add_argument('--test-delay', type=float, default=0.0, help=argparse.SUPPRESS)
+    sub.choices['contention'].add_argument('--test-nan-after', type=int, default=0, help=argparse.SUPPRESS)
     return p
 
 

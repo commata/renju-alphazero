@@ -78,6 +78,45 @@ class LiteBenchTest(unittest.TestCase):
         with self.assertRaises(fast8_lite_bench.BenchError):   # mass on illegal moves
             self._equiv_with(policy_gpu=uniform)
 
+    def test_nan_only_in_timed_equiv_calls_fails(self):
+        import fast8_lite_bench
+        import torch
+
+        calls = {'n': 0}
+
+        def late_nan(real):
+            def fn(self, planes):
+                calls['n'] += 1   # 8 comparison calls (4 positions x 2) and 10 warm-up calls stay valid
+                return real(self, planes) if calls['n'] <= 18 else torch.full((1,), float('nan'))
+            return fn
+        with self.assertRaises(fast8_lite_bench.BenchError):
+            self._equiv_with(value_graph=late_nan)
+
+    def test_nan_only_in_timed_contention_calls_fails(self):
+        import fast8_lite_bench
+
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / 'r.json'
+            with self.assertRaises(fast8_lite_bench.BenchError):
+                fast8_lite_bench.main(['contention', '--random-models', '--device', 'cpu', '--procs', '1',
+                                       '--calls', '20', '--test-nan-after', '2', '--out', str(out)])
+            self.assertFalse(out.exists())
+
+    def test_rounds_must_share_models(self):
+        import fast8_lite_bench
+
+        real = fast8_lite_bench.contention_round
+
+        def fake(procs, conf):
+            return {'procs': procs, 'workers': {'record': {'value_checkpoint_sha256': str(procs)}}}
+        fast8_lite_bench.contention_round = fake
+        try:
+            with self.assertRaises(fast8_lite_bench.BenchError):
+                fast8_lite_bench.main(['contention', '--random-models', '--device', 'cpu', '--procs', '1,2',
+                                       '--out', '/dev/null'])
+        finally:
+            fast8_lite_bench.contention_round = real
+
     def test_run_to_run_mismatch_clears_all_identical(self):
         calls = {'n': 0}
 

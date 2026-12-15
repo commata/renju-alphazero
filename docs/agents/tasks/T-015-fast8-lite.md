@@ -55,9 +55,16 @@ As T-014: everything PINNED (frozen engines, fast4 / fast5 / fast6 sources, `src
     saturated load, equiv is evidence of a possible A-class value graph, certification needs a search replay).
   - Tests: NaN on both paths, invalid policy, run-to-run mismatch, slow worker with phases kept apart.
     `python -m pytest -q tests/test_fast8_lite_bench.py` -> 8 passed; ruff E,F at 120 clean.
+- 2026-12-15 claude: codex re-review fixes (`f408ee5` -> this commit): timed-call outputs are kept and validated
+  after the clock stops (equiv per path; contention per phase after the phase barrier), and every contention round
+  must report the same models and settings as the first. Tests: NaN only in timed equiv calls, NaN only in timed
+  contention calls (hidden `--test-nan-after`), rounds with other models. `pytest -q tests/test_fast8_lite_bench.py`
+  -> 11 passed; ruff E,F at 120 clean.
 
 ## Review
 
 - 2026-12-15 codex (user-forwarded): BLOCK at `6ae8cc5`, major 2 (NaN / repeat mismatch counted as identical;
   contention phases could overlap) and minor 3 (model identity and worker settings, interpretation, scope of the
   identity claim). Graph capture of `ValueLeaf._fn` with D4 and the int32 bit comparison confirmed.
+- 2026-12-15 codex (user-forwarded): BLOCK at `f408ee5`, major 1 (outputs of the timed calls not validated) and
+  minor 1 (no model identity check across process-count rounds). M2, m2, m3 resolved.
