@@ -65,13 +65,15 @@ def flags(torch) -> dict:
     cudnn = torch.backends.cudnn
     return {'cudnn.benchmark': cudnn.benchmark, 'cudnn.deterministic': cudnn.deterministic,
             'deterministic_algorithms': torch.are_deterministic_algorithms_enabled(),
-            'matmul.allow_tf32': torch.backends.cuda.matmul.allow_tf32, 'cudnn.allow_tf32': cudnn.allow_tf32}
+            'matmul.allow_tf32': torch.backends.cuda.matmul.allow_tf32, 'cudnn.allow_tf32': cudnn.allow_tf32,
+            'float32_matmul_precision': torch.get_float32_matmul_precision()}
 
 
 def environment(torch, device: str) -> dict:
     env = {'torch': torch.__version__, 'cuda': torch.version.cuda, 'python': sys.version.split()[0],
            'device': device, 'threads': torch.get_num_threads(), 'flags': flags(torch),
-           'CUBLAS_WORKSPACE_CONFIG': os.environ.get('CUBLAS_WORKSPACE_CONFIG')}   # read only, never set
+           'CUBLAS_WORKSPACE_CONFIG': os.environ.get('CUBLAS_WORKSPACE_CONFIG'),   # read only, never set
+           'NVIDIA_TF32_OVERRIDE': os.environ.get('NVIDIA_TF32_OVERRIDE')}
     if device.startswith('cuda') and torch.cuda.is_available():
         env.update(device_name=torch.cuda.get_device_name(0), cudnn=torch.backends.cudnn.version())
     return env
@@ -143,25 +145,45 @@ class Models:
         if self.graphs:
             self.gv, self.ov = self._capture(lambda: self.value_fn(self.xv))
             self.gp, self.op = self._capture(lambda: self.pnet_gpu.policy_head(self.pnet_gpu.trunk(self.xp)))
+            probe = positions(4, seed + 1)
+            flags_before, values_before = flags(torch), self._value_probe(probe)
             with self._fp32():   # the same policy graph with TF32 off (captured kernels keep that math mode)
                 self.gp32, self.op32 = self._capture(
                     lambda: self.pnet_gpu.policy_head(self.pnet_gpu.trunk(self.xp)))
+            values_after = self._value_probe(probe)
+            same = all(_bits_equal(torch, a[k], b[k]) for a, b in zip(values_before, values_after) for k in (0, 1))
+            self.tf32_guard = {'flags_before': flags_before, 'flags_after': flags(torch), 'probe_positions': 4,
+                               'value_unchanged_by_fp32_capture': same}
+            if not same or flags(torch) != flags_before:
+                raise BenchError(f'the TF32-off policy capture changed the value or the flags: {self.tf32_guard}')
+        else:
+            self.tf32_guard = None
 
     def _fp32(self):
-        """TF32 off for the block, restored after (the value graph is captured with the production defaults)."""
+        """TF32 off for the block. Used twice: capturing the TF32-off policy graph, and each TF32-off eager policy
+        call of ``equiv``. Restores the cuDNN flag and the float32 matmul precision string (which also covers
+        ``medium``), then checks every flag is back; the value graph is captured before, with production defaults."""
         import contextlib
 
         torch = self.torch
 
         @contextlib.contextmanager
         def block():
-            saved = torch.backends.cudnn.allow_tf32, torch.backends.cuda.matmul.allow_tf32
-            torch.backends.cudnn.allow_tf32 = torch.backends.cuda.matmul.allow_tf32 = False
+            before = flags(torch)
+            cudnn_tf32, precision = torch.backends.cudnn.allow_tf32, torch.get_float32_matmul_precision()
+            torch.backends.cudnn.allow_tf32 = False
+            torch.backends.cuda.matmul.allow_tf32 = False
             try:
                 yield
             finally:
-                torch.backends.cudnn.allow_tf32, torch.backends.cuda.matmul.allow_tf32 = saved
+                torch.backends.cudnn.allow_tf32 = cudnn_tf32
+                torch.set_float32_matmul_precision(precision)
+            if flags(torch) != before:
+                raise BenchError(f'torch flags not restored after the TF32-off block: {before} -> {flags(torch)}')
         return block()
+
+    def _value_probe(self, probe):
+        return [(self.value_eager(planes), self.value_graph(planes)) for planes, _ in probe]
 
     def _capture(self, body):
         torch = self.torch
@@ -308,7 +330,7 @@ def bench_equiv(args) -> dict:
                 check_value(torch, result, f'{name} timed call {i}')
         latency[name] = _lat(samples)
     return {'bench': 'lite-equiv', 'evidence': evidence(args.random_models, args.device), 'models': m.record,
-            'graphs': m.graphs, 'positions': n, 'seed': args.seed,
+            'graphs': m.graphs, 'positions': n, 'seed': args.seed, 'tf32_guard': m.tf32_guard,
             'value': {'graph_vs_eager_identical': v_same, 'compared': n, 'run_to_run_identical': v_run,
                       'all_identical': v_same == n and v_run == n, 'max_abs_diff': v_max},
             'policy': {'gpu_graph_vs_gpu_eager_identical': p_gpu_same, 'compared': n,

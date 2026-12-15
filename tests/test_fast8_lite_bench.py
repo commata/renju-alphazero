@@ -31,6 +31,9 @@ class LiteBenchTest(unittest.TestCase):
                                              'policy_logits_only', 'value_eager_today', 'value_graph_lite'})
         self.assertEqual(r['policy']['tf32_off']['gpu_graph_vs_gpu_eager_identical'], 6)
         self.assertFalse(r['environment']['flags']['cudnn.deterministic'])
+        self.assertIn('float32_matmul_precision', r['environment']['flags'])
+        self.assertIn('NVIDIA_TF32_OVERRIDE', r['environment'])
+        self.assertIsNone(r['tf32_guard'])   # CPU: no graphs, nothing captured with TF32 off
 
     def test_contention_smoke(self):
         r = self.run_bench('contention', '--random-models', '--device', 'cpu', '--procs', '1,2', '--calls', '20')
@@ -118,6 +121,30 @@ class LiteBenchTest(unittest.TestCase):
                                        '--out', '/dev/null'])
         finally:
             fast8_lite_bench.contention_round = real
+
+    def test_fp32_block_restores_flags_and_precision(self):
+        import fast8_lite_bench
+        import torch
+
+        m = fast8_lite_bench.Models(torch, random_models=True, device='cpu')
+        saved = torch.get_float32_matmul_precision()
+        try:
+            for precision in ('highest', 'high', 'medium'):
+                torch.set_float32_matmul_precision(precision)
+                before = fast8_lite_bench.flags(torch)
+                with m._fp32():
+                    self.assertFalse(torch.backends.cudnn.allow_tf32)
+                    self.assertFalse(torch.backends.cuda.matmul.allow_tf32)
+                self.assertEqual(fast8_lite_bench.flags(torch), before, precision)
+            bench = torch.backends.cudnn.benchmark
+            try:
+                with self.assertRaises(fast8_lite_bench.BenchError):   # a flag changed inside is not restored
+                    with m._fp32():
+                        torch.backends.cudnn.benchmark = not bench
+            finally:
+                torch.backends.cudnn.benchmark = bench
+        finally:
+            torch.set_float32_matmul_precision(saved)
 
     def test_run_to_run_mismatch_clears_all_identical(self):
         calls = {'n': 0}

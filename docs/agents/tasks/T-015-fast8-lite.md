@@ -64,6 +64,12 @@ As T-014: everything PINNED (frozen engines, fast4 / fast5 / fast6 sources, `src
   configurations in order (`CONFIGS`: today, lite_v = CPU policy + value graph, lite_vp, lite_vp_fp32 = policy graph
   captured with TF32 off), each fenced and validated as before; `equiv` adds the TF32-off policy control (CPU vs GPU
   with TF32 off, GPU eager vs graph) and the latency of GPU policy logits without `masked_softmax`. Tests 11 passed.
+- 2026-12-15 claude: codex minors on `cdc1e3e`: (1) before and after capturing the TF32-off policy graph, the
+  value (eager and graph) on 4 probe positions and all torch flags must be bit / value identical, recorded as
+  `tf32_guard`, else `BenchError`; (2) the TF32-off block restores the cuDNN flag and the float32 matmul precision
+  string (covers `medium`) and fails if any flag is not back; its docstring names both uses (the fp32 capture and
+  the fp32 eager calls of `equiv`). Flags now include `float32_matmul_precision`; the environment records
+  `NVIDIA_TF32_OVERRIDE` (read only). Tests 12 passed.
 
 ## Review
 
@@ -74,3 +80,5 @@ As T-014: everything PINNED (frozen engines, fast4 / fast5 / fast6 sources, `src
   minor 1 (no model identity check across process-count rounds). M2, m2, m3 resolved.
 - 2026-12-15 codex (user-forwarded): PASS at `4d4bc56` (timed-output validation and cross-round identity check
   resolved; CPU tests 11/11, ruff, diff check). Desktop bench 6 may run on an idle desktop.
+- 2026-12-15 codex (user-forwarded): PASS with minor at `cdc1e3e` (direct before/after value check around the
+  TF32 switch; describe both TF32-off uses and restore non-boolean matmul precision). Desktop run allowed.
