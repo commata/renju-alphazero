@@ -70,7 +70,7 @@ files above, `src/rt30/fast*.py`, `src/hybrid/h6_value_leaf.py`, `h4_policy.py`,
   writes it and the evidence compares it exactly; `derived_seeds` gives the pre-registered seeds, `g2_analyze` and
   `g0_verdict` check every game's seeds against them (`seed_mismatch_games`), and the evidence checks G0 per-game
   seeds and G2's empty seed mismatches. Regression tests for the five cases. 35 tests (66 subtests) pass; ruff clean.
-  Re-review range `f4af91b..<fix>`.
+  Re-review range `f4af91b..1ee044e`.
 
 ## Review
 
