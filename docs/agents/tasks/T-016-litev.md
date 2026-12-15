@@ -5,8 +5,8 @@
 - Reviewer: codex
 - Contract / plan: `docs/h7r/v9/V9-LITEV-1-draft.md` v3, approved by the user on 2026-12-15 (decision card
   "승인 (문턱 1.15/1.05, 8 worker)").
-- Status: step 1 (`env` sub-command) Codex PASS at `2d8a5b6`; next the desktop `env` run and the pinning of its
-  values in the draft (section 3) before anything else.
+- Status: environment pinned (2026-12-15); step 2 (graph leaf, runtime module, evidence, gates G0 / G1 / G2) written,
+  awaiting Codex code review. No gate has run.
 
 ## Write scope
 
@@ -43,6 +43,18 @@ files above, `src/rt30/fast*.py`, `src/hybrid/h6_value_leaf.py`, `h4_policy.py`,
   `N/A`, `[Not Supported]`, `No devices were found` passed). Fixed: `is_driver_version` (dotted numeric only, every
   GPU line valid and equal), the WSL path is tried when the first answer is invalid, `env` refuses anything else and
   writes no file. 10 tests (17 subtests) pass; ruff clean. Re-review range `7b25359..bfe5cf3`.
+
+- 2026-12-15 claude: desktop `env` (at `2d8a5b6`) matched the expected values; pinned in
+  `rt30.value_graph.PINNED_ENVIRONMENT` and the draft (section 3) before any gate.
+- 2026-12-15 claude: step 2. `src/rt30/value_graph.py` (`GraphValueLeaf`, shadow mode, environment check),
+  `src/analysis/tb_v3_fast6g.py` (runtime identity, arena / S400 builders, gate / production entries),
+  `src/analysis/tb_v3_fast6g_evidence.py` (correctness evidence, adoption), `scripts/fast6g_gate.py` g0 / g1 / g2,
+  `tests/test_fast6g.py`. `agents_pinned --changed` lists `tb_v3_fast6g.py`, `tb_v3_fast6g_evidence.py` (the
+  `tb_v3*.py` pattern) and `value_graph.py` (named by the new SHA table): all three are new files of draft
+  section 2.1, approved with the draft. Verified: `PYTHONPATH=src:. python3 -m pytest -q tests/test_fast6g.py
+  tests/test_fast6g_gate.py` (30 passed, 48 subtests) and ruff E,F on the changed files (clean). CUDA paths (graph
+  capture, the three gates) are not run in the cloud. Not yet done (needs the user's OK, draft section 2.2):
+  the `check_track_b_frozen.py` entry and the AGENTS.md section 1 paragraph. Review range `2d8a5b6..<step 2>`.
 
 ## Review
 

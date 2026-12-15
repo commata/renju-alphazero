@@ -84,6 +84,18 @@
 - TB-V3 / fast6g / CUDA, S400(일반 400, 전술 800)과 G1의 E4-v2 아레나 예산.
 - 모델은 정식 4개(`tb_v3.MODELS`)다. 다른 value 체크포인트로 쓰려면 fast6과 같이 계약 안에서 재인증한다.
 - 인증 환경: 이 데스크톱의 RTX 5070과 §1 표의 값. 승인 뒤 `scripts/fast6g_gate.py env`를 **가장 먼저 구현**하고, 데스크톱에서 한 번 읽어 공식 게이트 전에 이 문서에 사전 고정값으로 적는다(§7). 벤치 6의 기록(torch 2.14.0+cu130, CUDA 13.0, cuDNN 92400, TF32: cuDNN 켜짐 / matmul 꺼짐, 결정론 꺼짐, 두 환경변수 없음)이 예상값이다.
+- **사전 고정값 (2026-12-15, `env` at `2d8a5b6`, 공식 게이트 전):** 예상값과 모두 같다. 코드의 고정값은 `rt30.value_graph.PINNED_ENVIRONMENT`이고, 이 파일은 fast6g runtime hash에 들어간다.
+
+| 항목 | 값 |
+|---|---|
+| device | `cuda` |
+| GPU, compute capability | NVIDIA GeForce RTX 5070, [12, 0] |
+| 드라이버 | 621.24 |
+| torch / CUDA / cuDNN | 2.14.0+cu130 / 13.0 / 92400 |
+| `cudnn.allow_tf32` / `matmul.allow_tf32` | true / false |
+| `float32_matmul_precision` | highest |
+| `cudnn.benchmark` / `cudnn.deterministic` / 결정론 알고리즘 | false / false / false |
+| `CUBLAS_WORKSPACE_CONFIG` / `NVIDIA_TF32_OVERRIDE` | 없음 / 없음 |
 
 ## 4. 바뀌어도 되는 기록 필드 (사전 고정)
 
