@@ -292,7 +292,9 @@ class InputIdentityTest(unittest.TestCase):
                                 ({'verdict': 'STOP_ERROR'}, {'verdict': 'STOP_ERROR', 'union_masking': masking}),
                                 ({'verdict': 'NO_CANDIDATE'}, {'verdict': 'CANDIDATE', 'union_masking': masking}),
                                 ({'verdict': 'CANDIDATE'}, {'verdict': 'CANDIDATE',
-                                                            'union_masking': {**masking, 'replay_val_dropped': 1}})):
+                                                            'union_masking': {**masking, 'replay_val_dropped': 1}}),
+                                ({'verdict': 'CANDIDATE'}, {'verdict': 'CANDIDATE',
+                                                            'union_masking': {'cycle_val_dropped': 0}})):
             d, want = self.fake.finished_probe('h8x128', summary=summary, record=record)
             with self.assertRaises(SystemExit, msg=(summary, record)):
                 vd.check_probe(d, want)

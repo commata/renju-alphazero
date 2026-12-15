@@ -487,7 +487,8 @@ def check_probe(d: Path, want: dict) -> dict:
     require(verdict in TRAIN_VERDICTS, f'{d}: verdict {verdict!r} is not one of {TRAIN_VERDICTS}')
     require(inner.get('verdict') == verdict, f'{d}: the summary and the training record verdicts disagree')
     dropped = inner.get('union_masking')
-    require(isinstance(dropped, dict) and dropped and all(v == 0 for v in dropped.values()),
+    require(isinstance(dropped, dict) and set(dropped) == {'cycle_val_dropped', 'replay_val_dropped'}
+            and all(v == 0 for v in dropped.values()),
             f'{d}: the training dropped val rows ({dropped})')
     require((verdict == 'CANDIDATE') == (cand is not None), f'{d}: verdict and candidate disagree')
     if cand is None:

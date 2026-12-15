@@ -67,7 +67,7 @@ search, not strength. Offline gains are a filter only; any follow-up still needs
 
 - [x] Function-preserving widening, calibration fit, ranking and mistake scoring tested.
 - [x] `pytest -q tests/test_value_diag.py` and ruff pass (36 tests after the review fixes).
-- [ ] Codex review PASS.
+- [x] Codex review PASS (c658bbf, one minor fixed after it).
 - [ ] The user runs it on the desktop; Claude reads `summary.json` and writes the reading.
 
 ## Context
@@ -95,6 +95,8 @@ is accumulated from the view of the player who moved into the child, i.e. the ro
   verdicts matching the models), probe records need a CANDIDATE / NO_CANDIDATE verdict equal in summary and training
   record and zero `union_masking` drops on resume, the first calibration fit kept as `initial_a` / `initial_b`.
   36 tests pass.
+- 2026-12-15 claude: the PASS minor fixed: `union_masking` must hold exactly `cycle_val_dropped` and
+  `replay_val_dropped`, both 0.
 
 ## Review
 
@@ -102,3 +104,4 @@ is accumulated from the view of the player who moved into the child, i.e. the ro
   float, m3 saturation threshold, m4 rule not quantitative. Child Q sign confirmed by black and white searches.
 - 2026-12-15 codex (via the user): re-review BLOCK at d37aea2: M1 partial runs still decide, M2 resume accepts bad
   verdicts and val drops; m1 first calibration fit lost. M1 input identity, m2, m3 resolved.
+- 2026-12-15 codex (via the user): PASS with minor at c658bbf (`union_masking` key set not checked; not blocking).
