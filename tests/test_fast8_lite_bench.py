@@ -27,8 +27,9 @@ class LiteBenchTest(unittest.TestCase):
         self.assertEqual(r['value']['run_to_run_identical'], 6)
         self.assertEqual(r['policy']['gpu_graph_vs_gpu_eager_identical'], 6)
         self.assertEqual(r['policy']['argmax_changes_vs_cpu'], 0)
-        self.assertEqual(set(r['latency']), {'policy_cpu_today', 'policy_gpu_lite', 'value_eager_today',
-                                             'value_graph_lite'})
+        self.assertEqual(set(r['latency']), {'policy_cpu_today', 'policy_gpu_lite', 'policy_gpu_fp32_lite',
+                                             'policy_logits_only', 'value_eager_today', 'value_graph_lite'})
+        self.assertEqual(r['policy']['tf32_off']['gpu_graph_vs_gpu_eager_identical'], 6)
         self.assertFalse(r['environment']['flags']['cudnn.deterministic'])
 
     def test_contention_smoke(self):
@@ -38,7 +39,8 @@ class LiteBenchTest(unittest.TestCase):
             self.assertTrue(row['phases_separated'])
             self.assertEqual(row['workers']['threads'], 1)
             self.assertIn('CUBLAS_WORKSPACE_CONFIG', row['workers'])
-            for phase in ('today', 'lite'):
+            self.assertEqual(set(row['speedup_per_call']), {'lite_v', 'lite_vp', 'lite_vp_fp32'})
+            for phase in ('today', 'lite_v', 'lite_vp', 'lite_vp_fp32'):
                 self.assertEqual(row[phase]['policy']['n'] + row[phase]['value']['n'], 20 * row['procs'])
         self.assertIn('interpretation', r)
 

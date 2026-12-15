@@ -6,7 +6,7 @@
 | Reviewer | codex (code) / user |
 | Base branch | `feat/v9` |
 | Work branch | `claude/project-thread-h9rlsj` (session branch) |
-| Status | review PASS (`4d4bc56`); desktop bench 6 pending |
+| Status | bench 6 extended (lite-V, TF32 control); Codex review pending |
 | Created | 2026-12-15 by claude (user decision in the fast8 thread: "가벼운 방식 먼저 (서버 없음)") |
 
 ## Goal
@@ -60,6 +60,10 @@ As T-014: everything PINNED (frozen engines, fast4 / fast5 / fast6 sources, `src
   must report the same models and settings as the first. Tests: NaN only in timed equiv calls, NaN only in timed
   contention calls (hidden `--test-nan-after`), rounds with other models. `pytest -q tests/test_fast8_lite_bench.py`
   -> 11 passed; ruff E,F at 120 clean.
+- 2026-12-15 claude: bench 6 extension after the desktop run (user plan step 1): `contention` now runs four
+  configurations in order (`CONFIGS`: today, lite_v = CPU policy + value graph, lite_vp, lite_vp_fp32 = policy graph
+  captured with TF32 off), each fenced and validated as before; `equiv` adds the TF32-off policy control (CPU vs GPU
+  with TF32 off, GPU eager vs graph) and the latency of GPU policy logits without `masked_softmax`. Tests 11 passed.
 
 ## Review
 

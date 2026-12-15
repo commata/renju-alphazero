@@ -7,10 +7,12 @@ from a CUDA Graph, followed by ``masked_softmax`` on the GPU. No server, no IPC,
     equiv       on random positions: (1) the value through a CUDA Graph of ``ValueLeaf._fn`` against today's eager
                 call, bit for bit (if every value is identical, the value half of lite keeps the same moves);
                 (2) the policy on the GPU (eager and graph) against today's CPU policy: max difference, top-move
-                changes, and whether GPU eager and GPU graph agree bit for bit; (3) single-process latency of the
-                four paths.
+                changes, and whether GPU eager and GPU graph agree bit for bit, with the production TF32 default
+                and with TF32 off (the control for the TF32 explanation of the policy difference); (3) single-process
+                latency of each path, plus GPU policy logits without ``masked_softmax`` (what masking costs).
     contention  P worker processes (default 1, 2, 4, 8) call the networks at the same time, as the 8 self-play
-                workers do, first the way they do today (policy on the CPU, value eager on CUDA), then the lite way.
+                workers do, in four configurations one after the other (``CONFIGS``): today (policy on the CPU,
+                value eager on CUDA), lite-V (value graph only), lite-V+P, and lite-V+P with TF32 off for the policy.
                 Per-call latency (p50, p99) per kind and the total call rate, so that the lite gain can be checked
                 under the GPU sharing of the real run. The policy:value call mix follows T-012 (about 39 : 61).
 
@@ -43,6 +45,12 @@ INTERPRETATION = ('latencies cover the network call only (encoded input in, CPU 
                   'encoding, dict conversion, value cache or search work; contention is a saturated load test. '
                   'Neither is a self-play speed-up; equiv on random positions is evidence, not a same-move proof.')
 POLICY_SHARE = 0.39   # T-012: 31,844 policy calls vs about 50,000 value forwards (tree route, 10 games)
+# contention configurations, run in this order (policy call, value call)
+CONFIGS = (('today', 'policy_cpu', 'value_eager'),          # fast6 now: CPU policy, eager CUDA value
+           ('lite_v', 'policy_cpu', 'value_graph'),         # lite-V: value from a CUDA Graph only (A-class candidate)
+           ('lite_vp', 'policy_gpu', 'value_graph'),        # lite-V+P: policy graph on the GPU too (B-class)
+           ('lite_vp_fp32', 'policy_gpu_fp32', 'value_graph'))   # lite-V+P with the policy graph captured without TF32
+PHASES = tuple(c[0] for c in CONFIGS)
 
 
 class BenchError(RuntimeError):
@@ -135,6 +143,25 @@ class Models:
         if self.graphs:
             self.gv, self.ov = self._capture(lambda: self.value_fn(self.xv))
             self.gp, self.op = self._capture(lambda: self.pnet_gpu.policy_head(self.pnet_gpu.trunk(self.xp)))
+            with self._fp32():   # the same policy graph with TF32 off (captured kernels keep that math mode)
+                self.gp32, self.op32 = self._capture(
+                    lambda: self.pnet_gpu.policy_head(self.pnet_gpu.trunk(self.xp)))
+
+    def _fp32(self):
+        """TF32 off for the block, restored after (the value graph is captured with the production defaults)."""
+        import contextlib
+
+        torch = self.torch
+
+        @contextlib.contextmanager
+        def block():
+            saved = torch.backends.cudnn.allow_tf32, torch.backends.cuda.matmul.allow_tf32
+            torch.backends.cudnn.allow_tf32 = torch.backends.cuda.matmul.allow_tf32 = False
+            try:
+                yield
+            finally:
+                torch.backends.cudnn.allow_tf32, torch.backends.cuda.matmul.allow_tf32 = saved
+        return block()
 
     def _capture(self, body):
         torch = self.torch
@@ -172,17 +199,31 @@ class Models:
             self.gv.replay()
             return self.ov.cpu()
 
-    def policy_gpu(self, planes, mask, graph=True):
-        from model.masking import masked_softmax
-
+    def policy_logits(self, planes, graph=True, tf32=True):
+        """GPU trunk + policy head only (still on the device)."""
         with self.torch.inference_mode():
             if graph and self.graphs:
                 self.xp.copy_(planes.unsqueeze(0))
-                self.gp.replay()
-                logits = self.op
-            else:
-                logits = self.pnet_gpu.policy_head(self.pnet_gpu.trunk(planes.unsqueeze(0).to(self.device)))
+                (self.gp if tf32 else self.gp32).replay()
+                return self.op if tf32 else self.op32
+            if tf32:
+                return self.pnet_gpu.policy_head(self.pnet_gpu.trunk(planes.unsqueeze(0).to(self.device)))
+            with self._fp32():
+                return self.pnet_gpu.policy_head(self.pnet_gpu.trunk(planes.unsqueeze(0).to(self.device)))
+
+    def policy_gpu(self, planes, mask, graph=True, tf32=True):
+        from model.masking import masked_softmax
+
+        logits = self.policy_logits(planes, graph, tf32)
+        with self.torch.inference_mode():
             return masked_softmax(logits, mask.unsqueeze(0).to(self.device))[0].cpu()
+
+    def policy_gpu_fp32(self, planes, mask):
+        return self.policy_gpu(planes, mask, tf32=False)
+
+    def policy_logits_only(self, planes, mask):
+        """Graph logits copied to the CPU, no ``masked_softmax``: what the masking (and its syncs) costs."""
+        return self.policy_logits(planes).cpu()[0]
 
 
 def check_value(torch, v, where: str) -> None:
@@ -217,8 +258,8 @@ def bench_equiv(args) -> dict:
     torch.set_num_threads(1)
     m = Models(torch, policy=args.policy, value=args.value, random_models=args.random_models, device=args.device)
     pool = positions(args.positions, args.seed)
-    v_same = v_run = p_gpu_same = argmax_changes = 0
-    v_max = p_max = 0.0
+    v_same = v_run = p_gpu_same = argmax_changes = pf_same = pf_argmax = 0
+    v_max = p_max = pf_max = 0.0
     for i, (planes, mask) in enumerate(pool):
         ve, vg, ve2, vg2 = m.value_eager(planes), m.value_graph(planes), m.value_eager(planes), m.value_graph(planes)
         for name, v in (('value eager', ve), ('value graph', vg), ('value eager again', ve2),
@@ -231,6 +272,12 @@ def bench_equiv(args) -> dict:
         for name, pr in (('policy cpu', pc), ('policy gpu eager', pe), ('policy gpu graph', pg)):
             check_policy(torch, pr, mask, f'position {i} {name}')
         p_gpu_same += _bits_equal(torch, pe, pg)
+        pf_e, pf_g = m.policy_gpu(planes, mask, graph=False, tf32=False), m.policy_gpu_fp32(planes, mask)
+        for name, pr in (('policy gpu fp32 eager', pf_e), ('policy gpu fp32 graph', pf_g)):
+            check_policy(torch, pr, mask, f'position {i} {name}')
+        pf_same += _bits_equal(torch, pf_e, pf_g)
+        pf_max = max(pf_max, float((pc.double() - pf_g.double()).abs().max()))
+        pf_argmax += int(int(pc.argmax()) != int(pf_g.argmax()))
         p_max = max(p_max, float((pc.double() - pg.double()).abs().max()))
         argmax_changes += int(int(pc.argmax()) != int(pg.argmax()))
     n = len(pool)
@@ -239,6 +286,8 @@ def bench_equiv(args) -> dict:
     latency = {}
     for name, call in (('policy_cpu_today', lambda p, k: m.policy_cpu(p, k)),
                        ('policy_gpu_lite', lambda p, k: m.policy_gpu(p, k)),
+                       ('policy_gpu_fp32_lite', lambda p, k: m.policy_gpu_fp32(p, k)),
+                       ('policy_logits_only', lambda p, k: m.policy_logits_only(p, k)),
                        ('value_eager_today', lambda p, k: m.value_eager(p)),
                        ('value_graph_lite', lambda p, k: m.value_graph(p))):
         for i in range(10):
@@ -250,7 +299,10 @@ def bench_equiv(args) -> dict:
             outputs.append(call(planes, mask))
             samples.append(time.perf_counter() - started)
         for i, result in enumerate(outputs):   # validated after the clock stops, so checks cost no time
-            if name.startswith('policy'):
+            if name == 'policy_logits_only':
+                if tuple(result.shape) != (pool[i % n][1].numel(),) or not bool(torch.isfinite(result).all()):
+                    raise BenchError(f'{name} timed call {i}: invalid logits')
+            elif name.startswith('policy'):
                 check_policy(torch, result, pool[i % n][1], f'{name} timed call {i}')
             else:
                 check_value(torch, result, f'{name} timed call {i}')
@@ -260,7 +312,9 @@ def bench_equiv(args) -> dict:
             'value': {'graph_vs_eager_identical': v_same, 'compared': n, 'run_to_run_identical': v_run,
                       'all_identical': v_same == n and v_run == n, 'max_abs_diff': v_max},
             'policy': {'gpu_graph_vs_gpu_eager_identical': p_gpu_same, 'compared': n,
-                       'max_abs_diff_vs_cpu': p_max, 'argmax_changes_vs_cpu': argmax_changes},
+                       'max_abs_diff_vs_cpu': p_max, 'argmax_changes_vs_cpu': argmax_changes,
+                       'tf32_off': {'gpu_graph_vs_gpu_eager_identical': pf_same, 'max_abs_diff_vs_cpu': pf_max,
+                                    'argmax_changes_vs_cpu': pf_argmax}},
             'latency': latency, 'environment': environment(torch, args.device), 'interpretation': INTERPRETATION}
 
 
@@ -278,14 +332,15 @@ def _worker(rank, conf, barrier, queue):
         kinds = ['p' if rng.random() < POLICY_SHARE else 'v' for _ in range(conf['calls'])]
         out = {'record': m.record, 'flags': flags(torch), 'threads': torch.get_num_threads(),
                'CUBLAS_WORKSPACE_CONFIG': os.environ.get('CUBLAS_WORKSPACE_CONFIG')}
-        for phase, pcall, vcall in (('today', m.policy_cpu, m.value_eager), ('lite', m.policy_gpu, m.value_graph)):
+        for phase, pname, vname in CONFIGS:
+            pcall, vcall = getattr(m, pname), getattr(m, vname)
             warmup_start = time.monotonic()
             for i in range(10):
                 planes, mask = pool[i % len(pool)]
                 check_policy(torch, pcall(planes, mask), mask, f'rank {rank} {phase} warm-up policy')
                 check_value(torch, vcall(planes), f'rank {rank} {phase} warm-up value')
             barrier.wait(600)
-            if conf.get('test_nan_after') and phase == 'lite':   # tests only: break the value inside the timing
+            if conf.get('test_nan_after') and phase == 'lite_vp':   # tests only: break the value inside the timing
                 vcall = _nan_after(vcall, conf['test_nan_after'])
             lat = {'p': [], 'v': []}
             outputs = []
@@ -352,12 +407,11 @@ def contention_round(procs: int, conf: dict) -> dict:
     for rank, r in results.items():
         if {k: r[k] for k in setup} != setup:
             raise BenchError(f'procs={procs}: worker {rank} loaded other models or settings than worker 0')
-    today_end = max(r['today']['end'] for r in results.values())
-    lite_warmup = min(r['lite']['warmup_start'] for r in results.values())
-    if lite_warmup < today_end:
-        raise BenchError(f'procs={procs}: the lite warm-up started before every worker finished today')
+    for before, after in zip(PHASES, PHASES[1:]):
+        if min(r[after]['warmup_start'] for r in results.values()) < max(r[before]['end'] for r in results.values()):
+            raise BenchError(f'procs={procs}: the {after} warm-up started before every worker finished {before}')
     row = {'procs': procs, 'workers': setup, 'phases_separated': True}
-    for phase in ('today', 'lite'):
+    for phase in PHASES:
         p = [x for r in results.values() for x in r[phase]['p']]
         v = [x for r in results.values() for x in r[phase]['v']]
         if len(p) + len(v) != procs * conf['calls'] or not p or not v:
@@ -365,7 +419,7 @@ def contention_round(procs: int, conf: dict) -> dict:
         span = max(r[phase]['end'] for r in results.values()) - min(r[phase]['start'] for r in results.values())
         row[phase] = {'policy': _lat(p), 'value': _lat(v), 'span_s': span, 'calls_per_s': (len(p) + len(v)) / span,
                       'mean_call_us': (sum(p) + sum(v)) / (len(p) + len(v)) * 1e6}
-    row['lite_speedup_per_call'] = row['today']['mean_call_us'] / row['lite']['mean_call_us']
+    row['speedup_per_call'] = {ph: row['today']['mean_call_us'] / row[ph]['mean_call_us'] for ph in PHASES[1:]}
     return row
 
 
@@ -418,8 +472,7 @@ def main(argv=None) -> int:
         summary = {k: report[k] for k in ('value', 'policy')}
         summary['latency_p50_us'] = {k: round(v['p50_us']) for k, v in report['latency'].items()}
     else:
-        summary = [{'procs': r['procs'], 'today_us': round(r['today']['mean_call_us']),
-                    'lite_us': round(r['lite']['mean_call_us']), 'speedup': round(r['lite_speedup_per_call'], 2)}
+        summary = [{'procs': r['procs'], **{f'{ph}_us': round(r[ph]['mean_call_us']) for ph in PHASES}}
                    for r in report['rows']]
     print(json.dumps({'bench': report['bench'], 'evidence': report['evidence'], 'summary': summary}), flush=True)
     return 0
