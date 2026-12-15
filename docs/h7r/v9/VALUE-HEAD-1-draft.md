@@ -1,9 +1,10 @@
-# VALUE-HEAD-1 계약 초안 (v1): value head를 키우면 S400에서 강해지는가
+# VALUE-HEAD-1 계약 초안 (v2): value head를 키우면 S400에서 강해지는가
 
 - 상태: **초안**. 사용자 승인 전이고, 계약 JSON은 아직 없다. 모든 단계의 실행 승인은 `false`다.
 - 브랜치: `feat/v9`
 - 근거: `docs/h7r/v9/VALUE-DIAG-1-result.md`. 사용자가 2026-12-15 결정 카드에서 "VALUE-HEAD-1 초안 (h8x128, h16x128)"을 골랐다. 사전 규칙의 판정은 ALIGNMENT였으며, 이 선택은 그와 다르다.
 - 담당: Claude(초안, 도구). 리뷰: Codex(설계, 코드). 승인과 실행: 사용자.
+- v2: Codex 설계 리뷰 BLOCK(`c298c63`, Major 3, Minor 3)을 반영했다(§11).
 
 ## 0. 한 줄 요약
 
@@ -14,8 +15,9 @@ LEARN-SCALE-1의 10,000판 자료를 그대로 쓰고 바꾸는 것은 value hea
 - **질문:** trunk와 policy(H3), 자료(LEARN-SCALE-1 cond 10000 캐시 + replay anchor), 학습 설정(`configs/h7c/c1_value.json`), 선택 규칙을 모두 그대로 두고 value head만 키우면, TB-V3 S400에서 C5보다 강해지는가?
 - **왜 지금인가:** VALUE-DIAG-1에서 head를 키우자 replay val이 처음으로 단조롭게 내려갔다(0.577 → 0.540 / 0.529). epoch만 2배로 늘리면 그대로였다. 반면 오프라인 순위 지표는 판별력이 약하다. 그래서 아레나로 확인한다.
 - **해석 규칙(미리 고정):**
-  - 후보 하나라도 `STRONGER`이면, 다음 학습 사이클의 기본 head를 그 크기로 바꾸는 별도 계약을 낸다(자가대국 actor 교체는 그 뒤 단계).
-  - 둘 다 `NOT_ESTABLISHED` 또는 `WEAKER`이면 오프라인 개선이 기력으로 이어지지 않은 것이다. 다음은 VALUE-TARGET-1(z + Q 타깃)과 과신 보정이다.
+  - 다음 계약의 기본 head는 §6.2 표대로 정한다. 자가대국 actor 교체는 그 뒤 단계다.
+  - 둘 다 `STRONGER`가 아니면, 오프라인 개선이 C5 대비 기력으로 이어졌다는 근거가 없는 것이다. 다음은 VALUE-TARGET-1(z + Q 타깃)과 과신 보정이다.
+- **이 실험이 보여 줄 수 있는 범위:** C5 대비 `STRONGER`는 "같은 10k 자료로 다시 학습한 큰 head 후보가 현재 champion보다 강하다"는 근거다. head 확대 자체의 기여(같은 자료로 학습한 LS10000 대비)를 분리하지는 않는다. 그 비교가 필요하면 별도 아레나(후보 대 LS10000)로 한다. 결론 문구도 이 범위로 제한한다.
 
 ## 2. 무엇이 같고 무엇이 다른가
 
@@ -45,34 +47,60 @@ LEARN-SCALE-1의 10,000판 자료를 그대로 쓰고 바꾸는 것은 value hea
 
 ## 4. 엔진에 올리기: 새 factory
 
-- `tb_v3_net.ARCHITECTURE`는 `value_channels 1`, `value_hidden 64`로 잠겨 있다. 이 파일은 고치지 않는다(LEARN-SCALE-1 계약 소스, 엔진 경계).
-- 새 모듈 `src/analysis/tb_v3_head_net.py`를 둔다. 하는 일:
-  - **구조 검사:** `ARCHITECTURE`에서 value head 두 값만 다르다. `(value_channels, value_hidden)`는 `{(8, 128), (16, 128)}` 안이어야 한다.
+- `tb_v3_net.ARCHITECTURE`는 `value_channels 1`, `value_hidden 64`로 잠겨 있다. 이 파일은 고치지 않는다(LEARN-SCALE-1 계약 소스, 엔진 경계). `tb_v3_net._build`는 기본 엔진 예산(50 / 100, `tb_v2_value.TB_V2_VALUE`)으로 만들고 `h7c_budget`은 구조 검사에서 큰 head를 거부하므로, 둘 다 이 계약에 쓰지 않는다(리뷰 M1).
+- 새 모듈 `src/analysis/tb_v3_head_net.py`가 fast5와 fast6 **양쪽의 S400 agent**를 직접 만든다.
+  - **예산:** 양쪽 모두 딕셔너리를 먼저 병합한다: `MCTSV8Agent(seed=…, root_policy=…, leaf_value=…, **{**tb_v2_value.TB_V2_VALUE, **budget(8)}, **tb_v2_value.ENGINE_OPTIONS)`. 그 위에 `E4v2AttackAgent(base, attack=True, config=tb_v3.ATTACK)`를 씌운다. 만든 직후 `simulations == 400`, `tactical_simulations == 800`을 검사한다.
+  - **runtime:** fast5 쪽은 `tb_v3_fast5.check_sources()`, `check_bound()`와 `rt30.fast6.frozen_bindings()`를 검사한다. fast6 쪽은 `tb_v3_fast6_evidence.check_fast6_evidence()`, `tb_v3_fast6.check_sources()`, `check_bound(PARTS)`를 검사한다. 엔진 identity(`tb_v3.check_identity()`, `tb_v2_value.config_hash()`)는 양쪽 모두 검사한다.
+  - **허용 모델(리뷰 M2):** 아래 셋만 받는다.
+
+    | 대상 | value head | 허용 조건 |
+    |---|---|---|
+    | C5 | 1×64 | 계약에 고정된 C5 SHA(`4e28a62a…`)와 그 metadata SHA |
+    | h8x128 | 8×128 | 이 계약 `train` 기록의 h8x128 후보 SHA(체크포인트, metadata) |
+    | h16x128 | 16×128 | 이 계약 `train` 기록의 h16x128 후보 SHA |
+
+    구조는 `ARCHITECTURE`에서 value head 두 값만 위 표대로 다를 수 있다. policy는 H3(`efee4832…`)만 받는다.
   - **trunk 동결 검사:** value 체크포인트의 trunk와 policy head 텐서가 H3 체크포인트와 비트까지 같아야 한다. 메타데이터만 믿지 않는다.
-  - **나머지 검사:** `tb_v3_net.check_models`의 나머지 검사(경로, leaf SHA, H6-2a 메타데이터)와 같다. fast5 쪽 구성은 `tb_v3_net._build`, fast6 쪽 구성은 `tb_v3_fast6_net`과 같다.
-  - **진입점:** `make_recert_agent`(R1 짝 검사의 fast6 쪽)과 `make_agent`(R1 통과 모델만)를 둔다. `value_head` 도구만 import한다. `canonical`, 웹, 벤치마크는 그대로다.
+  - **나머지 검사:** 경로, leaf SHA, H6-2a 메타데이터(`tb_v3_net.check_models`의 구조 외 검사와 같다).
+  - **진입점:**
+    - `make_recert_agent(stage='r1', …)`: R1 짝 검사의 fast5·fast6 양쪽. 통과 기록을 읽지 않고, 계약 JSON과 train 기록만 읽는다.
+    - `make_agent`: 아레나와 R3. 이 계약의 R1 통과 기록에 있는 모델만 받는다.
+  - **모델 SHA 기록:** R1, R3, 아레나의 모든 대국 기록에 실제로 로드한 모델 SHA 네 개(policy·value 체크포인트와 metadata)를 남기고, 비교 전에 기대값과 대조한다.
+  - **사용 범위:** `value_head` 도구만 import한다. `canonical`, 웹, 벤치마크는 그대로다.
 - `ValueLeaf`(frozen `h6_value_leaf.py`)는 메타데이터의 `model_config`로 모델을 만들므로 큰 head도 그대로 읽는다. 고치지 않는다.
 
 ## 5. fast6 재인증 (AGENTS.md §1: 표준 모델 밖의 value는 계약 안에서 재인증)
 
-- **R1 (train 뒤, 후보마다):** G2와 같은 60판(시드 8800, cycle 1, index 10–69)을 fast5와 fast6으로 둔다. 시간과 identity 필드를 빼고 모두 같아야 통과다. LEARN-SCALE-1 R1·R2와 같은 비교 규칙과 process 격리를 쓴다.
+- **R1 (C5, h8x128, h16x128 각각):** G2와 같은 60판(시드 8800, cycle 1, index 10–69)을 fast5와 fast6으로 둔다. 시간과 identity 필드를 빼고 모두 같아야 통과다. 비교 규칙과 process 격리는 LEARN-SCALE-1 R1·R2와 같다. C5도 이 계약에서 다시 잰다(리뷰 M2). LEARN-SCALE-1 R1 기록을 승계하는 규칙은 두지 않는다.
 - **R3 (아레나마다):** 첫 20쌍을 fast5로 다시 두어 비교한다.
-- 실패하면 그 후보는 `STOP_RUNTIME`이다. fast5로 자동 전환하지 않는다.
-- C5 쪽은 LEARN-SCALE-1 R1(`prepare.json`, PASS)을 근거로 쓰고, prepare가 그 기록과 C5 SHA를 다시 대조한다.
+- 실패하면 그 모델이 들어간 아레나는 `STOP_RUNTIME`이다. fast5로 자동 전환하지 않는다.
 
 ## 6. 아레나와 판정
 
 - **구성:** 후보 h8x128 대 H3 + C5, 후보 h16x128 대 H3 + C5. 각 1,200쌍(새 suite 둘 × 600쌍), S400 대 S400, CUDA, fast6. worker는 LEARN-SCALE-1이 고른 8을 쓰되, 실행 전 같은 대국 동일성 비교로 다시 확인한다.
 - **suite와 시드:** 이 계약 전용 새 suite 둘과 새 아레나·bootstrap 시드를 쓴다. 새 시드 레지스트리 `src/hybrid/value_head_seeds.py`가 이전 블록과의 충돌을 검사한다.
 - **통계:** 쌍 단위, suite 가중 50 : 50, percentile bootstrap 20,000회. LEARN-SCALE-1과 같다.
-- **다중 비교 (Holm, 단측 α = 0.025 전체):**
-  1. 두 후보의 단측 bootstrap p값(점수 차 ≤ 0인 표본 비율)을 구한다.
-  2. 작은 쪽을 α/2 = 0.0125에서 검정한다. 통과하면 다른 쪽을 0.025에서 검정한다. 작은 쪽이 통과하지 못하면 둘 다 `STRONGER`가 아니다.
-  - `STRONGER`: 위 Holm 절차에서 기각
-  - `WEAKER`: 98.75% 단측 상한 < −0.02 (각 후보, 보수적으로 α/2)
+- **bootstrap 단측 p값:** 후보 대 C5 점수 차(쌍 점수 평균, suite 가중)를 Δ, bootstrap 표본을 Δ*₁…Δ*_B(B = 20,000)라 하면 `p = (1 + #{b : Δ*_b ≤ 0}) / (1 + B)`다. Δ* = 0(동점)은 후보에 불리한 쪽으로 센다. percentile bootstrap의 꼬리 비율이라 근사 검정이다.
+- **다중 비교 (Holm, 단측 α = 0.025 전체, 가족 크기 2 고정):**
+  1. 두 후보의 p값을 구한다. 아레나가 없는 후보(`NO_CANDIDATE`)는 p = 1로 두고 가족 크기는 2를 유지한다.
+  2. 작은 p를 0.0125와 비교한다(같으면 기각, `p ≤ 0.0125`). 기각하면 큰 p를 0.025와 비교한다(`p ≤ 0.025`). 작은 p를 기각하지 못하면 둘 다 기각하지 않는다. p가 같으면 h8x128을 먼저 둔다.
+  - `STRONGER`: Holm 절차에서 기각
+  - `WEAKER`: Δ*의 98.75 백분위수(단측 상한, α/2) < −0.02
   - 그 밖: `NOT_ESTABLISHED`
-  - 반칙 쌍이 있으면 `STOP_ILLEGAL`, R3 실패는 `STOP_RUNTIME`
-- **서술 지표:** 수가 갈린 쌍과 점수가 갈린 쌍의 비율, 후보 쪽 value 포화율(대국 중 leaf 값 |v| > 0.95의 비율), 대국 길이.
+  - 이 규모(1,200쌍, Holm)에서는 +0.5%p 수준의 작은 기력 차이를 검출하기 어렵다는 점을 미리 받아들인다.
+
+### 6.2 판정 상황별 처리 (리뷰 M3, 미리 고정)
+
+| 상황 | 결과 |
+|---|---|
+| 어느 아레나든 `STOP_RUNTIME`(R1·R3 실패) 또는 `STOP_ILLEGAL` | 전체 판정 중단. 두 후보 모두 판정을 내지 않는다 |
+| 둘 다 `NO_CANDIDATE` | `END_NO_CANDIDATE` |
+| 하나만 `NO_CANDIDATE` | 그 후보 p = 1, 남은 후보는 Holm대로(사실상 0.0125에서 검정) |
+| 둘 다 `STRONGER` | 다음 계약의 기본 head는 h8x128(작은 쪽). 두 후보 사이의 비교는 별도 계약 |
+| 하나만 `STRONGER` | 그 후보의 head |
+| 둘 다 `STRONGER`가 아님 | VALUE-TARGET-1 |
+
+- **서술 지표:** 수가 갈린 쌍과 점수가 갈린 쌍의 비율, 대국 길이. 대국 중 value 포화율은 재지 않는다(리뷰 m1). frozen `ValueLeaf`는 값 분포를 기록하지 않고, 계측 래퍼를 엔진 경로에 넣지 않기 위해서다. 포화율은 `train` 단계의 오프라인 지표(VALUE-DIAG-1 방식, |v| > 0.90 / 0.95)로만 적는다.
 
 ## 7. 단계와 예상 시간 (LEARN-SCALE-1 실측 기준, worker 8)
 
@@ -81,12 +109,12 @@ LEARN-SCALE-1의 10,000판 자료를 그대로 쓰고 바꾸는 것은 value hea
 | prepare | 계약·소스·모델·자료 SHA 검사, LEARN-SCALE-1 R1 기록 대조, 시드 충돌 검사 | 수 분 |
 | suites | 새 suite 둘(각 600쌍) | 수 분 |
 | train | 두 후보 학습 | 약 30분(LS1 train 네 조건 18분, 탐침 학습 시간은 `summary.json`이 오면 고쳐 적음) |
-| recert | R1 두 후보 | 약 50분(LS1 eval의 R2 두 번이 51분) |
+| recert | R1 세 모델(C5, h8x128, h16x128) | 약 75분(LS1 eval의 R2 두 번이 51분) |
 | arena-h8 | 1,200쌍 + R3 20쌍 | 약 4.5–5시간(LS1 arena-main 4.5시간, aux 4.9시간) |
 | arena-h16 | 같음 | 약 4.5–5시간 |
 | judge | Holm 판정 기록 | 수 분 |
 
-- 합계 약 11시간이다. 새 자가대국은 없다.
+- 합계 약 11.5시간이다. 새 자가대국은 없다.
 
 ## 8. 도구와 파일
 
@@ -109,9 +137,9 @@ LEARN-SCALE-1의 10,000판 자료를 그대로 쓰고 바꾸는 것은 value hea
 
 1. **후보 모델 출처:** **A (권고)** 계약 안에서 다시 학습한다(§3). B는 VALUE-DIAG-1 탐침 파일의 메타데이터를 H6-2a 형식으로 고쳐 쓰는 방식이다. 학습 30분을 아끼지만, 계약 밖에서 만든 모델이 된다.
 2. **후보:** h8x128, h16x128 두 개. (사용자 선택)
-3. **상대:** H3 + C5(현재 champion). LEARN-SCALE-1 10k 후보는 상대로 두지 않는다. C5보다 약했기 때문이다(−0.90%p, NOT_ESTABLISHED). (권고)
+3. **상대:** H3 + C5(현재 champion). LEARN-SCALE-1 10k 후보는 상대로 두지 않는다. C5 대비 점추정치가 낮았고(−0.90%p, 구간 [−1.98, +0.21]%p) 우월성이 확립되지 않았다. head 확대의 기여를 분리하는 비교는 이 계약 범위 밖이다(§1). (권고)
 4. **다중 비교:** **A (권고)** Holm(§6). B는 h16x128을 주 판정, h8x128을 보조 판정으로 두고 보정하지 않는 방식이다(LEARN-SCALE-1 방식).
-5. **runtime:** **A (권고)** fast6과 R1·R3 재인증. B는 fast5로, 아레나가 약 2배로 길어진다.
+5. **runtime:** **A (권고)** fast6과 R1(C5 포함 세 모델)·R3 재인증. B는 fast5로, 아레나가 약 2배로 길어진다.
 6. **과신 보정:** 이 계약에서는 하지 않는다. 바꾸는 변수를 head 크기 하나로 두기 위해서다. 포화율은 서술 지표로 적는다. (권고)
 7. **쌍 수:** 아레나마다 1,200쌍. (권고)
 8. **사전 규칙 이탈 기록:** VALUE-DIAG-1 결과 문서 §4와 이 초안 머리에 적는다. (권고)
@@ -124,3 +152,13 @@ LEARN-SCALE-1의 10,000판 자료를 그대로 쓰고 바꾸는 것은 value hea
 4. `write-contract`
 5. 단계 승인
 6. 데스크톱 실행
+
+## 11. 검토 기록
+
+- 2026-12-15 Codex 설계 리뷰 BLOCK(`c298c63`), v2에서 반영:
+  - M1: §4의 새 factory가 fast5·fast6 양쪽 S400 agent를 같은 예산 병합으로 만들고, 400 / 800과 모델 SHA를 검사한다.
+  - M2: 허용 모델을 C5·h8x128·h16x128 표로 고정하고, C5도 R1을 다시 잰다.
+  - M3: bootstrap p 계산식, 경계와 동점 처리, Holm 가족 크기 고정, 상황별 처리표를 넣었다(§6, §6.2).
+  - m1: 대국 중 포화율을 빼고, 오프라인 지표로 한정했다.
+  - m2: VALUE-DIAG-1 결과의 실수 M 해석을 대응 표본 기준으로 고쳤다.
+  - m3: 결론 범위(§1)와 LS10000 표현(§9-3)을 고쳤다.
