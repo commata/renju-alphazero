@@ -56,8 +56,9 @@ false); each stage approval is the user's separate decision.
 
 - [x] Factory, seeds, stage tool, runner, tests.
 - [x] `ruff check --select E,F --line-length 120` and the tests below pass.
-- [ ] Codex code review PASS.
-- [ ] `write-contract` (approvals all false), merge with the user's OK and no active run.
+- [x] Codex code review PASS (c9f230f).
+- [x] `write-contract` (approvals all false, ce52f3d).
+- [ ] Merge with the user's OK and no active run.
 
 ## Context
 
@@ -85,7 +86,14 @@ false); each stage approval is the user's separate decision.
   `python -m pytest -q tests/test_value_head.py tests/test_learn_scale.py tests/test_value_diag.py`: 125 passed; ruff
   E,F clean; `bash -n`, `git diff --check` clean.
 
+- 2026-12-15 claude: `write-contract` at c9f230f -> ce52f3d, experiment SHA bd8a3ea4c421..., approvals all false;
+  `load_contract()` loads it after the commit. The re-review minor (an old contract sample can be dropped from the
+  exclusion list without a refusal) is left as is: no effect on this experiment (LEARN-SCALE-1 contract pinned by
+  `basis`), noted for the next contract tool.
+
 ## Review
 
 - 2026-12-15 codex (relayed by the user): BLOCK at 44c6ce7, Major 2 (contract not checked in full; arena / R3 rows
   without the loaded models), Minor 2 (trunk compare not bit-exact; verify scope of train / prepare).
+- 2026-12-15 codex (relayed by the user): PASS with minor at c9f230f (exclusion list can lose an old contract sample;
+  non-blocking). 125 tests pass.
