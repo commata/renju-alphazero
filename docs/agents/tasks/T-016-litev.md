@@ -5,8 +5,8 @@
 - Reviewer: codex
 - Contract / plan: `docs/h7r/v9/V9-LITEV-1-draft.md` v3, approved by the user on 2026-12-15 (decision card
   "승인 (문턱 1.15/1.05, 8 worker)").
-- Status: step 1 (`env` sub-command) written, awaiting Codex review; then the desktop `env` run and the pinning of
-  its values in the draft (section 3) before anything else.
+- Status: step 1 (`env` sub-command) Codex PASS at `2d8a5b6`; next the desktop `env` run and the pinning of its
+  values in the draft (section 3) before anything else.
 
 ## Write scope
 
@@ -47,3 +47,5 @@ files above, `src/rt30/fast*.py`, `src/hybrid/h6_value_leaf.py`, `h4_policy.py`,
 ## Review
 
 - 2026-12-15 codex: BLOCK at `7b25359` (major 1, driver version validation); section 1 coverage and no-mutation PASS.
+- 2026-12-15 codex: PASS at `2d8a5b6` (re-review `7b25359..2d8a5b6`; driver validation, WSL fallback, no file on
+  failure; 10 tests + 12 extra failure scenarios). Desktop `env` run may proceed.
