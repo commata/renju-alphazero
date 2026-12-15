@@ -8,7 +8,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / 'scripts'), str(ROOT / 'src')]
 
+try:
+    import torch  # noqa: F401
+    HAS_TORCH = True
+except ImportError:  # the torch-free CI job: the bench runs real (tiny) models
+    HAS_TORCH = False
 
+
+@unittest.skipIf(not HAS_TORCH, 'requires torch')
 class LiteBenchTest(unittest.TestCase):
     def run_bench(self, *argv):
         import fast8_lite_bench

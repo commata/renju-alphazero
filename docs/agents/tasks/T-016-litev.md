@@ -95,3 +95,10 @@ files above, `src/rt30/fast*.py`, `src/hybrid/h6_value_leaf.py`, `h4_policy.py`,
   `scripts/check_track_b_frozen.py` (runtime + evidence/adoption, pending until the records exist) and the AGENTS.md
   section 1 paragraph. `check_track_b_frozen.py --no-models` PASS in the cloud (native cores built); tests
   `test_fast6g*.py` 35 passed, `test_track_b_guard.py` 6 passed.
+- 2026-12-15 claude: Codex review of PR 28 (`336b7a6..90d8f50`): BLOCK, 1 major (fast6g records missing gave PENDING
+  and a passing checker). Fixed: `check_track_b_frozen.check_fast6g_records` always checks the four records (a missing
+  one raises), no `allow_pending`; tests `CheckerRecordsTest` (each record missing, checker row FAIL). Also for the
+  torch-free CI job: torch-needing fast6g / fast8 test classes skip with the exact reason "requires torch", and
+  `test_fast8_bench` restores the torch flags `fast8_bench` sets (it broke `test_fast8_lite_bench` in one process).
+  Tests: fast6g, fast6g_gate, fast8_bench, fast8_lite_bench 55 passed; fast8_infer + track_b_guard 17 passed; the five
+  files torch-free: 0 errors, skips all "requires torch"; checker `--no-models` PASS.

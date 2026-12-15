@@ -85,7 +85,7 @@ class _ServerCase(unittest.TestCase):
                 ValueProxy(ch, checkpoint='stand-in-value', sha256='f' * 64, trace=trace))
 
 
-@unittest.skipIf(torch is None, 'needs torch')
+@unittest.skipIf(torch is None, 'requires torch')
 class ReferenceServerTest(_ServerCase):
 
     def test_bit_exact_policy_and_value(self):
@@ -227,7 +227,7 @@ class FactoryTest(unittest.TestCase):
                            allowed=allowed, device='cuda')
 
 
-@unittest.skipIf(torch is None, 'needs torch')
+@unittest.skipIf(torch is None, 'requires torch')
 class ProtocolTest(unittest.TestCase):
     def test_planes_round_trip_without_numpy(self):
         from infer.protocol import bytes_to_planes, planes_to_bytes
@@ -258,7 +258,7 @@ class ProtocolTest(unittest.TestCase):
                 planes_to_bytes(p)
 
 
-@unittest.skipIf(torch is None, 'needs torch')
+@unittest.skipIf(torch is None, 'requires torch')
 class AgentMoveTest(_ServerCase):
     """One S400 engine move on proxies equals the move on the in-process callables, with the same trace."""
 

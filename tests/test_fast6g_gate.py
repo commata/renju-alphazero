@@ -7,6 +7,11 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+try:
+    import torch
+except ImportError:  # the torch-free CI job: the env command reads torch's own settings
+    torch = None
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / 'scripts'), str(ROOT / 'src')]
 
@@ -15,6 +20,7 @@ KEYS = {'device', 'gpu_name', 'compute_capability', 'driver', 'torch', 'cuda', '
         'deterministic_algorithms', 'env'}
 
 
+@unittest.skipIf(torch is None, 'requires torch')
 class EnvironmentTest(unittest.TestCase):
     def test_reads_every_section_1_value_and_sets_nothing(self):
         import torch
@@ -103,6 +109,7 @@ class EnvironmentTest(unittest.TestCase):
                 self.assertEqual(calls, list(value_graph.NVIDIA_SMI))
 
 
+@unittest.skipIf(torch is None, 'requires torch')
 class EnvCommandTest(unittest.TestCase):
     def test_cpu_smoke(self):
         import fast6g_gate

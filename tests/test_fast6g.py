@@ -16,10 +16,14 @@ for _path in (ROOT, ROOT / 'src', ROOT / 'scripts'):
     if str(_path) not in sys.path:
         sys.path.insert(0, str(_path))
 
-import torch  # noqa: E402
+try:
+    import torch
+except ImportError:  # the torch-free CI job: every test here needs torch (the leaf, the runtime, the evidence)
+    torch = None
 
-from rt30 import value_graph  # noqa: E402
-from rt30.value_graph import PINNED_ENVIRONMENT, GraphValueLeaf  # noqa: E402
+if torch is not None:
+    from rt30 import value_graph
+    from rt30.value_graph import PINNED_ENVIRONMENT, GraphValueLeaf
 
 
 def bare_leaf(**attrs):
@@ -34,6 +38,7 @@ def bare_leaf(**attrs):
     return leaf
 
 
+@unittest.skipIf(torch is None, 'requires torch')
 class ValueGraphTest(unittest.TestCase):
     def test_pinned_keys_are_the_read_keys(self):
         self.assertEqual(set(PINNED_ENVIRONMENT), set(value_graph.read_environment(torch, 'cpu')))
@@ -93,6 +98,7 @@ class ValueGraphTest(unittest.TestCase):
         leaf._eager.assert_not_called()
 
 
+@unittest.skipIf(torch is None, 'requires torch')
 class RuntimeTest(unittest.TestCase):
     def test_sources_and_hash(self):
         from analysis import tb_v3_fast6g
@@ -155,6 +161,7 @@ def git(root: Path, *args):
     subprocess.run(['git', *args], cwd=root, check=True, capture_output=True)
 
 
+@unittest.skipIf(torch is None, 'requires torch')
 class ProductionCacheTest(unittest.TestCase):
     def test_records_checked_once_per_key(self):
         from analysis import tb_v3_fast6g
@@ -174,6 +181,7 @@ class ProductionCacheTest(unittest.TestCase):
         tb_v3_fast6g._PRODUCTION_CERTIFIED.clear()
 
 
+@unittest.skipIf(torch is None, 'requires torch')
 class EvidenceTest(unittest.TestCase):
     def test_speed_verdict(self):
         from analysis.tb_v3_fast6g_evidence import speed_verdict
@@ -408,6 +416,7 @@ class EvidenceTest(unittest.TestCase):
                 ev.check_fast6g_adoption(Path(tmp))
 
 
+@unittest.skipIf(torch is None, 'requires torch')
 class GateVerdictTest(unittest.TestCase):
     WORKER = {'w': 1}
 
@@ -557,6 +566,35 @@ class GateVerdictTest(unittest.TestCase):
         passes, identities, workers = self.g2_passes()
         passes['fast6g'][0][5]['moves'] = [[8, 8]]
         self.assertEqual(gate.g2_analyze(passes, identities, workers)['failure'], 'equality')
+
+
+@unittest.skipIf(torch is None, 'requires torch')
+class CheckerRecordsTest(unittest.TestCase):
+    """scripts/check_track_b_frozen.py: fast6g is certified and adopted, so its records are always checked; a missing
+    one is a FAIL of the whole checker, never a pending row (Codex review of PR 28)."""
+
+    def test_each_missing_record_raises(self):
+        from analysis import tb_v3_fast6g_evidence as ev
+        from scripts import check_track_b_frozen as checker
+        records = [*ev.EVIDENCE.values(), ev.ADOPTION]
+        for gone in records:
+            with self.subTest(gone=gone), tempfile.TemporaryDirectory() as tmp:
+                for rel in records:
+                    if rel != gone:
+                        (Path(tmp) / rel).parent.mkdir(parents=True, exist_ok=True)
+                        (Path(tmp) / rel).write_bytes((ROOT / rel).read_bytes())
+                with self.assertRaisesRegex(RuntimeError, 'records are missing') as caught:
+                    checker.check_fast6g_records(Path(tmp))
+                self.assertIn(gone, str(caught.exception))
+
+    def test_a_failing_record_check_fails_the_checker(self):
+        from scripts import check_track_b_frozen as checker
+
+        def broken(root=None):
+            raise RuntimeError('fast6g evidence: adoption: docs/h7r/v9/V9-LITEV-1/adoption.json is missing')
+        with mock.patch.object(checker, 'check_fast6g_records', broken):
+            rows = {name: status for name, status, _ in checker.checks(False, Path('p'), Path('v'))}
+        self.assertEqual(rows['tb-v3 fast6g evidence'], 'FAIL')
 
 
 if __name__ == '__main__':

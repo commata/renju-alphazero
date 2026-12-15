@@ -18,8 +18,22 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 
 
-@unittest.skipIf(torch is None, 'needs torch')
+@unittest.skipIf(torch is None, 'requires torch')
 class BenchSmokeTest(unittest.TestCase):
+    def setUp(self):
+        # fast8_bench sets process-wide determinism and TF32 flags (it runs as its own process); put them back so
+        # later tests in the same process (the lite bench reads these flags) see the defaults
+        saved = (torch.are_deterministic_algorithms_enabled(), torch.backends.cudnn.deterministic,
+                 torch.backends.cudnn.benchmark, torch.backends.cuda.matmul.allow_tf32,
+                 torch.backends.cudnn.allow_tf32, torch.get_float32_matmul_precision())
+
+        def restore():
+            torch.use_deterministic_algorithms(saved[0])
+            torch.backends.cudnn.deterministic, torch.backends.cudnn.benchmark = saved[1], saved[2]
+            torch.backends.cuda.matmul.allow_tf32, torch.backends.cudnn.allow_tf32 = saved[3], saved[4]
+            torch.set_float32_matmul_precision(saved[5])
+        self.addCleanup(restore)
+
     def run_bench(self, *argv) -> dict:
         import fast8_bench
 
