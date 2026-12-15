@@ -1,0 +1,44 @@
+{
+ "format": "v9-value-head-prepare-v1",
+ "log_name": "prepare-7EFpQtQO.log",
+ "contract_id": "VALUE-HEAD-1",
+ "experiment_sha256": "bd8a3ea4c4219464fef06084e1e21bccbc489344d988371567a8d25264a99640",
+ "contract_file_sha256": "4da3946812460548f19dc1c348a160b31a5281855fccc16d6d24015a800bf932",
+ "git": {
+  "commit": "0ab53b6d32761c1be05ca37d179a6e8beb8496fb",
+  "dirty": false
+ },
+ "verdict": "PASS",
+ "device": "cuda",
+ "inputs": {
+  "parent_checkpoint_sha256": "4e28a62a4a31e462ea116a28d625a80bf2833fdcb30dccbd308b7271c2803024",
+  "config_sha256": "d151bc73923549e1e68787a98b676483a21dbda6f89258f01c9768609311aaa0",
+  "cycle_cache_manifest_sha256": "cc5a756cc03221f3a6816149341dec0ef1c3991d66e376a27e4f6f8e4dc1cedb",
+  "cycle_labels_sha256": "a1ea4dc69ef564a41f88ddabb63e856a39ea3cb4b803c6709d4989e64c61d888",
+  "replay_labels_sha256": "b80f617f203b7bf1a579ff48a1056fe4d54fa2b1718818d5d83187a7ecda5084",
+  "replay_cache_splits": {
+   "train": "bedea484532f25385b0598ab0ce813bef894583ddf5449dbc496d74657e7b2c7",
+   "val": "a84ce0f076e5ee905fd50471272c77446af006b10b1272808397745a53ae6939"
+  },
+  "replay_val_keep_sha256": "b10c56a71f86491d4c8e2c2a544eb2e16d716ff7b469019b191063de10fc74f4"
+ },
+ "fast6_evidence": {
+  "runtime_hash_cuda": "b1baf662e015b2ea543928d2a1670f7d097846bc9c83e2a8b08b41b18a7e38fd",
+  "g0_searches": 3180,
+  "g0_native_calls": 261285,
+  "g0c_positions": 828697,
+  "g1_moves": 3201,
+  "g2_tree_ratio": 0.3668937878634034,
+  "commits": {
+   "g0_shadow": "bbb43ae5c5fd28024d59e0ea0cd4fb8c2a2ac6af",
+   "g0_candidates": "0cb68634e4e33075ba0ae01f643f8cdd2e3ebd42",
+   "g1": "560bd4891fa850900d509c3f10a2807913f4bfcc",
+   "g2": "dd170ff02a549fced2f859bbeb482ae4c63e7095"
+  }
+ },
+ "learn_scale_r1_reference": {
+  "verdict": "PASS",
+  "workers": 8,
+  "note": "reference only: this contract re-certifies C5 in its recert stage"
+ }
+}
