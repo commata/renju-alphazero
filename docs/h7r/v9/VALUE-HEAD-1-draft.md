@@ -50,7 +50,7 @@ LEARN-SCALE-1의 10,000판 자료를 그대로 쓰고 바꾸는 것은 value hea
 - `tb_v3_net.ARCHITECTURE`는 `value_channels 1`, `value_hidden 64`로 잠겨 있다. 이 파일은 고치지 않는다(LEARN-SCALE-1 계약 소스, 엔진 경계). `tb_v3_net._build`는 기본 엔진 예산(50 / 100, `tb_v2_value.TB_V2_VALUE`)으로 만들고 `h7c_budget`은 구조 검사에서 큰 head를 거부하므로, 둘 다 이 계약에 쓰지 않는다(리뷰 M1).
 - 새 모듈 `src/analysis/tb_v3_head_net.py`가 fast5와 fast6 **양쪽의 S400 agent**를 직접 만든다.
   - **예산:** 양쪽 모두 딕셔너리를 먼저 병합한다: `MCTSV8Agent(seed=…, root_policy=…, leaf_value=…, **{**tb_v2_value.TB_V2_VALUE, **budget(8)}, **tb_v2_value.ENGINE_OPTIONS)`. 그 위에 `E4v2AttackAgent(base, attack=True, config=tb_v3.ATTACK)`를 씌운다. 만든 직후 `simulations == 400`, `tactical_simulations == 800`을 검사한다.
-  - **runtime:** fast5 쪽은 `tb_v3_fast5.check_sources()`, `check_bound()`와 `rt30.fast6.frozen_bindings()`를 검사한다. fast6 쪽은 `tb_v3_fast6_evidence.check_fast6_evidence()`, `tb_v3_fast6.check_sources()`, `check_bound(PARTS)`를 검사한다. 엔진 identity(`tb_v3.check_identity()`, `tb_v2_value.config_hash()`)는 양쪽 모두 검사한다.
+  - **runtime:** 양쪽 모두 `track_b_guard.check_runtime_sources()`와 `tb_v3_fast5.check_sources()`를 먼저 검사한다(`tb_v3_fast6_net`의 검사 순서). 그다음 fast5 쪽은 `tb_v3_fast5.check_sources()`, `check_bound()`와 `rt30.fast6.frozen_bindings()`를 검사한다. fast6 쪽은 `tb_v3_fast6_evidence.check_fast6_evidence()`, `tb_v3_fast6.check_sources()`, `check_bound(PARTS)`를 검사한다. 엔진 identity(`tb_v3.check_identity()`, `tb_v2_value.config_hash()`)는 양쪽 모두 검사한다.
   - **허용 모델(리뷰 M2):** 아래 셋만 받는다.
 
     | 대상 | value head | 허용 조건 |
@@ -72,7 +72,7 @@ LEARN-SCALE-1의 10,000판 자료를 그대로 쓰고 바꾸는 것은 value hea
 ## 5. fast6 재인증 (AGENTS.md §1: 표준 모델 밖의 value는 계약 안에서 재인증)
 
 - **R1 (C5, h8x128, h16x128 각각):** G2와 같은 60판(시드 8800, cycle 1, index 10–69)을 fast5와 fast6으로 둔다. 시간과 identity 필드를 빼고 모두 같아야 통과다. 비교 규칙과 process 격리는 LEARN-SCALE-1 R1·R2와 같다. C5도 이 계약에서 다시 잰다(리뷰 M2). LEARN-SCALE-1 R1 기록을 승계하는 규칙은 두지 않는다.
-- **R3 (아레나마다):** 첫 20쌍을 fast5로 다시 두어 비교한다.
+- **R3 (아레나마다):** suite마다 첫 10쌍씩, 합 20쌍(40판)을 fast5로 다시 두어 비교한다(LEARN-SCALE-1 R3와 같다).
 - 실패하면 그 모델이 들어간 아레나는 `STOP_RUNTIME`이다. fast5로 자동 전환하지 않는다.
 
 ## 6. 아레나와 판정
@@ -106,7 +106,7 @@ LEARN-SCALE-1의 10,000판 자료를 그대로 쓰고 바꾸는 것은 value hea
 
 | 단계 | 내용 | 예상 시간 |
 |---|---|---|
-| prepare | 계약·소스·모델·자료 SHA 검사, LEARN-SCALE-1 R1 기록 대조, 시드 충돌 검사 | 수 분 |
+| prepare | 계약·소스·모델·자료 SHA 검사, 시드 충돌 검사. LEARN-SCALE-1 R1 기록은 참고용으로만 대조한다(인증 근거는 이 계약의 R1뿐) | 수 분 |
 | suites | 새 suite 둘(각 600쌍) | 수 분 |
 | train | 두 후보 학습 | 약 30분(LS1 train 네 조건 18분, 탐침 학습 시간은 `summary.json`이 오면 고쳐 적음) |
 | recert | R1 세 모델(C5, h8x128, h16x128) | 약 75분(LS1 eval의 R2 두 번이 51분) |
@@ -162,3 +162,4 @@ LEARN-SCALE-1의 10,000판 자료를 그대로 쓰고 바꾸는 것은 value hea
   - m1: 대국 중 포화율을 빼고, 오프라인 지표로 한정했다.
   - m2: VALUE-DIAG-1 결과의 실수 M 해석을 대응 표본 기준으로 고쳤다.
   - m3: 결론 범위(§1)와 LS10000 표현(§9-3)을 고쳤다.
+- 2026-12-15 Codex 설계 재검토 PASS with minor(`c822f1b`). 두 minor를 반영했다: R3는 suite마다 10쌍(합 20쌍, 40판), 양쪽 공통 runtime 소스 검사(`track_b_guard.check_runtime_sources()`, `tb_v3_fast5.check_sources()`). prepare의 LEARN-SCALE-1 R1 대조는 참고용이다. 구현 시험에 넣을 Holm 경계값: B = 20,000이면 `#{Δ* ≤ 0}` ≤ 249에서 0.0125 기각, ≤ 499에서 0.025 기각.
