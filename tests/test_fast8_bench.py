@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -20,6 +21,19 @@ sys.path.insert(0, str(ROOT / 'scripts'))
 
 @unittest.skipIf(torch is None, 'requires torch')
 class BenchSmokeTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        # fast8_bench sets CUBLAS_WORKSPACE_CONFIG when it is first imported (its tests check that); put the
+        # variable back once this class is done
+        cls._cublas = os.environ.get('CUBLAS_WORKSPACE_CONFIG')
+
+    @classmethod
+    def tearDownClass(cls):
+        if cls._cublas is None:
+            os.environ.pop('CUBLAS_WORKSPACE_CONFIG', None)
+        else:
+            os.environ['CUBLAS_WORKSPACE_CONFIG'] = cls._cublas
+
     def setUp(self):
         # fast8_bench sets process-wide determinism and TF32 flags (it runs as its own process); put them back so
         # later tests in the same process (the lite bench reads these flags) see the defaults

@@ -102,3 +102,7 @@ files above, `src/rt30/fast*.py`, `src/hybrid/h6_value_leaf.py`, `h4_policy.py`,
   `test_fast8_bench` restores the torch flags `fast8_bench` sets (it broke `test_fast8_lite_bench` in one process).
   Tests: fast6g, fast6g_gate, fast8_bench, fast8_lite_bench 55 passed; fast8_infer + track_b_guard 17 passed; the five
   files torch-free: 0 errors, skips all "requires torch"; checker `--no-models` PASS.
+- 2026-12-15 claude: Codex re-review of `90d8f50..41a7466`: PASS with minor (`CUBLAS_WORKSPACE_CONFIG` left set by
+  the fast8 bench tests). Fixed: the bench test class restores it after the class (the bench sets it on import and
+  its tests check it). fast8_bench + fast8_lite_bench in one process: 18 passed, variable back to unset. Merge waits
+  for the user's OK and for VALUE-HEAD-1 to finish (its runner pushes to `feat/v9`).
