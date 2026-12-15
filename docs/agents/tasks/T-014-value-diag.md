@@ -55,14 +55,18 @@ conditions, 0.5775-0.5787), pairwise 1.0 %p, cycle 0.005.
    search alignment first (goes with VALUE-TARGET-1).
 4. **VALUE-TARGET-1** otherwise.
 
+Completeness: a decision is made only for a full run (no `--models`, `--max-positions` or `--skip-mistakes`) with C5,
+LS10000 and a checked finished record of all four probes; otherwise `decision` is null and only metrics are printed.
+A NO_CANDIDATE probe (no checkpoint passed the 1.05 replay guard) has no model and meets no gain threshold; if the
+2x-epoch head is NO_CANDIDATE, rule 1 needs only the widened probe's own thresholds.
+
 Caveats: the root Q of the validation run comes from the C5 search, so pairwise accuracy measures agreement with that
-search, not strength. Offline gains are a filter only; any follow-up still needs its own contract and arena. The
-decision is written only for a full run (no `--models` / `--max-positions`).
+search, not strength. Offline gains are a filter only; any follow-up still needs its own contract and arena.
 
 ## Done criteria
 
 - [x] Function-preserving widening, calibration fit, ranking and mistake scoring tested.
-- [x] `pytest -q tests/test_value_diag.py` and ruff pass (32 tests after the review fixes).
+- [x] `pytest -q tests/test_value_diag.py` and ruff pass (36 tests after the review fixes).
 - [ ] Codex review PASS.
 - [ ] The user runs it on the desktop; Claude reads `summary.json` and writes the reading.
 
@@ -87,8 +91,14 @@ is accumulated from the view of the player who moved into the child, i.e. the ro
   stop the tool; files are written via temp + rename, the record last; `diagnose` takes probes only from checked
   records. m1 an edge fit is refitted once on a fixed wide grid (a 0.10-3.00, b -1.00..1.00), both recorded.
   m2 the Q margin compares integers at the stored 6 decimals. m3 saturation at 0.90 and 0.95. m4 the rule above.
+- 2026-12-15 claude: re-review BLOCK at d37aea2 fixed: decisions only for complete runs (all four probe records,
+  verdicts matching the models), probe records need a CANDIDATE / NO_CANDIDATE verdict equal in summary and training
+  record and zero `union_masking` drops on resume, the first calibration fit kept as `initial_a` / `initial_b`.
+  36 tests pass.
 
 ## Review
 
 - 2026-12-15 codex (via the user): BLOCK at 3dece2f: M1 input identity, M2 resume; m1 calibration edge, m2 Q margin
   float, m3 saturation threshold, m4 rule not quantitative. Child Q sign confirmed by black and white searches.
+- 2026-12-15 codex (via the user): re-review BLOCK at d37aea2: M1 partial runs still decide, M2 resume accepts bad
+  verdicts and val drops; m1 first calibration fit lost. M1 input identity, m2, m3 resolved.

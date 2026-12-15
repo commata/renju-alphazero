@@ -67,6 +67,7 @@ CAL_B = [round(-0.3 + 0.02 * i, 2) for i in range(31)]       # -0.30 .. 0.30
 CAL_A_WIDE = [round(0.1 + 0.05 * i, 2) for i in range(59)]   # 0.10 .. 3.00, only after an edge hit
 CAL_B_WIDE = [round(-1.0 + 0.02 * i, 2) for i in range(101)]  # -1.00 .. 1.00
 CAL_ROWS = 200_000
+TRAIN_VERDICTS = ('CANDIDATE', 'NO_CANDIDATE')
 Q_SCALE = 1_000_000                                           # child Q is stored with 6 decimals
 # decision rule (T-014), against LS10000; calibrated replay val WMSE gain and root pairwise accuracy gain
 RULE = {'replay_gain': 0.003, 'pair_gain': 0.010, 'head_over_epochs': 0.5, 'cycle_gain': 0.005}
@@ -322,7 +323,7 @@ def calibrate(z, t, w) -> dict:
     cal = {'a': a, 'b': b, 'boundary_hit': edge, 'fit_rows': int(z.shape[0]), 'fit_on': 'cycle train (cond 10000)'}
     if edge:
         a, b = fit_calibration(z, t, w, CAL_A_WIDE, CAL_B_WIDE)
-        cal.update({'a': a, 'b': b, 'wide_grid': True,
+        cal.update({'initial_a': cal['a'], 'initial_b': cal['b'], 'a': a, 'b': b, 'wide_grid': True,
                     'wide_boundary_hit': a in (CAL_A_WIDE[0], CAL_A_WIDE[-1]) or b in (CAL_B_WIDE[0], CAL_B_WIDE[-1])})
     return cal
 
@@ -481,8 +482,14 @@ def check_probe(d: Path, want: dict) -> dict:
         require(json.dumps(rec.get(k), sort_keys=True) == json.dumps(v, sort_keys=True),
                 f'{d}: a run of another {k}: remove the folder to train again')
     cand = rec.get('candidate')
-    require((rec.get('summary', {}).get('verdict') == 'CANDIDATE') == (cand is not None),
-            f'{d}: verdict and candidate disagree')
+    verdict = (rec.get('summary') or {}).get('verdict')
+    inner = rec.get('record') or {}
+    require(verdict in TRAIN_VERDICTS, f'{d}: verdict {verdict!r} is not one of {TRAIN_VERDICTS}')
+    require(inner.get('verdict') == verdict, f'{d}: the summary and the training record verdicts disagree')
+    dropped = inner.get('union_masking')
+    require(isinstance(dropped, dict) and dropped and all(v == 0 for v in dropped.values()),
+            f'{d}: the training dropped val rows ({dropped})')
+    require((verdict == 'CANDIDATE') == (cand is not None), f'{d}: verdict and candidate disagree')
     if cand is None:
         require(not (d / 'best.pt').exists() and not (d / 'best.json').exists(),
                 f'{d}: model files without a candidate in the record')
@@ -571,14 +578,21 @@ def _gains(models: dict, name: str, ref: str = 'LS10000') -> dict | None:
     return {'replay_gain': rep(b) - rep(a), 'pair_gain': a['ranking']['pairwise_acc'] - b['ranking']['pairwise_acc']}
 
 
-def decide(models: dict, rule: dict = RULE) -> dict:
+def decide(models: dict, verdicts: dict, rule: dict = RULE) -> dict | None:
     """The T-014 rule, in order (first match wins); gains are against LS10000 (positive: better).
+    Only for a complete run: C5, LS10000 and a checked finished record of every probe (``verdicts``: probe name ->
+    CANDIDATE / NO_CANDIDATE), else None. A NO_CANDIDATE probe (no checkpoint passed the replay guard) has no model and
+    meets no gain threshold; if the 2x-epoch head is NO_CANDIDATE, rule 1 needs only its own thresholds.
     1 HEAD: the best widened probe (lowest calibrated replay val WMSE) gains >= replay_gain and >= pair_gain, and
       beats the 2x-epoch head on both by at least head_over_epochs x those thresholds.
     2 TRAINING_AMOUNT: the 2x-epoch 1x64 head gains >= replay_gain and >= pair_gain.
     3 ALIGNMENT: LS10000 or a probe gains >= cycle_gain calibrated cycle val WMSE over C5 while its pairwise accuracy
       is >= pair_gain below C5's (fitting the targets better orders the children worse).
     4 TARGET: otherwise."""
+    if set(verdicts) != set(PROBES) or any(v not in TRAIN_VERDICTS for v in verdicts.values()) or \
+            'C5' not in models or 'LS10000' not in models or \
+            any((f'P-{n}' in models) != (v == 'CANDIDATE') for n, v in verdicts.items()):
+        return None
     cyc = lambda r: r['metrics']['cycle_val']['calibrated']['all']['weighted_mse']  # noqa: E731
     wide = [n for n in models if n.startswith('P-h') and n != 'P-h1x64-e2']
     epochs = _gains(models, 'P-h1x64-e2')
@@ -586,7 +600,8 @@ def decide(models: dict, rule: dict = RULE) -> dict:
                default=None)
     head = _gains(models, best) if best else None
     passes = lambda g: g is not None and g['replay_gain'] >= rule['replay_gain'] and g['pair_gain'] >= rule['pair_gain']  # noqa: E731,E501
-    detail = {'best_wide_probe': best, 'head_gains': head, 'epoch_gains': epochs, 'rule': rule}
+    detail = {'best_wide_probe': best, 'head_gains': head, 'epoch_gains': epochs, 'probe_verdicts': verdicts,
+              'rule': rule}
     if passes(head):
         k = rule['head_over_epochs']
         over = epochs is None or (head['replay_gain'] - epochs['replay_gain'] >= k * rule['replay_gain']
@@ -631,8 +646,14 @@ def diagnose(args, root: Path) -> dict:
                          'ranking': ranking_score(positions, values_of),
                          'mistakes': mistake_score(tasks, values_of) if tasks else None}
         log(f'{name}: done in {perf_counter() - started:.0f}s')
-    probes = {n[2:]: json.loads((root / OUT / 'probe' / n[2:] / 'record.json').read_text(encoding='utf-8'))['summary']
-              for n in models if n.startswith('P-')}
+    probes = {}
+    for name in PROBES:  # every finished probe (checked in default_models), with or without a candidate
+        p = root / OUT / 'probe' / name / 'record.json'
+        if p.is_file():
+            probes[name] = json.loads(p.read_text(encoding='utf-8'))['summary']
+    verdicts = {n: s['verdict'] for n, s in probes.items()}
+    full = not args.models and not args.max_positions and not args.skip_mistakes
+    decision = decide(results, verdicts) if full else None
     summary = {'format': FORMAT, 'inputs': {'validation_jsonl_sha256': sp['jsonl_sha256'], 'mistakes': m_inputs,
                                             'recipe': recipe_inputs(root)},
                'settings': {'min_visits': MIN_VISITS, 'margin': MARGIN, 'saturation': list(SATURATION),
@@ -640,7 +661,10 @@ def diagnose(args, root: Path) -> dict:
                             'max_positions': args.max_positions,
                             'ranking_note': 'agreement with the C5 search of the validation run, not strength'},
                'models': results, 'probes': probes,
-               'decision': decide(results) if not args.models and not args.max_positions else None}
+               'decision': decision,
+               'decision_note': None if decision else
+               'no decision: a partial run (--models / --max-positions / --skip-mistakes), an unfinished probe '
+               'or a missing C5 / LS10000'}
     out = root / OUT / 'summary.json'
     out.parent.mkdir(parents=True, exist_ok=True)
     write_atomic(out, json.dumps(summary, indent=1) + '\n')
@@ -665,6 +689,8 @@ def print_table(summary: dict) -> None:
     d = summary.get('decision')
     if d:
         print(f"next: {d['next']} (rule {d['matched']})", flush=True)
+    else:
+        print(f"next: none ({summary.get('decision_note')})", flush=True)
 
 
 def main(argv=None) -> int:

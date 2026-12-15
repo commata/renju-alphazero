@@ -87,6 +87,7 @@ class CalibrationTest(unittest.TestCase):
         cal = vd.calibrate(z, t, torch.ones_like(z))
         self.assertTrue(cal['boundary_hit'] and cal['wide_grid'])
         self.assertEqual((cal['a'], cal['b']), (0.25, 0.4))
+        self.assertEqual((cal['initial_a'], cal['initial_b']), (0.5, 0.3))
         self.assertFalse(cal['wide_boundary_hit'])
 
     def test_inside_fit_stays(self):
@@ -228,7 +229,9 @@ class FakeRoot:
             (d / 'best.json').write_text(json.dumps({'probe': name, 'model_config': {'value_channels': c,
                                                                                     'value_hidden': h}}))
             cand = {'checkpoint_sha256': sha(d / 'best.pt'), 'metadata_sha256': sha(d / 'best.json')}
-        body = {**want, 'summary': {'verdict': 'CANDIDATE' if candidate else 'NO_CANDIDATE'}, 'candidate': cand,
+        verdict = 'CANDIDATE' if candidate else 'NO_CANDIDATE'
+        body = {**want, 'summary': {'verdict': verdict}, 'candidate': cand,
+                'record': {'verdict': verdict, 'union_masking': {'cycle_val_dropped': 0, 'replay_val_dropped': 0}},
                 **override}
         (d / 'record.json').write_text(json.dumps(body), encoding='utf-8')
         return d, want
@@ -283,6 +286,17 @@ class InputIdentityTest(unittest.TestCase):
         with self.assertRaises(SystemExit):
             vd.check_probe(d, want)
 
+    def test_bad_verdicts_are_refused(self):
+        masking = {'cycle_val_dropped': 0, 'replay_val_dropped': 0}
+        for summary, record in (({}, {'verdict': 'CANDIDATE', 'union_masking': masking}),
+                                ({'verdict': 'STOP_ERROR'}, {'verdict': 'STOP_ERROR', 'union_masking': masking}),
+                                ({'verdict': 'NO_CANDIDATE'}, {'verdict': 'CANDIDATE', 'union_masking': masking}),
+                                ({'verdict': 'CANDIDATE'}, {'verdict': 'CANDIDATE',
+                                                            'union_masking': {**masking, 'replay_val_dropped': 1}})):
+            d, want = self.fake.finished_probe('h8x128', summary=summary, record=record)
+            with self.assertRaises(SystemExit, msg=(summary, record)):
+                vd.check_probe(d, want)
+
     def test_candidate_without_model_is_refused(self):
         d, want = self.fake.finished_probe('h8x128')
         (d / 'best.pt').unlink()
@@ -323,27 +337,56 @@ def fake_result(cyc, rep, pair):
             'ranking': {'pairwise_acc': pair}}
 
 
+ALL_CAND = {n: 'CANDIDATE' for n in vd.PROBES}
+
+
+def probes(**rows):
+    """Results for all four probes: the given ones, the others neutral (equal to LS10000)."""
+    out = {f'P-{n}': fake_result(0.30, 0.577, 0.70) for n in vd.PROBES}
+    out.update({f'P-{k.replace("_", "-")}': v for k, v in rows.items()})
+    return out
+
+
 class DecideTest(unittest.TestCase):
     def base(self):
         return {'C5': fake_result(0.32, 0.577, 0.70), 'LS10000': fake_result(0.30, 0.577, 0.70)}
 
     def test_head(self):
-        m = {**self.base(), 'P-h8x128': fake_result(0.29, 0.570, 0.73), 'P-h1x64-e2': fake_result(0.29, 0.576, 0.70)}
-        self.assertEqual(vd.decide(m)['next'], 'VALUE-HEAD-1')
+        m = {**self.base(), **probes(h8x128=fake_result(0.29, 0.570, 0.73), h1x64_e2=fake_result(0.29, 0.576, 0.70))}
+        self.assertEqual(vd.decide(m, ALL_CAND)['next'], 'VALUE-HEAD-1')
 
     def test_epochs_as_good_as_head(self):
-        m = {**self.base(), 'P-h8x128': fake_result(0.29, 0.570, 0.73), 'P-h1x64-e2': fake_result(0.29, 0.571, 0.725)}
-        self.assertEqual(vd.decide(m)['next'], 'TRAINING_AMOUNT')
+        m = {**self.base(), **probes(h8x128=fake_result(0.29, 0.570, 0.73), h1x64_e2=fake_result(0.29, 0.571, 0.725))}
+        self.assertEqual(vd.decide(m, ALL_CAND)['next'], 'TRAINING_AMOUNT')
 
     def test_alignment(self):
-        m = {'C5': fake_result(0.32, 0.577, 0.72), 'LS10000': fake_result(0.30, 0.577, 0.70),
-             'P-h8x128': fake_result(0.29, 0.577, 0.70), 'P-h1x64-e2': fake_result(0.29, 0.577, 0.70)}
-        d = vd.decide(m)
+        m = {'C5': fake_result(0.32, 0.577, 0.72), 'LS10000': fake_result(0.30, 0.577, 0.70), **probes()}
+        d = vd.decide(m, ALL_CAND)
         self.assertEqual((d['next'], d['model']), ('ALIGNMENT', 'LS10000'))
 
     def test_target_otherwise(self):
-        m = {**self.base(), 'P-h8x128': fake_result(0.30, 0.576, 0.705), 'P-h1x64-e2': fake_result(0.30, 0.577, 0.70)}
-        self.assertEqual(vd.decide(m)['next'], 'VALUE-TARGET-1')
+        m = {**self.base(), **probes(h8x128=fake_result(0.30, 0.576, 0.705))}
+        self.assertEqual(vd.decide(m, ALL_CAND)['next'], 'VALUE-TARGET-1')
+
+    def test_partial_runs_give_no_decision(self):
+        self.assertIsNone(vd.decide(self.base(), {}))
+        good = {**self.base(), 'P-h8x128': fake_result(0.29, 0.570, 0.73)}
+        self.assertIsNone(vd.decide(good, {'h8x128': 'CANDIDATE'}))
+        m = {**self.base(), **probes()}
+        self.assertIsNone(vd.decide({k: v for k, v in m.items() if k != 'LS10000'}, ALL_CAND))
+        self.assertIsNone(vd.decide(m, {**ALL_CAND, 'h4x128': 'STOP_ERROR'}))
+
+    def test_verdicts_must_match_the_models(self):
+        m = {**self.base(), **probes()}
+        self.assertIsNone(vd.decide(m, {**ALL_CAND, 'h4x128': 'NO_CANDIDATE'}))   # a model for a NO_CANDIDATE probe
+        del m['P-h16x128']
+        self.assertIsNone(vd.decide(m, ALL_CAND))                                  # a CANDIDATE probe without model
+
+    def test_no_candidate_epochs_head_needs_only_its_thresholds(self):
+        m = {**self.base(), **probes(h8x128=fake_result(0.29, 0.570, 0.73))}
+        del m['P-h1x64-e2']
+        d = vd.decide(m, {**ALL_CAND, 'h1x64-e2': 'NO_CANDIDATE'})
+        self.assertEqual((d['next'], d['epoch_gains']), ('VALUE-HEAD-1', None))
 
 
 class ChildValueTest(unittest.TestCase):
