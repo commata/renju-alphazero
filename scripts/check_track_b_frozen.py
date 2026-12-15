@@ -19,6 +19,11 @@
                the native tree core is built, both parts installed and bound (``tb_v3_fast6.install``), then put
                back; not built is reported, not a failure. Once its four gate records are committed they must all
                hold for this checkout (``tb_v3_fast6_evidence.check_fast6_evidence``); pending before that
+    fast6g     TB-V3 / fast6g (V9-LITEV-1: fast6 plus a CUDA Graph of the value leaf, not canonical): its source
+               (``tb_v3_fast6g.check_sources``) and runtime hash; once its gate records are committed, the
+               correctness certification (``tb_v3_fast6g_evidence.check_fast6g_evidence``: G0, G1, G2 on this
+               runtime) and the adoption record (``check_fast6g_adoption``); pending before that. The graph itself
+               is captured only on the pinned CUDA environment, by the fast6g factories, not here
     v9-d1      the frozen engine version V9-D1 (docs/h7r/v9/V9-D1-FREEZE-draft.md, not canonical): its code manifest
                ``tests/v9_d1_frozen.sha256`` against its import closure, its identity (``v9_d1_frozen.check_identity``),
                its runtime hash on CUDA, and the same-move replay record ``docs/h7r/v9/V9-D1-FREEZE/replay.json``
@@ -283,6 +288,22 @@ def checks(models: bool, policy_checkpoint: Path, value_checkpoint: Path) -> lis
         return (f"PASS (G0-b {e['g0_searches']:,} searches, G0-c {e['g0c_positions']:,} positions, G1 "
                 f"{e['g1_moves']} moves, G2 tree ratio {e['g2_tree_ratio']:.3f}; cuda {e['runtime_hash_cuda'][:12]})")
 
+    def v3_fast6g():
+        from analysis import tb_v3_fast6g
+        tb_v3_fast6g.check_sources()
+        return f'sources PASS, runtime {tb_v3_fast6g.runtime_hash("cuda")[:12]} (cuda)'
+
+    def fast6g_evidence():
+        from analysis import tb_v3_fast6g_evidence as ev
+        present = [name for name, rel in {**ev.EVIDENCE, 'adoption': ev.ADOPTION}.items() if (ROOT / rel).is_file()]
+        if len(present) < len(ev.EVIDENCE) + 1:
+            return f'pending: records committed {present or "none"} of {[*ev.EVIDENCE, "adoption"]}'
+        e = ev.check_fast6g_evidence()
+        a = ev.check_fast6g_adoption()
+        return (f"PASS (G0 {e['g0_comparisons']:,} comparisons, G1 {e['g1_moves']} moves, G2 speed-up "
+                f"{e['g2_speedup']:.3f} {e['g2_speed_verdict']}, adopted by {a['decided_by']}; "
+                f"cuda {e['fast6g_runtime_hash'][:12]})")
+
     def v9_code():
         bad = guard.check_code(MANIFEST_V9_D1)
         missing = sorted(set(closure('v9-d1')) - set(guard.read_manifest(MANIFEST_V9_D1)))
@@ -308,6 +329,8 @@ def checks(models: bool, policy_checkpoint: Path, value_checkpoint: Path) -> lis
     run('canonical runtime', canonical_runtime)
     run('tb-v3 fast6 runtime', v3_fast6)
     run('tb-v3 fast6 evidence', fast6_evidence, allow_pending=True)
+    run('tb-v3 fast6g runtime', v3_fast6g)
+    run('tb-v3 fast6g evidence', fast6g_evidence, allow_pending=True)
     run('v9-d1 code', v9_code)
     run('v9-d1 identity', v9_identity)
     run('v9-d1 runtime', v9_runtime)

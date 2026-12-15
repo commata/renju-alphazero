@@ -90,3 +90,8 @@ files above, `src/rt30/fast*.py`, `src/hybrid/h6_value_leaf.py`, `h4_policy.py`,
   1.438, SPEED_PASS). Records committed under `docs/h7r/v9/V9-LITEV-1/` with `adoption.json` (adopt, by rule).
   `check_fast6g_evidence()` and `check_fast6g_adoption()` pass on the committed files. Open: the
   `check_track_b_frozen.py` entry and the AGENTS.md section 1 paragraph (user's OK), then the PR to `feat/v9`.
+- 2026-12-15 claude: user chose (card) the rules and checker step, then a PR to `feat/v9`. Merged `origin/feat/v9`
+  (0ab53b6) into the branch (fast6g runtime hash unchanged, evidence re-checked). Added the fast6g checks to
+  `scripts/check_track_b_frozen.py` (runtime + evidence/adoption, pending until the records exist) and the AGENTS.md
+  section 1 paragraph. `check_track_b_frozen.py --no-models` PASS in the cloud (native cores built); tests
+  `test_fast6g*.py` 35 passed, `test_track_b_guard.py` 6 passed.
