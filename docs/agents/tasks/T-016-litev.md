@@ -81,3 +81,7 @@ files above, `src/rt30/fast*.py`, `src/hybrid/h6_value_leaf.py`, `h4_policy.py`,
 - 2026-12-15 codex: BLOCK at `7b25359` (major 1, driver version validation); section 1 coverage and no-mutation PASS.
 - 2026-12-15 codex: PASS at `2d8a5b6` (re-review `7b25359..2d8a5b6`; driver validation, WSL fallback, no file on
   failure; 10 tests + 12 extra failure scenarios). Desktop `env` run may proceed.
+- 2026-12-15 claude: Codex re-review of `f4af91b..aba0eeb`: PASS (identity tampering 14/14 rejected, the same wrong
+  seeds in both passes caught 60 + 60 with G2_FAIL; 35 CPU tests, ruff). Next: official G0 -> G1 -> G2 on the desktop
+  (worktree `~/renju-wt/fast8` at `aba0eeb` or later docs-only commits, records to `runs/agents/claude/litev/`,
+  committed afterwards by Claude), only once VALUE-HEAD-1 has finished and the idle check passes.
