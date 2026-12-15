@@ -77,7 +77,23 @@ class CalibrationTest(unittest.TestCase):
         t = torch.tensor([1.0, -1.0, -1.0, 0.0])
         s = vd.value_stats(v, t, torch.ones(4))['all']
         self.assertAlmostEqual(s['sign_acc'], 2 / 3)
-        self.assertAlmostEqual(s['saturated'], 0.25)
+        self.assertAlmostEqual(s['saturated_0.90'], 0.25)
+        self.assertAlmostEqual(s['saturated_0.95'], 0.0)
+
+    def test_edge_fit_goes_to_the_wide_grid(self):
+        torch.manual_seed(0)
+        z = torch.randn(5000)
+        t = torch.tanh(0.25 * z + 0.4)
+        cal = vd.calibrate(z, t, torch.ones_like(z))
+        self.assertTrue(cal['boundary_hit'] and cal['wide_grid'])
+        self.assertEqual((cal['a'], cal['b']), (0.25, 0.4))
+        self.assertFalse(cal['wide_boundary_hit'])
+
+    def test_inside_fit_stays(self):
+        z = torch.linspace(-2, 2, 101)
+        cal = vd.calibrate(z, torch.tanh(0.8 * z), torch.ones_like(z))
+        self.assertEqual((cal['a'], cal['b'], cal['boundary_hit']), (0.8, 0.0, False))
+        self.assertNotIn('wide_grid', cal)
 
 
 def write_jsonl(path, games):
@@ -135,6 +151,11 @@ class RankingTest(unittest.TestCase):
         wide = vd.ranking_score(pos, lambda ch: [0.0] * len(ch), margin=0.6)
         self.assertEqual(wide['pairs'], 1)   # only 0.5 vs -0.3
 
+    def test_margin_is_exact_on_stored_decimals(self):
+        pos = [{'prefix': [[7, 7]], 'children': [{'move': [7, 8], 'visits': 30, 'q': 0.3},
+                                                 {'move': [8, 8], 'visits': 30, 'q': 0.2}]}]
+        self.assertEqual(vd.ranking_score(pos, lambda ch: [0.0] * len(ch), margin=0.1)['pairs'], 1)
+
     def test_children_are_played_for_the_root_mover(self):
         pos = self.positions()
         seen = []
@@ -156,6 +177,173 @@ class MistakeTest(unittest.TestCase):
         self.assertEqual(out['tree'], {'tasks': 1, 'prefers_safe': 1.0, 'mean_gap': 0.8})
         self.assertEqual(out['stage']['prefers_safe'], 0.0)
         self.assertEqual(out['all']['tasks'], 2)
+
+
+def sha(path):
+    return vd.file_sha256(path)
+
+
+class FakeRoot:
+    """A minimal checkout: the LEARN-SCALE-1 records and the files they name (contents are stand-ins)."""
+
+    def __init__(self, d: Path):
+        self.root = d
+        put = self.put
+        put(vd.C5_VALUE_PATH, 'c5')
+        put(str(Path(vd.C5_VALUE_PATH).with_name('best.json')), '{}')
+        put(vd.VALUE_CONFIG_PATH, json.dumps({'epochs': 3.0, 'device': 'cuda', 'seed': 1}))
+        put('runs/cache10k/manifest.json', '{}')
+        put('runs/keep.json', '[]')
+        c5_meta = str(Path(vd.C5_VALUE_PATH).with_name('best.json'))
+        champ = {'value_checkpoint_sha256': self.sha(vd.C5_VALUE_PATH), 'value_metadata_sha256': self.sha(c5_meta)}
+        put(vd.PREPARE_RECORD, json.dumps({'models': {'champion': champ}, 'replay_anchor_labels_sha256': 'anchor',
+                                           'value_config_sha256': self.sha(vd.VALUE_CONFIG_PATH)}))
+        conds = {str(n): {'verdict': 'NO_CANDIDATE'} for n in vd.LS_CONDITIONS}
+        put(vd.TRAIN_RECORD, json.dumps({'conditions': conds}))
+        keep = {'path': 'runs/keep.json', 'sha256': self.sha('runs/keep.json')}
+        put(vd.SPLIT_RECORD, json.dumps({'replay_val_keep': keep, 'replay_cache_splits': {'train': 't', 'val': 'v'}}))
+        put(vd.CACHE_RECORD, json.dumps({'conditions': {'10000': {
+            'cache_dir': 'runs/cache10k', 'manifest_sha256': self.sha('runs/cache10k/manifest.json'),
+            'labels_sha256': 'cyc'}}}))
+
+    def put(self, rel, text):
+        p = self.root / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(text, encoding='utf-8')
+
+    def sha(self, rel):
+        return sha(self.root / rel)
+
+    def probe_dir(self, name):
+        return self.root / vd.OUT / 'probe' / name
+
+    def finished_probe(self, name, candidate=True, **override):
+        d = self.probe_dir(name)
+        d.mkdir(parents=True, exist_ok=True)
+        want = vd.probe_want(self.root, name, vd.recipe_inputs(self.root))
+        cand = None
+        if candidate:
+            c, h, _ = vd.PROBES[name]
+            (d / 'best.pt').write_text('m', encoding='utf-8')
+            (d / 'best.json').write_text(json.dumps({'probe': name, 'model_config': {'value_channels': c,
+                                                                                    'value_hidden': h}}))
+            cand = {'checkpoint_sha256': sha(d / 'best.pt'), 'metadata_sha256': sha(d / 'best.json')}
+        body = {**want, 'summary': {'verdict': 'CANDIDATE' if candidate else 'NO_CANDIDATE'}, 'candidate': cand,
+                **override}
+        (d / 'record.json').write_text(json.dumps(body), encoding='utf-8')
+        return d, want
+
+
+class InputIdentityTest(unittest.TestCase):
+    def setUp(self):
+        import tempfile
+
+        self.tmp = tempfile.TemporaryDirectory()
+        self.fake = FakeRoot(Path(self.tmp.name))
+        self.root = self.fake.root
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_models_checked_against_records(self):
+        self.assertEqual(vd.default_models(self.root), {'C5': vd.C5_VALUE_PATH})
+
+    def test_replaced_c5_is_refused(self):
+        self.fake.put(vd.C5_VALUE_PATH, 'another compatible model')
+        with self.assertRaises(SystemExit):
+            vd.default_models(self.root)
+
+    def test_changed_recipe_is_refused(self):
+        self.fake.put(vd.VALUE_CONFIG_PATH, json.dumps({'epochs': 6.0}))
+        with self.assertRaises(SystemExit):
+            vd.recipe_inputs(self.root)
+
+    def test_replay_manifest_is_checked(self):
+        inputs = vd.recipe_inputs(self.root)
+        ok = {'labels_sha256': 'anchor', 'splits': {'train': {'sha256': 't'}, 'val': {'sha256': 'v'}}}
+        vd.check_replay_manifest(ok, inputs, ('train', 'val'))
+        for bad in ({**ok, 'labels_sha256': 'x'}, {**ok, 'splits': {'train': {'sha256': 't'}, 'val': {'sha256': 'x'}}}):
+            with self.assertRaises(SystemExit):
+                vd.check_replay_manifest(bad, inputs, ('train', 'val'))
+
+    def test_finished_probe_is_used(self):
+        self.fake.finished_probe('h8x128')
+        self.fake.finished_probe('h4x128', candidate=False)
+        models = vd.default_models(self.root)
+        self.assertIn('P-h8x128', models)
+        self.assertNotIn('P-h4x128', models)
+
+    def test_probe_of_another_config_is_refused(self):
+        d, want = self.fake.finished_probe('h8x128', config={**vd.probe_config(self.root, 'h8x128'), 'epochs': 123})
+        with self.assertRaises(SystemExit):
+            vd.check_probe(d, want)
+
+    def test_old_format_is_refused(self):
+        d, want = self.fake.finished_probe('h8x128', format='old')
+        with self.assertRaises(SystemExit):
+            vd.check_probe(d, want)
+
+    def test_candidate_without_model_is_refused(self):
+        d, want = self.fake.finished_probe('h8x128')
+        (d / 'best.pt').unlink()
+        with self.assertRaises(SystemExit):
+            vd.default_models(self.root)
+
+    def test_model_left_without_candidate_is_refused(self):
+        d, want = self.fake.finished_probe('h8x128', candidate=False)
+        (d / 'best.pt').write_text('stale', encoding='utf-8')
+        with self.assertRaises(SystemExit):
+            vd.check_probe(d, want)
+
+    def test_model_without_record_is_refused(self):
+        d = self.fake.probe_dir('h16x128')
+        d.mkdir(parents=True)
+        (d / 'best.pt').write_text('m', encoding='utf-8')
+        with self.assertRaises(SystemExit):
+            vd.default_models(self.root)
+
+    def test_mistake_set_count_and_sha(self):
+        self.fake.put('runs/m.json', json.dumps({'m_tasks': [{'x': 1}] * 3}))
+        rec = {'manifest_path': 'runs/m.json', 'manifest_sha256': self.fake.sha('runs/m.json'),
+               'summary': {'m_total': 3}}
+        self.fake.put(vd.M_RECORD, json.dumps(rec))
+        tasks, info = vd.load_mistakes(self.root)
+        self.assertEqual(info['m_total'], 3)
+        self.fake.put(vd.M_RECORD, json.dumps({**rec, 'summary': {'m_total': 179}}))
+        with self.assertRaises(SystemExit):
+            vd.load_mistakes(self.root)
+        self.fake.put('runs/m.json', json.dumps({'m_tasks': []}))
+        with self.assertRaises(SystemExit):
+            vd.load_mistakes(self.root)
+
+
+def fake_result(cyc, rep, pair):
+    return {'metrics': {'cycle_val': {'calibrated': {'all': {'weighted_mse': cyc}}},
+                        'replay_val': {'calibrated': {'all': {'weighted_mse': rep}}}},
+            'ranking': {'pairwise_acc': pair}}
+
+
+class DecideTest(unittest.TestCase):
+    def base(self):
+        return {'C5': fake_result(0.32, 0.577, 0.70), 'LS10000': fake_result(0.30, 0.577, 0.70)}
+
+    def test_head(self):
+        m = {**self.base(), 'P-h8x128': fake_result(0.29, 0.570, 0.73), 'P-h1x64-e2': fake_result(0.29, 0.576, 0.70)}
+        self.assertEqual(vd.decide(m)['next'], 'VALUE-HEAD-1')
+
+    def test_epochs_as_good_as_head(self):
+        m = {**self.base(), 'P-h8x128': fake_result(0.29, 0.570, 0.73), 'P-h1x64-e2': fake_result(0.29, 0.571, 0.725)}
+        self.assertEqual(vd.decide(m)['next'], 'TRAINING_AMOUNT')
+
+    def test_alignment(self):
+        m = {'C5': fake_result(0.32, 0.577, 0.72), 'LS10000': fake_result(0.30, 0.577, 0.70),
+             'P-h8x128': fake_result(0.29, 0.577, 0.70), 'P-h1x64-e2': fake_result(0.29, 0.577, 0.70)}
+        d = vd.decide(m)
+        self.assertEqual((d['next'], d['model']), ('ALIGNMENT', 'LS10000'))
+
+    def test_target_otherwise(self):
+        m = {**self.base(), 'P-h8x128': fake_result(0.30, 0.576, 0.705), 'P-h1x64-e2': fake_result(0.30, 0.577, 0.70)}
+        self.assertEqual(vd.decide(m)['next'], 'VALUE-TARGET-1')
 
 
 class ChildValueTest(unittest.TestCase):

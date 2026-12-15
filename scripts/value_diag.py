@@ -56,12 +56,20 @@ VALIDATION_JSONL = f'{LS_RUNS}/selfplay/validation.jsonl'
 SPLIT_RECORD = 'docs/h7r/v9/LEARN-SCALE-1/split.json'
 CACHE_RECORD = 'docs/h7r/v9/LEARN-SCALE-1/cache.json'
 SELFPLAY_RECORD = 'docs/h7r/v9/LEARN-SCALE-1/selfplay.json'
+PREPARE_RECORD = 'docs/h7r/v9/LEARN-SCALE-1/prepare.json'
+TRAIN_RECORD = 'docs/h7r/v9/LEARN-SCALE-1/train.json'
+M_RECORD = 'docs/h7r/v9/V9-D0-1/prepare.json'
 # name -> (value_channels, value_hidden, epochs multiplier)
 PROBES = {'h1x64-e2': (1, 64, 2.0), 'h4x128': (4, 128, 1.0), 'h8x128': (8, 128, 1.0), 'h16x128': (16, 128, 1.0)}
-SATURATION = 0.9
+SATURATION = (0.9, 0.95)                                      # 0.95: the LEARN-SCALE-1 eval's
 CAL_A = [round(0.5 + 0.05 * i, 2) for i in range(21)]        # 0.50 .. 1.50
 CAL_B = [round(-0.3 + 0.02 * i, 2) for i in range(31)]       # -0.30 .. 0.30
+CAL_A_WIDE = [round(0.1 + 0.05 * i, 2) for i in range(59)]   # 0.10 .. 3.00, only after an edge hit
+CAL_B_WIDE = [round(-1.0 + 0.02 * i, 2) for i in range(101)]  # -1.00 .. 1.00
 CAL_ROWS = 200_000
+Q_SCALE = 1_000_000                                           # child Q is stored with 6 decimals
+# decision rule (T-014), against LS10000; calibrated replay val WMSE gain and root pairwise accuracy gain
+RULE = {'replay_gain': 0.003, 'pair_gain': 0.010, 'head_over_epochs': 0.5, 'cycle_gain': 0.005}
 MIN_VISITS = 20
 MARGIN = 0.10
 
@@ -87,17 +95,88 @@ def cond_dir(n: int) -> str:
     return f'{LS_RUNS}/cond_{n}'
 
 
+# --- input identity --------------------------------------------------------------------------------------------------
+
+def read_json(root: Path, rel: str) -> dict:
+    return json.loads((root / rel).read_text(encoding='utf-8'))
+
+
+def check_file(root: Path, rel: str, sha: str, what: str) -> str:
+    require((root / rel).is_file(), f'{what}: {rel} is missing')
+    require(file_sha256(root / rel) == sha, f'{what}: {rel} is not the recorded file (SHA-256)')
+    return sha
+
+
+def expected_models(root: Path) -> dict[str, dict]:
+    """C5 (the LEARN-SCALE-1 prepare record's champion value) and the LS candidates (the train record), by name:
+    the value checkpoint path and the recorded checkpoint and metadata SHA-256."""
+    champ = read_json(root, PREPARE_RECORD)['models']['champion']
+    out = {'C5': {'path': C5_VALUE_PATH, 'checkpoint_sha256': champ['value_checkpoint_sha256'],
+                  'metadata_sha256': champ['value_metadata_sha256']}}
+    conds = read_json(root, TRAIN_RECORD)['conditions']
+    for n in LS_CONDITIONS:
+        c = conds[str(n)]
+        if c['verdict'] == 'CANDIDATE':
+            out[f'LS{n}'] = {'path': f'{cond_dir(n)}/value/best.pt', **c['candidate']}
+    return out
+
+
+def check_model(root: Path, name: str, m: dict) -> None:
+    check_file(root, m['path'], m['checkpoint_sha256'], name)
+    check_file(root, str(Path(m['path']).with_name('best.json')), m['metadata_sha256'], f'{name} metadata')
+
+
+def recipe_inputs(root: Path) -> dict:
+    """The recipe and data the LEARN-SCALE-1 train stage used, checked against its records."""
+    prep, split = read_json(root, PREPARE_RECORD), read_json(root, SPLIT_RECORD)
+    cmeta = read_json(root, CACHE_RECORD)['conditions'][str(PROBE_CONDITION)]
+    check_file(root, VALUE_CONFIG_PATH, prep['value_config_sha256'], 'value config')
+    check_file(root, f"{cmeta['cache_dir']}/manifest.json", cmeta['manifest_sha256'], 'cycle cache')
+    check_file(root, split['replay_val_keep']['path'], split['replay_val_keep']['sha256'], 'replay val keep list')
+    return {'parent_checkpoint_sha256': prep['models']['champion']['value_checkpoint_sha256'],
+            'config_sha256': prep['value_config_sha256'], 'cycle_cache_manifest_sha256': cmeta['manifest_sha256'],
+            'cycle_labels_sha256': cmeta['labels_sha256'], 'replay_labels_sha256': prep['replay_anchor_labels_sha256'],
+            'replay_cache_splits': split['replay_cache_splits'],
+            'replay_val_keep_sha256': split['replay_val_keep']['sha256']}
+
+
+def check_replay_manifest(manifest: dict, inputs: dict, splits) -> None:
+    require(manifest['labels_sha256'] == inputs['replay_labels_sha256'],
+            'the replay cache labels are not the LEARN-SCALE-1 replay anchor')
+    for sp in splits:
+        require(manifest['splits'][sp]['sha256'] == inputs['replay_cache_splits'][sp],
+                f'the replay {sp} split is not the one the LEARN-SCALE-1 split stage read')
+
+
+def load_mistakes(root: Path) -> tuple[list[dict], dict]:
+    """The V9-D0-1 mistake set M, checked against its prepare record (manifest SHA-256 and count)."""
+    rec = read_json(root, M_RECORD)
+    check_file(root, rec['manifest_path'], rec['manifest_sha256'], 'V9-D0-1 manifest')
+    tasks = json.loads((root / rec['manifest_path']).read_text(encoding='utf-8'))['m_tasks']
+    total = rec['summary']['m_total']
+    require(len(tasks) == total, f'M has {len(tasks)} tasks, its record {total}')
+    return tasks, {'manifest_sha256': rec['manifest_sha256'], 'm_total': len(tasks)}
+
+
 # --- models -----------------------------------------------------------------------------------------------------------
 
 def default_models(root: Path) -> dict[str, str]:
-    """C5, the four LEARN-SCALE-1 candidates and every finished probe model, by name -> value checkpoint path."""
-    models = {'C5': C5_VALUE_PATH}
-    for n in LS_CONDITIONS:
-        models[f'LS{n}'] = f'{cond_dir(n)}/value/best.pt'
+    """C5 and the LEARN-SCALE-1 candidates (files checked against their records) and every probe whose record passes
+    the resume check and chose a candidate, by name -> value checkpoint path."""
+    models = {}
+    for name, m in expected_models(root).items():
+        check_model(root, name, m)
+        models[name] = m['path']
+    inputs = recipe_inputs(root)
     for name in PROBES:
-        p = f'{OUT}/probe/{name}/best.pt'
-        if (root / p).is_file():
-            models[f'P-{name}'] = p
+        d = root / OUT / 'probe' / name
+        if (d / 'record.json').is_file():
+            rec = check_probe(d, probe_want(root, name, inputs))
+            if rec['candidate'] is not None:
+                models[f'P-{name}'] = f'{OUT}/probe/{name}/best.pt'
+        else:
+            require(not (d / 'best.pt').exists() and not (d / 'best.json').exists(),
+                    f'{d}: model files without a record (an interrupted probe): remove them')
     return models
 
 
@@ -164,7 +243,8 @@ def load_sets(root: Path, splits=('val',)) -> dict:
     cache = root / cmeta['cache_dir']
     require(file_sha256(cache / 'manifest.json') == cmeta['manifest_sha256'], f'{cache}: manifest changed')
     cycle, _ = tv.load_cache_splits(cache, splits=splits)
-    replay, _ = tv.load_cache_splits(root / REPLAY_CACHE_DIR, splits=('val',))
+    replay, rman = tv.load_cache_splits(root / REPLAY_CACHE_DIR, splits=('val',))
+    check_replay_manifest(rman, recipe_inputs(root), ('val',))
     kp = root / split_rec['replay_val_keep']['path']
     require(file_sha256(kp) == split_rec['replay_val_keep']['sha256'], 'the replay val keep list changed')
     keep = json.loads(kp.read_text(encoding='utf-8'))
@@ -209,7 +289,7 @@ def value_stats(v, t, w, kind=None) -> dict:
         nz = tt != 0
         return {'states': m, 'weighted_mse': float((ww * (vv - tt).square()).sum() / ww.sum()),
                 'sign_acc': float(((vv > 0) == (tt > 0))[nz].float().mean()) if bool(nz.any()) else None,
-                'saturated': float((vv.abs() > SATURATION).float().mean()),
+                **{f'saturated_{x:.2f}': float((vv.abs() > x).float().mean()) for x in SATURATION},
                 'mean_value': float(vv.mean()), 'mean_target': float(tt.mean())}
 
     import torch
@@ -222,25 +302,38 @@ def value_stats(v, t, w, kind=None) -> dict:
     return out
 
 
-def fit_calibration(z, t, w) -> tuple[float, float]:
-    """``(a, b)`` on the fixed grid minimising the weighted MSE of ``tanh(a z + b)`` (first one on a tie)."""
+def fit_calibration(z, t, w, grid_a=None, grid_b=None) -> tuple[float, float]:
+    """``(a, b)`` on the grid minimising the weighted MSE of ``tanh(a z + b)`` (first one on a tie)."""
     import torch
 
     best = None
-    for a in CAL_A:
-        for b in CAL_B:
+    for a in grid_a or CAL_A:
+        for b in grid_b or CAL_B:
             loss = float((w * (torch.tanh(a * z + b) - t).square()).sum() / w.sum())
             if best is None or loss < best[0] - 1e-12:
                 best = (loss, a, b)
     return best[1], best[2]
 
 
+def calibrate(z, t, w) -> dict:
+    """The default grid; if its fit lies on an edge, the fixed wide grid once (that fit is used, its own edge noted)."""
+    a, b = fit_calibration(z, t, w)
+    edge = a in (CAL_A[0], CAL_A[-1]) or b in (CAL_B[0], CAL_B[-1])
+    cal = {'a': a, 'b': b, 'boundary_hit': edge, 'fit_rows': int(z.shape[0]), 'fit_on': 'cycle train (cond 10000)'}
+    if edge:
+        a, b = fit_calibration(z, t, w, CAL_A_WIDE, CAL_B_WIDE)
+        cal.update({'a': a, 'b': b, 'wide_grid': True,
+                    'wide_boundary_hit': a in (CAL_A_WIDE[0], CAL_A_WIDE[-1]) or b in (CAL_B_WIDE[0], CAL_B_WIDE[-1])})
+    return cal
+
+
 def model_metrics(model, sets: dict, device: str) -> dict:
     import torch
 
     zt, tt, wt, _ = pre_tanh(model, sets['cycle_train'], device, rows=CAL_ROWS)
-    a, b = fit_calibration(zt, tt, wt)
-    out = {'calibration': {'a': a, 'b': b, 'fit_rows': int(zt.shape[0]), 'fit_on': 'cycle train (cond 10000)'}}
+    cal = calibrate(zt, tt, wt)
+    a, b = cal['a'], cal['b']
+    out = {'calibration': cal}
     for name in ('cycle_val', 'replay_val'):
         z, t, w, kind = pre_tanh(model, sets[name], device)
         out[name] = {'raw': value_stats(torch.tanh(z), t, w, kind),
@@ -320,6 +413,7 @@ def ranking_positions(path: Path, *, min_visits: int = MIN_VISITS, limit: int = 
 def ranking_score(positions: list[dict], values_of, *, margin: float = MARGIN) -> dict:
     """Pairwise accuracy (child pairs with |dQ| >= margin; a value tie counts half) and top-1 agreement."""
     pairs = correct = top1 = 0
+    limit = round(margin * Q_SCALE)
     started = perf_counter()
     for k, pos in enumerate(positions):
         game = replay_game(pos['prefix'])
@@ -328,8 +422,8 @@ def ranking_score(positions: list[dict], values_of, *, margin: float = MARGIN) -
         vals = values_of([(child_game(game, ch['move']), mover) for ch in kids])
         for i in range(len(kids)):
             for j in range(i + 1, len(kids)):
-                dq = kids[i]['q'] - kids[j]['q']
-                if abs(dq) < margin:
+                dq = round(kids[i]['q'] * Q_SCALE) - round(kids[j]['q'] * Q_SCALE)
+                if abs(dq) < limit:
                     continue
                 dv = vals[i] - vals[j]
                 pairs += 1
@@ -342,16 +436,15 @@ def ranking_score(positions: list[dict], values_of, *, margin: float = MARGIN) -
             'top1_agreement': top1 / len(positions) if positions else None, 'margin': margin}
 
 
-def mistake_tasks(path: Path) -> list[dict]:
-    data = json.loads(Path(path).read_text(encoding='utf-8'))
-    return [t for t in data['m_tasks'] if t.get('safe_alternatives')]
-
-
 def mistake_score(tasks: list[dict], values_of) -> dict:
     """Per route group: the rate of tasks where the best safe alternative has a higher value than the mistake move,
     and the mean gap ``max V(safe) - V(mistake)`` (mover's view)."""
     groups: dict[str, list[float]] = {}
+    without = 0
     for t in tasks:
+        if not t.get('safe_alternatives'):
+            without += 1
+            continue
         game = replay_game(t['prefix_moves'])
         mover = game.to_play
         moves = [t['m_move']] + list(t['safe_alternatives'])
@@ -360,45 +453,89 @@ def mistake_score(tasks: list[dict], values_of) -> dict:
         group = 'tree' if t.get('route') == 'tree' else 'stage'
         for g in (group, 'all'):
             groups.setdefault(g, []).append(gap)
-    return {g: {'tasks': len(v), 'prefers_safe': sum(x > 0 for x in v) / len(v), 'mean_gap': sum(v) / len(v)}
-            for g, v in sorted(groups.items())}
+    out = {g: {'tasks': len(v), 'prefers_safe': sum(x > 0 for x in v) / len(v), 'mean_gap': sum(v) / len(v)}
+           for g, v in sorted(groups.items())}
+    out['without_safe_alternative'] = without
+    return out
 
 
 # --- probe ------------------------------------------------------------------------------------------------------------
 
+def probe_config(root: Path, name: str) -> dict:
+    """The probe's training config without the device (the recipe file, epochs times the probe's multiplier)."""
+    base = read_json(root, VALUE_CONFIG_PATH)
+    return {**{k: v for k, v in base.items() if k != 'device'}, 'epochs': base['epochs'] * PROBES[name][2]}
+
+
+def probe_want(root: Path, name: str, inputs: dict) -> dict:
+    channels, hidden, _ = PROBES[name]
+    return {'format': FORMAT, 'probe': name, 'value_head': [channels, hidden], 'config': probe_config(root, name),
+            'inputs': inputs}
+
+
+def check_probe(d: Path, want: dict) -> dict:
+    """A finished probe is used only if its record is this probe's run of these inputs, and (if it chose a candidate)
+    its model files are the record's; with no candidate no model file may be left."""
+    rec = json.loads((d / 'record.json').read_text(encoding='utf-8'))
+    for k, v in want.items():
+        require(json.dumps(rec.get(k), sort_keys=True) == json.dumps(v, sort_keys=True),
+                f'{d}: a run of another {k}: remove the folder to train again')
+    cand = rec.get('candidate')
+    require((rec.get('summary', {}).get('verdict') == 'CANDIDATE') == (cand is not None),
+            f'{d}: verdict and candidate disagree')
+    if cand is None:
+        require(not (d / 'best.pt').exists() and not (d / 'best.json').exists(),
+                f'{d}: model files without a candidate in the record')
+    else:
+        for f, k in (('best.pt', 'checkpoint_sha256'), ('best.json', 'metadata_sha256')):
+            require((d / f).is_file() and file_sha256(d / f) == cand[k], f'{d}: {f} is not the record\'s')
+        meta = json.loads((d / 'best.json').read_text(encoding='utf-8'))
+        require(meta.get('probe') == want['probe'] and meta['model_config']['value_channels'] == want['value_head'][0]
+                and meta['model_config']['value_hidden'] == want['value_head'][1], f'{d}: best.json is not this probe')
+    return rec
+
+
+def write_atomic(path: Path, text: str) -> None:
+    tmp = path.with_name(path.name + '.tmp')
+    tmp.write_text(text, encoding='utf-8')
+    tmp.replace(path)
+
+
 def probe(args, root: Path) -> dict:
     """Train the probe heads (condition 10000 cache + replay anchor, unchanged recipe and selection)."""
-    import torch  # noqa: F401
-
     import h7c_train_value as tv
     from hybrid import h7c_train as tr
     from model.checkpoint import save_checkpoint
 
-    cache_rec = json.loads((root / CACHE_RECORD).read_text(encoding='utf-8'))
-    cmeta = cache_rec['conditions'][str(PROBE_CONDITION)]
-    cache = root / cmeta['cache_dir']
-    require(file_sha256(cache / 'manifest.json') == cmeta['manifest_sha256'], f'{cache}: manifest changed')
-    cycle, _ = tv.load_cache_splits(cache)
-    replay, _ = tv.load_cache_splits(root / REPLAY_CACHE_DIR)
-    sets = load_sets(root, splits=())
-    replay['val'] = sets['replay_val']
-    base_cfg = json.loads((root / VALUE_CONFIG_PATH).read_text(encoding='utf-8'))
+    models = expected_models(root)
+    check_model(root, 'C5', models['C5'])
+    inputs = recipe_inputs(root)
+    cmeta = read_json(root, CACHE_RECORD)['conditions'][str(PROBE_CONDITION)]
+    cycle, cman = tv.load_cache_splits(root / cmeta['cache_dir'])
+    require(cman['labels_sha256'] == inputs['cycle_labels_sha256'], 'the cycle cache labels are not the record\'s')
+    replay, rman = tv.load_cache_splits(root / REPLAY_CACHE_DIR)
+    check_replay_manifest(rman, inputs, ('train', 'val'))
+    replay['val'] = load_sets(root, splits=())['replay_val']
     parent = load_value_model(root / C5_VALUE_PATH, args.device)
-    names = args.only or list(PROBES)
     out = {}
-    for name in names:
-        channels, hidden, mult = PROBES[name]
+    for name in args.only or list(PROBES):
+        channels, hidden, _ = PROBES[name]
         d = root / OUT / 'probe' / name
+        want = probe_want(root, name, inputs)
         if (d / 'record.json').is_file():
-            log(f'probe {name}: done, kept')
-            out[name] = json.loads((d / 'record.json').read_text(encoding='utf-8'))['summary']
+            out[name] = check_probe(d, want)['summary']
+            log(f'probe {name}: done, checked and kept')
             continue
-        cfg = tr.ValueConfig.from_dict({**base_cfg, 'epochs': base_cfg['epochs'] * mult, 'device': args.device})
+        require(not (d / 'best.pt').exists() and not (d / 'best.json').exists(),
+                f'{d}: model files without a record (an interrupted probe): remove them')
+        cfg = tr.ValueConfig.from_dict({**want['config'], 'device': args.device})
         model = widen_value_head(parent, channels, hidden) if (channels, hidden) != (1, 64) else copy.deepcopy(parent)
         log(f'probe {name}: value head {channels}x{hidden}, epochs {cfg.epochs}')
         started = perf_counter()
         result = tr.train_value(cfg, model, cycle, replay, log=print)
         rec = result['record']
+        dropped = rec['union_masking']
+        require(all(v == 0 for v in dropped.values()), f'probe {name}: the trainer dropped val rows {dropped}')
         summary = {'value_channels': channels, 'value_hidden': hidden, 'epochs': cfg.epochs,
                    'params': sum(p.numel() for p in model.value_head.parameters()), 'verdict': rec['verdict'],
                    'parent_val': {k: rec['parent_val'][k] for k in ('cycle_wmse', 'replay_wmse')},
@@ -407,18 +544,64 @@ def probe(args, root: Path) -> dict:
                    'last': {k: rec['evaluations'][-1][k] for k in ('step', 'cycle_wmse', 'replay_wmse', 'eligible')},
                    'total_steps': rec['total_steps'], 'seconds': round(perf_counter() - started, 1)}
         d.mkdir(parents=True, exist_ok=True)
+        cand = None
         if result['state'] is not None:
             model.load_state_dict(result['state'])
-            save_checkpoint(d / 'best.pt', model)
+            save_checkpoint(d / 'best.pt.tmp', model)
             meta = {'stage': 'value-diag-1-probe', 'probe': name, 'model_config': asdict(model.config),
-                    'parent_value_checkpoint_sha256': file_sha256(root / C5_VALUE_PATH), 'config': asdict(cfg),
-                    'cycle_cache_manifest_sha256': cmeta['manifest_sha256'], 'never_canonical': True}
-            (d / 'best.json').write_text(json.dumps(meta, indent=1) + '\n', encoding='utf-8')
-        (d / 'record.json').write_text(json.dumps({'format': FORMAT, 'summary': summary, 'record': rec}, indent=1,
-                                                  default=str) + '\n', encoding='utf-8')
+                    'parent_value_checkpoint_sha256': inputs['parent_checkpoint_sha256'], 'config': want['config'],
+                    'inputs': inputs, 'never_canonical': True}
+            write_atomic(d / 'best.json', json.dumps(meta, indent=1) + '\n')
+            (d / 'best.pt.tmp').replace(d / 'best.pt')
+            cand = {'checkpoint_sha256': file_sha256(d / 'best.pt'), 'metadata_sha256': file_sha256(d / 'best.json')}
+        body = {**want, 'summary': summary, 'candidate': cand, 'record': rec}
+        write_atomic(d / 'record.json', json.dumps(body, indent=1, default=str) + '\n')   # last: marks it finished
         log(f'probe {name}: {summary["verdict"]}, best {summary["best"]}')
         out[name] = summary
     return out
+
+
+# --- decision ---------------------------------------------------------------------------------------------------------
+
+def _gains(models: dict, name: str, ref: str = 'LS10000') -> dict | None:
+    if name not in models or ref not in models:
+        return None
+    a, b = models[name], models[ref]
+    rep = lambda r: r['metrics']['replay_val']['calibrated']['all']['weighted_mse']  # noqa: E731
+    return {'replay_gain': rep(b) - rep(a), 'pair_gain': a['ranking']['pairwise_acc'] - b['ranking']['pairwise_acc']}
+
+
+def decide(models: dict, rule: dict = RULE) -> dict:
+    """The T-014 rule, in order (first match wins); gains are against LS10000 (positive: better).
+    1 HEAD: the best widened probe (lowest calibrated replay val WMSE) gains >= replay_gain and >= pair_gain, and
+      beats the 2x-epoch head on both by at least head_over_epochs x those thresholds.
+    2 TRAINING_AMOUNT: the 2x-epoch 1x64 head gains >= replay_gain and >= pair_gain.
+    3 ALIGNMENT: LS10000 or a probe gains >= cycle_gain calibrated cycle val WMSE over C5 while its pairwise accuracy
+      is >= pair_gain below C5's (fitting the targets better orders the children worse).
+    4 TARGET: otherwise."""
+    cyc = lambda r: r['metrics']['cycle_val']['calibrated']['all']['weighted_mse']  # noqa: E731
+    wide = [n for n in models if n.startswith('P-h') and n != 'P-h1x64-e2']
+    epochs = _gains(models, 'P-h1x64-e2')
+    best = min(wide, key=lambda n: models[n]['metrics']['replay_val']['calibrated']['all']['weighted_mse'],
+               default=None)
+    head = _gains(models, best) if best else None
+    passes = lambda g: g is not None and g['replay_gain'] >= rule['replay_gain'] and g['pair_gain'] >= rule['pair_gain']  # noqa: E731,E501
+    detail = {'best_wide_probe': best, 'head_gains': head, 'epoch_gains': epochs, 'rule': rule}
+    if passes(head):
+        k = rule['head_over_epochs']
+        over = epochs is None or (head['replay_gain'] - epochs['replay_gain'] >= k * rule['replay_gain']
+                                  and head['pair_gain'] - epochs['pair_gain'] >= k * rule['pair_gain'])
+        if over:
+            return {'next': 'VALUE-HEAD-1', 'matched': 1, **detail}
+    if passes(epochs):
+        return {'next': 'TRAINING_AMOUNT', 'matched': 2, **detail}
+    if 'C5' in models:
+        c5 = models['C5']
+        for n in ['LS10000'] + wide + ['P-h1x64-e2']:
+            if n in models and cyc(c5) - cyc(models[n]) >= rule['cycle_gain'] and \
+                    c5['ranking']['pairwise_acc'] - models[n]['ranking']['pairwise_acc'] >= rule['pair_gain']:
+                return {'next': 'ALIGNMENT', 'matched': 3, 'model': n, **detail}
+    return {'next': 'VALUE-TARGET-1', 'matched': 4, **detail}
 
 
 # --- driver -----------------------------------------------------------------------------------------------------------
@@ -427,14 +610,15 @@ def diagnose(args, root: Path) -> dict:
     models = default_models(root)
     if args.models:
         models = {k: v for k, v in models.items() if k in set(args.models)}
-    missing = [k for k, v in models.items() if not (root / v).is_file()]
-    require(not missing, f'missing value checkpoints: {missing}')
-    sp = json.loads((root / SELFPLAY_RECORD).read_text(encoding='utf-8'))['runs']['validation']
-    require(file_sha256(root / VALIDATION_JSONL) == sp['jsonl_sha256'],
-            'the validation self-play file is not the one in the LEARN-SCALE-1 selfplay record')
+    sp = read_json(root, SELFPLAY_RECORD)['runs']['validation']
+    check_file(root, VALIDATION_JSONL, sp['jsonl_sha256'], 'validation self-play')
+    if args.skip_mistakes:
+        tasks, m_inputs = [], None
+    else:
+        require((root / M_RECORD).is_file(), f'{M_RECORD} is missing (or pass --skip-mistakes)')
+        tasks, m_inputs = load_mistakes(root)
     sets = load_sets(root, splits=('train', 'val'))
     positions = ranking_positions(root / VALIDATION_JSONL, limit=args.max_positions)
-    tasks = mistake_tasks(root / M_MANIFEST) if (root / M_MANIFEST).is_file() else []
     log(f'{len(models)} models, {len(positions)} ranking positions, {len(tasks)} mistake tasks')
     results = {}
     for name, path in models.items():
@@ -447,27 +631,26 @@ def diagnose(args, root: Path) -> dict:
                          'ranking': ranking_score(positions, values_of),
                          'mistakes': mistake_score(tasks, values_of) if tasks else None}
         log(f'{name}: done in {perf_counter() - started:.0f}s')
-    probes = {}
-    for name in PROBES:
-        p = root / OUT / 'probe' / name / 'record.json'
-        if p.is_file():
-            probes[name] = json.loads(p.read_text(encoding='utf-8'))['summary']
-    summary = {'format': FORMAT, 'inputs': {'validation_jsonl_sha256': file_sha256(root / VALIDATION_JSONL),
-                                            'm_manifest_sha256': file_sha256(root / M_MANIFEST) if tasks else None,
-                                            'split_record_sha256': file_sha256(root / SPLIT_RECORD)},
-               'settings': {'min_visits': MIN_VISITS, 'margin': MARGIN, 'saturation': SATURATION,
-                            'calibration_grid': [CAL_A[0], CAL_A[-1], CAL_B[0], CAL_B[-1]]},
-               'models': results, 'probes': probes}
+    probes = {n[2:]: json.loads((root / OUT / 'probe' / n[2:] / 'record.json').read_text(encoding='utf-8'))['summary']
+              for n in models if n.startswith('P-')}
+    summary = {'format': FORMAT, 'inputs': {'validation_jsonl_sha256': sp['jsonl_sha256'], 'mistakes': m_inputs,
+                                            'recipe': recipe_inputs(root)},
+               'settings': {'min_visits': MIN_VISITS, 'margin': MARGIN, 'saturation': list(SATURATION),
+                            'calibration_grid': [CAL_A[0], CAL_A[-1], CAL_B[0], CAL_B[-1]],
+                            'max_positions': args.max_positions,
+                            'ranking_note': 'agreement with the C5 search of the validation run, not strength'},
+               'models': results, 'probes': probes,
+               'decision': decide(results) if not args.models and not args.max_positions else None}
     out = root / OUT / 'summary.json'
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(summary, indent=1) + '\n', encoding='utf-8')
+    write_atomic(out, json.dumps(summary, indent=1) + '\n')
     log(f'wrote {out}')
     print_table(summary)
     return summary
 
 
 def print_table(summary: dict) -> None:
-    head = f"{'model':<14}{'cyc':>8}{'cyc*':>8}{'rep':>8}{'rep*':>8}{'sat':>7}{'pair':>7}{'top1':>7}{'M-safe':>8}"
+    head = f"{'model':<14}{'cyc':>8}{'cyc*':>8}{'rep':>8}{'rep*':>8}{'sat95':>7}{'pair':>7}{'top1':>7}{'M-safe':>8}"
     print(head, flush=True)
     for name, r in summary['models'].items():
         m = r['metrics']
@@ -477,8 +660,11 @@ def print_table(summary: dict) -> None:
               f"{f(m['cycle_val']['calibrated']['all']['weighted_mse']):>8}"
               f"{f(m['replay_val']['raw']['all']['weighted_mse']):>8}"
               f"{f(m['replay_val']['calibrated']['all']['weighted_mse']):>8}"
-              f"{m['cycle_val']['raw']['all']['saturated']:>7.3f}"
+              f"{m['cycle_val']['raw']['all']['saturated_0.95']:>7.3f}"
               f"{f(r['ranking']['pairwise_acc']):>7}{f(r['ranking']['top1_agreement']):>7}{f(ms):>8}", flush=True)
+    d = summary.get('decision')
+    if d:
+        print(f"next: {d['next']} (rule {d['matched']})", flush=True)
 
 
 def main(argv=None) -> int:
@@ -487,6 +673,7 @@ def main(argv=None) -> int:
     ap.add_argument('--device', default='cuda')
     ap.add_argument('--only', nargs='*', choices=list(PROBES), help='probe: only these probe heads')
     ap.add_argument('--models', nargs='*', help='diagnose: only these model names')
+    ap.add_argument('--skip-mistakes', action='store_true', help='diagnose: run without the V9-D0-1 mistake set')
     ap.add_argument('--max-positions', type=int, default=0, help='diagnose: cap on ranking positions (0: all)')
     ap.add_argument('--root', default=str(ROOT))
     args = ap.parse_args(argv)

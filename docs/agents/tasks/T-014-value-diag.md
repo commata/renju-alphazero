@@ -41,17 +41,28 @@ value head), VALUE-TARGET-1 (z + Q target) or a training-amount experiment. No s
   - the V9-D0-1 mistake set M: rate and mean gap of the best safe alternative over the mistake move (tree / stage).
   Writes `runs/h7r/VALUE-DIAG-1/summary.json` and prints a table.
 
-## Decision rule (stated before the run)
+## Decision rule (stated before the run; `value_diag.decide`, first match wins)
 
-- A probe head beats LS10000 on replay val (raw and calibrated) and on root pairwise accuracy: VALUE-HEAD-1 first.
-- Bigger heads match LS10000 within noise but LS10000's cycle gain is mostly calibration: VALUE-TARGET-1 first.
-- The 2x-epoch 1x64 head improves about as much as the bigger heads: a training-amount experiment first.
-- Offline gains are a filter only; any follow-up still needs its own contract and arena.
+Gains are against LS10000, positive = better: `replay_gain` = drop of the calibrated replay val WMSE, `pair_gain` =
+rise of the root pairwise accuracy. Thresholds (`RULE`): replay 0.003 (about 2.5x the spread of the four LS
+conditions, 0.5775-0.5787), pairwise 1.0 %p, cycle 0.005.
+
+1. **VALUE-HEAD-1**: the best widened probe (lowest calibrated replay val WMSE) has replay_gain >= 0.003 and
+   pair_gain >= 1.0 %p, and beats the 2x-epoch 1x64 head on both by at least half of those thresholds.
+2. **TRAINING_AMOUNT**: the 2x-epoch 1x64 head has replay_gain >= 0.003 and pair_gain >= 1.0 %p.
+3. **ALIGNMENT**: LS10000 or a probe improves the calibrated cycle val WMSE over C5 by >= 0.005 while its pairwise
+   accuracy is >= 1.0 %p below C5's (fitting the targets better orders the children worse): look at the target and
+   search alignment first (goes with VALUE-TARGET-1).
+4. **VALUE-TARGET-1** otherwise.
+
+Caveats: the root Q of the validation run comes from the C5 search, so pairwise accuracy measures agreement with that
+search, not strength. Offline gains are a filter only; any follow-up still needs its own contract and arena. The
+decision is written only for a full run (no `--models` / `--max-positions`).
 
 ## Done criteria
 
 - [x] Function-preserving widening, calibration fit, ranking and mistake scoring tested.
-- [x] `pytest -q tests/test_value_diag.py` and ruff pass.
+- [x] `pytest -q tests/test_value_diag.py` and ruff pass (32 tests after the review fixes).
 - [ ] Codex review PASS.
 - [ ] The user runs it on the desktop; Claude reads `summary.json` and writes the reading.
 
@@ -66,5 +77,18 @@ is accumulated from the view of the player who moved into the child, i.e. the ro
 - 2026-12-15 claude: tool and tests written. Least sure of: (1) the child-Q sign reading above (tested only through the
   code path, not on real rows); (2) the calibration grid bounds (a 0.5-1.5, b -0.3..0.3: a fit at an edge is reported
   as the edge value); (3) probe run time (LS10000 trained 2190 steps; the 2x-epoch probe doubles that).
+- 2026-12-15 claude: Codex review BLOCK at 3dece2f (2 major, 4 minor) fixed:
+  M1 every input is checked against its record: C5 (prepare `models.champion`), LS candidates (train record), recipe
+  (`value_config_sha256`), cycle cache manifest and labels, replay labels (`replay_anchor_labels_sha256`) and replay
+  train / val split SHA (split record), keep list, validation JSONL, V9-D0-1 manifest SHA and `m_total`; the trainer
+  may drop no val row (`union_masking` all 0); a missing M stops `diagnose` unless `--skip-mistakes`.
+  M2 a probe is reused only if its record has this format, head, config (device excluded), inputs and a consistent
+  verdict / candidate with matching file SHA; model files without a record, or left beside a NO_CANDIDATE record,
+  stop the tool; files are written via temp + rename, the record last; `diagnose` takes probes only from checked
+  records. m1 an edge fit is refitted once on a fixed wide grid (a 0.10-3.00, b -1.00..1.00), both recorded.
+  m2 the Q margin compares integers at the stored 6 decimals. m3 saturation at 0.90 and 0.95. m4 the rule above.
 
 ## Review
+
+- 2026-12-15 codex (via the user): BLOCK at 3dece2f: M1 input identity, M2 resume; m1 calibration edge, m2 Q margin
+  float, m3 saturation threshold, m4 rule not quantitative. Child Q sign confirmed by black and white searches.
