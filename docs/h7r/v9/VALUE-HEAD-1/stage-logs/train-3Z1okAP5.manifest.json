@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "train-3Z1okAP5.log",
+ "logs": [
+  {
+   "original": "runs/h7r/VALUE-HEAD-1/logs/train-3Z1okAP5.log",
+   "copy": "docs/h7r/v9/VALUE-HEAD-1/stage-logs/train-3Z1okAP5.log",
+   "bytes": 1919,
+   "sha256": "ac41f6fc63ea727776253b67b95fe0da85a4b37f609fd930cc1c65949c186f85"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}

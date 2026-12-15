@@ -1,0 +1,25 @@
+[value-head] train h8: value head 8x128, 3.0 epochs
+[h7c-value] step 219/2190 objective 0.42089 (cycle 0.27143850922584534, H6 0.57034)
+[h7c-value] step 438/2190 objective 0.41135 (cycle 0.2635991871356964, H6 0.55909)
+[h7c-value] step 657/2190 objective 0.40664 (cycle 0.2590350806713104, H6 0.55424)
+[h7c-value] step 876/2190 objective 0.40150 (cycle 0.2527025043964386, H6 0.55029)
+[h7c-value] step 1095/2190 objective 0.39648 (cycle 0.24705304205417633, H6 0.54590)
+[h7c-value] step 1314/2190 objective 0.39405 (cycle 0.24458861351013184, H6 0.54350)
+[h7c-value] step 1533/2190 objective 0.39418 (cycle 0.24534712731838226, H6 0.54302)
+[h7c-value] step 1752/2190 objective 0.39118 (cycle 0.24205917119979858, H6 0.54029)
+[h7c-value] step 1971/2190 objective 0.39080 (cycle 0.24173115193843842, H6 0.53987)
+[h7c-value] step 2190/2190 objective 0.39000 (cycle 0.240784153342247, H6 0.53922)
+[value-head] train h16: value head 16x128, 3.0 epochs
+[h7c-value] step 219/2190 objective 0.41348 (cycle 0.2595054805278778, H6 0.56746)
+[h7c-value] step 438/2190 objective 0.39982 (cycle 0.24687209725379944, H6 0.55277)
+[h7c-value] step 657/2190 objective 0.39568 (cycle 0.24671721458435059, H6 0.54465)
+[h7c-value] step 876/2190 objective 0.38938 (cycle 0.23892804980278015, H6 0.53982)
+[h7c-value] step 1095/2190 objective 0.38624 (cycle 0.2348538339138031, H6 0.53762)
+[h7c-value] step 1314/2190 objective 0.38257 (cycle 0.2318737655878067, H6 0.53326)
+[h7c-value] step 1533/2190 objective 0.38050 (cycle 0.2295418232679367, H6 0.53146)
+[h7c-value] step 1752/2190 objective 0.37859 (cycle 0.22841016948223114, H6 0.52877)
+[h7c-value] step 1971/2190 objective 0.37718 (cycle 0.22586138546466827, H6 0.52849)
+[h7c-value] step 2190/2190 objective 0.37758 (cycle 0.22696322202682495, H6 0.52819)
+[value-head] train PASS: {'h8': 'CANDIDATE', 'h16': 'CANDIDATE'}
+{"verdict": "PASS", "log_name": "train-3Z1okAP5.log"}
+__EXIT__ 0
