@@ -1,0 +1,436 @@
+{
+ "format": "v9-litev-g0-v1",
+ "git_commit": "56995e3f55aa3fbda980ef0cabdaaa7fc92cabdf",
+ "git_dirty": false,
+ "tool_sha256": "a3f9a05f7cfd29c84f1e8e6b4bf6438d5d171efa38b6a1879fd82c28a4373bba",
+ "engine_hash": "d0ef0da6b8b922cf3020acf6ff6090424a3f321079b658abd88833dd4ce5f85b",
+ "fast6_runtime_hash": "b1baf662e015b2ea543928d2a1670f7d097846bc9c83e2a8b08b41b18a7e38fd",
+ "fast5_runtime_hash": "7c727150922dc87207e61447e26f9348cec4a19d15a61d16d00e6f209d98ad0e",
+ "fast6_sources": {
+  "src/analysis/puct_value_lazy.py": "d53411f4d3f32dcdb39f04474b3ccea60d746b29bc74fadf14bb340063622934",
+  "src/rt30/fast6.py": "a24b65bfeef551b6a42db7517a8ff1deb40bcc7df1a730ae083ef54ac7a356d4",
+  "src/rt30/treecore/tree_core.c": "0f19528a410012c64f12e436db9963ee24b43bdf6fe46d43ed0cc7f40f48ecdf",
+  "src/rt30/native/forbidden.c": "211fd89d65db9963b8d1c31f09c4d235f927ad6744010672b0ae6c70d3435822",
+  "src/rt30/treecore/build.py": "105e88f121318147403adbdae9fce9259249f4aef43e8787cdea375f26575f80",
+  "src/rt30/treecore/__init__.py": "e3e9b14ffaf8c0c78d47f974b9241d3751d539a7cfc505a5a025b495a8b4ed32"
+ },
+ "tree_core_build": {
+  "sources": {
+   "tree_core.c": "0f19528a410012c64f12e436db9963ee24b43bdf6fe46d43ed0cc7f40f48ecdf",
+   "forbidden.c": "211fd89d65db9963b8d1c31f09c4d235f927ad6744010672b0ae6c70d3435822"
+  },
+  "modules": {
+   "_tree_core.cpython-312-x86_64-linux-gnu.so": "4e1d602a505724f2393add24fdf8fe0731d2a25bab6ea3c35cbf0f560c31c841"
+  },
+  "loaded": "4e1d602a505724f2393add24fdf8fe0731d2a25bab6ea3c35cbf0f560c31c841",
+  "python": "3.12.3",
+  "compiler": "x86_64-linux-gnu-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0"
+ },
+ "fast6g_runtime_hash": "a15d07089df6bfb34f9a14917cfc6c9f6a454c924689b746dcfd0e0dc3989eea",
+ "fast6g_sources": {
+  "src/rt30/value_graph.py": "353518135b1ccd61ba3cacf867d77db714bef108d213fb93018ff68e3f96b206"
+ },
+ "models": {
+  "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+  "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+  "value_checkpoint_sha256": "a0fcccc401a833a08994e21cd7e963d5e7adc7a7cff715de14259bbed733ceca",
+  "value_metadata_sha256": "51fd3fa4623314d415e1c75140c048a88daf9526098bd38ef771e11929d306ea"
+ },
+ "device": "cuda",
+ "environment": {
+  "device": "cuda",
+  "gpu_name": "NVIDIA GeForce RTX 5070",
+  "compute_capability": [
+   12,
+   0
+  ],
+  "driver": "621.24",
+  "torch": "2.14.0+cu130",
+  "cuda": "13.0",
+  "cudnn": 92400,
+  "cudnn.allow_tf32": true,
+  "matmul.allow_tf32": false,
+  "float32_matmul_precision": "highest",
+  "cudnn.benchmark": false,
+  "cudnn.deterministic": false,
+  "deterministic_algorithms": false,
+  "env": {
+   "CUBLAS_WORKSPACE_CONFIG": null,
+   "NVIDIA_TF32_OVERRIDE": null
+  }
+ },
+ "prior": {},
+ "games": {
+  "seed": 8800,
+  "cycle": 1,
+  "indices": [
+   70,
+   89
+  ],
+  "count": 20
+ },
+ "workers": 8,
+ "worker_environments": [
+  {
+   "compute_capability": [
+    12,
+    0
+   ],
+   "cuda": "13.0",
+   "cudnn": 92400,
+   "cudnn.allow_tf32": true,
+   "cudnn.benchmark": false,
+   "cudnn.deterministic": false,
+   "deterministic_algorithms": false,
+   "device": "cuda",
+   "driver": "621.24",
+   "env": {
+    "CUBLAS_WORKSPACE_CONFIG": null,
+    "NVIDIA_TF32_OVERRIDE": null
+   },
+   "float32_matmul_precision": "highest",
+   "gpu_name": "NVIDIA GeForce RTX 5070",
+   "matmul.allow_tf32": false,
+   "torch": "2.14.0+cu130"
+  }
+ ],
+ "counts": {
+  "comparisons": 84678,
+  "graph_replays": 84678,
+  "calls": 159350,
+  "cache_hits": 74672,
+  "mismatches": 0,
+  "invalid": 0,
+  "games": 20
+ },
+ "bad_games": [],
+ "max_abs_diff": 0.0,
+ "examples": [],
+ "per_game": [
+  {
+   "game_index": 70,
+   "game_seed": 13569683567929912566,
+   "opening_seed": 3087087079852768414,
+   "plies": 33,
+   "counts": {
+    "calls": 6335,
+    "cache_hits": 2714,
+    "graph_replays": 3621,
+    "shadow_comparisons": 3621,
+    "shadow_mismatches": 0,
+    "shadow_invalid": 0,
+    "shadow_max_abs_diff": 0.0
+   },
+   "pid": 1426
+  },
+  {
+   "game_index": 71,
+   "game_seed": 6599891221097485255,
+   "opening_seed": 12431162146848734443,
+   "plies": 28,
+   "counts": {
+    "calls": 4073,
+    "cache_hits": 1674,
+    "graph_replays": 2399,
+    "shadow_comparisons": 2399,
+    "shadow_mismatches": 0,
+    "shadow_invalid": 0,
+    "shadow_max_abs_diff": 0.0
+   },
+   "pid": 1434
+  },
+  {
+   "game_index": 72,
+   "game_seed": 9623903471693985624,
+   "opening_seed": 78418183265976831,
+   "plies": 20,
+   "counts": {
+    "calls": 2200,
+    "cache_hits": 745,
+    "graph_replays": 1455,
+    "shadow_comparisons": 1455,
+    "shadow_mismatches": 0,
+    "shadow_invalid": 0,
+    "shadow_max_abs_diff": 0.0
+   },
+   "pid": 1432
+  },
+  {
+   "game_index": 73,
+   "game_seed": 293959191319524794,
+   "opening_seed": 8028414345468663497,
+   "plies": 45,
+   "counts": {
+    "calls": 6608,
+    "cache_hits": 2822,
+    "graph_replays": 3786,
+    "shadow_comparisons": 3786,
+    "shadow_mismatches": 0,
+    "shadow_invalid": 0,
+    "shadow_max_abs_diff": 0.0
+   },
+   "pid": 1433
+  },
+  {
+   "game_index": 74,
+   "game_seed": 13655368975930640350,
+   "opening_seed": 9654001239289692670,
+   "plies": 32,
+   "counts": {
+    "calls": 4000,
+    "cache_hits": 1297,
+    "graph_replays": 2703,
+    "shadow_comparisons": 2703,
+    "shadow_mismatches": 0,
+    "shadow_invalid": 0,
+    "shadow_max_abs_diff": 0.0
+   },
+   "pid": 1430
+  },
+  {
+   "game_index": 75,
+   "game_seed": 13615886493784489323,
+   "opening_seed": 17955247459348102485,
+   "plies": 19,
+   "counts": {
+    "calls": 2861,
+    "cache_hits": 1370,
+    "graph_replays": 1491,
+    "shadow_comparisons": 1491,
+    "shadow_mismatches": 0,
+    "shadow_invalid": 0,
+    "shadow_max_abs_diff": 0.0
+   },
+   "pid": 1435
+  },
+  {
+   "game_index": 76,
+   "game_seed": 8863450003803303770,
+   "opening_seed": 67966464437075376,
+   "plies": 34,
+   "counts": {
+    "calls": 4689,
+    "cache_hits": 1279,
+    "graph_replays": 3410,
+    "shadow_comparisons": 3410,
+    "shadow_mismatches": 0,
+    "shadow_invalid": 0,
+    "shadow_max_abs_diff": 0.0
+   },
+   "pid": 1431
+  },
+  {
+   "game_index": 77,
+   "game_seed": 17102569460573441304,
+   "opening_seed": 16225093397430661251,
+   "plies": 30,
+   "counts": {
+    "calls": 4521,
+    "cache_hits": 2059,
+    "graph_replays": 2462,
+    "shadow_comparisons": 2462,
+    "shadow_mismatches": 0,
+    "shadow_invalid": 0,
+    "shadow_max_abs_diff": 0.0
+   },
+   "pid": 1429
+  },
+  {
+   "game_index": 78,
+   "game_seed": 13896611914875024539,
+   "opening_seed": 15225043999881509314,
+   "plies": 31,
+   "counts": {
+    "calls": 4101,
+    "cache_hits": 1434,
+    "graph_replays": 2667,
+    "shadow_comparisons": 2667,
+    "shadow_mismatches": 0,
+    "shadow_invalid": 0,
+    "shadow_max_abs_diff": 0.0
+   },
+   "pid": 1435
+  },
+  {
+   "game_index": 79,
+   "game_seed": 14131776380984193127,
+   "opening_seed": 5463347211425997503,
+   "plies": 16,
+   "counts": {
+    "calls": 2054,
+    "cache_hits": 719,
+    "graph_replays": 1335,
+    "shadow_comparisons": 1335,
+    "shadow_mismatches": 0,
+    "shadow_invalid": 0,
+    "shadow_max_abs_diff": 0.0
+   },
+   "pid": 1432
+  },
+  {
+   "game_index": 80,
+   "game_seed": 11642477944728162153,
+   "opening_seed": 13396126853809594097,
+   "plies": 18,
+   "counts": {
+    "calls": 2333,
+    "cache_hits": 584,
+    "graph_replays": 1749,
+    "shadow_comparisons": 1749,
+    "shadow_mismatches": 0,
+    "shadow_invalid": 0,
+    "shadow_max_abs_diff": 0.0
+   },
+   "pid": 1430
+  },
+  {
+   "game_index": 81,
+   "game_seed": 4694860967441472314,
+   "opening_seed": 18142548201309469128,
+   "plies": 22,
+   "counts": {
+    "calls": 2119,
+    "cache_hits": 847,
+    "graph_replays": 1272,
+    "shadow_comparisons": 1272,
+    "shadow_mismatches": 0,
+    "shadow_invalid": 0,
+    "shadow_max_abs_diff": 0.0
+   },
+   "pid": 1429
+  },
+  {
+   "game_index": 82,
+   "game_seed": 14658659677428077355,
+   "opening_seed": 4385219760358413468,
+   "plies": 16,
+   "counts": {
+    "calls": 2671,
+    "cache_hits": 958,
+    "graph_replays": 1713,
+    "shadow_comparisons": 1713,
+    "shadow_mismatches": 0,
+    "shadow_invalid": 0,
+    "shadow_max_abs_diff": 0.0
+   },
+   "pid": 1432
+  },
+  {
+   "game_index": 83,
+   "game_seed": 12049120193263867314,
+   "opening_seed": 1268913995241035032,
+   "plies": 59,
+   "counts": {
+    "calls": 7900,
+    "cache_hits": 2671,
+    "graph_replays": 5229,
+    "shadow_comparisons": 5229,
+    "shadow_mismatches": 0,
+    "shadow_invalid": 0,
+    "shadow_max_abs_diff": 0.0
+   },
+   "pid": 1434
+  },
+  {
+   "game_index": 84,
+   "game_seed": 9445544271092969523,
+   "opening_seed": 12756978735703249535,
+   "plies": 222,
+   "counts": {
+    "calls": 66397,
+    "cache_hits": 36900,
+    "graph_replays": 29497,
+    "shadow_comparisons": 29497,
+    "shadow_mismatches": 0,
+    "shadow_invalid": 0,
+    "shadow_max_abs_diff": 0.0
+   },
+   "pid": 1431
+  },
+  {
+   "game_index": 85,
+   "game_seed": 11126115772495967626,
+   "opening_seed": 11402324413683083370,
+   "plies": 24,
+   "counts": {
+    "calls": 2352,
+    "cache_hits": 718,
+    "graph_replays": 1634,
+    "shadow_comparisons": 1634,
+    "shadow_mismatches": 0,
+    "shadow_invalid": 0,
+    "shadow_max_abs_diff": 0.0
+   },
+   "pid": 1429
+  },
+  {
+   "game_index": 86,
+   "game_seed": 1938193184530768262,
+   "opening_seed": 16831681847203197256,
+   "plies": 15,
+   "counts": {
+    "calls": 2421,
+    "cache_hits": 1061,
+    "graph_replays": 1360,
+    "shadow_comparisons": 1360,
+    "shadow_mismatches": 0,
+    "shadow_invalid": 0,
+    "shadow_max_abs_diff": 0.0
+   },
+   "pid": 1435
+  },
+  {
+   "game_index": 87,
+   "game_seed": 13663660369614507771,
+   "opening_seed": 60765328012889780,
+   "plies": 16,
+   "counts": {
+    "calls": 2158,
+    "cache_hits": 707,
+    "graph_replays": 1451,
+    "shadow_comparisons": 1451,
+    "shadow_mismatches": 0,
+    "shadow_invalid": 0,
+    "shadow_max_abs_diff": 0.0
+   },
+   "pid": 1426
+  },
+  {
+   "game_index": 88,
+   "game_seed": 11755504888719518948,
+   "opening_seed": 15904538057285769908,
+   "plies": 68,
+   "counts": {
+    "calls": 15907,
+    "cache_hits": 7493,
+    "graph_replays": 8414,
+    "shadow_comparisons": 8414,
+    "shadow_mismatches": 0,
+    "shadow_invalid": 0,
+    "shadow_max_abs_diff": 0.0
+   },
+   "pid": 1430
+  },
+  {
+   "game_index": 89,
+   "game_seed": 11666772245075623794,
+   "opening_seed": 30412502409123692,
+   "plies": 73,
+   "counts": {
+    "calls": 13650,
+    "cache_hits": 6620,
+    "graph_replays": 7030,
+    "shadow_comparisons": 7030,
+    "shadow_mismatches": 0,
+    "shadow_invalid": 0,
+    "shadow_max_abs_diff": 0.0
+   },
+   "pid": 1432
+  }
+ ],
+ "verdict": "G0_PASS",
+ "reasons": [
+  "84678 graph replays bit-identical to eager in 20 games"
+ ],
+ "practice": []
+}
