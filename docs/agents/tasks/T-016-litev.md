@@ -37,6 +37,6 @@ files above, `src/rt30/fast*.py`, `src/hybrid/h6_value_leaf.py`, `h4_policy.py`,
 
 - 2026-12-15 claude: `env` step (`src/rt30/value_graph.py`, `scripts/fast6g_gate.py env`, 7 tests). Verified with
   `PYTHONPATH=src:. python3 -m pytest -q tests/test_fast6g_gate.py` (7 passed) and
-  `ruff check --select E,F --line-length 120` on the three files (clean). Codex review range: `d15464f..<this commit>`.
+  `ruff check --select E,F --line-length 120` on the three files (clean). Codex review range: `d15464f..aefc1ee`.
 
 ## Review
