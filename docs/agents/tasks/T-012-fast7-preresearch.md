@@ -158,3 +158,7 @@ No runtime code (no fast7) is written in this task.
   counter-example now gives root 1 / reusable 6 / value cache hit 1 / P1 overlap 0, as expected; 53 tests, ruff and
   `git diff --check` pass; no frozen source changed. Earlier rounds: `79afc1d..bb49bcc` BLOCK (2 majors, 3 minors),
   `bb49bcc..8d58ad7` BLOCK (1 major), all addressed in the Log.
+- 2026-12-15 codex (relayed by the user): final re-review of `ef7cdac..a98a950`: PASS, 0 major, 0 minor. The four
+  model SHA-256 keys, paths, hashes, and the refusal of a tampered or missing file match the former
+  `tb_v3_net.model_identity()`; 53 tests, ruff and `git diff --check` pass; no frozen source changed. The user chose
+  to merge PR 22 after this re-review (decision card, 2026-12-15); LEARN-SCALE-1 has ended and the desktop is idle.
