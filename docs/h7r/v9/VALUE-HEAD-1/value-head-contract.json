@@ -3,10 +3,10 @@
  "contract_id": "VALUE-HEAD-1",
  "status": "fixed",
  "approved": {
-  "prepare": false,
-  "suites": false,
-  "train": false,
-  "arena": false
+  "prepare": true,
+  "suites": true,
+  "train": true,
+  "arena": true
  },
  "purpose": "R3 development experiment: C5 value head widened to 8x128 and 16x128 and retrained with the unchanged LEARN-SCALE-1 recipe on its condition 10000 data; each candidate vs H3 + C5 in an S400 arena (1,200 pairs), Holm over the two. Never a promotion",
  "draft": {

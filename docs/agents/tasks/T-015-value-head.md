@@ -90,6 +90,8 @@ false); each stage approval is the user's separate decision.
   `load_contract()` loads it after the commit. The re-review minor (an old contract sample can be dropped from the
   exclusion list without a refusal) is left as is: no effect on this experiment (LEARN-SCALE-1 contract pinned by
   `basis`), noted for the next contract tool.
+- 2026-12-15 claude: the user approved the merge of PR 27 and all four stages (prepare, suites, train, arena;
+  decision card, 2026-12-15 18:11 KST). All four `approved` flags true; experiment SHA unchanged (`bd8a3ea4…`).
 
 ## Review
 
