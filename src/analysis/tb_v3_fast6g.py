@@ -36,6 +36,7 @@ _ROOT = Path(__file__).resolve().parents[2]
 _FILE = Path(__file__).resolve()
 _MODELS: dict = {}
 _FAST6_CERTIFIED: dict = {}
+_PRODUCTION_CERTIFIED: dict = {}
 
 
 def _sha(path: Path) -> str:
@@ -194,12 +195,19 @@ def make_gate_agent(budget: str, policy, leaf, seed: int, policy_checkpoint, val
 
 def make_agent(policy_checkpoint, value_checkpoint, seed: int, device: str = 'cuda'):
     """The production entry (S400 only): fast6 and fast6g certified, fast6g adopted, a non-shadow graph leaf."""
-    from .tb_v3_fast6_evidence import check_fast6_evidence
-    from .tb_v3_fast6g_evidence import check_fast6g_adoption, check_fast6g_evidence
+    from . import tb_v3_fast6_evidence as ev6
+    from . import tb_v3_fast6g_evidence as ev6g
 
-    check_fast6_evidence()
-    check_fast6g_evidence()
-    check_fast6g_adoption()
+    # The record checks read files and git: once per process for the same runtime and the same record bytes (any
+    # change to a record, the adoption or either runtime makes a new key and a new check). The model, binding and
+    # environment checks of make_s400_agent run for every agent.
+    files = [*ev6.EVIDENCE.values(), *ev6g.EVIDENCE.values(), ev6g.ADOPTION]
+    key = (runtime_hash('cuda'), tuple(ev6g._sha(_ROOT / rel) for rel in files))
+    if key not in _PRODUCTION_CERTIFIED:
+        ev6.check_fast6_evidence()
+        ev6g.check_fast6g_evidence()
+        ev6g.check_fast6g_adoption()
+        _PRODUCTION_CERTIFIED[key] = True
     policy, leaf = load_models(policy_checkpoint, value_checkpoint, device)
     return make_s400_agent(policy, leaf, seed, policy_checkpoint, value_checkpoint, shadow_allowed=False)
 

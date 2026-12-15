@@ -144,57 +144,156 @@ def _common(name: str, r: dict, root: Path, hashes: dict) -> None:
         _fail(name, f"the tool SHA-256 is not {TOOL} at {r['git_commit'][:7]}")
 
 
+def _derive_seed(seed: int, *parts) -> int:
+    """``run_mcts_v8_benchmark.derive_seed`` (the same formula; a test keeps them equal)."""
+    import hashlib
+    import json
+
+    payload = json.dumps([seed, *parts], separators=(',', ':'), ensure_ascii=False)
+    return int.from_bytes(hashlib.sha256(payload.encode('utf-8')).digest()[:8], 'big')
+
+
+def _g0_game_ok(c: dict) -> bool:
+    keys = ('shadow_comparisons', 'graph_replays', 'calls', 'cache_hits', 'shadow_mismatches', 'shadow_invalid')
+    return (isinstance(c, dict) and all(_count(c.get(k)) for k in keys)
+            and c['shadow_comparisons'] == c['graph_replays'] == c['calls'] - c['cache_hits']
+            and c['shadow_mismatches'] == 0 and c['shadow_invalid'] == 0)
+
+
 def _check_g0(g0: dict) -> None:
+    """The summary re-derived from the per-game counts: the 20 games, each game's own balance, the sums."""
     c = g0.get('counts') or {}
     if (g0.get('games') or {}) != {**G0_GAMES, 'count': G0_GAME_COUNT} or c.get('games') != G0_GAME_COUNT:
         _fail('g0', 'not the 20 pre-registered games')
-    keys = ('comparisons', 'graph_replays', 'calls', 'cache_hits', 'mismatches', 'invalid')
-    if not all(_count(c.get(k)) for k in keys):
-        _fail('g0', f'counts missing or not counts: {c}')
-    if not (c['comparisons'] == c['graph_replays'] == c['calls'] - c['cache_hits']):
-        _fail('g0', 'comparisons, graph replays and cache misses do not agree')
+    if g0.get('bad_games') != []:
+        _fail('g0', f"games failed their checks: {g0.get('bad_games')}")
+    rows = g0.get('per_game')
+    lo, hi = G0_GAMES['indices']
+    if (not isinstance(rows, list) or sorted(r.get('game_index') for r in rows if isinstance(r, dict))
+            != list(range(lo, hi + 1)) or len(rows) != G0_GAME_COUNT):
+        _fail('g0', 'the per-game rows are not games 70-89, each once')
+    if not all(_positive(r.get('plies')) and _g0_game_ok(r.get('counts')) for r in rows):
+        _fail('g0', 'a game is empty, or its comparisons, graph replays and cache misses do not agree, or it has a '
+                    'mismatch or an invalid output')
+    sums = {'comparisons': 'shadow_comparisons', 'graph_replays': 'graph_replays', 'calls': 'calls',
+            'cache_hits': 'cache_hits', 'mismatches': 'shadow_mismatches', 'invalid': 'shadow_invalid'}
+    if any(c.get(k) != sum(r['counts'][v] for r in rows) for k, v in sums.items()):
+        _fail('g0', 'the counts are not the sums of the per-game counts')
     if c['comparisons'] < G0_MIN_COMPARISONS or c['mismatches'] != 0 or c['invalid'] != 0:
         _fail('g0', f"{c['comparisons']} comparisons (at least {G0_MIN_COMPARISONS}), {c['mismatches']} mismatches, "
                     f"{c['invalid']} invalid")
-    if g0.get('bad_games') != []:
-        _fail('g0', f"games failed their checks: {g0.get('bad_games')}")
 
 
-def _check_g1(g1: dict) -> None:
+def _check_g1(g1: dict, root: Path) -> None:
+    """The arena and its two E runs by content, then the summary re-derived from the per-game rows."""
+    import json
+
+    from . import tb_v3
+    from .tb_v3_fast6_evidence import ARENA, CANDIDATE_ARM, G1_RUNS, g1_keys
+
+    arena_path = root / ARENA
+    if _sha(arena_path) != tb_v3.ADOPTION['arena_sha256'] or g1.get('arena_sha256') != tb_v3.ADOPTION['arena_sha256']:
+        _fail('g1', f'{ARENA} (or the arena the record names) is not the adopting arena')
+    arena = json.loads(arena_path.read_text(encoding='utf-8'))
+    e_runs = sorted(sha for path, sha in arena['runs'].items() if Path(path).name.startswith('e_'))
+    runs = g1.get('runs')
+    if not isinstance(runs, dict) or sorted(runs.values()) != e_runs or e_runs != sorted(G1_RUNS):
+        _fail('g1', 'the replayed runs are not the two E runs of the arena')
+    if g1.get('run_counts') != G1_RUNS:
+        _fail('g1', f"the games and moves per run are not {G1_RUNS}")
+    games, moves = arena['arms'][CANDIDATE_ARM]['games'], arena['report']['e4v2_steps']['moves']
     s = g1.get('summary') or {}
-    if (s.get('games'), s.get('moves')) != (G1_GAMES, G1_MOVES):
+    if (games, moves) != (G1_GAMES, G1_MOVES) or (s.get('games'), s.get('moves')) != (G1_GAMES, G1_MOVES):
         _fail('g1', f"{s.get('games')} games / {s.get('moves')} moves, wanted {G1_GAMES} / {G1_MOVES}")
-    if s.get('paired_move_mismatches') != [] or s.get('paired_record_mismatches') != [] \
-            or s.get('counter_problems') != []:
-        _fail('g1', 'the fast6 and fast6g passes differ')
-    if not _positive(s.get('graph_replays')) or s.get('workers_without_replays') != []:
-        _fail('g1', 'a fast6g worker made no graph replay')
+    for name in ('paired_move_mismatches', 'paired_record_mismatches', 'counter_problems', 'worker_mismatch_games',
+                 'workers_without_replays'):
+        if s.get(name) != []:
+            _fail('g1', f'{name}: {s.get(name)}')
+    rows = s.get('rows')
+    if (not isinstance(rows, list) or len(rows) != G1_GAMES or not all(isinstance(r, dict) for r in rows)
+            or len({(r.get('key'), r.get('run_sha256')) for r in rows}) != G1_GAMES
+            or any({r.get('key') for r in rows if r.get('run_sha256') == sha} != g1_keys(sha) for sha in G1_RUNS)
+            or any(sum(r.get('moves') or 0 for r in rows if r.get('run_sha256') == sha) != want['moves']
+                   for sha, want in G1_RUNS.items())
+            or not all(_positive(r.get('moves')) and _count(r.get('graph_replays')) and isinstance(r.get('fast6g_pid'),
+                                                                                                    str)
+                       for r in rows)):
+        _fail('g1', 'the per-game rows are not every game key of both runs with their moves and graph replays')
+    by_worker: dict = {}
+    for r in rows:
+        by_worker[r['fast6g_pid']] = by_worker.get(r['fast6g_pid'], 0) + r['graph_replays']
+    if (s.get('replays_by_worker') != by_worker or not all(n > 0 for n in by_worker.values())
+            or not _positive(s.get('graph_replays')) or s['graph_replays'] != sum(by_worker.values())):
+        _fail('g1', 'the graph replays per worker are not those of the rows, or a fast6g worker made none')
 
 
-def _check_g2(g2: dict) -> None:
+def _check_g2(g2: dict, hashes: dict) -> None:
+    """Games and their derived seeds, the pass identities, every pass complete and equal, 8 workers with games in
+    each pass and graph replays in each fast6g worker, the speed-up and its verdict as the wall times give them."""
     games = g2.get('games') or {}
     if {k: games.get(k) for k in G2_GAMES} != G2_GAMES or g2.get('workers') != G2_WORKERS:
         _fail('g2', 'not the pre-registered games or workers')
+    seed, cycle = G2_GAMES['seed'], G2_GAMES['cycle']
+    lo, hi = G2_GAMES['indices']
+    derived = [{'index': i, 'game_seed': _derive_seed(seed, 'h7c', cycle, i),
+                'opening_seed': _derive_seed(seed, 'h7c-opening', cycle, i)} for i in range(lo, hi + 1)]
+    if games.get('derived') != derived:
+        _fail('g2', 'the derived game and opening seeds are not those of seed 8800, cycle 1, games 10-69')
     if g2.get('failure') is not None:
         _fail('g2', f"correctness failure {g2.get('failure')}")
+    identities = g2.get('identities') or {}
+    if set(identities) != set(G2_PASSES) or any(
+            (identities[m].get('runtime'), identities[m].get('runtime_hash'), identities[m].get('litev_pass'))
+            != (m, hashes[m], m) for m in G2_PASSES):
+        _fail('g2', 'the passes did not carry fast6 and fast6g on these runtimes')
     passes = g2.get('passes') or {}
     if set(passes) != set(G2_PASSES):
         _fail('g2', f'passes {sorted(passes)}, wanted {list(G2_PASSES)}')
     for mode in G2_PASSES:
         p = passes[mode]
+        by_worker = p.get('games_by_worker')
         if (p.get('complete') is not True or p.get('games') != G2_GAME_COUNT or p.get('identity_mismatch_games') != []
                 or p.get('worker_mismatch_games') != [] or p.get('bad_time_games') != []
                 or p.get('differences') != {} or p.get('counter_differences') != {}
+                or p.get('same_as_fast6') != G2_GAME_COUNT
                 or not _finite(p.get('wall_seconds')) or not p['wall_seconds'] > 0):
             _fail('g2', f'{mode}: not 60 complete games equal to fast6 on its own runtime with finite times')
-    if not _positive(passes['fast6g'].get('graph_replays')) or passes['fast6g'].get('workers_without_replays') != []:
-        _fail('g2', 'a fast6g worker made no graph replay')
+        if (not isinstance(by_worker, dict) or len(by_worker) != G2_WORKERS
+                or not all(_positive(n) for n in by_worker.values()) or sum(by_worker.values()) != G2_GAME_COUNT):
+            _fail('g2', f'{mode}: not 8 workers each with games ({by_worker})')
+    replays = passes['fast6g'].get('replays_by_worker')
+    if (not isinstance(replays, dict) or set(replays) != set(passes['fast6g']['games_by_worker'])
+            or not all(_positive(n) for n in replays.values()) or passes['fast6g'].get('graph_replays')
+            != sum(replays.values()) or passes['fast6g'].get('workers_without_replays') != []):
+        _fail('g2', 'a fast6g worker made no graph replay, or the replays are not the per-worker sums')
     speedup = g2.get('speedup')
     if not _finite(speedup) or abs(passes['fast6']['wall_seconds'] / passes['fast6g']['wall_seconds'] - speedup) \
             > 1e-9 * max(1.0, speedup):
         _fail('g2', 'the speed-up is not the one the pass wall times give')
     if g2.get('speed_verdict') != speed_verdict(speedup):
         _fail('g2', 'the speed verdict is not the pre-registered one of its speed-up')
+
+
+PRIOR = {'g0': (), 'g1': ('g0',), 'g2': ('g0', 'g1')}
+
+
+def verify_record(name: str, record: dict, root: Path, hashes: dict, prior_of) -> None:
+    """One gate record on its own (official, passing, on these runtimes, models and environment, its work
+    re-derived) and its links to the earlier gates: ``prior_of(earlier)`` gives the ``{'sha256': ...}`` that the
+    record must name (the gate tool before the next gate; ``check_fast6g_evidence`` from the committed files)."""
+    if not isinstance(record, dict):
+        _fail(name, 'not a record')
+    _common(name, record, root, hashes)
+    {'g0': lambda: _check_g0(record), 'g1': lambda: _check_g1(record, root),
+     'g2': lambda: _check_g2(record, hashes)}[name]()
+    prior = record.get('prior')
+    if not isinstance(prior, dict) or set(prior) != set(PRIOR[name]):
+        _fail(name, f'the record does not name exactly the earlier gates {PRIOR[name]}')
+    for earlier in PRIOR[name]:
+        want = prior_of(earlier)
+        if not isinstance(want, dict) or not _hex64(want.get('sha256')) \
+                or (prior[earlier] or {}).get('sha256') != want['sha256']:
+            _fail(name, f'it ran after another {earlier.upper()} record than the one it is checked with')
 
 
 def runtime_hashes() -> dict:
@@ -210,10 +309,7 @@ def check_fast6g_evidence(root: Path | None = None) -> dict:
     hashes = runtime_hashes()
     load = {name: _load(root, name, rel) for name, rel in EVIDENCE.items()}
     for name, record in load.items():
-        _common(name, record, root, hashes)
-    _check_g0(load['g0'])
-    _check_g1(load['g1'])
-    _check_g2(load['g2'])
+        verify_record(name, record, root, hashes, lambda earlier: {'sha256': _sha(root / EVIDENCE[earlier])})
     return {'fast6g_runtime_hash': hashes['fast6g'], 'g0_comparisons': load['g0']['counts']['comparisons'],
             'g1_moves': load['g1']['summary']['moves'], 'g2_speedup': load['g2']['speedup'],
             'g2_speed_verdict': load['g2']['speed_verdict'], 'commits': {k: v['git_commit'] for k, v in load.items()}}

@@ -62,6 +62,7 @@ G2_INDICES = range(10, 70)
 WORKERS = 8
 G2_PASSES = ('fast6', 'fast6g')
 COUNTERS = ('nn_calls', 'prior_fallbacks')
+RECORDS = {'g0': 'docs/h7r/v9/V9-LITEV-1/g0.json', 'g1': 'docs/h7r/v9/V9-LITEV-1/g1.json'}
 POLICY = 'runs/h3_policy_64x4/best.pt'
 VALUE = 'runs/h6_value_head_v3/best.pt'
 _W: dict = {}
@@ -280,6 +281,30 @@ def check_common(parser, args, *, workers: int | None = None) -> dict:
             'practice': ['--allow-dirty'] if args.allow_dirty else []}
 
 
+def check_prior(parser, args, c: dict, names) -> None:
+    """The gates run in order (draft section 5): before G1 the official G0 PASS record, before G2 those of G0 and G1,
+    each checked by ``tb_v3_fast6g_evidence.verify_record`` (official, passing, this runtime, models and environment,
+    its own work re-derived) before any worker starts. The SHA-256 of each goes into the new record."""
+    from analysis import tb_v3_fast6g_evidence as ev
+    from scripts.fast6_g0 import read_input
+
+    hashes = {'fast6g': c['ident']['fast6g_runtime_hash'], 'fast6': c['ident']['fast6_runtime_hash']}
+    prior = {}
+    for name in names:
+        path = Path(getattr(args, f'{name}_record'))
+        data, sha = read_input(path) if path.is_file() else (None, None)
+        if data is None:
+            parser.error(f'the {name.upper()} record {path} is missing: the gates run G0, G1, G2 in order')
+        try:
+            record = json.loads(data.decode('utf-8'))
+            ev.verify_record(name, record, ROOT, hashes, prior.get)
+        except (ValueError, RuntimeError) as exc:
+            parser.error(f'the {name.upper()} record {path} does not allow the next gate: {exc}')
+        prior[name] = {'file': str(path), 'sha256': sha}
+    c['prior'] = prior
+    c['inputs'] += [Path(getattr(args, f'{name}_record')) for name in names]
+
+
 def finish(parser, args, c: dict, fmt: str, verdict: str, reasons: list, body: dict) -> int:
     """The record: identity, environment, verdict (official or not) and the gate's own fields."""
     from rt30.value_graph import PINNED_ENVIRONMENT
@@ -288,7 +313,8 @@ def finish(parser, args, c: dict, fmt: str, verdict: str, reasons: list, body: d
     changed = g0._changed_now(c['before'], c['inputs'])
     verdict, reasons = g0.official(verdict, reasons, c['git']['git_dirty'], c['practice'] + changed)
     payload = {'format': fmt, **c['git'], 'tool_sha256': TOOL_SHA256, **c['ident'], 'models': c['models'],
-               'device': 'cuda', 'environment': PINNED_ENVIRONMENT, **body, 'verdict': verdict, 'reasons': reasons,
+               'device': 'cuda', 'environment': PINNED_ENVIRONMENT, 'prior': c.get('prior', {}), **body,
+               'verdict': verdict, 'reasons': reasons,
                'practice': c['practice'] + changed}
     print(json.dumps({k: payload.get(k) for k in ('verdict', 'reasons', 'speedup', 'speed_verdict')}, indent=1),
           flush=True)
@@ -485,9 +511,15 @@ def g1_compare(passes: dict, workers: dict, expected_games: int, expected_moves:
             summary['vs_arena'][name] += len(b['vs_arena'][name])
     replays: dict = {}
     for r in passes['fast6g']:
-        replays[r['pid']] = replays.get(r['pid'], 0) + r['counts'].get('graph_replays', 0)
+        replays[str(r['pid'])] = replays.get(str(r['pid']), 0) + r['counts'].get('graph_replays', 0)
     summary['graph_replays'] = sum(replays.values())
+    summary['replays_by_worker'] = dict(sorted(replays.items()))
     summary['workers_without_replays'] = sorted(pid for pid, n in replays.items() if n <= 0)
+    summary['rows'] = [{'key': k[0], 'run_sha256': k[1], 'moves': by['fast6'][k]['moves'],
+                        'fast6_pid': str(by['fast6'][k]['pid']),
+                        'fast6g_pid': str(by['fast6g'][k]['pid']) if k in by['fast6g'] else None,
+                        'graph_replays': by['fast6g'][k]['counts'].get('graph_replays') if k in by['fast6g'] else None}
+                       for k in keys]
     if (summary['games'], summary['moves']) != (expected_games, expected_moves):
         reasons.append(f"{summary['games']} games / {summary['moves']} moves, the arena has "
                        f'{expected_games} / {expected_moves}')
@@ -537,6 +569,7 @@ def cmd_g1(args, parser) -> int:
     if sorted(r['seed'] for r, _ in loaded) != list(arena_rules.SEEDS):
         parser.error(f'--runs must be the E runs of both seeds {arena_rules.SEEDS}')
     c = check_common(parser, args)
+    check_prior(parser, args, c, ('g0',))
     c['inputs'] += [Path(args.arena), *map(Path, args.runs)]
     c['before'] = g0.run_state(c['inputs'], {Path(args.arena): arena_sha,
                                              **{Path(p): s for p, (_, s) in zip(args.runs, loaded)}})
@@ -556,6 +589,8 @@ def cmd_g1(args, parser) -> int:
                                              sorted(passes[m], key=lambda r: (r['key'], r['run_sha256']))])
     envs = sorted({json.dumps(r['worker']['environment'], sort_keys=True) for m in G2_PASSES for r in passes[m]})
     body = {'arena_sha256': arena_sha, 'runs': {str(p): s for p, (_, s) in zip(args.runs, loaded)},
+            'run_counts': {s: {'games': len(r['games']), 'moves': sum(len(g['v8_moves']) for g in r['games'])}
+                           for r, s in loaded},
             'workers': args.workers, 'worker_environments': [json.loads(e) for e in envs],
             'raw': {'file': str(args.raw_out), 'sha256': raw_sha}, 'summary': result['summary'],
             'rules': {'paired': 'every own-move record (times left out) of fast6g equal to fast6, tree counters '
@@ -640,13 +675,13 @@ def run_pass(mode: str, workers: int, tasks: list[dict], model_args, log=print):
     return rows, finished_at - start_time.value, extra
 
 
-def g2_analyze(passes: dict, identities: dict, workers: dict) -> dict:
+def g2_analyze(passes: dict, identities: dict, workers: dict, worker_count: int = WORKERS) -> dict:
     """``passes``: mode -> (records, wall, extra). Identity and completeness per pass, equality with fast6 (records
     and counters), graph replays, then the speed."""
     from h7c_throughput import first_difference
 
     from analysis.tb_v3_fast6g_evidence import speed_verdict
-    from scripts.fast6_g2 import content, pass_summary
+    from scripts.fast6_g2 import content, pass_summary, quantiles
 
     reasons, out = [], {'passes': {}}
     if set(passes) != set(G2_PASSES) or set(identities) != set(G2_PASSES):
@@ -661,19 +696,29 @@ def g2_analyze(passes: dict, identities: dict, workers: dict) -> dict:
         bad_worker = [i for i in want if (extra.get(i) or {}).get('worker_identity') != workers[mode]]
         incomplete = sorted(r['game_index'] for r in records) != want or any(r['truncated'] or not r['plies']
                                                                            for r in records)
-        bad_times = [r['game_index'] for r in records if not all(_finite(p.get('seconds')) for p in r['plies'])]
+        bad_times = [r['game_index'] for r in records if not all(_finite(p.get('seconds')) for p in r['plies'])
+                     or not _finite(r.get('game_seconds'))]
         if not _finite(wall) or wall <= 0:
             bad_times.append('wall')
         summary = pass_summary(records, wall, {i: {'v8_tree_seconds': 0.0} for i in extra}) if not bad_times else {}
         summary.pop('v8_tree_seconds', None)
         replays: dict = {}
+        games_by: dict = {}
         for e in extra.values():
-            replays[e['pid']] = replays.get(e['pid'], 0) + e['counts'].get('graph_replays', 0)
+            pid = str(e['pid'])
+            replays[pid] = replays.get(pid, 0) + e['counts'].get('graph_replays', 0)
+            games_by[pid] = games_by.get(pid, 0) + 1
+        if summary:
+            summary['game_seconds'] = quantiles([r['game_seconds'] for r in records])
         out['passes'][mode] = {**summary, 'identity_mismatch_games': bad_identity, 'worker_mismatch_games': bad_worker,
                                'bad_time_games': bad_times, 'complete': not incomplete,
+                               'games_by_worker': dict(sorted(games_by.items())),
                                'graph_replays': sum(replays.values()),
+                               'replays_by_worker': dict(sorted(replays.items())),
                                'workers_without_replays': sorted(p for p, n in replays.items() if n <= 0)
                                if mode == 'fast6g' else []}
+        if len(games_by) != worker_count or not all(n >= 1 for n in games_by.values()):
+            reasons.append(f'{mode}: {len(games_by)} workers played games, wanted {worker_count} each with a game')
         for name, why in ((bad_identity, 'games carry another identity'),
                           (bad_worker, 'games ended in a worker not on the pass identity'),
                           (bad_times, 'times not finite')):
@@ -715,7 +760,11 @@ def g2_analyze(passes: dict, identities: dict, workers: dict) -> dict:
 
 
 def cmd_g2(args, parser) -> int:
+    from scripts import fast6_g0 as g0
+
     c = check_common(parser, args, workers=WORKERS)
+    check_prior(parser, args, c, ('g0', 'g1'))
+    c['before'] = g0.run_state(c['inputs'])
     identities = {m: run_identity(c, m, 'cuda') for m in G2_PASSES}
     workers = {m: expected_worker(m, c['ident'], c['models'], c['code']) for m in G2_PASSES}
     passes = {}
@@ -723,7 +772,7 @@ def cmd_g2(args, parser) -> int:
         print(f'[fast6g-g2] pass {mode}: {len(G2_INDICES)} games, {args.workers} workers', flush=True)
         passes[mode] = run_pass(mode, args.workers, selfplay_tasks(G2_INDICES, identities[mode]),
                                 (c['policy'], c['value'], args.device))
-    result = g2_analyze(passes, identities, workers)
+    result = g2_analyze(passes, identities, workers, args.workers)
     raw_sha = write_raw(Path(args.raw_out), [{'pass': m, **r, 'counters': passes[m][2][r['game_index']]['counters']}
                                              for m in G2_PASSES for r in sorted(passes[m][0],
                                                                                 key=lambda r: r['game_index'])])
@@ -759,6 +808,9 @@ def parser() -> argparse.ArgumentParser:
         g.add_argument('--output', type=Path)
         if name in ('g1', 'g2'):
             g.add_argument('--raw-out', type=Path, required=True)
+            g.add_argument('--g0-record', type=Path, default=ROOT / RECORDS['g0'])
+        if name == 'g2':
+            g.add_argument('--g1-record', type=Path, default=ROOT / RECORDS['g1'])
         if name == 'g1':
             from scripts.tb_v3_promotion import ARENA
 

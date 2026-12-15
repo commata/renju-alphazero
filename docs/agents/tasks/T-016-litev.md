@@ -55,8 +55,20 @@ files above, `src/rt30/fast*.py`, `src/hybrid/h6_value_leaf.py`, `h4_policy.py`,
   tests/test_fast6g_gate.py` (30 passed, 48 subtests) and ruff E,F on the changed files (clean). CUDA paths (graph
   capture, the three gates) are not run in the cloud. Not yet done (needs the user's OK, draft section 2.2):
   the `check_track_b_frozen.py` entry and the AGENTS.md section 1 paragraph. Review range `733c42f..516c400`.
+- 2026-12-15 claude: Codex BLOCK on `733c42f..d07f40a` (M1 gate order, M2 records not re-derived, M3 G2 worker
+  count; m1 G1 resume, m2 production checks per agent, m3 G2 game time distribution). Fixed: G1 needs the official
+  G0 PASS record and G2 those of G0 and G1, checked by `tb_v3_fast6g_evidence.verify_record` before any worker and
+  named by SHA-256 in the new record (`prior`), which the evidence check links to the committed files; G0 is
+  re-derived from `per_game`, G1 from per-game `rows` (both E runs' keys, moves, arena and run SHA-256, worker
+  mismatches, replays per worker), G2 from derived seeds, pass identities, `games_by_worker` (8 workers, each with
+  games) and `replays_by_worker`; `g2_analyze` fails unless 8 workers played in each pass; `game_seconds` quantiles
+  per pass; production `make_agent` checks the records once per runtime hash and record bytes. m1 (G1 resume) left
+  as is (Codex: acceptable). 35 tests (58 subtests) pass; ruff clean. Re-review range `d07f40a..<fix>`.
 
 ## Review
+
+- 2026-12-15 codex: BLOCK at `d07f40a` (major 3, minor 3); graph capture, G0 cache balance, G1 pairing and G2
+  timing window found sound.
 
 - 2026-12-15 codex: BLOCK at `7b25359` (major 1, driver version validation); section 1 coverage and no-mutation PASS.
 - 2026-12-15 codex: PASS at `2d8a5b6` (re-review `7b25359..2d8a5b6`; driver validation, WSL fallback, no file on

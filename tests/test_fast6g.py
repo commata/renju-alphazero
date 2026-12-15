@@ -155,6 +155,25 @@ def git(root: Path, *args):
     subprocess.run(['git', *args], cwd=root, check=True, capture_output=True)
 
 
+class ProductionCacheTest(unittest.TestCase):
+    def test_records_checked_once_per_key(self):
+        from analysis import tb_v3_fast6g
+
+        tb_v3_fast6g._PRODUCTION_CERTIFIED.clear()
+        with mock.patch('analysis.tb_v3_fast6_evidence.check_fast6_evidence') as e6, \
+                mock.patch('analysis.tb_v3_fast6g_evidence.check_fast6g_evidence') as e6g, \
+                mock.patch('analysis.tb_v3_fast6g_evidence.check_fast6g_adoption') as ad, \
+                mock.patch.object(tb_v3_fast6g, 'load_models', return_value=(None, None)), \
+                mock.patch.object(tb_v3_fast6g, 'make_s400_agent', return_value='agent') as build:
+            for seed in range(3):
+                self.assertEqual(tb_v3_fast6g.make_agent('p', 'v', seed), 'agent')
+            self.assertEqual((e6.call_count, e6g.call_count, ad.call_count, build.call_count), (1, 1, 1, 3))
+            with mock.patch('analysis.tb_v3_fast6g_evidence._sha', return_value='9' * 64):   # a record changed
+                tb_v3_fast6g.make_agent('p', 'v', 4)
+            self.assertEqual(e6g.call_count, 2)
+        tb_v3_fast6g._PRODUCTION_CERTIFIED.clear()
+
+
 class EvidenceTest(unittest.TestCase):
     def test_speed_verdict(self):
         from analysis.tb_v3_fast6g_evidence import speed_verdict
@@ -166,46 +185,160 @@ class EvidenceTest(unittest.TestCase):
                 speed_verdict(bad)
 
     def g0(self, **counts):
-        base = {'games': 20, 'comparisons': 12000, 'graph_replays': 12000, 'calls': 30000, 'cache_hits': 18000,
-                'mismatches': 0, 'invalid': 0}
-        return {'games': {'seed': 8800, 'cycle': 1, 'indices': [70, 89], 'count': 20}, 'counts': {**base, **counts},
-                'bad_games': []}
+        game = {'shadow_comparisons': 600, 'graph_replays': 600, 'calls': 1500, 'cache_hits': 900,
+                'shadow_mismatches': 0, 'shadow_invalid': 0, 'shadow_max_abs_diff': 0.0, **counts}
+        rows = [{'game_index': 70 + i, 'plies': 40, 'counts': dict(game), 'pid': i % 8} for i in range(20)]
+        totals = {'games': 20, 'comparisons': 12000, 'graph_replays': 12000, 'calls': 30000, 'cache_hits': 18000,
+                  'mismatches': 0, 'invalid': 0}
+        return {'games': {'seed': 8800, 'cycle': 1, 'indices': [70, 89], 'count': 20}, 'counts': totals,
+                'bad_games': [], 'per_game': rows}
 
     def test_check_g0(self):
         from analysis.tb_v3_fast6g_evidence import _check_g0
 
         _check_g0(self.g0())
-        for bad in ({'mismatches': 1}, {'invalid': 1}, {'graph_replays': 11999}, {'comparisons': 9000,
-                                                                                    'graph_replays': 9000,
-                                                                                    'cache_hits': 21000},
-                    {'games': 19}, {'calls': None}):
+        for bad in ({'shadow_mismatches': 1}, {'shadow_invalid': 1}, {'graph_replays': 599}, {'cache_hits': 901},
+                    {'calls': None}):
             with self.subTest(bad=bad), self.assertRaises(RuntimeError):
                 _check_g0(self.g0(**bad))
+        few = self.g0(shadow_comparisons=400, graph_replays=400, cache_hits=1100)
+        few['counts'].update(comparisons=8000, graph_replays=8000, cache_hits=22000)
+        tampered = [few]
+        g = self.g0()
+        g['counts']['comparisons'] = 12001          # a sum the rows do not give
+        tampered.append(g)
+        g = self.g0()
+        g['per_game'][5]['game_index'] = 95         # another game
+        tampered.append(g)
+        g = self.g0()
+        g['per_game'].pop()
+        tampered.append(g)
+        for g in tampered:
+            with self.assertRaises(RuntimeError):
+                _check_g0(g)
+
+    def g1(self):
+        from analysis.tb_v3_fast6_evidence import G1_RUNS, g1_keys
+
+        rows = []
+        for sha, want in G1_RUNS.items():
+            keys = sorted(g1_keys(sha))
+            per = [want['moves'] // len(keys)] * len(keys)
+            per[0] += want['moves'] - sum(per)
+            rows += [{'key': k, 'run_sha256': sha, 'moves': m, 'fast6_pid': '1', 'fast6g_pid': str(i % 8),
+                      'graph_replays': 3} for i, (k, m) in enumerate(zip(keys, per))]
+        by = {}
+        for r in rows:
+            by[r['fast6g_pid']] = by.get(r['fast6g_pid'], 0) + 3
+        summary = {'games': 200, 'moves': 3201, 'paired_move_mismatches': [], 'paired_record_mismatches': [],
+                   'counter_problems': [], 'worker_mismatch_games': [], 'workers_without_replays': [], 'rows': rows,
+                   'replays_by_worker': dict(sorted(by.items())), 'graph_replays': 600}
+        from analysis import tb_v3
+
+        return {'arena_sha256': tb_v3.ADOPTION['arena_sha256'],
+                'runs': {f'runs/h7_e4v2/e_{i}.json': sha for i, sha in enumerate(G1_RUNS)},
+                'run_counts': dict(G1_RUNS), 'summary': summary}
+
+    def test_check_g1(self):
+        from analysis.tb_v3_fast6g_evidence import _check_g1
+
+        _check_g1(self.g1(), ROOT)
+        cases = []
+        g = self.g1()
+        g['summary']['worker_mismatch_games'] = ['fast6:bad']          # Codex M2 counterexample
+        cases.append(g)
+        g = self.g1()
+        g['arena_sha256'] = '0' * 64
+        cases.append(g)
+        g = self.g1()
+        g['runs'] = {'x': '1' * 64, 'y': '2' * 64}
+        cases.append(g)
+        g = self.g1()
+        g['summary']['rows'][0]['graph_replays'] = 4                   # per-worker sums no longer the summary's
+        cases.append(g)
+        g = self.g1()
+        g['summary']['rows'][0]['key'] = 'other'
+        cases.append(g)
+        g = self.g1()
+        g['summary']['paired_record_mismatches'] = [{'key': 'k', 'path': '[0].tree.nn_calls'}]
+        cases.append(g)
+        for i, g in enumerate(cases):
+            with self.subTest(case=i), self.assertRaises(RuntimeError):
+                _check_g1(g, ROOT)
+
+    HASHES = {'fast6': 'a' * 64, 'fast6g': 'b' * 64}
 
     def g2(self, **over):
+        from analysis.tb_v3_fast6g_evidence import _derive_seed
+
+        workers = {str(p): 8 if p < 4 else 7 for p in range(8)}
         p = {'complete': True, 'games': 60, 'identity_mismatch_games': [], 'worker_mismatch_games': [],
-             'bad_time_games': [], 'differences': {}, 'counter_differences': {}}
-        out = {'games': {'seed': 8800, 'cycle': 1, 'indices': [10, 69]}, 'workers': 8, 'failure': None,
+             'bad_time_games': [], 'differences': {}, 'counter_differences': {}, 'same_as_fast6': 60,
+             'games_by_worker': workers}
+        derived = [{'index': i, 'game_seed': _derive_seed(8800, 'h7c', 1, i),
+                    'opening_seed': _derive_seed(8800, 'h7c-opening', 1, i)} for i in range(10, 70)]
+        out = {'games': {'seed': 8800, 'cycle': 1, 'indices': [10, 69], 'derived': derived}, 'workers': 8,
+               'failure': None,
+               'identities': {m: {'runtime': m, 'runtime_hash': self.HASHES[m], 'litev_pass': m} for m in self.HASHES},
                'passes': {'fast6': {**p, 'wall_seconds': 600.0},
-                          'fast6g': {**p, 'wall_seconds': 480.0, 'graph_replays': 5, 'workers_without_replays': []}},
+                          'fast6g': {**p, 'wall_seconds': 480.0, 'graph_replays': 16,
+                                     'replays_by_worker': {k: 2 for k in workers}, 'workers_without_replays': []}},
                'speedup': 1.25, 'speed_verdict': 'SPEED_PASS'}
         out.update(over)
         return out
 
+    def test_derive_seed_is_the_benchmark_formula(self):
+        from analysis.tb_v3_fast6g_evidence import _derive_seed
+        from run_mcts_v8_benchmark import derive_seed
+
+        for args in ((8800, 'h7c', 1, 10), (8800, 'h7c-opening', 1, 69), (1, 'x')):
+            self.assertEqual(_derive_seed(*args), derive_seed(*args))
+
     def test_check_g2(self):
         from analysis.tb_v3_fast6g_evidence import _check_g2
 
-        _check_g2(self.g2())
-        _check_g2(self.g2(speedup=600 / 560, speed_verdict='SPEED_MARGINAL',
-                          passes={**self.g2()['passes'], 'fast6g': {**self.g2()['passes']['fast6g'],
-                                                                    'wall_seconds': 560.0}}))
+        _check_g2(self.g2(), self.HASHES)
+        base = self.g2()
+        margin = {**base['passes'], 'fast6g': {**base['passes']['fast6g'], 'wall_seconds': 560.0}}
+        _check_g2(self.g2(speedup=600 / 560, speed_verdict='SPEED_MARGINAL', passes=margin), self.HASHES)
         for bad in ({'workers': 6}, {'speedup': 1.3}, {'speed_verdict': 'SPEED_MARGINAL'}, {'failure': 'equality'}):
             with self.subTest(bad=bad), self.assertRaises(RuntimeError):
-                _check_g2(self.g2(**bad))
+                _check_g2(self.g2(**bad), self.HASHES)
+        cases = []
         g = self.g2()
         g['passes']['fast6g']['counter_differences'] = {'12': '[3].nn_calls'}
+        cases.append(g)
+        g = self.g2()
+        g['passes']['fast6']['games_by_worker'] = {'1': 60}             # Codex M3: one worker
+        cases.append(g)
+        g = self.g2()
+        g['passes']['fast6g']['replays_by_worker']['3'] = 0
+        cases.append(g)
+        g = self.g2()
+        g['games']['derived'][0]['game_seed'] += 1
+        cases.append(g)
+        g = self.g2()
+        g['identities']['fast6g']['runtime_hash'] = 'c' * 64
+        cases.append(g)
+        for i, g in enumerate(cases):
+            with self.subTest(case=i), self.assertRaises(RuntimeError):
+                _check_g2(g, self.HASHES)
         with self.assertRaises(RuntimeError):
-            _check_g2(g)
+            _check_g2(self.g2(), {'fast6': 'a' * 64, 'fast6g': 'd' * 64})
+
+    def test_prior_links(self):
+        from analysis import tb_v3_fast6g_evidence as ev
+
+        with mock.patch.object(ev, '_common'), mock.patch.object(ev, '_check_g1'):
+            record = {'prior': {'g0': {'sha256': 'e' * 64}}}
+            ev.verify_record('g1', record, ROOT, {}, lambda name: {'sha256': 'e' * 64})
+            for prior_of, rec in ((lambda name: {'sha256': 'f' * 64}, record),
+                                  (lambda name: None, record),
+                                  (lambda name: {'sha256': 'e' * 64}, {'prior': {}}),
+                                  (lambda name: {'sha256': 'e' * 64}, {'prior': {'g0': {'sha256': 'e' * 64},
+                                                                                'g1': {'sha256': 'e' * 64}}})):
+                with self.assertRaises(RuntimeError):
+                    ev.verify_record('g1', rec, ROOT, {}, prior_of)
 
     def adoption_repo(self, tmp: Path, adoption: dict, commit_adoption=True):
         from analysis import tb_v3_fast6g_evidence as ev
@@ -307,6 +440,29 @@ class GateVerdictTest(unittest.TestCase):
                 size = (1, 3) if name == 'wrong size' else (1, 2)
                 self.assertEqual(gate.g1_compare(passes, workers, *size)['verdict'], 'G1_FAIL')
 
+    def test_prior_gate_required(self):
+        import argparse
+
+        import fast6g_gate as gate
+
+        parser = argparse.ArgumentParser()
+        c = {'ident': {'fast6g_runtime_hash': 'b' * 64, 'fast6_runtime_hash': 'a' * 64}, 'inputs': []}
+        with tempfile.TemporaryDirectory() as tmp:
+            args = argparse.Namespace(g0_record=Path(tmp) / 'g0.json', g1_record=Path(tmp) / 'g1.json')
+            with self.assertRaises(SystemExit):           # no G0 record: G1 does not start
+                gate.check_prior(parser, args, dict(c), ('g0',))
+            args.g0_record.write_text(json.dumps({'format': 'v9-litev-g0-v1', 'verdict': 'G0_FAIL'}))
+            with self.assertRaises(SystemExit):           # a failed G0: G1 does not start
+                gate.check_prior(parser, args, dict(c), ('g0',))
+            with mock.patch('analysis.tb_v3_fast6g_evidence.verify_record') as verify:
+                cc = dict(c, inputs=[])
+                gate.check_prior(parser, args, cc, ('g0',))
+                self.assertEqual(set(cc['prior']), {'g0'})
+                self.assertEqual(len(cc['prior']['g0']['sha256']), 64)
+                self.assertEqual(verify.call_args[0][0], 'g0')
+                with self.assertRaises(SystemExit):       # G2 needs G1 too
+                    gate.check_prior(parser, args, dict(c, inputs=[]), ('g0', 'g1'))
+
     def test_counted_keeps_counters(self):
         import fast6g_gate as gate
 
@@ -355,6 +511,13 @@ class GateVerdictTest(unittest.TestCase):
                 out = gate.g2_analyze(*args)
                 self.assertEqual(out['verdict'], 'G2_FAIL')
                 self.assertNotIn('speedup', out)
+        passes, identities, workers = self.g2_passes()
+        for e in passes['fast6'][2].values():
+            e['pid'] = 1                                                 # Codex M3: one worker played them all
+        self.assertEqual(gate.g2_analyze(passes, identities, workers)['verdict'], 'G2_FAIL')
+        out = gate.g2_analyze(*self.g2_passes())
+        self.assertEqual(len(out['passes']['fast6g']['games_by_worker']), 8)
+        self.assertEqual(set(out['passes']['fast6g']['game_seconds']), {'median', 'p90', 'max'})
         passes, identities, workers = self.g2_passes()
         passes['fast6g'][0][5]['moves'] = [[8, 8]]
         self.assertEqual(gate.g2_analyze(passes, identities, workers)['failure'], 'equality')
