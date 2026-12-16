@@ -84,7 +84,8 @@ stop and ask the user.
   tools may use it; it is never canonical.
 - Value checkpoints with a wider value head than `tb_v3_net.ARCHITECTURE` (1 x 64; that lock stays) run only through
   `analysis.tb_v3_head_net` (`VALUE-HEAD-1`: heads 8 x 128 and 16 x 128 on the frozen H3 trunk, fast5 or fast6, R1 / R3
-  re-certified in the contract). Only `value_head` tools (`scripts/value_head.py`) may use it; it is never canonical.
+  re-certified in the contract). Only `value_head` tools (`scripts/value_head.py`, and `scripts/value_head_confirm.py`
+  for `VALUE-HEAD-CONFIRM-1`) may use it; it is never canonical.
 - fast6g (`V9-LITEV-1`: fast6 plus a CUDA Graph of the frozen value leaf, `rt30.value_graph.GraphValueLeaf`) is an
   exact speed-up of TB-V3 with its own runtime identity (`src/analysis/tb_v3_fast6g.py`). Its runtime hash locks
   `FAST6G_SOURCES` (`src/rt30/value_graph.py`), `tb_v3_fast6g.py` and the fast6 runtime: never edit them outside a new
