@@ -1,0 +1,55 @@
+# T-017: V9-FAST7-1 (fast7 / fast7g, native solver and legal moves)
+
+- Owner: claude
+- Base branch: feat/v9 (work branch `agent/claude/T-017-fast7-draft`)
+- Reviewer: codex
+- Contract / plan: `docs/h7r/v9/V9-FAST7-1-draft.md` (v1, not approved). Evidence: `V9-FAST7-PLAN.md` section 12
+  (T-012, probe v1 / v2).
+- Status: draft v2 approved by the user on 2026-12-16 (decision card "권고안대로 모두 승인": stage 1 only, G2
+  fast6g / fast7g 1.15 / 1.05, seeds 90-109 and 110-119, three G2 passes). Implementation next.
+
+## Write scope
+
+- This step: `docs/h7r/v9/V9-FAST7-1-draft.md`, this task file.
+- After approval (draft section 3.1): `src/rt30/solvercore/`, `src/rt30/fast7.py`, `src/analysis/tb_v3_fast7.py`,
+  `src/analysis/tb_v3_fast7g.py`, `src/analysis/tb_v3_fast7_evidence.py`, `scripts/fast7_gate.py`,
+  `tests/test_fast7.py`, `tests/test_fast7_gate.py`.
+- Only with the user's separate OK: the `scripts/check_track_b_frozen.py` entry and the AGENTS.md section 1 paragraph.
+
+## Forbidden
+
+All frozen and PINNED files of AGENTS.md section 1 (in particular `analysis/threats.py`, `search/mcts_v321.py`,
+`search/tactics.py`, `renju/rules.py`, `src/rt30/fast*.py` other than the new `fast7.py`, `rt30/treecore/`,
+`rt30/value_graph.py`, the fast6 / fast6g runtime modules, gate tools and records, `canonical.py`, every contract
+JSON).
+
+## Done criteria (this step)
+
+- Draft covers scope with measured shares, exactness argument, files, entries, gates (G0-a / G0-b / G1 / G2 per
+  runtime), verdicts and decisions; Codex document review PASS; the user's decisions recorded.
+
+## Log
+
+- 2026-12-16 claude: draft v1. Recommends stage 1 only (S1: `ordered_moves`, v321 pattern features,
+  `winning_points`, `_board_key`; P4: `legal_black_points` incl. `_classify_black_stone`, mask indices) = 38.17% of
+  probe v2 time, 1.323x under the section 5 rules; stage 2 (ThreatSolver recursion) deferred. fast7g = fast7 +
+  unmodified `GraphValueLeaf`; G2 speed metric fast6g / fast7g with 1.15 / 1.05 (proposed). Review range
+  `8e40583..HEAD`.
+- 2026-12-16 claude: draft v2 for Codex's document review of `8e40583..cdc0daa` (3 majors). M1: estimate uses
+  only the self time of functions actually ported (197.21 s, 34.92%, 1.288x from the probe v2 raw file); the broad
+  P4 group (1.323x) is a conditional scenario; the fast6g-base gain is marked a hypothesis. M2: wrapper input
+  checks, `native` / `handled` counters (native 0 fails), one binding list for shadow and production, G0-c paired
+  production run (index 110-119), mask / pattern edge inputs, g0g replay identity, per-worker replay and native
+  counts in G1 / G2. M3: G2 timed from a common start after all 8 workers are ready, in-timing checks fixed, the
+  evidence checker re-derives every verdict and the SHA chain; fast7-alone G1 / G2 left to a separate contract.
+- 2026-12-16 claude: the user approved draft v2 and all section 10 recommendations (decision card). Recorded in the
+  draft status; PR 34 merged with this record.
+
+## Review
+
+- 2026-12-16 codex (relayed by the user): document review of `8e40583..cdc0daa`: fix then re-review (M1 estimate
+  includes unported time, M2 native path execution, M3 G2 timing boundary and evidence re-derivation). Agrees with
+  stage 1 only, fast6g / fast7g at 1.15 / 1.05, seeds 90-109, three G2 passes.
+- 2026-12-16 codex (relayed by the user): re-review of `cdc0daa..45230ad`: PASS (1.288x reproduced; native counts,
+  G0-c, g0g identity, per-worker replay; common-start timing, re-derived verdicts, SHA chain). Two wording fixes
+  (section 1.1 last paragraph, section 3.3 production entry fast7g only) done before the decision card.
