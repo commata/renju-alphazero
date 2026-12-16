@@ -418,7 +418,7 @@ def test_port_targets_are_timed_inside_a_real_solver_call():
 
 def test_black_stone_classifier_time_is_split_by_caller():
     """v2: `_classify_black_stone` is owned like the other legal-move labels, so the per-caller split stays whole."""
-    game = position((7, 7), (0, 0), (7, 8), (0, 2), (7, 9), (0, 4))  # black to move with an open three: 4 classifications
+    game = position((7, 7), (0, 0), (7, 8), (0, 2), (7, 9), (0, 4))  # black to move: 4 classifications
     assert game.to_play == 1
 
     def move():

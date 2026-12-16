@@ -168,6 +168,10 @@ No runtime code (no fast7) is written in this task.
   _after_move / ordered_moves / _board_key, v321 pattern features, tactics.winning_points, mcts_v8 vcf, Game.play /
   undo, rules._classify_black_stone) and the S1 / P4 sums fixed before measuring. New test on a real ThreatSolver
   call; 54 tests (three probe files), ruff and `git diff --check` pass. Needs Codex review, then the desktop run.
+- 2026-12-16 claude: Codex review of `36eb050..ad6b5cd` (relayed by the user): Major 1 (`_classify_black_stone` not
+  in `OWNED`, so its time dropped out of the per-caller split) fixed with a regression test that fails on `ad6b5cd`;
+  Minor 1: §12.8 now gives the exact S1 threshold (1 - 1/1.2) / 0.64 = 26.0416...% and says the verdict uses the
+  unrounded formula. 55 tests (three probe files), ruff, `git diff --check` pass.
 
 ## Review
 
@@ -186,3 +190,6 @@ No runtime code (no fast7) is written in this task.
   minors resolved; break-even recomputed (79.21875 s / 44.61875 s). Nit: P3 nominal 4.73 s with the corrected
   denominator (fixed). C5 time-share profile and the port-target re-measurement come before the V9-FAST7-1 draft;
   expect games 10,000 and engine_moves 397,267 in the profile.
+- 2026-12-16 codex (relayed by the user): probe v2 review of `36eb050..ad6b5cd`: fix then PASS. Major 1
+  `_classify_black_stone` missing from `OWNED`; Minor 1 unrounded GO threshold. Boundaries, recursion, S1/P4
+  overlap, exclusions, play/undo split, runtime checks: PASS; 54 tests.
