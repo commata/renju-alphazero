@@ -476,3 +476,30 @@ G2(60.3 / 28.1 / 11.6%)와 비슷하다. 측정 판이 다른 탓으로 본다.
 2. `V9-FAST7-1` 초안: 첫 범위는 S1 + P4. 런타임 ID와 SHA 잠금, G0(동치) / G1 / G2 게이트와 G2 속도 문턱, 기반 런타임(fast6 또는 fast6g). 초안은 Codex 검토를 받고 사용자가 승인한다.
 3. P1을 넣을지는 후속 측정 뒤, fast8 lite의 policy 단계 일정과 함께 정한다.
 4. 구현과 인증은 초안이 승인된 뒤에 한다. 데스크톱 측정은 활성 실험이 없을 때만 한다.
+
+### 12.8 이식 대상 재측정 (프로브 v2, 측정 전에 고정, 2026-12-16)
+
+Codex 검토(§12.4)에 따라, 실제로 C로 옮길 함수의 시간을 timed 패스로 직접 잰다.
+
+- **도구:** `scripts/fast7_probe.py` v2(`fast7-probe-s400-v2`). v1의 경계에 아래 함수를 더했다. 나머지 방식(세 패스, 기록 일치, 정식 모델, CUDA)은 같다.
+
+  | 묶음 | 함수 | 후보 |
+  |---|---|---|
+  | `solver_threats` | `threats.ThreatSolver.decision`, `_after_move` | S1 |
+  | `solver_order` | `threats.ordered_moves` (안의 `key`와 generator 포함) | S1 |
+  | `solver_board_key` | `threats._board_key` | S1 |
+  | `solver_patterns` | `mcts_v321._fast_pattern_features_for_move` | S1 |
+  | `solver_winning_points` | `tactics.winning_points` | S1 |
+  | `solver_vcf_python` | `mcts_v8` 솔버의 `vcf` (native VCF를 부르는 Python 부분) | 참고 |
+  | `game_play_undo` | `Game.play`, `Game.undo` | S1 (탐색 밖만) |
+  | `legal_classify` | `rules._classify_black_stone` | P4 |
+
+- **판정에 쓸 합계 (측정 전에 고정):**
+  - **S1 이식 대상** = `solver_threats` + `solver_order` + `solver_board_key` + `solver_patterns` + `solver_winning_points`의 자기 시간(탐색 안·밖 모두) + `game_play_undo`의 탐색 밖 자기 시간.
+  - **P4 이식 대상** = `legal_moves` + `legal_classify` + `mask`의 자기 시간.
+  - 남는 `solver` 묶음(`mcts_v8`, `e4v2_attack` 등의 접착 코드), `solver_vcf_python`, `solver_vcf_native`는 이식 대상에 넣지 않는다.
+- **기준:** §12.4 손익분기를 쓴다. 측정 판이 같으므로 전체 시간도 약 304초다. 실제 v2 측정의 전체 시간으로 다시 계산한다.
+  - S1 이식 대상이 전체 시간의 26.0%(304.2초 기준 79.2초) 이상이면 S1 단독으로 GO 문턱을 넘는다.
+  - P4 이식 대상 전체를 함께 옮기면, S1 이식 대상이 (50.7초 ÷ 0.64) − P4 이식 대상 이상이면 된다(304.2초 기준. 50.7초 = 304.2 × (1 − 1/1.2)).
+  - 미달이면 S1 범위를 넓힐지(남는 `solver` 접착 코드) 초안에서 따로 정한다. 판정 규칙(§5)은 바꾸지 않는다.
+- **실행:** 데스크톱이 비어 있을 때 v1과 같은 명령으로 돌린다. 출력 파일만 새 이름(`probe_v2.json`)으로 한다. 약 45–60분.

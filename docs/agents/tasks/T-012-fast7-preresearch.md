@@ -162,6 +162,12 @@ No runtime code (no fast7) is written in this task.
   (`selfplay_time_profile.py`) before the V9-FAST7-1 draft, C5 speed-up measured in its own re-certification.
   Minor 1: P3 total 32,282 = tree 31,844 + own_vct2 438 (per-route sums), text corrected. Minor 2: spin wait
   phrased as a possible cause. First implementation scope S1 + P4; P1 deferred.
+- 2026-12-16 claude: C5 time profile run by the user (feat/v9 36eb050, 10,000 games, 397,267 moves): route time
+  shares match the probe games (tree 91.2% vs 89.6%, stage4 5.0% vs 6.4%, own_vct2 2.6% vs 2.7%); 8-worker C5
+  mean move 1.14 s vs 0.70 s single-process. Probe v2 (plan §12.8): port-target boundaries (threats decision /
+  _after_move / ordered_moves / _board_key, v321 pattern features, tactics.winning_points, mcts_v8 vcf, Game.play /
+  undo, rules._classify_black_stone) and the S1 / P4 sums fixed before measuring. New test on a real ThreatSolver
+  call; 54 tests (three probe files), ruff and `git diff --check` pass. Needs Codex review, then the desktop run.
 
 ## Review
 

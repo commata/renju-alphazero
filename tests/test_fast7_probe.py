@@ -397,3 +397,20 @@ def test_p3_transposition_is_two_nodes():
               (POLICY, order_b)]          # deferred expansion of B: no mask on this node
     cost = timed(lambda: FAKE_LOOP(root, script), codes)
     assert cost['p3'] == {'root': 1, 'reusable': 1, 'value_cache_hit': 1, 'no_value': 0, 'p1_overlap': 0}
+
+
+def test_port_targets_are_timed_inside_a_real_solver_call():
+    """v2: the S1 / P4 targets get their own exclusive time inside a real (frozen) threat-solver call."""
+    from analysis.threats import ThreatSolver
+
+    game = position((7, 7), (7, 8), (8, 8), (6, 6))
+    solver = ThreatSolver(node_limit=2000)
+    cost = timed(lambda: solver.decision(game, stop_at_safe=True))
+    calls, self_s = cost['calls'], cost['self_seconds']
+    for label in ('analysis/threats.py:decision', 'analysis/threats.py:ordered_moves',
+                  'analysis/threats.py:_after_move', 'renju/game.py:play', 'renju/game.py:undo'):
+        assert calls[label]['out'] > 0, label
+    assert calls['renju/game.py:play']['out'] == calls['renju/game.py:undo']['out']
+    total = sum(sum(row.values()) for row in self_s.values()) + cost['rest_seconds']
+    assert total == pytest.approx(cost['move_seconds'], rel=1e-6, abs=1e-6)
+    assert self_s['analysis/threats.py:ordered_moves']['out'] > 0
