@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "arena-h16-qbrOrOGy.log",
+ "logs": [
+  {
+   "original": "runs/h7r/VALUE-HEAD-1/logs/arena-h16-qbrOrOGy.log",
+   "copy": "docs/h7r/v9/VALUE-HEAD-1/stage-logs/arena-h16-qbrOrOGy.log",
+   "bytes": 20387,
+   "sha256": "5b686556c23de58b89fb7e14c0d1d3c5c94ff304cde8ba9dca05e8e5fdc50494"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}

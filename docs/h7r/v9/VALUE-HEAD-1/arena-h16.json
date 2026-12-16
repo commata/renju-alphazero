@@ -1,0 +1,268 @@
+{
+ "format": "v9-value-head-arena-h16-v1",
+ "log_name": "arena-h16-qbrOrOGy.log",
+ "contract_id": "VALUE-HEAD-1",
+ "experiment_sha256": "bd8a3ea4c4219464fef06084e1e21bccbc489344d988371567a8d25264a99640",
+ "contract_file_sha256": "4da3946812460548f19dc1c348a160b31a5281855fccc16d6d24015a800bf932",
+ "git": {
+  "commit": "964ba46be481a614806383aab35909f39388e5cc",
+  "dirty": false
+ },
+ "played": true,
+ "tested": {
+  "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+  "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+  "value_checkpoint_sha256": "17fa65964b85c1ff06579b0ef6bbf6065a9c5884ae24b0ea88cc56c9ae499e0e",
+  "value_metadata_sha256": "251e1715fd46300257ab85b3f88cbe2507cf5c19be62347dce3b2835d23d5236"
+ },
+ "opponent": {
+  "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+  "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+  "value_checkpoint_sha256": "4e28a62a4a31e462ea116a28d625a80bf2833fdcb30dccbd308b7271c2803024",
+  "value_metadata_sha256": "1fcb49ead057881e964c4fac81f99968ee86f7494701343c6083eb82516008f1"
+ },
+ "arms": {
+  "vh-a": {
+   "name": "arena-h16_vh-a_h16x128_vs_C5_S400",
+   "seed": 9143,
+   "suite": {
+    "path": "docs/h7r/suites/O1-vh-a.json",
+    "sha256": "fea6bd4a6ddcdea1241b0050c3794018f14694bef8187203035188796b200124",
+    "count": 600
+   },
+   "signature": "db665d8ebfac1e1a0ade8acf6ab148098fc5df3444cd675409be047517821dfd",
+   "identity": {
+    "format": "v9-value-head-arena-game-v1",
+    "contract_id": "VALUE-HEAD-1",
+    "experiment_sha256": "bd8a3ea4c4219464fef06084e1e21bccbc489344d988371567a8d25264a99640",
+    "arena": "h16",
+    "suite": "vh-a",
+    "suite_sha256": "fea6bd4a6ddcdea1241b0050c3794018f14694bef8187203035188796b200124",
+    "pairs": 600,
+    "seed": 9143,
+    "tested": {
+     "name": "h16x128",
+     "identity": {
+      "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+      "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+      "value_checkpoint_sha256": "17fa65964b85c1ff06579b0ef6bbf6065a9c5884ae24b0ea88cc56c9ae499e0e",
+      "value_metadata_sha256": "251e1715fd46300257ab85b3f88cbe2507cf5c19be62347dce3b2835d23d5236"
+     },
+     "budget": 8
+    },
+    "opponent": {
+     "name": "C5",
+     "identity": {
+      "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+      "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+      "value_checkpoint_sha256": "4e28a62a4a31e462ea116a28d625a80bf2833fdcb30dccbd308b7271c2803024",
+      "value_metadata_sha256": "1fcb49ead057881e964c4fac81f99968ee86f7494701343c6083eb82516008f1"
+     },
+     "budget": 8
+    },
+    "engine_id": "TB-V3",
+    "engine_hash": "d0ef0da6b8b922cf3020acf6ff6090424a3f321079b658abd88833dd4ce5f85b",
+    "runtime": "fast6",
+    "runtime_hash": "b1baf662e015b2ea543928d2a1670f7d097846bc9c83e2a8b08b41b18a7e38fd",
+    "device": "cuda",
+    "git": {
+     "commit": "964ba46be481a614806383aab35909f39388e5cc",
+     "dirty": false
+    },
+    "workers": 8
+   },
+   "jsonl": "runs/h7r/VALUE-HEAD-1/arena-h16/vh-a.jsonl",
+   "jsonl_sha256": "078798f0a6cf6e93aa6b933884acf46fd3d45533bef95e3e7b18a7dd14c164fa",
+   "wall_seconds": 8044.1
+  },
+  "vh-b": {
+   "name": "arena-h16_vh-b_h16x128_vs_C5_S400",
+   "seed": 9144,
+   "suite": {
+    "path": "docs/h7r/suites/O1-vh-b.json",
+    "sha256": "7ed64bba3d5ad1f259e2098c6eff633a1ab8125a99b30aa792e3c36f0f04e67e",
+    "count": 600
+   },
+   "signature": "adb1137d6dae4a5f284a2915f9bd6310e6e33d5fd93899fc47f6c8d93518854c",
+   "identity": {
+    "format": "v9-value-head-arena-game-v1",
+    "contract_id": "VALUE-HEAD-1",
+    "experiment_sha256": "bd8a3ea4c4219464fef06084e1e21bccbc489344d988371567a8d25264a99640",
+    "arena": "h16",
+    "suite": "vh-b",
+    "suite_sha256": "7ed64bba3d5ad1f259e2098c6eff633a1ab8125a99b30aa792e3c36f0f04e67e",
+    "pairs": 600,
+    "seed": 9144,
+    "tested": {
+     "name": "h16x128",
+     "identity": {
+      "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+      "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+      "value_checkpoint_sha256": "17fa65964b85c1ff06579b0ef6bbf6065a9c5884ae24b0ea88cc56c9ae499e0e",
+      "value_metadata_sha256": "251e1715fd46300257ab85b3f88cbe2507cf5c19be62347dce3b2835d23d5236"
+     },
+     "budget": 8
+    },
+    "opponent": {
+     "name": "C5",
+     "identity": {
+      "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+      "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+      "value_checkpoint_sha256": "4e28a62a4a31e462ea116a28d625a80bf2833fdcb30dccbd308b7271c2803024",
+      "value_metadata_sha256": "1fcb49ead057881e964c4fac81f99968ee86f7494701343c6083eb82516008f1"
+     },
+     "budget": 8
+    },
+    "engine_id": "TB-V3",
+    "engine_hash": "d0ef0da6b8b922cf3020acf6ff6090424a3f321079b658abd88833dd4ce5f85b",
+    "runtime": "fast6",
+    "runtime_hash": "b1baf662e015b2ea543928d2a1670f7d097846bc9c83e2a8b08b41b18a7e38fd",
+    "device": "cuda",
+    "git": {
+     "commit": "964ba46be481a614806383aab35909f39388e5cc",
+     "dirty": false
+    },
+    "workers": 8
+   },
+   "jsonl": "runs/h7r/VALUE-HEAD-1/arena-h16/vh-b.jsonl",
+   "jsonl_sha256": "9807ed62c66bba2b480482468967d05fa9dcadaaf808442f7e5d6e62aa36e851",
+   "wall_seconds": 6785.2
+  }
+ },
+ "r3": {
+  "vh-a": {
+   "passes": {
+    "fast5": {
+     "games": 20,
+     "identity_mismatch": [],
+     "worker_mismatch": [],
+     "complete": true
+    },
+    "fast6": {
+     "games": 20,
+     "identity_mismatch": [],
+     "worker_mismatch": [],
+     "complete": true,
+     "same": 20,
+     "differences": {}
+    }
+   },
+   "verdict": "PASS",
+   "failure": null,
+   "reasons": [
+    "every game of ['fast6'] equal to fast5 after the identity checks"
+   ],
+   "raw": {
+    "path": "runs/h7r/VALUE-HEAD-1/arena-h16/vh-a_r3_fast5.jsonl.gz",
+    "sha256": "c90515df034f19cf14b3151584f7f4c5084cf6b72b1c54a54ef7e6e3b7ddffc2"
+   }
+  },
+  "vh-b": {
+   "passes": {
+    "fast5": {
+     "games": 20,
+     "identity_mismatch": [],
+     "worker_mismatch": [],
+     "complete": true
+    },
+    "fast6": {
+     "games": 20,
+     "identity_mismatch": [],
+     "worker_mismatch": [],
+     "complete": true,
+     "same": 20,
+     "differences": {}
+    }
+   },
+   "verdict": "PASS",
+   "failure": null,
+   "reasons": [
+    "every game of ['fast6'] equal to fast5 after the identity checks"
+   ],
+   "raw": {
+    "path": "runs/h7r/VALUE-HEAD-1/arena-h16/vh-b_r3_fast5.jsonl.gz",
+    "sha256": "256a291d9f2dff7cc43028751c2a12cd9e72939b199635e2064e896aca1659e4"
+   }
+  }
+ },
+ "r3_ok": true,
+ "block": {
+  "P": {
+   "estimate": 0.027708,
+   "lower_one_sided": 0.0125,
+   "upper_one_sided": 0.04292,
+   "upper_holm": 0.04521,
+   "at_or_below_zero": 3,
+   "samples": 20000,
+   "p_value": 0.000199990000499975,
+   "units": {
+    "vh-a": 600,
+    "vh-b": 600
+   }
+  },
+  "per_suite": {
+   "vh-a": {
+    "pairs": 600,
+    "valid": true,
+    "opponent_illegal_pairs": [],
+    "tested_illegal": 0,
+    "move_split": 474,
+    "score_split": 209,
+    "score_split_positive": 125,
+    "score_split_negative": 84,
+    "distinct_classes": 600,
+    "score": 0.5325,
+    "improvement": 0.0325,
+    "ci95": [
+     0.01083,
+     0.05417
+    ],
+    "lower_one_sided": 0.01083,
+    "alpha_one_sided": 0.025,
+    "pair_sd": 0.27,
+    "score_by_tested_colour": {
+     "black": 0.53667,
+     "white": 0.52833
+    },
+    "bootstrap": {
+     "samples": 20000,
+     "seed": 20261511,
+     "method": "percentile",
+     "unit": "opening pair"
+    }
+   },
+   "vh-b": {
+    "pairs": 600,
+    "valid": true,
+    "opponent_illegal_pairs": [],
+    "tested_illegal": 0,
+    "move_split": 480,
+    "score_split": 197,
+    "score_split_positive": 112,
+    "score_split_negative": 85,
+    "distinct_classes": 600,
+    "score": 0.52292,
+    "improvement": 0.02292,
+    "ci95": [
+     0.00167,
+     0.04417
+    ],
+    "lower_one_sided": 0.00167,
+    "alpha_one_sided": 0.025,
+    "pair_sd": 0.26692,
+    "score_by_tested_colour": {
+     "black": 0.5175,
+     "white": 0.52833
+    },
+    "bootstrap": {
+     "samples": 20000,
+     "seed": 20261511,
+     "method": "percentile",
+     "unit": "opening pair"
+    }
+   }
+  },
+  "illegal": false
+ },
+ "verdict": "PLAYED"
+}
