@@ -5,7 +5,8 @@
 - Reviewer: codex
 - Contract / plan: `docs/h7r/v9/V9-FAST7-1-draft.md` (v1, not approved). Evidence: `V9-FAST7-PLAN.md` section 12
   (T-012, probe v1 / v2).
-- Status: draft v2 written, awaiting Codex document review and the user's decisions (draft section 10). No code yet.
+- Status: draft v2 approved by the user on 2026-12-16 (decision card "권고안대로 모두 승인": stage 1 only, G2
+  fast6g / fast7g 1.15 / 1.05, seeds 90-109 and 110-119, three G2 passes). Implementation next.
 
 ## Write scope
 
@@ -41,6 +42,8 @@ JSON).
   production run (index 110-119), mask / pattern edge inputs, g0g replay identity, per-worker replay and native
   counts in G1 / G2. M3: G2 timed from a common start after all 8 workers are ready, in-timing checks fixed, the
   evidence checker re-derives every verdict and the SHA chain; fast7-alone G1 / G2 left to a separate contract.
+- 2026-12-16 claude: the user approved draft v2 and all section 10 recommendations (decision card). Recorded in the
+  draft status; PR 34 merged with this record.
 
 ## Review
 
