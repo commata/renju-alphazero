@@ -72,3 +72,14 @@ JSON).
   every counter rises after the C call (and the tensor write) returned. Tests: unverified loaded core refused, shadow
   mask with a generator, rejected calls not counted (23 pass). The `.gitignore` lines are taken out of this change and
   wait for the user's OK.
+- 2026-12-16, claude: step 2 (runtime, evidence, gate tool). `src/analysis/tb_v3_fast7.py` (gate entry only;
+  mode native / shadow in the runtime hash), `tb_v3_fast7g.py` (unchanged `GraphValueLeaf`; production entry
+  `make_agent` needs the fast6 certification, all six fast7 records and `adoption.json`),
+  `tb_v3_fast7_evidence.py` (re-derives each verdict from the record's rows, the SHA chain diff -> g0 / g0g ->
+  g0c -> g1 -> g2), `scripts/fast7_gate.py` (diff, g0, g0g, g0c, g1, g2, verify). Deviation from draft section 6
+  G0-a, decided by the user (card, 2026-12-16): the real positions come from fast6 G2's raw games 10-19 (the file
+  named by SHA-256 in `docs/h7r/v9/V9-FAST6-1/g2.json`), because no move lists of the draft's games 0-9 are
+  stored; the tool checks the file's SHA-256 and each game's pre-registered seeds. G0-a also plays 1,000 random
+  games (seed 20261217) with 24 children per real position. A local G0-a run on stand-in games: 0 mismatches,
+  every part >= 14,770 comparisons, native > 0. Tests: `tests/test_fast7_gate.py` 14 passed,
+  `tests/test_fast7.py` 23 passed; ruff E,F clean. CUDA gates not run (desktop only).

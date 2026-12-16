@@ -1,0 +1,513 @@
+"""The certification and the adoption of TB-V3 / fast7g by its gate records (V9-FAST7-1; draft sections 6 and 7).
+
+Every check re-derives the verdict from the record's own detail (the draft's section 7, Codex M3): it never trusts a
+stored PASS. A record is accepted when it is committed (the file equals the one at HEAD), official (clean tree, a
+commit, no practice reason), made by ``scripts/fast7_gate.py`` as it was at the record's commit, on exactly this
+checkout's runtime hashes (fast6, fast6g, fast7 native and shadow, fast7g native and shadow), with the fast7 / fast7g
+sources and the solver core built from them, the canonical models on CUDA and the pinned environment (the CUDA
+gates), and when its own work re-derives to its verdict:
+
+    diff  G0-a: per part at least 10,000 comparisons, ``native`` >= 1, 0 mismatches, 0 changed boards; the real games
+          are fast6 G2's raw games 10-19 (the raw file named by ``docs/h7r/v9/V9-FAST6-1/g2.json``, by SHA-256)
+    g0    G0-b fast7 shadow: games 90-109 complete from their seeds, per part ``compared`` >= 1, ``native`` >= 1,
+          0 mismatches, the totals the sums of the per-game counts
+    g0g   G0-b fast7g: the same, and per game and per worker comparisons = graph replays = calls - cache hits,
+          0 graph mismatches and invalid outputs
+    g0c   G0-c: games 110-119, the fast6 and fast7 (native) passes equal (records and tree counters), every fast7
+          part ``native`` >= 1
+    g1    G1: the E4-v2 arena (200 games, 3,201 moves) fast6 vs fast7g with 0 differences; every fast7g worker with
+          graph replays and every part ``native`` >= 1
+    g2    G2: games 10-69, 8 workers, passes fast6 / fast6g / fast7g complete and equal; graph replays in every
+          worker of the graph passes, every part ``native`` >= 1 in every fast7g worker; speed-up = wall fast6g /
+          wall fast7g and its verdict (>= 1.15 SPEED_PASS, >= 1.05 SPEED_MARGINAL, else SPEED_LOW)
+
+The records link by SHA-256 (``PRIOR``): G0-b to G0-a, G0-c to G0-b (fast7), G1 to G0-b (fast7g) and G0-c, G2 to G1.
+
+``check_fast7_evidence`` (the base module): diff, g0, g0c. ``check_fast7g_evidence`` (correctness of fast7g): all
+six. ``check_fast7g_adoption`` (production use): ``adoption.json`` names the committed G2 record by SHA-256, its speed
+verdict and speed-up, and adopts as section 7 allows (SPEED_PASS by the rule, SPEED_MARGINAL by the user's recorded
+decision only, SPEED_LOW never). Outside the runtime hash (the records name that hash; this file reads them).
+"""
+from __future__ import annotations
+
+import math
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+DIRECTORY = 'docs/h7r/v9/V9-FAST7-1'
+GATES = ('diff', 'g0', 'g0g', 'g0c', 'g1', 'g2')
+EVIDENCE = {name: f'{DIRECTORY}/{name}.json' for name in GATES}
+ADOPTION = f'{DIRECTORY}/adoption.json'
+TOOL = 'scripts/fast7_gate.py'
+FORMATS = {name: f'v9-fast7-{name}-v1' for name in GATES}
+VERDICTS = {'diff': 'DIFF_PASS', 'g0': 'G0_PASS', 'g0g': 'G0_PASS', 'g0c': 'G0C_PASS', 'g1': 'G1_PASS',
+            'g2': 'G2_PASS'}
+ADOPTION_FORMAT = 'v9-fast7-adoption-v1'
+PRIOR = {'diff': (), 'g0': ('diff',), 'g0g': ('diff',), 'g0c': ('g0',), 'g1': ('g0g', 'g0c'), 'g2': ('g1',)}
+CUDA_GATES = ('g0', 'g0g', 'g0c', 'g1', 'g2')
+PARTS = ('order', 'patterns', 'winning_points', 'board_key', 'legal_black', 'mask')
+DIFF_MIN_COMPARISONS = 10_000
+DIFF_GAMES = {'source': 'docs/h7r/v9/V9-FAST6-1/g2.json', 'seed': 8800, 'cycle': 1, 'indices': [10, 19]}
+G0_GAMES = {'seed': 8800, 'cycle': 1, 'indices': [90, 109]}
+G0C_GAMES = {'seed': 8800, 'cycle': 1, 'indices': [110, 119]}
+G1_GAMES, G1_MOVES = 200, 3201
+G2_GAMES = {'seed': 8800, 'cycle': 1, 'indices': [10, 69]}
+G2_WORKERS = 8
+G0C_PASSES = ('fast6', 'fast7')
+G1_PASSES = ('fast6', 'fast7g')
+G2_PASSES = ('fast6', 'fast6g', 'fast7g')
+GRAPH_PASSES = ('fast6g', 'fast7g')
+SPEED_PASS, SPEED_MARGINAL = 1.15, 1.05
+
+
+def speed_verdict(speedup) -> str:
+    """Section 6 G2 table (pre-registered): the whole-pass wall time fast6g / fast7g."""
+    if not _finite(speedup) or not speedup > 0:
+        raise ValueError(f'no speed-up measured: {speedup!r}')
+    if speedup >= SPEED_PASS:
+        return 'SPEED_PASS'
+    if speedup >= SPEED_MARGINAL:
+        return 'SPEED_MARGINAL'
+    return 'SPEED_LOW'
+
+
+# ---- small checks ------------------------------------------------------------------------------------------------
+def _sha(path: Path) -> str | None:
+    import hashlib
+
+    path = Path(path)
+    return hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None
+
+
+def _git_blob_sha256(root: Path, commit: str, path: str) -> str | None:
+    import hashlib
+    import subprocess
+
+    try:
+        data = subprocess.run(['git', 'show', f'{commit}:{path}'], cwd=root, capture_output=True, check=True).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    return hashlib.sha256(data).hexdigest()
+
+
+def _committed(root: Path, rel: str) -> bool:
+    return _sha(root / rel) is not None and _git_blob_sha256(root, 'HEAD', rel) == _sha(root / rel)
+
+
+def _fail(name: str, why: str):
+    raise RuntimeError(f'fast7 evidence: {name}: {why}')
+
+
+def _count(value) -> bool:
+    return type(value) is int and value >= 0
+
+
+def _positive(value) -> bool:
+    return type(value) is int and value > 0
+
+
+def _finite(value) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+
+
+def _hex64(value) -> bool:
+    return isinstance(value, str) and len(value) == 64 and all(ch in '0123456789abcdef' for ch in value)
+
+
+def _load(root: Path, name: str, rel: str) -> dict:
+    import json
+
+    if not (root / rel).is_file():
+        _fail(name, f'{rel} is missing')
+    if not _committed(root, rel):
+        _fail(name, f'{rel} is not the committed record (git show HEAD:{rel})')
+    try:
+        data = json.loads((root / rel).read_text(encoding='utf-8'))
+    except ValueError:
+        _fail(name, f'{rel} is not JSON')
+    if not isinstance(data, dict):
+        _fail(name, f'{rel} is not a record')
+    return data
+
+
+def runtime_hashes() -> dict:
+    """Every runtime hash a fast7 record names, from this checkout (CUDA)."""
+    from . import tb_v3_fast6, tb_v3_fast6g, tb_v3_fast7, tb_v3_fast7g
+
+    tb_v3_fast7.check_sources()
+    tb_v3_fast7g.check_sources()
+    return {'fast6': tb_v3_fast6.runtime_hash('cuda'), 'fast6g': tb_v3_fast6g.runtime_hash('cuda'),
+            'fast7': tb_v3_fast7.runtime_hash('cuda', 'native'),
+            'fast7_shadow': tb_v3_fast7.runtime_hash('cuda', 'shadow'),
+            'fast7g': tb_v3_fast7g.runtime_hash('cuda', 'native'),
+            'fast7g_shadow': tb_v3_fast7g.runtime_hash('cuda', 'shadow')}
+
+
+def solver_core_sources() -> dict:
+    from . import tb_v3_fast7
+
+    return {'solver_core.c': tb_v3_fast7.FAST7_SOURCES['src/rt30/solvercore/solver_core.c'],
+            'forbidden.c': tb_v3_fast7.FAST7_SOURCES['src/rt30/native/forbidden.c']}
+
+
+def _common(name: str, r: dict, root: Path, hashes: dict) -> None:
+    from rt30.value_graph import PINNED_ENVIRONMENT
+
+    from . import tb_v3, tb_v3_fast7, tb_v3_fast7g
+
+    if r.get('format') != FORMATS[name] or r.get('verdict') != VERDICTS[name]:
+        _fail(name, f"not a {VERDICTS[name]} record ({r.get('format')}, {r.get('verdict')})")
+    if r.get('git_dirty') is not False or not isinstance(r.get('git_commit'), str) or not r['git_commit']:
+        _fail(name, 'not an official run (clean tree, a commit)')
+    if r.get('practice') != []:
+        _fail(name, f"a practice run ({r.get('practice')})")
+    if r.get('runtime_hashes') != hashes:
+        _fail(name, 'made on other runtime hashes than this checkout\'s')
+    if (r.get('engine_hash') != tb_v3.ENGINE_HASH or r.get('fast7_sources') != tb_v3_fast7.FAST7_SOURCES
+            or r.get('fast7g_sources') != tb_v3_fast7g.FAST7G_SOURCES):
+        _fail(name, 'made on another engine or other fast7 / fast7g sources')
+    build = r.get('solver_core_build') or {}
+    modules = build.get('modules')
+    if (build.get('sources') != solver_core_sources() or not isinstance(modules, dict) or len(modules) != 1
+            or build.get('loaded') not in modules.values() or not _hex64(build.get('loaded'))):
+        _fail(name, 'the solver core was built from other sources, or the run loaded another module')
+    tool = r.get('tool_sha256')
+    if not _hex64(tool) or tool != _git_blob_sha256(root, r['git_commit'], TOOL):
+        _fail(name, f"the tool SHA-256 is not {TOOL} at {r['git_commit'][:7]}")
+    if name in CUDA_GATES:
+        if r.get('models') != tb_v3.MODELS or r.get('device') != 'cuda':
+            _fail(name, 'not the canonical models on CUDA')
+        if r.get('environment') != PINNED_ENVIRONMENT:
+            _fail(name, 'the run environment is not the pinned one')
+        workers = r.get('worker_environments')
+        if not isinstance(workers, list) or not workers or any(w != PINNED_ENVIRONMENT for w in workers):
+            _fail(name, 'a worker ran (or captured its graph) in another environment, or none is recorded')
+
+
+def _derive_seed(seed: int, *parts) -> int:
+    """``run_mcts_v8_benchmark.derive_seed`` (the same formula)."""
+    import hashlib
+    import json
+
+    payload = json.dumps([seed, *parts], separators=(',', ':'), ensure_ascii=False)
+    return int.from_bytes(hashlib.sha256(payload.encode('utf-8')).digest()[:8], 'big')
+
+
+def derived_seeds(indices, seed: int = 8800, cycle: int = 1) -> list[dict]:
+    return [{'index': i, 'game_seed': _derive_seed(seed, 'h7c', cycle, i),
+             'opening_seed': _derive_seed(seed, 'h7c-opening', cycle, i)} for i in indices]
+
+
+def run_identity(gate: str, mode: str, git: dict, hashes: dict) -> dict:
+    """The identity every self-play game of a gate pass carries (``h7c_selfplay.run_identity`` for the canonical
+    models on CUDA, cycle 1, seed 8800, S400, the pass's runtime hash). The gate tool writes it; this module rebuilds
+    it."""
+    import sys
+
+    from . import tb_v3
+
+    for path in (ROOT, ROOT / 'scripts'):
+        if str(path) not in sys.path:
+            sys.path.insert(0, str(path))
+    import h7c_selfplay as selfplay
+
+    key = {'fast6': 'fast6', 'fast6g': 'fast6g', 'fast7': 'fast7', 'fast7g': 'fast7g'}[mode]
+    if gate in ('g0', 'g0g'):
+        key = f'{key}_shadow'
+    base = selfplay.run_identity(1, 8800, dict(tb_v3.MODELS), 'cuda')
+    return {**base, 'purpose': 'measurement', 'generator_git': {'git_commit': git['git_commit'],
+                                                                'git_dirty': git['git_dirty']},
+            'actor_budget_factor': 8, 'actor_budget_name': 'S400',
+            'budget': {'simulations': 400, 'tactical_simulations': 800}, 'runtime': mode,
+            'runtime_hash': hashes[key], 'fast7_gate': gate}
+
+
+def _parts_ok(counts, *, need_native: bool = True) -> bool:
+    return (isinstance(counts, dict) and set(counts) == set(PARTS)
+            and all(isinstance(counts[p], dict) and _count(counts[p].get('native')) and _count(counts[p].get('handled'))
+                    and (not need_native or counts[p]['native'] > 0) for p in PARTS))
+
+
+def _sum_parts(rows, key='fast7_counts') -> dict:
+    return {p: {k: sum(r[key][p][k] for r in rows) for k in ('native', 'handled')} for p in PARTS}
+
+
+def _games(name: str, rows, want: dict) -> None:
+    lo, hi = want['indices']
+    if (not isinstance(rows, list) or not all(isinstance(r, dict) for r in rows) or len(rows) != hi - lo + 1
+            or sorted(r.get('game_index') for r in rows) != list(range(lo, hi + 1))):
+        _fail(name, f'the per-game rows are not games {lo}-{hi}, each once')
+    seeds = {d['index']: (d['game_seed'], d['opening_seed']) for d in derived_seeds(range(lo, hi + 1))}
+    if any((r.get('game_seed'), r.get('opening_seed')) != seeds[r['game_index']] for r in rows):
+        _fail(name, 'a game was not played from its pre-registered game and opening seeds')
+    if not all(_positive(r.get('plies')) for r in rows):
+        _fail(name, 'a game is empty')
+
+
+# ---- per gate ----------------------------------------------------------------------------------------------------
+def _check_diff(r: dict, root: Path) -> None:
+    import json
+
+    games = r.get('games') or {}
+    if {k: games.get(k) for k in DIFF_GAMES} != DIFF_GAMES:
+        _fail('diff', 'not the pre-registered real games')
+    source = json.loads((root / DIFF_GAMES['source']).read_text(encoding='utf-8'))
+    raw = (source.get('raw') or {}).get('sha256')
+    if not _hex64(raw) or games.get('raw_sha256') != raw:
+        _fail('diff', 'the real games are not the raw file fast6 G2 names')
+    parts = r.get('parts')
+    if not isinstance(parts, dict) or set(parts) != set(PARTS):
+        _fail('diff', 'not every part compared')
+    for part in PARTS:
+        p = parts[part]
+        if (not isinstance(p, dict) or not _count(p.get('comparisons')) or p['comparisons'] < DIFF_MIN_COMPARISONS
+                or not _positive(p.get('native')) or not _count(p.get('handled'))
+                or p.get('mismatches') != 0 or p.get('board_changed') != 0):
+            _fail('diff', f'{part}: fewer than {DIFF_MIN_COMPARISONS} comparisons, no native answer, a mismatch or a '
+                          f'changed board ({p})')
+    edges = r.get('edges')
+    if not isinstance(edges, dict) or not edges or any(v != 'ok' for v in edges.values()):
+        _fail('diff', f'an edge input failed ({edges})')
+
+
+def _check_g0(name: str, r: dict, hashes: dict) -> None:
+    graph = name == 'g0g'
+    mode = 'fast7g' if graph else 'fast7'
+    games = r.get('games') or {}
+    if {k: games.get(k) for k in G0_GAMES} != G0_GAMES:
+        _fail(name, 'not the pre-registered games 90-109')
+    rows = r.get('per_game')
+    _games(name, rows, G0_GAMES)
+    git = {'git_commit': r.get('git_commit'), 'git_dirty': r.get('git_dirty')}
+    if r.get('identity') != run_identity(name, mode, git, hashes):
+        _fail(name, 'the games carry another run identity')
+    for row in rows:
+        shadow = row.get('shadow')
+        if (not _parts_ok(row.get('fast7_counts'), need_native=False) or not isinstance(shadow, dict)
+                or set(shadow) != set(PARTS)
+                or not all(_count((shadow[p] or {}).get('compared')) and (shadow[p] or {}).get('mismatched') == 0
+                           for p in PARTS)):
+            _fail(name, f"game {row.get('game_index')}: counts missing or a shadow mismatch")
+        if graph:
+            c = row.get('graph') or {}
+            keys = ('shadow_comparisons', 'graph_replays', 'calls', 'cache_hits', 'shadow_mismatches', 'shadow_invalid')
+            if (not all(_count(c.get(k)) for k in keys)
+                    or not c['shadow_comparisons'] == c['graph_replays'] == c['calls'] - c['cache_hits']
+                    or c['shadow_mismatches'] or c['shadow_invalid']):
+                _fail(name, f"game {row.get('game_index')}: graph comparisons, replays and cache misses disagree, or a "
+                            'graph mismatch or invalid output')
+        if not isinstance(row.get('pid'), str):
+            _fail(name, f"game {row.get('game_index')}: no worker")
+    totals = _sum_parts(rows)
+    compared = {p: sum(row['shadow'][p]['compared'] for row in rows) for p in PARTS}
+    if r.get('fast7_counts') != totals or r.get('compared') != compared:
+        _fail(name, 'the totals are not the sums of the per-game counts')
+    if not all(totals[p]['native'] > 0 and compared[p] > 0 for p in PARTS):
+        _fail(name, f'a part had no native answer or no comparison: {totals}, {compared}')
+    if graph:
+        by_worker: dict = {}
+        for row in rows:
+            w = by_worker.setdefault(row['pid'], {'shadow_comparisons': 0, 'graph_replays': 0, 'misses': 0})
+            w['shadow_comparisons'] += row['graph']['shadow_comparisons']
+            w['graph_replays'] += row['graph']['graph_replays']
+            w['misses'] += row['graph']['calls'] - row['graph']['cache_hits']
+        if (r.get('graph_by_worker') != by_worker
+                or not all(w['shadow_comparisons'] == w['graph_replays'] == w['misses'] > 0
+                           for w in by_worker.values())):
+            _fail(name, 'per worker, the graph comparisons, replays and cache misses do not agree (or are zero)')
+
+
+def _paired(name: str, r: dict, passes, base: str = 'fast6') -> None:
+    s = r.get('passes') or {}
+    if set(s) != set(passes):
+        _fail(name, f'passes {sorted(s)}, wanted {list(passes)}')
+    for mode in passes:
+        p = s[mode]
+        if (p.get('differences') != {} or p.get('counter_differences') != {} or p.get('identity_mismatch_games') != []
+                or p.get('worker_mismatch_games') != [] or p.get('seed_mismatch_games') != []
+                or p.get('complete') is not True):
+            _fail(name, f'{mode}: games differ from {base}, or carry another identity, worker or seeds, or are '
+                        'incomplete')
+
+
+def _check_g0c(r: dict, hashes: dict) -> None:
+    games = r.get('games') or {}
+    if {k: games.get(k) for k in G0C_GAMES} != G0C_GAMES:
+        _fail('g0c', 'not the pre-registered games 110-119')
+    _paired('g0c', r, G0C_PASSES)
+    git = {'git_commit': r.get('git_commit'), 'git_dirty': r.get('git_dirty')}
+    if r.get('identities') != {m: run_identity('g0c', m, git, hashes) for m in G0C_PASSES}:
+        _fail('g0c', 'a pass identity is not the pre-registered one')
+    rows = r.get('per_game')
+    _games('g0c', rows, G0C_GAMES)
+    if not all(_parts_ok(row.get('fast7_counts'), need_native=False) for row in rows):
+        _fail('g0c', 'a game lacks its fast7 counts')
+    totals = _sum_parts(rows)
+    if r.get('fast7_counts') != totals or not all(totals[p]['native'] > 0 for p in PARTS):
+        _fail('g0c', f'the fast7 counts are not the per-game sums or a part had no native answer: {totals}')
+
+
+def _workers_ok(name: str, mode: str, rows, pid_key: str) -> dict:
+    """Per worker of a pass: graph replays > 0 and (fast7g) every part native > 0; returns the per-worker sums."""
+    by: dict = {}
+    for row in rows:
+        w = by.setdefault(row[pid_key], {'graph_replays': 0, 'native': {p: 0 for p in PARTS}})
+        if not _count(row.get('graph_replays')):
+            _fail(name, f'{mode}: a game without its graph replay count')
+        w['graph_replays'] += row['graph_replays']
+        if mode == 'fast7g':
+            if not _parts_ok(row.get('fast7_counts'), need_native=False):
+                _fail(name, f'{mode}: a game without its fast7 counts')
+            for p in PARTS:
+                w['native'][p] += row['fast7_counts'][p]['native']
+    for pid, w in by.items():
+        if w['graph_replays'] <= 0 or (mode == 'fast7g' and not all(n > 0 for n in w['native'].values())):
+            _fail(name, f'{mode}: worker {pid} made no graph replay or had a part without a native answer ({w})')
+    return by
+
+
+def _check_g1(r: dict, root: Path) -> None:
+    import json
+
+    from . import tb_v3
+    from .tb_v3_fast6_evidence import ARENA, CANDIDATE_ARM, G1_RUNS, g1_keys
+
+    if _sha(root / ARENA) != tb_v3.ADOPTION['arena_sha256'] or r.get('arena_sha256') != tb_v3.ADOPTION['arena_sha256']:
+        _fail('g1', f'{ARENA} (or the arena the record names) is not the adopting arena')
+    arena = json.loads((root / ARENA).read_text(encoding='utf-8'))
+    e_runs = sorted(sha for path, sha in arena['runs'].items() if Path(path).name.startswith('e_'))
+    runs = r.get('runs')
+    if not isinstance(runs, dict) or sorted(runs.values()) != e_runs or e_runs != sorted(G1_RUNS):
+        _fail('g1', 'the replayed runs are not the two E runs of the arena')
+    games, moves = arena['arms'][CANDIDATE_ARM]['games'], arena['report']['e4v2_steps']['moves']
+    s = r.get('summary') or {}
+    if (games, moves) != (G1_GAMES, G1_MOVES) or (s.get('games'), s.get('moves')) != (G1_GAMES, G1_MOVES):
+        _fail('g1', f"{s.get('games')} games / {s.get('moves')} moves, wanted {G1_GAMES} / {G1_MOVES}")
+    for key in ('paired_move_mismatches', 'paired_record_mismatches', 'counter_problems', 'worker_mismatch_games'):
+        if s.get(key) != []:
+            _fail('g1', f'{key}: {s.get(key)}')
+    rows = s.get('rows')
+    if (not isinstance(rows, list) or len(rows) != G1_GAMES or not all(isinstance(x, dict) for x in rows)
+            or len({(x.get('key'), x.get('run_sha256')) for x in rows}) != G1_GAMES
+            or any({x.get('key') for x in rows if x.get('run_sha256') == sha} != g1_keys(sha) for sha in G1_RUNS)
+            or any(sum(x.get('moves') or 0 for x in rows if x.get('run_sha256') == sha) != want['moves']
+                   for sha, want in G1_RUNS.items())
+            or not all(_positive(x.get('moves')) and isinstance(x.get('fast7g_pid'), str) for x in rows)):
+        _fail('g1', 'the per-game rows are not every game key of both runs with their moves and workers')
+    by = _workers_ok('g1', 'fast7g', rows, 'fast7g_pid')
+    if s.get('fast7g_workers') != by:
+        _fail('g1', 'the per-worker sums are not those of the rows')
+
+
+def _check_g2(r: dict, hashes: dict) -> None:
+    games = r.get('games') or {}
+    if {k: games.get(k) for k in G2_GAMES} != G2_GAMES or r.get('workers') != G2_WORKERS:
+        _fail('g2', 'not the pre-registered games or workers')
+    lo, hi = G2_GAMES['indices']
+    if games.get('derived') != derived_seeds(range(lo, hi + 1)):
+        _fail('g2', 'the derived seeds are not those of seed 8800, cycle 1, games 10-69')
+    if r.get('failure') is not None:
+        _fail('g2', f"correctness failure {r.get('failure')}")
+    git = {'git_commit': r.get('git_commit'), 'git_dirty': r.get('git_dirty')}
+    if r.get('identities') != {m: run_identity('g2', m, git, hashes) for m in G2_PASSES}:
+        _fail('g2', 'a pass identity is not the pre-registered one')
+    _paired('g2', r, G2_PASSES)
+    passes = r['passes']
+    for mode in G2_PASSES:
+        p = passes[mode]
+        by_worker = p.get('games_by_worker')
+        if (p.get('games') != hi - lo + 1 or p.get('same_as_fast6') != hi - lo + 1 or p.get('bad_time_games') != []
+                or not _finite(p.get('wall_seconds')) or not p['wall_seconds'] > 0):
+            _fail('g2', f'{mode}: not 60 games equal to fast6 with finite times')
+        if (not isinstance(by_worker, dict) or len(by_worker) != G2_WORKERS
+                or not all(_positive(n) for n in by_worker.values()) or sum(by_worker.values()) != hi - lo + 1):
+            _fail('g2', f'{mode}: not 8 workers each with games ({by_worker})')
+        checks = p.get('runtime_checks')
+        if not isinstance(checks, dict) or checks.get('per_game') != 1 or checks.get('games') != hi - lo + 1:
+            _fail('g2', f'{mode}: the runtime checks inside the timing are not one per game')
+    for mode in GRAPH_PASSES:
+        rows = passes[mode].get('per_game')
+        if (not isinstance(rows, list) or sorted(x.get('game_index') for x in rows) != list(range(lo, hi + 1))
+                or not all(isinstance(x.get('pid'), str) for x in rows)):
+            _fail('g2', f'{mode}: the per-game rows are not games 10-69 with their workers')
+        by = _workers_ok('g2', mode, rows, 'pid')
+        if set(by) != set(passes[mode]['games_by_worker']) or passes[mode].get('workers') != by:
+            _fail('g2', f'{mode}: the per-worker sums are not those of the rows')
+    speedup = r.get('speedup')
+    wall = {m: passes[m]['wall_seconds'] for m in G2_PASSES}
+    if not _finite(speedup) or abs(wall['fast6g'] / wall['fast7g'] - speedup) > 1e-9 * max(1.0, speedup):
+        _fail('g2', 'the speed-up is not wall fast6g / wall fast7g')
+    if r.get('speed_verdict') != speed_verdict(speedup):
+        _fail('g2', 'the speed verdict is not the pre-registered one of its speed-up')
+    vs6 = r.get('speedup_vs_fast6')
+    if not _finite(vs6) or abs(wall['fast6'] / wall['fast7g'] - vs6) > 1e-9 * max(1.0, vs6):
+        _fail('g2', 'the reported speed-up over fast6 is not wall fast6 / wall fast7g')
+
+
+def verify_record(name: str, record: dict, root: Path, hashes: dict, prior_of) -> None:
+    """One gate record re-derived on its own and linked to the earlier gates: ``prior_of(earlier)`` gives the
+    ``{'sha256': ...}`` the record must name (the gate tool before the next gate; the checks from committed files)."""
+    if name not in GATES:
+        raise ValueError(f'gate {name!r}')
+    if not isinstance(record, dict):
+        _fail(name, 'not a record')
+    _common(name, record, root, hashes)
+    {'diff': lambda: _check_diff(record, root), 'g0': lambda: _check_g0('g0', record, hashes),
+     'g0g': lambda: _check_g0('g0g', record, hashes), 'g0c': lambda: _check_g0c(record, hashes),
+     'g1': lambda: _check_g1(record, root), 'g2': lambda: _check_g2(record, hashes)}[name]()
+    prior = record.get('prior')
+    if not isinstance(prior, dict) or set(prior) != set(PRIOR[name]):
+        _fail(name, f'the record does not name exactly the earlier gates {PRIOR[name]}')
+    for earlier in PRIOR[name]:
+        want = prior_of(earlier)
+        if (not isinstance(want, dict) or not _hex64(want.get('sha256'))
+                or (prior[earlier] or {}).get('sha256') != want['sha256']):
+            _fail(name, f'it ran after another {earlier} record than the one it is checked with')
+
+
+def _check(names, root: Path | None) -> dict:
+    root = Path(root) if root is not None else ROOT
+    hashes = runtime_hashes()
+    load = {name: _load(root, name, EVIDENCE[name]) for name in names}
+    for name, record in load.items():
+        verify_record(name, record, root, hashes, lambda earlier: {'sha256': _sha(root / EVIDENCE[earlier])})
+    return {'runtime_hashes': hashes, 'commits': {k: v['git_commit'] for k, v in load.items()}, 'records': load}
+
+
+def check_fast7_evidence(root: Path | None = None) -> dict:
+    """Raise unless the committed G0-a / G0-b (fast7) / G0-c records pass on this checkout."""
+    out = _check(('diff', 'g0', 'g0c'), root)
+    return {'runtime_hashes': out['runtime_hashes'], 'commits': out['commits']}
+
+
+def check_fast7g_evidence(root: Path | None = None) -> dict:
+    """Raise unless all six committed records pass on this checkout (the correctness of fast7g)."""
+    out = _check(GATES, root)
+    g2 = out['records']['g2']
+    return {'runtime_hashes': out['runtime_hashes'], 'commits': out['commits'], 'g2_speedup': g2['speedup'],
+            'g2_speed_verdict': g2['speed_verdict'], 'g2_speedup_vs_fast6': g2['speedup_vs_fast6']}
+
+
+def check_fast7g_adoption(root: Path | None = None) -> dict:
+    """Raise unless ``adoption.json`` adopts fast7g for the committed G2 record (module doc)."""
+    root = Path(root) if root is not None else ROOT
+    g2 = _load(root, 'g2', EVIDENCE['g2'])
+    a = _load(root, 'adoption', ADOPTION)
+    if a.get('format') != ADOPTION_FORMAT or a.get('g2_sha256') != _sha(root / EVIDENCE['g2']):
+        _fail('adoption', 'not an adoption record of the committed G2 record')
+    if a.get('speed_verdict') != g2.get('speed_verdict') or a.get('speedup') != g2.get('speedup'):
+        _fail('adoption', "the speed verdict or speed-up is not the G2 record's")
+    if not _finite(g2.get('speedup')) or g2.get('speed_verdict') != speed_verdict(g2['speedup']):
+        _fail('adoption', 'the G2 speed verdict is not the one of its speed-up')
+    verdict, decision, by = a.get('speed_verdict'), a.get('decision'), a.get('decided_by')
+    if decision != 'adopt':
+        _fail('adoption', f'fast7g is not adopted ({decision!r})')
+    if verdict == 'SPEED_PASS':
+        if by not in ('rule', 'user'):
+            _fail('adoption', f'decided by {by!r}')
+    elif verdict == 'SPEED_MARGINAL':
+        if by != 'user' or not isinstance(a.get('user_decision'), str) or not a['user_decision']:
+            _fail('adoption', "SPEED_MARGINAL is adopted only by the user's recorded decision")
+    else:
+        _fail('adoption', f'{verdict} is never adopted')
+    return {'speed_verdict': verdict, 'speedup': a['speedup'], 'decided_by': by}
