@@ -5,7 +5,7 @@
 - Reviewer: codex
 - Contract / plan: `docs/h7r/v9/V9-FAST7-1-draft.md` (v1, not approved). Evidence: `V9-FAST7-PLAN.md` section 12
   (T-012, probe v1 / v2).
-- Status: draft v1 written, awaiting Codex document review and the user's decisions (draft section 10). No code yet.
+- Status: draft v2 written, awaiting Codex document review and the user's decisions (draft section 10). No code yet.
 
 ## Write scope
 
@@ -34,5 +34,16 @@ JSON).
   probe v2 time, 1.323x under the section 5 rules; stage 2 (ThreatSolver recursion) deferred. fast7g = fast7 +
   unmodified `GraphValueLeaf`; G2 speed metric fast6g / fast7g with 1.15 / 1.05 (proposed). Review range
   `8e40583..HEAD`.
+- 2026-12-16 claude: draft v2 for Codex's document review of `8e40583..cdc0daa` (3 majors). M1: estimate uses
+  only the self time of functions actually ported (197.21 s, 34.92%, 1.288x from the probe v2 raw file); the broad
+  P4 group (1.323x) is a conditional scenario; the fast6g-base gain is marked a hypothesis. M2: wrapper input
+  checks, `native` / `handled` counters (native 0 fails), one binding list for shadow and production, G0-c paired
+  production run (index 110-119), mask / pattern edge inputs, g0g replay identity, per-worker replay and native
+  counts in G1 / G2. M3: G2 timed from a common start after all 8 workers are ready, in-timing checks fixed, the
+  evidence checker re-derives every verdict and the SHA chain; fast7-alone G1 / G2 left to a separate contract.
 
 ## Review
+
+- 2026-12-16 codex (relayed by the user): document review of `8e40583..cdc0daa`: fix then re-review (M1 estimate
+  includes unported time, M2 native path execution, M3 G2 timing boundary and evidence re-derivation). Agrees with
+  stage 1 only, fast6g / fast7g at 1.15 / 1.05, seeds 90-109, three G2 passes.
