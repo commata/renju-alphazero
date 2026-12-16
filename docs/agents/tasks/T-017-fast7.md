@@ -121,3 +121,6 @@ JSON).
   `game_entry` keeps `identity_sha256` (every identity key of the record's passes, `<absent>` when missing); the
   check requires it to be the pass identity's, so a raw game with another identity fails `verify_raw`. The adoption
   check requires a valid SHA-256 for each raw file. Tests 24 + 23 pass.
+- 2026-12-16, codex (relayed by the user): re-review of `b9793a9..2ecddbd` PASS (G1 counters, game identity,
+  adoption SHA); proceed to the desktop gates. Gate sheet: project file `fast7/fast7-gate-commands.md`
+  (diff -> g0 -> g0g -> g0c -> g1 -> g2, records to the git-ignored `runs/agents/claude/fast7/`).
