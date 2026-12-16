@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "recert-Jef7IJrJ.log",
+ "logs": [
+  {
+   "original": "runs/h7r/VALUE-HEAD-1/logs/recert-Jef7IJrJ.log",
+   "copy": "docs/h7r/v9/VALUE-HEAD-1/stage-logs/recert-Jef7IJrJ.log",
+   "bytes": 7400,
+   "sha256": "ea48d364ad23f6a418e2c85bbdd29f40de1d98685ad90deec129862fb43822c6"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}

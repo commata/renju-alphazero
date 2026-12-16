@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "suites-0Hm7qsLg.log",
+ "logs": [
+  {
+   "original": "runs/h7r/VALUE-HEAD-1/logs/suites-0Hm7qsLg.log",
+   "copy": "docs/h7r/v9/VALUE-HEAD-1/stage-logs/suites-0Hm7qsLg.log",
+   "bytes": 85,
+   "sha256": "fb27aae92f3b133142eb8323475b099f332c3872aecb06df9f128df2305a2ccc"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}

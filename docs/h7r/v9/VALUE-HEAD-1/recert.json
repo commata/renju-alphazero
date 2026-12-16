@@ -1,0 +1,425 @@
+{
+ "format": "v9-value-head-recert-v1",
+ "log_name": "recert-Jef7IJrJ.log",
+ "contract_id": "VALUE-HEAD-1",
+ "experiment_sha256": "bd8a3ea4c4219464fef06084e1e21bccbc489344d988371567a8d25264a99640",
+ "contract_file_sha256": "4da3946812460548f19dc1c348a160b31a5281855fccc16d6d24015a800bf932",
+ "git": {
+  "commit": "0356d5f1413a14aa33ce5fd49bbf85a6f22dabd7",
+  "dirty": false
+ },
+ "verdict": "PASS",
+ "device": "cuda",
+ "r1": {
+  "C5": {
+   "model": {
+    "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+    "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+    "value_checkpoint_sha256": "4e28a62a4a31e462ea116a28d625a80bf2833fdcb30dccbd308b7271c2803024",
+    "value_metadata_sha256": "1fcb49ead057881e964c4fac81f99968ee86f7494701343c6083eb82516008f1"
+   },
+   "workers": {
+    "fast5": 8,
+    "fast6": 8,
+    "fast6_w6": 6
+   },
+   "identities": {
+    "fast5": {
+     "format": "h7c-selfplay-v1",
+     "cycle": 1,
+     "run_seed": 8800,
+     "engine_id": "TB-V3",
+     "engine_hash": "d0ef0da6b8b922cf3020acf6ff6090424a3f321079b658abd88833dd4ce5f85b",
+     "runtime": "fast5",
+     "runtime_hash": "7c727150922dc87207e61447e26f9348cec4a19d15a61d16d00e6f209d98ad0e",
+     "value_device": "cuda",
+     "models": {
+      "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+      "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+      "value_checkpoint_sha256": "4e28a62a4a31e462ea116a28d625a80bf2833fdcb30dccbd308b7271c2803024",
+      "value_metadata_sha256": "1fcb49ead057881e964c4fac81f99968ee86f7494701343c6083eb82516008f1"
+     },
+     "model_hash": "d490b1ba1ae5487f2b2f4ab499919c14920f6125d22e39af70ec67c066fff7de",
+     "frozen_models": false,
+     "opening_rule": {
+      "random_plies": 2,
+      "radius": 2
+     },
+     "sampling": {
+      "format": "h7c-sampling-v1",
+      "plies": 4,
+      "temperature": 1.0
+     },
+     "target_format": "h7c-target-v1",
+     "generator_git": {
+      "commit": "0356d5f1413a14aa33ce5fd49bbf85a6f22dabd7",
+      "dirty": false
+     },
+     "actor_budget_factor": 8,
+     "actor_budget_name": "S400",
+     "purpose": "value-head-r1-C5"
+    },
+    "fast6": {
+     "format": "h7c-selfplay-v1",
+     "cycle": 1,
+     "run_seed": 8800,
+     "engine_id": "TB-V3",
+     "engine_hash": "d0ef0da6b8b922cf3020acf6ff6090424a3f321079b658abd88833dd4ce5f85b",
+     "runtime": "fast6",
+     "runtime_hash": "b1baf662e015b2ea543928d2a1670f7d097846bc9c83e2a8b08b41b18a7e38fd",
+     "value_device": "cuda",
+     "models": {
+      "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+      "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+      "value_checkpoint_sha256": "4e28a62a4a31e462ea116a28d625a80bf2833fdcb30dccbd308b7271c2803024",
+      "value_metadata_sha256": "1fcb49ead057881e964c4fac81f99968ee86f7494701343c6083eb82516008f1"
+     },
+     "model_hash": "d490b1ba1ae5487f2b2f4ab499919c14920f6125d22e39af70ec67c066fff7de",
+     "frozen_models": false,
+     "opening_rule": {
+      "random_plies": 2,
+      "radius": 2
+     },
+     "sampling": {
+      "format": "h7c-sampling-v1",
+      "plies": 4,
+      "temperature": 1.0
+     },
+     "target_format": "h7c-target-v1",
+     "generator_git": {
+      "commit": "0356d5f1413a14aa33ce5fd49bbf85a6f22dabd7",
+      "dirty": false
+     },
+     "actor_budget_factor": 8,
+     "actor_budget_name": "S400",
+     "purpose": "value-head-r1-C5"
+    },
+    "fast6_w6": {
+     "format": "h7c-selfplay-v1",
+     "cycle": 1,
+     "run_seed": 8800,
+     "engine_id": "TB-V3",
+     "engine_hash": "d0ef0da6b8b922cf3020acf6ff6090424a3f321079b658abd88833dd4ce5f85b",
+     "runtime": "fast6",
+     "runtime_hash": "b1baf662e015b2ea543928d2a1670f7d097846bc9c83e2a8b08b41b18a7e38fd",
+     "value_device": "cuda",
+     "models": {
+      "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+      "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+      "value_checkpoint_sha256": "4e28a62a4a31e462ea116a28d625a80bf2833fdcb30dccbd308b7271c2803024",
+      "value_metadata_sha256": "1fcb49ead057881e964c4fac81f99968ee86f7494701343c6083eb82516008f1"
+     },
+     "model_hash": "d490b1ba1ae5487f2b2f4ab499919c14920f6125d22e39af70ec67c066fff7de",
+     "frozen_models": false,
+     "opening_rule": {
+      "random_plies": 2,
+      "radius": 2
+     },
+     "sampling": {
+      "format": "h7c-sampling-v1",
+      "plies": 4,
+      "temperature": 1.0
+     },
+     "target_format": "h7c-target-v1",
+     "generator_git": {
+      "commit": "0356d5f1413a14aa33ce5fd49bbf85a6f22dabd7",
+      "dirty": false
+     },
+     "actor_budget_factor": 8,
+     "actor_budget_name": "S400",
+     "purpose": "value-head-r1-C5"
+    }
+   },
+   "passes": {
+    "fast5": {
+     "games": 60,
+     "identity_mismatch": [],
+     "worker_mismatch": [],
+     "complete": true
+    },
+    "fast6": {
+     "games": 60,
+     "identity_mismatch": [],
+     "worker_mismatch": [],
+     "complete": true,
+     "same": 60,
+     "differences": {}
+    }
+   },
+   "verdict": "PASS",
+   "failure": null,
+   "reasons": [
+    "every game of ['fast6'] equal to fast5 after the identity checks"
+   ],
+   "worker_check": {
+    "workers": 6,
+    "passes": {
+     "fast6": {
+      "games": 60,
+      "identity_mismatch": [],
+      "worker_mismatch": [],
+      "complete": true
+     },
+     "fast6_w6": {
+      "games": 60,
+      "identity_mismatch": [],
+      "worker_mismatch": [],
+      "complete": true,
+      "same": 60,
+      "differences": {}
+     }
+    },
+    "verdict": "PASS",
+    "failure": null,
+    "reasons": [
+     "every game of ['fast6_w6'] equal to fast6 after the identity checks"
+    ]
+   },
+   "wall_seconds": {
+    "fast5": 1457.0,
+    "fast6": 543.3,
+    "fast6_w6": 601.9
+   },
+   "time_ratio_tree_descriptive": 0.34959235232548064,
+   "raw": {
+    "path": "runs/h7r/VALUE-HEAD-1/recert/r1_C5.jsonl.gz",
+    "sha256": "88e7044cddc07575a95b779e4c292cc357f8dc1d2876111fcc6b9a7bf69cc6f5"
+   }
+  },
+  "h8x128": {
+   "model": {
+    "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+    "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+    "value_checkpoint_sha256": "ae31c4b3958c0635efa2e6312b7380986f48132c431b5b5743bc7ddad82460c1",
+    "value_metadata_sha256": "fc669f81bfd8975dbc5a665f30c48a697087664e25b7e40139d28c248a03bfe1"
+   },
+   "workers": {
+    "fast5": 8,
+    "fast6": 8
+   },
+   "identities": {
+    "fast5": {
+     "format": "h7c-selfplay-v1",
+     "cycle": 1,
+     "run_seed": 8800,
+     "engine_id": "TB-V3",
+     "engine_hash": "d0ef0da6b8b922cf3020acf6ff6090424a3f321079b658abd88833dd4ce5f85b",
+     "runtime": "fast5",
+     "runtime_hash": "7c727150922dc87207e61447e26f9348cec4a19d15a61d16d00e6f209d98ad0e",
+     "value_device": "cuda",
+     "models": {
+      "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+      "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+      "value_checkpoint_sha256": "ae31c4b3958c0635efa2e6312b7380986f48132c431b5b5743bc7ddad82460c1",
+      "value_metadata_sha256": "fc669f81bfd8975dbc5a665f30c48a697087664e25b7e40139d28c248a03bfe1"
+     },
+     "model_hash": "19271bbacbf8d889217cf193ed87c45a1d6d10a50746b880595239e160e52b86",
+     "frozen_models": false,
+     "opening_rule": {
+      "random_plies": 2,
+      "radius": 2
+     },
+     "sampling": {
+      "format": "h7c-sampling-v1",
+      "plies": 4,
+      "temperature": 1.0
+     },
+     "target_format": "h7c-target-v1",
+     "generator_git": {
+      "commit": "0356d5f1413a14aa33ce5fd49bbf85a6f22dabd7",
+      "dirty": false
+     },
+     "actor_budget_factor": 8,
+     "actor_budget_name": "S400",
+     "purpose": "value-head-r1-h8x128"
+    },
+    "fast6": {
+     "format": "h7c-selfplay-v1",
+     "cycle": 1,
+     "run_seed": 8800,
+     "engine_id": "TB-V3",
+     "engine_hash": "d0ef0da6b8b922cf3020acf6ff6090424a3f321079b658abd88833dd4ce5f85b",
+     "runtime": "fast6",
+     "runtime_hash": "b1baf662e015b2ea543928d2a1670f7d097846bc9c83e2a8b08b41b18a7e38fd",
+     "value_device": "cuda",
+     "models": {
+      "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+      "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+      "value_checkpoint_sha256": "ae31c4b3958c0635efa2e6312b7380986f48132c431b5b5743bc7ddad82460c1",
+      "value_metadata_sha256": "fc669f81bfd8975dbc5a665f30c48a697087664e25b7e40139d28c248a03bfe1"
+     },
+     "model_hash": "19271bbacbf8d889217cf193ed87c45a1d6d10a50746b880595239e160e52b86",
+     "frozen_models": false,
+     "opening_rule": {
+      "random_plies": 2,
+      "radius": 2
+     },
+     "sampling": {
+      "format": "h7c-sampling-v1",
+      "plies": 4,
+      "temperature": 1.0
+     },
+     "target_format": "h7c-target-v1",
+     "generator_git": {
+      "commit": "0356d5f1413a14aa33ce5fd49bbf85a6f22dabd7",
+      "dirty": false
+     },
+     "actor_budget_factor": 8,
+     "actor_budget_name": "S400",
+     "purpose": "value-head-r1-h8x128"
+    }
+   },
+   "passes": {
+    "fast5": {
+     "games": 60,
+     "identity_mismatch": [],
+     "worker_mismatch": [],
+     "complete": true
+    },
+    "fast6": {
+     "games": 60,
+     "identity_mismatch": [],
+     "worker_mismatch": [],
+     "complete": true,
+     "same": 60,
+     "differences": {}
+    }
+   },
+   "verdict": "PASS",
+   "failure": null,
+   "reasons": [
+    "every game of ['fast6'] equal to fast5 after the identity checks"
+   ],
+   "worker_check": null,
+   "wall_seconds": {
+    "fast5": 1302.3,
+    "fast6": 542.4
+   },
+   "time_ratio_tree_descriptive": 0.3807612260958255,
+   "raw": {
+    "path": "runs/h7r/VALUE-HEAD-1/recert/r1_h8x128.jsonl.gz",
+    "sha256": "ab5a7ad0bac59b38908dfc9acc17fd22f43dd3f67e8187ac570e5244480c1e68"
+   }
+  },
+  "h16x128": {
+   "model": {
+    "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+    "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+    "value_checkpoint_sha256": "17fa65964b85c1ff06579b0ef6bbf6065a9c5884ae24b0ea88cc56c9ae499e0e",
+    "value_metadata_sha256": "251e1715fd46300257ab85b3f88cbe2507cf5c19be62347dce3b2835d23d5236"
+   },
+   "workers": {
+    "fast5": 8,
+    "fast6": 8
+   },
+   "identities": {
+    "fast5": {
+     "format": "h7c-selfplay-v1",
+     "cycle": 1,
+     "run_seed": 8800,
+     "engine_id": "TB-V3",
+     "engine_hash": "d0ef0da6b8b922cf3020acf6ff6090424a3f321079b658abd88833dd4ce5f85b",
+     "runtime": "fast5",
+     "runtime_hash": "7c727150922dc87207e61447e26f9348cec4a19d15a61d16d00e6f209d98ad0e",
+     "value_device": "cuda",
+     "models": {
+      "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+      "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+      "value_checkpoint_sha256": "17fa65964b85c1ff06579b0ef6bbf6065a9c5884ae24b0ea88cc56c9ae499e0e",
+      "value_metadata_sha256": "251e1715fd46300257ab85b3f88cbe2507cf5c19be62347dce3b2835d23d5236"
+     },
+     "model_hash": "ab58599d56c628ebb4b184b67f457112c70c90067fa77d463cf71fdc610fecb1",
+     "frozen_models": false,
+     "opening_rule": {
+      "random_plies": 2,
+      "radius": 2
+     },
+     "sampling": {
+      "format": "h7c-sampling-v1",
+      "plies": 4,
+      "temperature": 1.0
+     },
+     "target_format": "h7c-target-v1",
+     "generator_git": {
+      "commit": "0356d5f1413a14aa33ce5fd49bbf85a6f22dabd7",
+      "dirty": false
+     },
+     "actor_budget_factor": 8,
+     "actor_budget_name": "S400",
+     "purpose": "value-head-r1-h16x128"
+    },
+    "fast6": {
+     "format": "h7c-selfplay-v1",
+     "cycle": 1,
+     "run_seed": 8800,
+     "engine_id": "TB-V3",
+     "engine_hash": "d0ef0da6b8b922cf3020acf6ff6090424a3f321079b658abd88833dd4ce5f85b",
+     "runtime": "fast6",
+     "runtime_hash": "b1baf662e015b2ea543928d2a1670f7d097846bc9c83e2a8b08b41b18a7e38fd",
+     "value_device": "cuda",
+     "models": {
+      "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+      "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+      "value_checkpoint_sha256": "17fa65964b85c1ff06579b0ef6bbf6065a9c5884ae24b0ea88cc56c9ae499e0e",
+      "value_metadata_sha256": "251e1715fd46300257ab85b3f88cbe2507cf5c19be62347dce3b2835d23d5236"
+     },
+     "model_hash": "ab58599d56c628ebb4b184b67f457112c70c90067fa77d463cf71fdc610fecb1",
+     "frozen_models": false,
+     "opening_rule": {
+      "random_plies": 2,
+      "radius": 2
+     },
+     "sampling": {
+      "format": "h7c-sampling-v1",
+      "plies": 4,
+      "temperature": 1.0
+     },
+     "target_format": "h7c-target-v1",
+     "generator_git": {
+      "commit": "0356d5f1413a14aa33ce5fd49bbf85a6f22dabd7",
+      "dirty": false
+     },
+     "actor_budget_factor": 8,
+     "actor_budget_name": "S400",
+     "purpose": "value-head-r1-h16x128"
+    }
+   },
+   "passes": {
+    "fast5": {
+     "games": 60,
+     "identity_mismatch": [],
+     "worker_mismatch": [],
+     "complete": true
+    },
+    "fast6": {
+     "games": 60,
+     "identity_mismatch": [],
+     "worker_mismatch": [],
+     "complete": true,
+     "same": 60,
+     "differences": {}
+    }
+   },
+   "verdict": "PASS",
+   "failure": null,
+   "reasons": [
+    "every game of ['fast6'] equal to fast5 after the identity checks"
+   ],
+   "worker_check": null,
+   "wall_seconds": {
+    "fast5": 1482.8,
+    "fast6": 630.7
+   },
+   "time_ratio_tree_descriptive": 0.4120620958047233,
+   "raw": {
+    "path": "runs/h7r/VALUE-HEAD-1/recert/r1_h16x128.jsonl.gz",
+    "sha256": "b6f456ffbeca6404af1a415eaf50e28630fe3d4d5f72fc5169f768c5c484b599"
+   }
+  }
+ },
+ "passed_models": [
+  "17fa65964b85c1ff06579b0ef6bbf6065a9c5884ae24b0ea88cc56c9ae499e0e",
+  "4e28a62a4a31e462ea116a28d625a80bf2833fdcb30dccbd308b7271c2803024",
+  "ae31c4b3958c0635efa2e6312b7380986f48132c431b5b5743bc7ddad82460c1"
+ ]
+}

@@ -1,0 +1,55 @@
+{
+ "format": "v9-value-head-judge-v1",
+ "log_name": "judge-1AeEQwpf.log",
+ "contract_id": "VALUE-HEAD-1",
+ "experiment_sha256": "bd8a3ea4c4219464fef06084e1e21bccbc489344d988371567a8d25264a99640",
+ "contract_file_sha256": "4da3946812460548f19dc1c348a160b31a5281855fccc16d6d24015a800bf932",
+ "git": {
+  "commit": "b07f1259a520eb1e5fab3bebbd1a91471c7e4d42",
+  "dirty": false
+ },
+ "verdict": "JUDGED",
+ "candidates": {
+  "h8": "STRONGER",
+  "h16": "STRONGER"
+ },
+ "p_values": {
+  "h8": 4.999750012499375e-05,
+  "h16": 0.000199990000499975
+ },
+ "order": [
+  "h8",
+  "h16"
+ ],
+ "next": "h8x128",
+ "reason": "Holm at 0.0125 then 0.025 (draft section 6)",
+ "estimates": {
+  "h8": {
+   "estimate": 0.033333,
+   "lower_one_sided": 0.01875,
+   "upper_one_sided": 0.04833,
+   "upper_holm": 0.05042,
+   "at_or_below_zero": 0,
+   "samples": 20000,
+   "p_value": 4.999750012499375e-05,
+   "units": {
+    "vh-a": 600,
+    "vh-b": 600
+   }
+  },
+  "h16": {
+   "estimate": 0.027708,
+   "lower_one_sided": 0.0125,
+   "upper_one_sided": 0.04292,
+   "upper_holm": 0.04521,
+   "at_or_below_zero": 3,
+   "samples": 20000,
+   "p_value": 0.000199990000499975,
+   "units": {
+    "vh-a": 600,
+    "vh-b": 600
+   }
+  }
+ },
+ "scope": "development reading: a STRONGER candidate is stronger than H3 + C5 (not the head size alone)"
+}

@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "prepare-7EFpQtQO.log",
+ "logs": [
+  {
+   "original": "runs/h7r/VALUE-HEAD-1/logs/prepare-7EFpQtQO.log",
+   "copy": "docs/h7r/v9/VALUE-HEAD-1/stage-logs/prepare-7EFpQtQO.log",
+   "bytes": 127,
+   "sha256": "db8efaa9e5f5cac95059a1dae6477a9ad26c94a5f426ad7dfaeac25088a5bdce"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}
