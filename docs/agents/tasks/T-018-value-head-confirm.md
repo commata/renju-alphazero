@@ -62,7 +62,7 @@ re-review PASS, every section 9 decision approved 2026-12-17, section 9.1). Afte
 - [x] Seeds, stage tool, runner, tests.
 - [x] `ruff check --select E,F --line-length 120` and the tests below pass.
 - [x] Codex code review PASS (8fb067e; minor estimates check fixed after).
-- [ ] `write-contract` (approvals all false).
+- [x] `write-contract` (approvals all false; experiment SHA 156ddd30…, exclusions pinned at 0312fa8).
 - [ ] Merge with the user's OK.
 
 ## Context
