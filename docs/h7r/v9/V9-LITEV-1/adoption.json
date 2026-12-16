@@ -1,0 +1,10 @@
+{
+ "format": "v9-litev-adoption-v1",
+ "g2_sha256": "934a230b16521604413467dc2454e331ca288b965493d257e063cab28b62d00e",
+ "speedup": 1.4381640361010293,
+ "speed_verdict": "SPEED_PASS",
+ "decision": "adopt",
+ "decided_by": "rule",
+ "rule": "V9-LITEV-1 draft v3 section 6 (approved 2026-12-15): speed-up >= 1.15 is SPEED_PASS and adopted",
+ "note": "fast6g is for self-play and training experiments only; a training contract names it explicitly"
+}

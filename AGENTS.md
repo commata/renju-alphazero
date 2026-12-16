@@ -85,6 +85,18 @@ stop and ask the user.
 - Value checkpoints with a wider value head than `tb_v3_net.ARCHITECTURE` (1 x 64; that lock stays) run only through
   `analysis.tb_v3_head_net` (`VALUE-HEAD-1`: heads 8 x 128 and 16 x 128 on the frozen H3 trunk, fast5 or fast6, R1 / R3
   re-certified in the contract). Only `value_head` tools (`scripts/value_head.py`) may use it; it is never canonical.
+- fast6g (`V9-LITEV-1`: fast6 plus a CUDA Graph of the frozen value leaf, `rt30.value_graph.GraphValueLeaf`) is an
+  exact speed-up of TB-V3 with its own runtime identity (`src/analysis/tb_v3_fast6g.py`). Its runtime hash locks
+  `FAST6G_SOURCES` (`src/rt30/value_graph.py`), `tb_v3_fast6g.py` and the fast6 runtime: never edit them outside a new
+  runtime step. It is certified (G0 / G1 / G2 under `docs/h7r/v9/V9-LITEV-1/`, checked by
+  `src/analysis/tb_v3_fast6g_evidence.py`, outside the hash) and adopted (`adoption.json`, SPEED_PASS 1.438) only on the
+  pinned CUDA environment (`value_graph.PINNED_ENVIRONMENT`: GPU, driver, torch, CUDA, cuDNN, TF32 and determinism
+  settings); a change of any of them needs a new environment pin and G0 / G1 / G2 again. Never set torch flags in a
+  fast6g process. It is for self-play and training experiments only, with the canonical models: production code uses
+  `tb_v3_fast6g.make_agent` (S400; it refuses other models), the gate tool `make_gate_agent`; a training contract names
+  `fast6g` explicitly. Any other value checkpoint on fast6g needs its own factory and a same-move re-certification
+  inside that contract (fast6 vs fast6g, as `tb_v3_fast6_net` and `LEARN-SCALE-1` R1–R3 for fast6). It is not in
+  `canonical.RUNTIMES`; the web, benchmarks and `analysis.canonical` keep fast5.
 - Branches: `feat/h6-value` is frozen (H6, TB-V3, fast5 and its evidence); H7-c training is on `feat/h7-c1`; v9
   development (stage 1 on: `V9-OBSERVE-1`, `R3-S400-POLICY-GATE-1`, later v9 engine steps, `LEARN-SCALE-1`) is on
   `feat/v9`, branched from the training line at `fdb6d12`. It may take `feat/h7-c1` by merge; never merge the web line
