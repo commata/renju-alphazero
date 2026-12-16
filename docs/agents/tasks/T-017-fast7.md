@@ -14,6 +14,7 @@
 - After approval (draft section 3.1): `src/rt30/solvercore/`, `src/rt30/fast7.py`, `src/analysis/tb_v3_fast7.py`,
   `src/analysis/tb_v3_fast7g.py`, `src/analysis/tb_v3_fast7_evidence.py`, `scripts/fast7_gate.py`,
   `tests/test_fast7.py`, `tests/test_fast7_gate.py`.
+- `.gitignore`: the three solver core build lines (user OK, decision card 2026-12-16).
 - Only with the user's separate OK: the `scripts/check_track_b_frozen.py` entry and the AGENTS.md section 1 paragraph.
 
 ## Forbidden
