@@ -6,7 +6,7 @@
 | Reviewer | codex (code) / user |
 | Base branch | `feat/v9` |
 | Work branch | `claude/project-thread-hwrls8` |
-| Status | review |
+| Status | done |
 | Created | 2026-12-15 by claude (the user approved all eight draft section 9 decisions and the implementation) |
 
 ## Goal
@@ -58,7 +58,7 @@ false); each stage approval is the user's separate decision.
 - [x] `ruff check --select E,F --line-length 120` and the tests below pass.
 - [x] Codex code review PASS (c9f230f).
 - [x] `write-contract` (approvals all false, ce52f3d).
-- [ ] Merge with the user's OK and no active run.
+- [x] Merge with the user's OK (PR 27, feat/v9 0ab53b6).
 
 ## Context
 
@@ -92,6 +92,9 @@ false); each stage approval is the user's separate decision.
   `basis`), noted for the next contract tool.
 - 2026-12-15 claude: the user approved the merge of PR 27 and all four stages (prepare, suites, train, arena;
   decision card, 2026-12-15 18:11 KST). All four `approved` flags true; experiment SHA unchanged (`bd8a3ea4…`).
+- 2026-12-16 claude: run finished (b24d78c). h8x128 +3.33%p (p 0.00005) and h16x128 +2.77%p (p 0.00020) vs H3 + C5,
+  both STRONGER under Holm; next default head h8x128. R1 / R3 PASS. arena-h8 resumed once (vh-b at 270 games).
+  `verify --stage suites` / `judge` re-run in the cloud: pass. Result: `docs/h7r/v9/VALUE-HEAD-1-result.md`.
 
 ## Review
 
