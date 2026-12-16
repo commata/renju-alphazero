@@ -357,9 +357,9 @@ class Fast7RuntimeTest(unittest.TestCase):
         import sys
         fast7.install(mode='shadow')
         site = sys.modules['hybrid.h4_policy'].legal_moves_to_mask
-        mask = site(iter([(3, 3), (4, 4)]))
-        self.assertTrue(bool(mask[3 * 15 + 3]) and bool(mask[4 * 15 + 4]))
-        self.assertEqual(fast7.shadow_counts()['parts']['mask'], {'compared': 1, 'mismatched': 0})
+        for mask in (site(iter([(3, 3), (4, 4)])), site(moves=iter([(3, 3), (4, 4)]))):
+            self.assertTrue(bool(mask[3 * 15 + 3]) and bool(mask[4 * 15 + 4]))
+        self.assertEqual(fast7.shadow_counts()['parts']['mask'], {'compared': 2, 'mismatched': 0})
 
     def test_bad_parts_and_mode(self):
         for parts in ((), ('order', 'order'), ('nope',)):

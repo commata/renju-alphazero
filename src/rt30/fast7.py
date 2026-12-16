@@ -233,9 +233,13 @@ def _shadow(part: str):
     fast = FAST[part]
 
     def shadow(*args, **kwargs):
-        if part == 'mask' and args and not isinstance(args[0], (list, tuple)):
-            # a one-shot iterable: both calls get the same elements (the frozen call would exhaust it)
-            args = (tuple(args[0]), *args[1:])
+        if part == 'mask':
+            # a one-shot iterable, positional or ``moves=``: both calls get the same elements (the frozen call would
+            # exhaust it)
+            if args and not isinstance(args[0], (list, tuple)):
+                args = (tuple(args[0]), *args[1:])
+            if 'moves' in kwargs and not isinstance(kwargs['moves'], (list, tuple)):
+                kwargs = {**kwargs, 'moves': tuple(kwargs['moves'])}
         ok, value = _outcome(lambda: frozen(part)(*args, **kwargs))
         fast_ok, fast_value = _outcome(lambda: fast(*args, **kwargs))
         _COMPARED[index] += 1
