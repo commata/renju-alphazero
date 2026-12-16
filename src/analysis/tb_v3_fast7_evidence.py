@@ -105,6 +105,15 @@ def counters_valid(counters, plies) -> bool:
             and all(isinstance(m, dict) and all(_count(m.get(k)) for k in COUNTERS) for m in counters))
 
 
+ABSENT = '<absent>'
+
+
+def identity_sha256(row: dict, keys) -> str:
+    """SHA-256 of a game's run identity fields (``keys``: every identity key of the record's passes; a missing one
+    stands as ``<absent>``, as ``fast7_gate.compare_passes`` compares them)."""
+    return canonical_sha256({k: row.get(k, ABSENT) for k in sorted(keys)})
+
+
 def game_entry(game: dict, identity_keys) -> dict:
     """One self-play game of a paired pass as G0-c and G2 keep it. ``game``: the gate's result for the game (``row``,
     ``counters``, ``worker``, ``pid``, ``fast7_counts``, ``graph_replays``, and in G2 ``checks`` and ``agents``),
@@ -113,10 +122,12 @@ def game_entry(game: dict, identity_keys) -> dict:
     from scripts.fast6_g2 import content
 
     row = game['row']
+    keys = sorted(identity_keys)
     plies = len(row['plies']) if isinstance(row.get('plies'), list) else None
     entry = {'game_index': row.get('game_index'), 'game_seed': row.get('game_seed'),
              'opening_seed': row.get('opening_seed'), 'plies': plies, 'truncated': row.get('truncated'),
-             'content_sha256': canonical_sha256(content(row, set(identity_keys))),
+             'identity_sha256': identity_sha256(row, keys),
+             'content_sha256': canonical_sha256(content(row, set(keys))),
              'counters_sha256': canonical_sha256(game['counters']),
              'counters_valid': counters_valid(game['counters'], plies), 'pid': game['pid'],
              'worker_sha256': canonical_sha256(game['worker']), 'fast7_counts': game['fast7_counts'],
@@ -137,7 +148,8 @@ def g1_entry(result: dict) -> dict:
     return {'records_sha256': canonical_sha256(records),
             'played_sha256': canonical_sha256([x.get('played') for x in records]),
             'counter_problems': counter_problems(records), 'moves': result['moves'], 'pid': result['pid'],
-            'worker_sha256': canonical_sha256(result['worker'])}
+            'worker_sha256': canonical_sha256(result['worker']), 'graph_replays': result['graph_replays'],
+            'fast7_counts': result['fast7_counts']}
 
 
 def speed_verdict(speedup) -> str:
@@ -464,6 +476,9 @@ def _paired(name: str, r: dict, passes, games_spec: dict, hashes: dict, root: Pa
     if not isinstance(s, dict) or set(s) != set(passes):
         _fail(name, f'passes {sorted(s or {})}, wanted {list(passes)}')
     worker_sha = _worker_identities(name, r, passes, hashes, root)
+    ids = r.get('identities') or {}
+    keys = sorted(set().union(*(set(i) for i in ids.values())))
+    identity_sha = {mode: identity_sha256(ids.get(mode) or {}, keys) for mode in passes}
     lo, hi = games_spec['indices']
     want = list(range(lo, hi + 1))
     seeds = {d['index']: (d['game_seed'], d['opening_seed']) for d in derived_seeds(want)}
@@ -483,6 +498,8 @@ def _paired(name: str, r: dict, passes, games_spec: dict, hashes: dict, root: Pa
                 _fail(name, f'{mode}: game {i} is not from its seeds, complete, with valid counters and counts')
             if e['worker_sha256'] != worker_sha[mode]:
                 _fail(name, f'{mode}: game {i} ran in a worker of another identity')
+            if e.get('identity_sha256') != identity_sha[mode]:
+                _fail(name, f'{mode}: game {i} carries another run identity than its pass\'s')
         by[mode] = {e['game_index']: e for e in games}
     for mode in passes:
         differ = [i for i in want if (by[mode][i]['content_sha256'], by[mode][i]['counters_sha256'])
@@ -566,7 +583,9 @@ def _check_g1(r: dict, root: Path, hashes: dict) -> None:
                 _fail('g1', f"{mode}: game {x['key']} ran in a worker of another identity")
         if a['played_sha256'] != b['played_sha256'] or a['records_sha256'] != b['records_sha256']:
             _fail('g1', f"game {x['key']}: fast7g differs from fast6 (moves or records)")
-    by = _workers_ok('g1', 'fast7g', rows, lambda x: x['fast7g']['pid'])
+        if (x.get('graph_replays'), x.get('fast7_counts')) != (b.get('graph_replays'), b.get('fast7_counts')):
+            _fail('g1', f"game {x['key']}: the row's graph replays or fast7 counts are not its fast7g entry's")
+    by = _workers_ok('g1', 'fast7g', [x['fast7g'] for x in rows], lambda e: e['pid'])
     if s.get('fast7g_workers') != by:
         _fail('g1', 'the per-worker sums are not those of the rows')
 
@@ -742,7 +761,8 @@ def check_fast7g_adoption(root: Path | None = None) -> dict:
     if not _finite(g2.get('speedup')) or g2.get('speed_verdict') != speed_verdict(g2['speedup']):
         _fail('adoption', 'the G2 speed verdict is not the one of its speed-up')
     records = {name: _load(root, name, EVIDENCE[name]) for name in RAW_GATES}
-    if a.get('raw_verified') != {name: (records[name].get('raw') or {}).get('sha256') for name in RAW_GATES}:
+    want_raw = {name: (records[name].get('raw') or {}).get('sha256') for name in RAW_GATES}
+    if not all(_hex64(v) for v in want_raw.values()) or a.get('raw_verified') != want_raw:
         _fail('adoption', 'the adoption does not name the raw files of G0-c, G1 and G2 it verified (fast7_gate.py '
                           'adopt)')
     verdict, decision, by = a.get('speed_verdict'), a.get('decision'), a.get('decided_by')

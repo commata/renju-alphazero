@@ -392,6 +392,30 @@ class GateTool(unittest.TestCase):
         del bad['passes']['fast6']['games'][0]
         with self.assertRaises(RuntimeError):
             self._paired_check(bad, hashes)
+        bad = copy.deepcopy(record)
+        bad['passes']['fast7']['games'][0]['identity_sha256'] = self.gate._ev().identity_sha256({'k': 'cpu'}, ['k'])
+        with self.assertRaises(RuntimeError):
+            self._paired_check(bad, hashes)
+
+    def test_adoption_needs_real_raw_sha(self):
+        ev = self.gate._ev()
+        g2 = {'speed_verdict': 'SPEED_PASS', 'speedup': 1.3}
+        base = {'format': ev.ADOPTION_FORMAT, 'g2_sha256': 'a' * 64, 'speed_verdict': 'SPEED_PASS', 'speedup': 1.3,
+                'decision': 'adopt', 'decided_by': 'rule'}
+
+        def run(raw_of_records, raw_verified):
+            records = {'g2': {**g2, 'raw': {'sha256': raw_of_records}}, 'g0c': {'raw': {'sha256': raw_of_records}},
+                       'g1': {'raw': {'sha256': raw_of_records}},
+                       'adoption': {**base, 'raw_verified': raw_verified}}
+            with mock.patch.object(ev, '_load', lambda root, name, rel: records[name]), \
+                    mock.patch.object(ev, '_sha', lambda path: 'a' * 64):
+                return ev.check_fast7g_adoption(ROOT)
+
+        self.assertEqual(run('b' * 64, {g: 'b' * 64 for g in ev.RAW_GATES})['decided_by'], 'rule')
+        with self.assertRaises(RuntimeError):
+            run(None, {g: None for g in ev.RAW_GATES})
+        with self.assertRaises(RuntimeError):
+            run('b' * 64, {g: 'c' * 64 for g in ev.RAW_GATES})
 
     def test_worker_identity_is_rebuilt_from_the_contract(self):
         """M3 (re-review): a worker on another environment or binary fails, even with its identity in the record."""
@@ -427,6 +451,12 @@ class GateTool(unittest.TestCase):
                 ev.verify_raw('g0c', record, other)
             with self.assertRaises(ValueError):
                 ev.verify_raw('g0', record, path)
+            # an identity field of one raw game differs (the content without identity is the same)
+            forged = copy.deepcopy(passes)
+            forged['fast7'][2]['row']['k'] = 'cpu'
+            sha = self.gate.write_raw(Path(tmp) / 'forged.jsonl.gz', self.gate.raw_lines(forged))
+            with self.assertRaises(RuntimeError):
+                ev.verify_raw('g0c', {**record, 'raw': {'sha256': sha}}, Path(tmp) / 'forged.jsonl.gz')
             # M3 (re-review): the passes and games come from the contract, not from the file
             for lines in ([], self.gate.raw_lines(passes)[:-1],
                           self.gate.raw_lines(passes) + self.gate.raw_lines(passes)[:1],
@@ -445,7 +475,11 @@ class GateTool(unittest.TestCase):
         from analysis.tb_v3_fast6_evidence import G1_RUNS, g1_keys
 
         ev = self.gate._ev()
+        from rt30.fast7 import PARTS
+
         results = {m: [{'key': k, 'run_sha256': sha, 'moves': 1, 'pid': '7', 'worker': {'pass': m},
+                        'graph_replays': 5 if m == 'fast7g' else 0,
+                        'fast7_counts': {p: {'native': 1, 'handled': 0} for p in PARTS},
                         'records': [{'ply': 1, 'route': 'book', 'played': [7, 7]}]}
                        for sha in sorted(G1_RUNS) for k in sorted(g1_keys(sha))] for m in ('fast6', 'fast7g')}
         rows = [{'key': a['key'], 'run_sha256': a['run_sha256'], 'moves': 1, 'fast6': ev.g1_entry(a),
@@ -458,7 +492,11 @@ class GateTool(unittest.TestCase):
 
             good = [{'pass': m, **r} for m in results for r in results[m]]
             check(good)
-            for bad in ([], good[:-1], good[:-1] + good[:1], good + [{**good[0], 'pass': 'fast7'}]):
+            replays = copy.deepcopy(good)
+            replays[-1]['graph_replays'] = 0          # a fast7g game: 0 replays in the raw file, 5 in the record
+            counts = copy.deepcopy(good)
+            counts[-1]['fast7_counts']['order']['native'] = 0
+            for bad in ([], good[:-1], good[:-1] + good[:1], good + [{**good[0], 'pass': 'fast7'}], replays, counts):
                 with self.assertRaises(RuntimeError):
                     check(bad)
 

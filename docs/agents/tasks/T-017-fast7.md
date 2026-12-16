@@ -113,3 +113,11 @@ JSON).
   G2 re-read their raw file from disk and rebuild the record before writing it (`raw_self_check`). New
   `fast7_gate.py adopt` writes `adoption.json` only after the six records pass and all three raw files rebuild them
   (mandatory); `check_fast7g_adoption` requires the adoption to name each raw file's SHA-256. Tests 23 + 23 pass.
+- 2026-12-16, codex (relayed by the user): re-review of `fb188d2..b9793a9`, gates still on hold. Major: G1's raw
+  graph replays and fast7 counts are not compared with the record; G0-c / G2 raw identity fields are not compared
+  (only the content without them). Minor: the adoption check accepts missing raw SHA-256 on both sides.
+- 2026-12-16, claude: fixes. `g1_entry` keeps the graph replays and fast7 counts (rebuilt from the raw file); the
+  G1 check takes the per-worker sums from the fast7g entries and requires the row values to be the entry's.
+  `game_entry` keeps `identity_sha256` (every identity key of the record's passes, `<absent>` when missing); the
+  check requires it to be the pass identity's, so a raw game with another identity fails `verify_raw`. The adoption
+  check requires a valid SHA-256 for each raw file. Tests 24 + 23 pass.
