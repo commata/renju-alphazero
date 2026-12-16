@@ -1,0 +1,55 @@
+{
+ "format": "v9-value-head-confirm-prepare-v1",
+ "log_name": "prepare-R0Vc41Z5.log",
+ "contract_id": "VALUE-HEAD-CONFIRM-1",
+ "experiment_sha256": "156ddd30c5f1ee41c74147885eff382fac31310664f5079a29e8f9d683a1c122",
+ "contract_file_sha256": "876b2d69f7bcce2aa211f082d6cfb56a143fe374c2363ab8d19032ac00be3060",
+ "git": {
+  "commit": "0b9acf4d8d4fe6654cd1286a3ab29b922ba7f732",
+  "dirty": false
+ },
+ "verdict": "PASS",
+ "device": "cuda",
+ "models": {
+  "C5": {
+   "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+   "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+   "value_checkpoint_sha256": "4e28a62a4a31e462ea116a28d625a80bf2833fdcb30dccbd308b7271c2803024",
+   "value_metadata_sha256": "1fcb49ead057881e964c4fac81f99968ee86f7494701343c6083eb82516008f1"
+  },
+  "h8x128": {
+   "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+   "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+   "value_checkpoint_sha256": "ae31c4b3958c0635efa2e6312b7380986f48132c431b5b5743bc7ddad82460c1",
+   "value_metadata_sha256": "fc669f81bfd8975dbc5a665f30c48a697087664e25b7e40139d28c248a03bfe1"
+  },
+  "LS10000": {
+   "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+   "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+   "value_checkpoint_sha256": "849ec47c2dd3e0e83b1b85d16fdd14188ef30620b572d92e926a8d2bc1d8774f",
+   "value_metadata_sha256": "a49fbb8e062afdaa0808464b55c48978c854888d142e141361bc46eabcfabb86"
+  }
+ },
+ "fast6_evidence": {
+  "runtime_hash_cuda": "b1baf662e015b2ea543928d2a1670f7d097846bc9c83e2a8b08b41b18a7e38fd",
+  "g0_searches": 3180,
+  "g0_native_calls": 261285,
+  "g0c_positions": 828697,
+  "g1_moves": 3201,
+  "g2_tree_ratio": 0.3668937878634034,
+  "commits": {
+   "g0_shadow": "bbb43ae5c5fd28024d59e0ea0cd4fb8c2a2ac6af",
+   "g0_candidates": "0cb68634e4e33075ba0ae01f643f8cdd2e3ebd42",
+   "g1": "560bd4891fa850900d509c3f10a2807913f4bfcc",
+   "g2": "dd170ff02a549fced2f859bbeb482ae4c63e7095"
+  }
+ },
+ "value_head_1_reference": {
+  "verdict": "JUDGED",
+  "candidates": {
+   "h8": "STRONGER",
+   "h16": "STRONGER"
+  },
+  "next": "h8x128"
+ }
+}

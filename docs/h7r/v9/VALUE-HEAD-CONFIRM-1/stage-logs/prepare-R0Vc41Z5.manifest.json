@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "prepare-R0Vc41Z5.log",
+ "logs": [
+  {
+   "original": "runs/h7r/VALUE-HEAD-CONFIRM-1/logs/prepare-R0Vc41Z5.log",
+   "copy": "docs/h7r/v9/VALUE-HEAD-CONFIRM-1/stage-logs/prepare-R0Vc41Z5.log",
+   "bytes": 101,
+   "sha256": "b6bcf19bbee55bffdd16ec1de11b50079cf949188edf436d9ff55211ef4c82d4"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}
