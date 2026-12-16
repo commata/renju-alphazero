@@ -133,7 +133,7 @@ JSON).
 - 2026-12-17, user: all six official gates at `6712d95` on the desktop. Claude committed the records to
   `docs/h7r/v9/V9-FAST7-1/` and re-derived them in the cloud: `check_fast7_evidence` and `check_fast7g_evidence`
   pass. G0-a 53,257 comparisons per part (patterns 864,960), 0 mismatches; G0-b fast7 / fast7g 0 mismatches
-  (fast7g 82,021 graph replays = comparisons = cache misses); G0-c 10 games equal; G1 200 games / 3,201 moves
+  (fast7g 80,021 graph replays = comparisons = cache misses); G0-c 10 games equal; G1 200 games / 3,201 moves
   equal; G2 60 games x 3 passes equal, wall fast6 291.8 s, fast6g 219.6 s, fast7g 124.1 s: speed-up fast6g /
   fast7g 1.770 (SPEED_PASS), fast6 / fast7g 2.352 (1,741 games/hour at 8 workers). Raw files stay on the desktop;
   next: the user runs `fast7_gate.py adopt` (raw re-verification, then adoption.json).
