@@ -143,8 +143,9 @@ def reset_counts() -> None:
 def ordered_moves(game):
     """``analysis.threats.ordered_moves``, exact."""
     legal = game.legal_moves()
+    out = _native.order(game.board, legal, game.history[-1] if game.history else None)
     _NATIVE[ORDER] += 1
-    return _native.order(game.board, legal, game.history[-1] if game.history else None)
+    return out
 
 
 def pattern_features_for_move(game, player, move, *, assume_legal=False):
@@ -159,26 +160,29 @@ def pattern_features_for_move(game, player, move, *, assume_legal=False):
             _HANDLED[PATTERNS] += 1
             return mcts_v321._NO_PATTERN
     immediate, max_run, fours, threes, four_three = _native.pattern(game.board, player, row, col)
-    _NATIVE[PATTERNS] += 1
+    _NATIVE[PATTERNS] += 1  # counted only once C has answered
     return mcts_v321.PatternFeatures(True, immediate, max_run, fours, threes, four_three)
 
 
 def winning_points(board, player):
     """``search.tactics.winning_points``, exact."""
+    out = _native.winning_points(board, player)
     _NATIVE[WINNING_POINTS] += 1
-    return _native.winning_points(board, player)
+    return out
 
 
 def board_key(game):
     """``analysis.threats._board_key``, exact."""
+    out = _native.board_key(game.board)
     _NATIVE[BOARD_KEY] += 1
-    return _native.board_key(game.board)
+    return out
 
 
 def legal_black_points(board):
     """``renju.rules.legal_black_points``, exact."""
+    out = _native.legal_black(board)
     _NATIVE[LEGAL_BLACK] += 1
-    return _native.legal_black(board)
+    return out
 
 
 _MASKING = []
@@ -196,11 +200,12 @@ def legal_moves_to_mask(moves, *, device=None):
     mask = m.torch.zeros(m.ACTION_COUNT, dtype=m.torch.bool, device=device)
     indices = _native.mask_indices(moves)
     if indices is None:  # not a list or tuple of (int, int) on the board: the original's expression and errors
-        _HANDLED[MASK] += 1
         indices = [m.coordinate_to_action(row, col) for row, col in moves]
+        mask[indices] = True
+        _HANDLED[MASK] += 1
     else:
+        mask[indices] = True
         _NATIVE[MASK] += 1
-    mask[indices] = True
     return mask
 
 
@@ -228,6 +233,9 @@ def _shadow(part: str):
     fast = FAST[part]
 
     def shadow(*args, **kwargs):
+        if part == 'mask' and args and not isinstance(args[0], (list, tuple)):
+            # a one-shot iterable: both calls get the same elements (the frozen call would exhaust it)
+            args = (tuple(args[0]), *args[1:])
         ok, value = _outcome(lambda: frozen(part)(*args, **kwargs))
         fast_ok, fast_value = _outcome(lambda: fast(*args, **kwargs))
         _COMPARED[index] += 1
@@ -371,6 +379,7 @@ def install(parts=PARTS, *, mode: str = 'native') -> dict:
     if not fast6.installed():
         fast6.install()
     _load_sites()
+    check_loaded(build)
     if not frozen_bindings():
         raise RuntimeError('fast7: a site already holds another function; use a fresh process')
     stray = stray_aliases()
@@ -384,6 +393,19 @@ def install(parts=PARTS, *, mode: str = 'native') -> dict:
     if not bound_exactly(parts, mode) or spread_aliases() or not fast6.installed():
         raise RuntimeError(f'fast7: installed {installed_parts(mode)} ({mode}), wanted exactly {parts}')
     return bound
+
+
+def check_loaded(build) -> None:
+    """The solver core loaded in this process is the module of the build record: same path, and the SHA-256 read
+    when it was imported is the recorded one (None, a module imported before this one or replaced while it loaded,
+    is refused: start a fresh process)."""
+    loaded = getattr(_native, '__file__', None)
+    if loaded is None or Path(loaded).resolve() != build.module_path().resolve():
+        raise RuntimeError(f'fast7: the loaded solver core {loaded} is not {build.module_path()}')
+    recorded = ((build.build_info() or {}).get('modules') or {}).values()
+    if LOADED_SHA256 is None or LOADED_SHA256 not in recorded:
+        raise RuntimeError(f'fast7: the solver core loaded in this process ({LOADED_SHA256}) is not the module of the '
+                           'build record; start a fresh process')
 
 
 def uninstall() -> int:

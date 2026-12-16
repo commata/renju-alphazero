@@ -187,6 +187,9 @@ class WrapperDiffTest(unittest.TestCase):
             fast7.winning_points(tuple(game.board), BLACK)
         with self.assertRaises(ValueError):
             fast7.pattern_features_for_move(game, 2, (0, 1) if game.board[0][1] == EMPTY else (14, 14))
+        # a rejected call is not a native answer
+        self.assertEqual({part: c['native'] for part, c in fast7.counts().items()},
+                         {part: 0 for part in fast7.PARTS})
 
 
 @unittest.skipUnless(NATIVE and TORCH, 'needs the native solver core and torch')
@@ -339,6 +342,24 @@ class Fast7RuntimeTest(unittest.TestCase):
             self.assertFalse(fast7.installed())
         finally:
             del sys.modules[spread.__name__]
+
+    def test_unverified_loaded_core_refuses(self):
+        from unittest import mock
+        with mock.patch.object(fast7, 'LOADED_SHA256', None):
+            with self.assertRaisesRegex(RuntimeError, 'fresh process'):
+                fast7.install()
+        with mock.patch.object(fast7, 'LOADED_SHA256', '0' * 64):
+            with self.assertRaisesRegex(RuntimeError, 'fresh process'):
+                fast7.install()
+        self.assertTrue(fast7.frozen_bindings())
+
+    def test_shadow_mask_with_a_generator(self):
+        import sys
+        fast7.install(mode='shadow')
+        site = sys.modules['hybrid.h4_policy'].legal_moves_to_mask
+        mask = site(iter([(3, 3), (4, 4)]))
+        self.assertTrue(bool(mask[3 * 15 + 3]) and bool(mask[4 * 15 + 4]))
+        self.assertEqual(fast7.shadow_counts()['parts']['mask'], {'compared': 1, 'mismatched': 0})
 
     def test_bad_parts_and_mode(self):
         for parts in ((), ('order', 'order'), ('nope',)):

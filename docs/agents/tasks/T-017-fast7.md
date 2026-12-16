@@ -61,3 +61,13 @@ JSON).
   function, off and fast4; edge inputs; shadow; install / aliases). `agents_pinned` reports `src/rt30/fast7.py` as
   PINNED by the `src/rt30/fast*.py` rule: it is a new file named in the approved draft section 3.1. Outside the
   listed scope: three `.gitignore` lines for the solver core build outputs (`*.so`, `*.pyd`, `build_info.json`).
+- 2026-12-16, codex (relayed by the user): review of `b0ff9f1..6da85dd`: changes requested. Major: `install` accepted
+  a solver core loaded before `rt30.fast7` (no loaded hash). Minor: the shadow mask consumed a one-shot iterable
+  twice; native counters rose before the C call returned. Confirmed: the pattern wrapper uses the original's
+  `forbidden_reason` binding; the copied C pattern block is byte-identical; rejecting inputs outside the engine domain
+  is acceptable (keep the domain explicit in the contract). `.gitignore` lines are outside the write scope.
+- 2026-12-16, claude: fixed. `install` now calls `check_loaded` (loaded path and import-time SHA-256 must be the build
+  record's; None is refused); the shadow mask gives both calls the same elements (a tuple of a one-shot iterable);
+  every counter rises after the C call (and the tensor write) returned. Tests: unverified loaded core refused, shadow
+  mask with a generator, rejected calls not counted (23 pass). The `.gitignore` lines are taken out of this change and
+  wait for the user's OK.
