@@ -893,6 +893,10 @@ def judge(main: dict, aux: dict) -> dict:
             'reason': 'fixed sequence at nominal one-sided alpha 0.025 (draft section 6)'}
 
 
+def judge_estimates(main: dict, aux: dict) -> dict:
+    return {a: (r.get('block') or {}).get('P') for a, r in (('main', main), ('aux', aux))}
+
+
 def judge_stage(args, root=ROOT, log=print) -> dict:
     root = Path(root)
     c, sha, eid, _ = _begin(args, root, 'judge')
@@ -900,8 +904,7 @@ def judge_stage(args, root=ROOT, log=print) -> dict:
     guard = Guard(root, contract_path(getattr(args, 'contract', None), root), c,
                   [record_path(f'arena-{a}') for a in ARENAS])
     rec = {'format': record_format('judge'), **vh.log_field(args, 'judge'), **stamp(sha, eid, guard.check()),
-           **judge(main, aux), 'estimates': {a: (r.get('block') or {}).get('P') for a, r in (('main', main),
-                                                                                           ('aux', aux))},
+           **judge(main, aux), 'estimates': judge_estimates(main, aux),
            'scope': 'development reading; the aux reading is the difference of two fixed checkpoints (head size and '
                     'widening initialisation together)'}
     p1.publish(root / record_path('judge'), rec)
@@ -947,8 +950,10 @@ def verify_stage(root: Path, c: dict, eid: str, stage: str, crel: str = CONTRACT
     elif stage in ('arena-main', 'arena-aux'):
         verify_arena(root, c, eid, rec, stage.split('-')[1])
     elif stage == 'judge':
-        want = judge(*(committed_record(root, f'arena-{a}', eid) for a in ARENAS))
-        require(vh.as_json(want) == vh.as_json({k: rec.get(k) for k in want}), 'judge: does not recompute')
+        arenas = [committed_record(root, f'arena-{a}', eid) for a in ARENAS]
+        want = {**judge(*arenas), 'estimates': judge_estimates(*arenas)}
+        require(vh.as_json(want) == vh.as_json({k: rec.get(k) for k in want}),
+                'judge: the verdict or the estimates do not recompute')
     return rec
 
 

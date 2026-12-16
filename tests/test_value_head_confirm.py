@@ -401,6 +401,27 @@ class PriorTest(unittest.TestCase):
             vc.verify(mock.Mock(contract=None, stage='recert'), ROOT)
         self.assertEqual(calls, [('prior', 'recert'), ('stage', 'recert', False)])
 
+    def test_verify_judge_checks_the_estimates(self):
+        """Codex re-review of 8fb067e (minor): a changed estimate in the judge record is refused."""
+        main, aux = _arena(0.01, 0.05), _arena(verdict='NOT_AVAILABLE')
+        main['block']['P']['estimate'] = 0.03
+        rec = {**vc.judge(main, aux), 'estimates': vc.judge_estimates(main, aux)}
+        recs = {'arena-main': main, 'arena-aux': aux}
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.object(vc, 'committed', return_value=True), \
+                mock.patch.object(vc, 'check_stamp'), \
+                mock.patch.object(vc, 'committed_record', side_effect=lambda root, s, eid: recs[s]):
+            root = Path(tmp)
+            (root / vc.D).mkdir(parents=True)
+            path = root / vc.record_path('judge')
+            path.write_text(json.dumps(rec), encoding='utf-8')
+            vc.verify_stage(root, {}, 'e', 'judge')
+            bad = json.loads(json.dumps(rec))
+            bad['estimates']['main']['lower_one_sided'] = 0.02
+            path.write_text(json.dumps(bad), encoding='utf-8')
+            with self.assertRaisesRegex(ValueError, 'estimates'):
+                vc.verify_stage(root, {}, 'e', 'judge')
+
     def test_a_forged_arena_record_fails_its_own_verify(self):
         """An arena record with no games and a positive lower bound (the reviewer's reproduction) never verifies."""
         forged = {'played': True, 'tested': {}, 'opponent': {}, 'arms': {}, 'r3': {}, 'r3_ok': True,

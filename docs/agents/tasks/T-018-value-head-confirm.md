@@ -61,7 +61,7 @@ re-review PASS, every section 9 decision approved 2026-12-17, section 9.1). Afte
 
 - [x] Seeds, stage tool, runner, tests.
 - [x] `ruff check --select E,F --line-length 120` and the tests below pass.
-- [ ] Codex code review PASS.
+- [x] Codex code review PASS (8fb067e; minor estimates check fixed after).
 - [ ] `write-contract` (approvals all false).
 - [ ] Merge with the user's OK.
 
@@ -92,5 +92,8 @@ re-review PASS, every section 9 decision approved 2026-12-17, section 9.1). Afte
   M3 the judge reads aux NOT_AVAILABLE first (main NOT_CONFIRMED + aux STOP or LS10000 failure gives NOT_AVAILABLE);
   `arena_block` returns no statistics when a suite has an illegal move or no scored pair, so the STOP record is
   written and re-checked. `python -m pytest -q tests/test_value_head_confirm.py`: 35 passed; ruff E,F clean.
+
+- 2026-12-17 claude: Codex re-review of 8fb067e PASS with one minor: `verify --stage judge` did not compare the
+  `estimates` field. Now recomputed from the arena records with the verdict (`judge_estimates`), tested.
 
 ## Review
