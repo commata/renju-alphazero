@@ -27,7 +27,10 @@ The paired gates (G0-c, G1, G2) keep one entry per game and pass (``game_entry``
 game's untimed content, of its tree counters and of the worker identity it ran in, with its seeds, worker, counts and
 (G2) runtime checks. The checks here re-derive the equality of the passes from these entries; ``verify_raw`` opens the
 raw file a record names, checks its SHA-256 and rebuilds every entry from it (the gate tool does that for each earlier
-record before a gate, ``fast7_gate.py verify --raw`` on demand).
+record before a gate, ``fast7_gate.py verify --raw`` on demand, and ``fast7_gate.py adopt`` for all three before it
+writes the adoption record, which names each raw file's SHA-256). The expected pass and game sets come from this
+contract, never from the file. Every worker identity is rebuilt from the contract and the record's own build and
+code identity (``expected_worker``).
 
 ``check_fast7_evidence`` (the base module): diff, g0, g0c. ``check_fast7g_evidence`` (correctness of fast7g): all
 six. ``check_fast7g_adoption`` (production use): ``adoption.json`` names the committed G2 record by SHA-256, its speed
@@ -227,6 +230,49 @@ def solver_core_sources() -> dict:
             'forbidden.c': tb_v3_fast7.FAST7_SOURCES['src/rt30/native/forbidden.c']}
 
 
+def runtime_code_sources(root: Path) -> dict:
+    """``fast6_g0.code_identity()['sources']`` of this checkout: what every worker identity names as its code."""
+    from . import tb_v3_fast5, tb_v3_fast6
+
+    paths = sorted({*tb_v3_fast5.FAST5_SOURCES, *tb_v3_fast6.FAST6_SOURCES, 'src/analysis/tb_v3_fast5.py',
+                    'src/analysis/tb_v3_fast6.py'})
+    return {p: _sha(root / p) for p in paths}
+
+
+def _tree_core(name: str, r: dict) -> None:
+    """``tb_v3_fast6_evidence``'s rule: the fast6 tree core built from its sources, one module, the one loaded."""
+    from . import tb_v3_fast6
+
+    want = {'tree_core.c': tb_v3_fast6.FAST6_SOURCES['src/rt30/treecore/tree_core.c'],
+            'forbidden.c': tb_v3_fast6.FAST6_SOURCES['src/rt30/native/forbidden.c']}
+    build = r.get('tree_core_build') or {}
+    modules = build.get('modules')
+    if build.get('sources') != want or not isinstance(modules, dict) or len(modules) != 1:
+        _fail(name, 'the tree core was built from other sources (or no module digest)')
+    (module, digest), = modules.items()
+    if (not isinstance(module, str) or not module.startswith('_tree_core.') or not module.endswith(('.so', '.pyd'))
+            or '/' in module or '\\' in module or not _hex64(digest) or build.get('loaded') != digest):
+        _fail(name, 'the run loaded no tree core module of the build record')
+
+
+def expected_worker(r: dict, mode: str, hashes: dict, root: Path, *, fast7_mode: str = 'native',
+                    shadow_leaf: bool = False) -> dict:
+    """The worker identity a pass must have run in, rebuilt from the contract (pass, runtime hashes, canonical models,
+    pinned environment, fast7 mode, leaf) and the record's checked build and code identity
+    (``fast7_gate.expected_worker``'s fields)."""
+    from rt30.value_graph import PINNED_ENVIRONMENT
+
+    from . import tb_v3
+
+    fast = mode in ('fast7', 'fast7g')
+    return {'runtime_hash': hashes['fast6'], 'loaded': r['tree_core_build']['loaded'], 'code': r['worker_code'],
+            'tool_sha256': _git_blob_sha256(root, r['git_commit'], 'scripts/fast6_g0.py'),
+            'models': dict(tb_v3.MODELS), 'pass': mode, 'fast7_mode': fast7_mode if fast else None,
+            'shadow_leaf': shadow_leaf, 'runtime_hashes': hashes,
+            'solver_core_loaded': r['solver_core_build']['loaded'] if fast else None,
+            'gate_tool_sha256': r['tool_sha256'], 'environment': PINNED_ENVIRONMENT}
+
+
 def _common(name: str, r: dict, root: Path, hashes: dict) -> None:
     from rt30.value_graph import PINNED_ENVIRONMENT
 
@@ -248,6 +294,11 @@ def _common(name: str, r: dict, root: Path, hashes: dict) -> None:
     if (build.get('sources') != solver_core_sources() or not isinstance(modules, dict) or len(modules) != 1
             or build.get('loaded') not in modules.values() or not _hex64(build.get('loaded'))):
         _fail(name, 'the solver core was built from other sources, or the run loaded another module')
+    _tree_core(name, r)
+    code = r.get('worker_code')
+    if (not isinstance(code, dict) or code.get('sources') != runtime_code_sources(root)
+            or not _hex64(code.get('vcf_core_file'))):
+        _fail(name, 'the runtime code the workers ran is not this checkout\'s (or no VCF core file digest)')
     tool = r.get('tool_sha256')
     if not _hex64(tool) or tool != _git_blob_sha256(root, r['git_commit'], TOOL):
         _fail(name, f"the tool SHA-256 is not {TOOL} at {r['git_commit'][:7]}")
@@ -347,7 +398,7 @@ def _check_diff(r: dict, root: Path) -> None:
         _fail('diff', f'an edge input failed ({edges})')
 
 
-def _check_g0(name: str, r: dict, hashes: dict) -> None:
+def _check_g0(name: str, r: dict, hashes: dict, root: Path) -> None:
     graph = name == 'g0g'
     mode = 'fast7g' if graph else 'fast7'
     games = r.get('games') or {}
@@ -358,6 +409,7 @@ def _check_g0(name: str, r: dict, hashes: dict) -> None:
     git = {'git_commit': r.get('git_commit'), 'git_dirty': r.get('git_dirty')}
     if r.get('identity') != run_identity(name, mode, git, hashes):
         _fail(name, 'the games carry another run identity')
+    worker_sha = canonical_sha256(expected_worker(r, mode, hashes, root, fast7_mode='shadow', shadow_leaf=graph))
     for row in rows:
         shadow = row.get('shadow')
         if (not _parts_ok(row.get('fast7_counts'), need_native=False) or not isinstance(shadow, dict)
@@ -373,8 +425,8 @@ def _check_g0(name: str, r: dict, hashes: dict) -> None:
                     or c['shadow_mismatches'] or c['shadow_invalid']):
                 _fail(name, f"game {row.get('game_index')}: graph comparisons, replays and cache misses disagree, or a "
                             'graph mismatch or invalid output')
-        if not isinstance(row.get('pid'), str):
-            _fail(name, f"game {row.get('game_index')}: no worker")
+        if not isinstance(row.get('pid'), str) or row.get('worker_sha256') != worker_sha:
+            _fail(name, f"game {row.get('game_index')}: no worker, or a worker of another identity than the contract's")
     totals = _sum_parts(rows)
     compared = {p: sum(row['shadow'][p]['compared'] for row in rows) for p in PARTS}
     if r.get('fast7_counts') != totals or r.get('compared') != compared:
@@ -394,30 +446,24 @@ def _check_g0(name: str, r: dict, hashes: dict) -> None:
             _fail(name, 'per worker, the graph comparisons, replays and cache misses do not agree (or are zero)')
 
 
-def _worker_identities(name: str, r: dict, passes, hashes: dict) -> dict:
-    """The expected worker identity of each pass, as the record names it: its pass, these runtime hashes, the record's
-    models, fast7 native and no shadow leaf."""
-    wids = r.get('worker_identities')
-    if not isinstance(wids, dict) or set(wids) != set(passes):
-        _fail(name, f'the worker identities are not those of the passes {list(passes)}')
-    for mode in passes:
-        w = wids[mode]
-        fast7_mode = 'native' if mode in ('fast7', 'fast7g') else None
-        if (not isinstance(w, dict) or w.get('pass') != mode or w.get('runtime_hashes') != hashes
-                or w.get('models') != r.get('models') or w.get('fast7_mode') != fast7_mode
-                or w.get('shadow_leaf') is not False):
-            _fail(name, f'{mode}: the worker identity is not that pass on these runtimes and models, native')
-    return {mode: canonical_sha256(wids[mode]) for mode in passes}
+def _worker_identities(name: str, r: dict, passes, hashes: dict, root: Path) -> dict:
+    """The worker identity of each pass rebuilt from the contract (``expected_worker``); the record's
+    ``worker_identities`` must be exactly these. Returns their SHA-256, which every game entry must carry."""
+    want = {mode: expected_worker(r, mode, hashes, root) for mode in passes}
+    if r.get('worker_identities') != want:
+        _fail(name, 'the worker identities are not the contract\'s (pass, runtimes, models, build, code, tool, '
+                    'pinned environment, native, no shadow leaf)')
+    return {mode: canonical_sha256(want[mode]) for mode in passes}
 
 
-def _paired(name: str, r: dict, passes, games_spec: dict, hashes: dict) -> dict:
+def _paired(name: str, r: dict, passes, games_spec: dict, hashes: dict, root: Path) -> dict:
     """Re-derive a paired self-play gate from its per-game entries: every pass has each pre-registered game once,
     from its seeds, complete, with valid counters, in a worker of the expected identity; every pass's content and
     counters equal fast6's. Returns mode -> game index -> entry."""
     s = r.get('passes')
     if not isinstance(s, dict) or set(s) != set(passes):
         _fail(name, f'passes {sorted(s or {})}, wanted {list(passes)}')
-    worker_sha = _worker_identities(name, r, passes, hashes)
+    worker_sha = _worker_identities(name, r, passes, hashes, root)
     lo, hi = games_spec['indices']
     want = list(range(lo, hi + 1))
     seeds = {d['index']: (d['game_seed'], d['opening_seed']) for d in derived_seeds(want)}
@@ -448,14 +494,14 @@ def _paired(name: str, r: dict, passes, games_spec: dict, hashes: dict) -> dict:
     return by
 
 
-def _check_g0c(r: dict, hashes: dict) -> None:
+def _check_g0c(r: dict, hashes: dict, root: Path) -> None:
     games = r.get('games') or {}
     if {k: games.get(k) for k in G0C_GAMES} != G0C_GAMES:
         _fail('g0c', 'not the pre-registered games 110-119')
     git = {'git_commit': r.get('git_commit'), 'git_dirty': r.get('git_dirty')}
     if r.get('identities') != {m: run_identity('g0c', m, git, hashes) for m in G0C_PASSES}:
         _fail('g0c', 'a pass identity is not the pre-registered one')
-    by = _paired('g0c', r, G0C_PASSES, G0C_GAMES, hashes)
+    by = _paired('g0c', r, G0C_PASSES, G0C_GAMES, hashes, root)
     totals = _sum_parts(by['fast7'].values())
     if r.get('fast7_counts') != totals or not all(totals[p]['native'] > 0 for p in PARTS):
         _fail('g0c', f'the fast7 counts are not the per-game sums or a part had no native answer: {totals}')
@@ -509,7 +555,7 @@ def _check_g1(r: dict, root: Path, hashes: dict) -> None:
             or not all(_positive(x.get('moves')) and all(isinstance(x.get(m), dict) for m in G1_PASSES)
                        for x in rows)):
         _fail('g1', 'the per-game rows are not every game key of both runs with their moves and both passes')
-    worker_sha = _worker_identities('g1', r, G1_PASSES, hashes)
+    worker_sha = _worker_identities('g1', r, G1_PASSES, hashes, root)
     for x in rows:
         a, b = x['fast6'], x['fast7g']
         for mode, e in (('fast6', a), ('fast7g', b)):
@@ -525,7 +571,7 @@ def _check_g1(r: dict, root: Path, hashes: dict) -> None:
         _fail('g1', 'the per-worker sums are not those of the rows')
 
 
-def _check_g2(r: dict, hashes: dict) -> None:
+def _check_g2(r: dict, hashes: dict, root: Path) -> None:
     games = r.get('games') or {}
     if {k: games.get(k) for k in G2_GAMES} != G2_GAMES or r.get('workers') != G2_WORKERS:
         _fail('g2', 'not the pre-registered games or workers')
@@ -537,7 +583,7 @@ def _check_g2(r: dict, hashes: dict) -> None:
     git = {'git_commit': r.get('git_commit'), 'git_dirty': r.get('git_dirty')}
     if r.get('identities') != {m: run_identity('g2', m, git, hashes) for m in G2_PASSES}:
         _fail('g2', 'a pass identity is not the pre-registered one')
-    by = _paired('g2', r, G2_PASSES, G2_GAMES, hashes)
+    by = _paired('g2', r, G2_PASSES, G2_GAMES, hashes, root)
     passes = r['passes']
     n = hi - lo + 1
     for mode in G2_PASSES:
@@ -589,31 +635,55 @@ def _raw_lines(name: str, record: dict, path) -> list:
         _fail(name, f'{path} is not a gzip file of JSON lines')
 
 
+def raw_expected(name: str) -> dict:
+    """The passes and games a raw file must hold, from this contract: pass -> the game identifiers."""
+    if name == 'g1':
+        from .tb_v3_fast6_evidence import G1_RUNS, g1_keys
+
+        keys = sorted((key, sha) for sha in G1_RUNS for key in g1_keys(sha))
+        return {mode: keys for mode in G1_PASSES}
+    spec, passes = {'g0c': (G0C_GAMES, G0C_PASSES), 'g2': (G2_GAMES, G2_PASSES)}[name]
+    lo, hi = spec['indices']
+    return {mode: list(range(lo, hi + 1)) for mode in passes}
+
+
 def verify_raw(name: str, record: dict, path) -> None:
-    """Rebuild every per-game entry of a paired gate record from its raw file (the SHA-256 the record names) and
-    require them to be the record's."""
+    """Rebuild every per-game entry of a paired gate record from its raw file (the SHA-256 the record names): the file
+    holds exactly the contract's passes and games, each once, and the rebuilt entries are the record's."""
     if name not in RAW_GATES:
         raise ValueError(f'gate {name!r} keeps no raw file')
     lines = _raw_lines(name, record, path)
-    if not all(isinstance(x, dict) and isinstance(x.get('pass'), str) for x in lines):
-        _fail(name, 'a raw line without its pass')
-    by: dict = {}
-    for x in lines:
-        by.setdefault(x['pass'], []).append({k: v for k, v in x.items() if k != 'pass'})
+    want = raw_expected(name)
+    if not all(isinstance(x, dict) and x.get('pass') in want for x in lines):
+        _fail(name, f'a raw line without a pass of the contract ({sorted(want)})')
     try:
+        ident = (lambda x: (x['key'], x['run_sha256'])) if name == 'g1' else (lambda x: x['row']['game_index'])
+        by: dict = {mode: {} for mode in want}
+        for x in lines:
+            i = ident(x)
+            if i in by[x['pass']]:
+                _fail(name, f"the raw file holds {x['pass']} game {i} twice")
+            by[x['pass']][i] = {k: v for k, v in x.items() if k != 'pass'}
+        for mode, ids in want.items():
+            if sorted(by[mode]) != ids:
+                _fail(name, f'the raw file does not hold exactly the {len(ids)} games of {mode}')
         if name == 'g1':
             rows = (record.get('summary') or {}).get('rows') or []
-            got = {m: {(r['key'], r['run_sha256']): g1_entry(r) for r in results} for m, results in by.items()}
-            want = {m: {(x['key'], x['run_sha256']): x[m] for x in rows} for m in G1_PASSES}
+            stored = {(x['key'], x['run_sha256']): x for x in rows}
+            if sorted(stored) != want['fast6'] or len(stored) != len(rows):
+                _fail(name, 'the record\'s rows are not the contract\'s games, each once')
+            for mode, ids in want.items():
+                if any(g1_entry(by[mode][i]) != stored[i][mode] for i in ids):
+                    _fail(name, f'{mode}: an entry rebuilt from the raw file is not the record\'s')
         else:
             keys = sorted(set().union(*(set(i) for i in (record.get('identities') or {}).values())))
-            got = {m: sorted((game_entry(g, keys) for g in games), key=lambda e: e['game_index'])
-                   for m, games in by.items()}
-            want = {m: ((record.get('passes') or {}).get(m) or {}).get('games') for m in got}
-    except (KeyError, TypeError):
-        _fail(name, 'a raw line lacks a field of its game')
-    if set(got) != set(want) or got != want:
-        _fail(name, 'the per-game entries rebuilt from the raw file are not the record\'s')
+            passes = record.get('passes') or {}
+            for mode, ids in want.items():
+                got = [game_entry(by[mode][i], keys) for i in ids]
+                if got != (passes.get(mode) or {}).get('games'):
+                    _fail(name, f'{mode}: the entries rebuilt from the raw file are not the record\'s')
+    except (KeyError, TypeError, AttributeError):
+        _fail(name, 'a raw line or a record entry lacks a field of its game')
 
 
 def verify_record(name: str, record: dict, root: Path, hashes: dict, prior_of) -> None:
@@ -624,9 +694,9 @@ def verify_record(name: str, record: dict, root: Path, hashes: dict, prior_of) -
     if not isinstance(record, dict):
         _fail(name, 'not a record')
     _common(name, record, root, hashes)
-    {'diff': lambda: _check_diff(record, root), 'g0': lambda: _check_g0('g0', record, hashes),
-     'g0g': lambda: _check_g0('g0g', record, hashes), 'g0c': lambda: _check_g0c(record, hashes),
-     'g1': lambda: _check_g1(record, root, hashes), 'g2': lambda: _check_g2(record, hashes)}[name]()
+    {'diff': lambda: _check_diff(record, root), 'g0': lambda: _check_g0('g0', record, hashes, root),
+     'g0g': lambda: _check_g0('g0g', record, hashes, root), 'g0c': lambda: _check_g0c(record, hashes, root),
+     'g1': lambda: _check_g1(record, root, hashes), 'g2': lambda: _check_g2(record, hashes, root)}[name]()
     prior = record.get('prior')
     if not isinstance(prior, dict) or set(prior) != set(PRIOR[name]):
         _fail(name, f'the record does not name exactly the earlier gates {PRIOR[name]}')
@@ -671,6 +741,10 @@ def check_fast7g_adoption(root: Path | None = None) -> dict:
         _fail('adoption', "the speed verdict or speed-up is not the G2 record's")
     if not _finite(g2.get('speedup')) or g2.get('speed_verdict') != speed_verdict(g2['speedup']):
         _fail('adoption', 'the G2 speed verdict is not the one of its speed-up')
+    records = {name: _load(root, name, EVIDENCE[name]) for name in RAW_GATES}
+    if a.get('raw_verified') != {name: (records[name].get('raw') or {}).get('sha256') for name in RAW_GATES}:
+        _fail('adoption', 'the adoption does not name the raw files of G0-c, G1 and G2 it verified (fast7_gate.py '
+                          'adopt)')
     verdict, decision, by = a.get('speed_verdict'), a.get('decision'), a.get('decided_by')
     if decision != 'adopt':
         _fail('adoption', f'fast7g is not adopted ({decision!r})')

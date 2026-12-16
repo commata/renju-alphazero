@@ -78,16 +78,22 @@ def record_path(name: str) -> Path:
 def runtime_identity() -> dict:
     """What every record carries: the runtime hashes of this checkout, the sources and the solver core build as this
     process loaded it."""
-    from analysis import tb_v3, tb_v3_fast7, tb_v3_fast7g
-    from rt30 import fast7
+    from analysis import tb_v3, tb_v3_fast6, tb_v3_fast7, tb_v3_fast7g
+    from rt30 import fast6, fast7
     from rt30.solvercore import build
+    from rt30.treecore import build as tree_build
 
     info = build.build_info() or {}
+    tree = tree_build.build_info() or {}
+    tree_sources = {'tree_core.c': tb_v3_fast6.FAST6_SOURCES['src/rt30/treecore/tree_core.c'],
+                    'forbidden.c': tb_v3_fast6.FAST6_SOURCES['src/rt30/native/forbidden.c']}
     return {'engine_hash': tb_v3.ENGINE_HASH, 'runtime_hashes': _ev().runtime_hashes(),
             'fast7_sources': tb_v3_fast7.FAST7_SOURCES, 'fast7g_sources': tb_v3_fast7g.FAST7G_SOURCES,
             'solver_core_build': {'sources': info.get('sources'), 'modules': info.get('modules'),
                                   'loaded': fast7.LOADED_SHA256, 'python': info.get('python'),
-                                  'compiler': info.get('compiler_version')}}
+                                  'compiler': info.get('compiler_version')},
+            'tree_core_build': {'sources': tree_sources if tree.get('sources') == tree_sources else tree.get('sources'),
+                                'modules': tree.get('modules'), 'loaded': fast6.LOADED_SHA256}}
 
 
 def code_files() -> list[Path]:
@@ -371,6 +377,16 @@ def check_prior(parser, args, c: dict, name: str) -> None:
     c['prior'] = {e: seen[e] for e in ev.PRIOR[name]}
 
 
+def raw_self_check(name: str, body: dict, verdict: str, reasons: list) -> tuple[str, list]:
+    """Read the raw file just written back from disk and rebuild the record's entries from it (``verify_raw``), so
+    a record never names a raw file that does not reproduce it."""
+    try:
+        _ev().verify_raw(name, json.loads(json.dumps(body)), Path(body['raw']['file']))
+    except (RuntimeError, ValueError) as exc:
+        return f'{name.upper()}_FAIL', [*reasons, f'raw self-check: {exc}']
+    return verdict, reasons
+
+
 def finish(parser, args, c: dict, name: str, verdict: str, reasons: list, body: dict) -> int:
     from rt30.value_graph import PINNED_ENVIRONMENT
     from scripts import fast6_g0 as g0
@@ -379,7 +395,7 @@ def finish(parser, args, c: dict, name: str, verdict: str, reasons: list, body: 
     changed = g0._changed_now(c['before'], c['inputs'])
     verdict, reasons = g0.official(verdict, reasons, c['git']['git_dirty'], c['practice'] + changed)
     ident = {k: v for k, v in c['ident'].items() if k != 'tree_core_loaded'}
-    payload = {'format': ev.FORMATS[name], **c['git'], 'tool_sha256': TOOL_SHA256, **ident,
+    payload = {'format': ev.FORMATS[name], **c['git'], 'tool_sha256': TOOL_SHA256, **ident, 'worker_code': c['code'],
                'prior': c.get('prior', {}), **body, 'verdict': verdict, 'reasons': reasons,
                'practice': c['practice'] + changed}
     if name in ev.CUDA_GATES:
@@ -733,7 +749,8 @@ def cmd_shadow(args, parser, name: str) -> int:
             'examples': [e for r in rows for e in r['examples']][:20],
             'graph_examples': [e for r in rows for e in r['graph_examples']][:20],
             'per_game': [{k: r[k] for k in ('game_index', 'game_seed', 'opening_seed', 'plies', 'fast7_counts',
-                                            'shadow', 'pid')} | ({'graph': r['graph']} if name == 'g0g' else {})
+                                            'shadow', 'pid')} | {'worker_sha256': ev.canonical_sha256(r['worker'])}
+                         | ({'graph': r['graph']} if name == 'g0g' else {})
                          for r in sorted(rows, key=lambda r: r['game_index'])]}
     if name == 'g0g':
         body['graph_by_worker'] = result['graph_by_worker']
@@ -839,7 +856,7 @@ def cmd_g0c(args, parser) -> int:
             'workers': args.workers, 'worker_environments': worker_envs([g for m in passes for g in passes[m]]),
             'identities': identities, 'worker_identities': workers, 'passes': out, 'fast7_counts': totals,
             'raw': {'file': str(args.raw_out), 'sha256': raw_sha}}
-    verdict = 'G0C_FAIL' if reasons else 'G0C_PASS'
+    verdict, reasons = raw_self_check('g0c', body, 'G0C_FAIL' if reasons else 'G0C_PASS', reasons)
     return finish(parser, args, c, 'g0c', verdict,
                   reasons or ['fast7 (native) equal to fast6 in every record and counter of 10 games'], body)
 
@@ -969,7 +986,8 @@ def cmd_g1(args, parser) -> int:
             'workers': args.workers, 'worker_environments': worker_envs([r for m in modes for r in passes[m]]),
             'raw': {'file': str(args.raw_out), 'sha256': raw_sha}, 'worker_identities': workers,
             'summary': result['summary']}
-    return finish(parser, args, c, 'g1', result['verdict'], result['reasons'], body)
+    verdict, reasons = raw_self_check('g1', body, result['verdict'], result['reasons'])
+    return finish(parser, args, c, 'g1', verdict, reasons, body)
 
 
 # --- G2: paired timing ----------------------------------------------------------------------------------------------
@@ -1133,7 +1151,8 @@ def cmd_g2(args, parser) -> int:
             'metric': 'speed-up = whole-pass wall seconds fast6g / fast7g (fast6 / fast7g reported)',
             'thresholds': [ev.SPEED_PASS, ev.SPEED_MARGINAL],
             **{k: v for k, v in result.items() if k not in ('verdict', 'reasons')}}
-    return finish(parser, args, c, 'g2', result['verdict'], result['reasons'], body)
+    verdict, reasons = raw_self_check('g2', body, result['verdict'], result['reasons'])
+    return finish(parser, args, c, 'g2', verdict, reasons, body)
 
 
 # --- command line ---------------------------------------------------------------------------------------------------
@@ -1159,9 +1178,58 @@ def cmd_verify(args, parser) -> int:
     return 0 if not any('error' in v for v in out.values()) else 1
 
 
+def cmd_adopt(args, parser) -> int:
+    """The adoption record (draft section 7), written only after the six committed records pass and the raw files
+    of G0-c, G1 and G2 rebuild them (mandatory here: G2 is the last gate, no later gate reads its raw file).
+    SPEED_PASS adopts by the rule, SPEED_MARGINAL only with ``--user-decision`` (the user's recorded words), SPEED_LOW
+    never."""
+    from scripts import fast6_g0 as g0
+
+    ev = _ev()
+    out = Path(args.output) if args.output else ROOT / ev.ADOPTION
+    if out.exists():
+        parser.error(f'{out} exists')
+    git = g0.git_state()
+    if git['git_dirty'] is not False:
+        parser.error('the tree has uncommitted changes: adopt reads the committed records')
+    try:
+        result = ev.check_fast7g_evidence()
+        raw = {}
+        for name in ev.RAW_GATES:
+            record = json.loads((ROOT / ev.EVIDENCE[name]).read_text(encoding='utf-8'))
+            ev.verify_raw(name, record, _raw_path(record, getattr(args, f'{name}_raw')))
+            raw[name] = record['raw']['sha256']
+    except (RuntimeError, ValueError, OSError) as exc:
+        parser.error(f'not adoptable: {exc}')
+    verdict = result['g2_speed_verdict']
+    if verdict == 'SPEED_PASS':
+        decided = 'user' if args.user_decision else 'rule'
+    elif verdict == 'SPEED_MARGINAL' and args.user_decision:
+        decided = 'user'
+    else:
+        parser.error(f'{verdict}: not adopted ({"needs --user-decision" if verdict == "SPEED_MARGINAL" else "never"})')
+    payload = {'format': ev.ADOPTION_FORMAT, **git, 'tool_sha256': TOOL_SHA256,
+               'g2_sha256': hashlib.sha256((ROOT / ev.EVIDENCE['g2']).read_bytes()).hexdigest(),
+               'speed_verdict': verdict, 'speedup': result['g2_speedup'],
+               'speedup_vs_fast6': result['g2_speedup_vs_fast6'], 'raw_verified': raw, 'decision': 'adopt',
+               'decided_by': decided}
+    if args.user_decision:
+        payload['user_decision'] = args.user_decision
+    g0.write_record(out, payload)
+    print(json.dumps({k: payload[k] for k in ('speed_verdict', 'speedup', 'decided_by', 'raw_verified')}, indent=1),
+          flush=True)
+    return 0
+
+
 def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest='cmd', required=True)
+    ev = _ev()
+    a = sub.add_parser('adopt', help='write adoption.json after the records and all three raw files verify')
+    a.add_argument('--output', type=Path)
+    a.add_argument('--user-decision', default=None, help="the user's recorded decision (required for SPEED_MARGINAL)")
+    for name in ev.RAW_GATES:
+        a.add_argument(f'--{name}-raw', type=Path, default=None, help=f'the {name} raw file (default: as named)')
     v = sub.add_parser('verify')
     v.add_argument('--raw', nargs='*', default=[], metavar='GATE=PATH',
                    help='also rebuild these committed records from their raw files (g0c, g1, g2)')
@@ -1197,6 +1265,8 @@ def main(argv=None) -> int:
     args = p.parse_args(argv)
     if args.cmd == 'verify':
         return cmd_verify(args, p)
+    if args.cmd == 'adopt':
+        return cmd_adopt(args, p)
     if args.cmd in ('g0', 'g0g'):
         return cmd_shadow(args, p, args.cmd)
     return {'diff': cmd_diff, 'g0c': cmd_g0c, 'g1': cmd_g1, 'g2': cmd_g2}[args.cmd](args, p)

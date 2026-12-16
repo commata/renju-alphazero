@@ -99,3 +99,17 @@ JSON).
   pass, runtime hashes, models, native, no shadow leaf) and the G2 worker and check counts from the entries;
   `verify_raw` rebuilds every entry from the raw file named by SHA-256; the raw lines keep row, counters, worker,
   pid, counts and checks. `fast7_gate.py verify --raw GATE=PATH` does it for committed records. Tests 21 + 23 pass.
+- 2026-12-16, codex (relayed by the user): re-review of `fa4e129..fb188d2`: B1, B2 PASS; M3 open, gates on hold.
+  (1) `verify_raw` took the expected passes from the file (an empty gzip with a matching SHA passed G0-c and G2) and
+  G1 overwrote duplicate rows. (2) `_worker_identities` did not check the environment or loaded binaries against
+  the contract (a CPU environment and a wrong loaded hash passed); G2's raw is checked by no later gate and
+  `verify --raw` is optional.
+- 2026-12-16, claude: fixes. (1) `raw_expected` gives each gate's passes and games from the contract (G1: the 200
+  game keys of both E runs); `verify_raw` rejects a pass outside it, a game twice, a missing or an extra game before
+  it rebuilds the entries. (2) `expected_worker` rebuilds every worker identity from the contract (pass, runtime
+  hashes, canonical models, pinned environment, fast7 mode, leaf) and the record's checked builds (the fast6 tree
+  core by fast6's rule, the solver core), runtime code (`worker_code`, this checkout's sources) and tools (the gate
+  tool, `scripts/fast6_g0.py` at the record's commit); G0-b rows now carry their worker SHA-256 too. G0-c / G1 /
+  G2 re-read their raw file from disk and rebuild the record before writing it (`raw_self_check`). New
+  `fast7_gate.py adopt` writes `adoption.json` only after the six records pass and all three raw files rebuild them
+  (mandatory); `check_fast7g_adoption` requires the adoption to name each raw file's SHA-256. Tests 23 + 23 pass.

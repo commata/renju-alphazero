@@ -351,42 +351,59 @@ class GateTool(unittest.TestCase):
         self.assertEqual(bad['verdict'], 'G2_FAIL')
 
     def _g0c_record(self):
-        """A G0-c record body as cmd_g0c builds it (identity and worker checks aside)."""
+        """A G0-c record body as cmd_g0c builds it, its workers the contract's (``expected_worker``)."""
+        from analysis import tb_v3
         from rt30.fast7 import PARTS
 
+        ev = self.gate._ev()
         idx = list(self.gate.G0C_INDICES)
         passes = {'fast6': self._paired(idx), 'fast7': self._paired(idx)}
-        hashes = {'h': 1}
-        workers = {m: {'pass': m, 'runtime_hashes': hashes, 'models': {'m': 1},
-                       'fast7_mode': 'native' if m == 'fast7' else None, 'shadow_leaf': False} for m in passes}
+        hashes = {'fast6': 'a' * 64, 'fast7': 'b' * 64}
+        record = {'git_commit': 'c' * 40, 'tool_sha256': 'd' * 64, 'models': dict(tb_v3.MODELS),
+                  'tree_core_build': {'loaded': 'e' * 64}, 'solver_core_build': {'loaded': 'f' * 64},
+                  'worker_code': {'sources': {'x': '1' * 64}, 'vcf_core_file': '2' * 64}}
+        with mock.patch.object(ev, '_git_blob_sha256', lambda *a: '3' * 64):
+            workers = {m: ev.expected_worker(record, m, hashes, ROOT) for m in passes}
         for m in passes:
             for g in passes[m]:
                 g['worker'] = workers[m]
         ident = {m: {'k': 'v'} for m in passes}
         out, reasons = self.gate.compare_passes(passes, ident, workers, idx)
         self.assertEqual(reasons, [])
-        record = {'passes': out, 'identities': ident, 'worker_identities': workers, 'models': {'m': 1},
-                  'fast7_counts': {p: {'native': 20, 'handled': 0} for p in PARTS}}
+        record.update(passes=out, identities=ident, worker_identities=workers,
+                      fast7_counts={p: {'native': 20, 'handled': 0} for p in PARTS})
         return record, passes, hashes
+
+    def _paired_check(self, record, hashes):
+        ev = self.gate._ev()
+        with mock.patch.object(ev, '_git_blob_sha256', lambda *a: '3' * 64):
+            ev._paired('g0c', record, ev.G0C_PASSES, ev.G0C_GAMES, hashes, ROOT)
 
     def test_paired_rederives_equality_from_entries(self):
         """M3: the evidence compares the per-game SHA-256 itself, not the stored difference lists."""
-        ev = self.gate._ev()
         record, _, hashes = self._g0c_record()
-        ev._paired('g0c', record, ev.G0C_PASSES, ev.G0C_GAMES, hashes)
+        self._paired_check(record, hashes)
         for field in ('content_sha256', 'counters_sha256', 'worker_sha256'):
             bad = copy.deepcopy(record)
             bad['passes']['fast7']['games'][3][field] = '0' * 64
             with self.assertRaises(RuntimeError):
-                ev._paired('g0c', bad, ev.G0C_PASSES, ev.G0C_GAMES, hashes)
-        bad = copy.deepcopy(record)
-        bad['worker_identities']['fast7']['fast7_mode'] = 'shadow'
-        with self.assertRaises(RuntimeError):
-            ev._paired('g0c', bad, ev.G0C_PASSES, ev.G0C_GAMES, hashes)
+                self._paired_check(bad, hashes)
         bad = copy.deepcopy(record)
         del bad['passes']['fast6']['games'][0]
         with self.assertRaises(RuntimeError):
-            ev._paired('g0c', bad, ev.G0C_PASSES, ev.G0C_GAMES, hashes)
+            self._paired_check(bad, hashes)
+
+    def test_worker_identity_is_rebuilt_from_the_contract(self):
+        """M3 (re-review): a worker on another environment or binary fails, even with its identity in the record."""
+        record, passes, hashes = self._g0c_record()
+        for path, value in ((('environment',), {'device': 'cpu'}), (('solver_core_loaded',), '9' * 64),
+                            (('loaded',), '9' * 64), (('fast7_mode',), 'shadow'), (('models',), {'p': 'x'})):
+            bad = copy.deepcopy(record)
+            bad['worker_identities']['fast7'][path[0]] = value
+            for e in bad['passes']['fast7']['games']:   # the games agree with the forged identity
+                e['worker_sha256'] = self.gate._ev().canonical_sha256(bad['worker_identities']['fast7'])
+            with self.assertRaises(RuntimeError, msg=path):
+                self._paired_check(bad, hashes)
 
     def test_verify_raw_rebuilds_entries(self):
         ev = self.gate._ev()
@@ -410,6 +427,40 @@ class GateTool(unittest.TestCase):
                 ev.verify_raw('g0c', record, other)
             with self.assertRaises(ValueError):
                 ev.verify_raw('g0', record, path)
+            # M3 (re-review): the passes and games come from the contract, not from the file
+            for lines in ([], self.gate.raw_lines(passes)[:-1],
+                          self.gate.raw_lines(passes) + self.gate.raw_lines(passes)[:1],
+                          self.gate.raw_lines({'fast6': passes['fast6']}),
+                          self.gate.raw_lines({**passes, 'fast6g': passes['fast6']})):
+                bad = Path(tmp) / 'bad.jsonl.gz'
+                bad.unlink(missing_ok=True)
+                sha = self.gate.write_raw(bad, lines)
+                with self.assertRaises(RuntimeError):
+                    ev.verify_raw('g0c', {**record, 'raw': {'sha256': sha}}, bad)
+                empty_passes = {**record, 'raw': {'sha256': sha}, 'passes': {}}
+                with self.assertRaises(RuntimeError):
+                    ev.verify_raw('g2', empty_passes, bad)
+
+    def test_verify_raw_g1_rejects_missing_and_duplicate_games(self):
+        from analysis.tb_v3_fast6_evidence import G1_RUNS, g1_keys
+
+        ev = self.gate._ev()
+        results = {m: [{'key': k, 'run_sha256': sha, 'moves': 1, 'pid': '7', 'worker': {'pass': m},
+                        'records': [{'ply': 1, 'route': 'book', 'played': [7, 7]}]}
+                       for sha in sorted(G1_RUNS) for k in sorted(g1_keys(sha))] for m in ('fast6', 'fast7g')}
+        rows = [{'key': a['key'], 'run_sha256': a['run_sha256'], 'moves': 1, 'fast6': ev.g1_entry(a),
+                 'fast7g': ev.g1_entry(b)} for a, b in zip(results['fast6'], results['fast7g'])]
+        with tempfile.TemporaryDirectory() as tmp:
+            def check(lines):
+                path = Path(tmp) / f'g1-{len(lines)}-{id(lines)}.jsonl.gz'
+                sha = self.gate.write_raw(path, lines)
+                ev.verify_raw('g1', {'raw': {'sha256': sha}, 'summary': {'rows': rows}}, path)
+
+            good = [{'pass': m, **r} for m in results for r in results[m]]
+            check(good)
+            for bad in ([], good[:-1], good[:-1] + good[:1], good + [{**good[0], 'pass': 'fast7'}]):
+                with self.assertRaises(RuntimeError):
+                    check(bad)
 
 
 if __name__ == '__main__':
