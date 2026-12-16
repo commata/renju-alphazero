@@ -43,8 +43,8 @@ re-review PASS, every section 9 decision approved 2026-12-17, section 9.1). Afte
     list by `check_exclusions`), the three models by SHA-256 against the VALUE-HEAD-1 / LEARN-SCALE-1 records, fast6
     evidence, the VALUE-HEAD-1 judge reference.
   - suites: two new suites; no history, position or symmetry class shared with any earlier suite or contract sample,
-    nor between the two. The exclusion list never names `O1-vhc-a/b`; a file missing from it is accepted only when it
-    was first committed after the contract (git ancestry).
+    nor between the two. The exclusion list is pinned with the commit it was built at (`suites.exclude.commit`) and
+    must equal the list rebuilt from git at that commit; it never names `O1-vhc-a/b`.
   - recert: R1 for C5, h8x128 and LS10000 (fast5 vs fast6, 8 workers; C5 also 6 workers). C5 or h8x128 failing:
     STOP_RUNTIME; LS10000 alone failing: `aux_available` false.
   - arena-main (h8x128 vs C5) and arena-aux (h8x128 vs LS10000): 600 pairs per suite, fast6 both sides, R3 on the first
@@ -83,5 +83,14 @@ re-review PASS, every section 9 decision approved 2026-12-17, section 9.1). Afte
   Least sure, for the review: the git-ancestry rule for a file missing from the exclusion list; reusing
   `value_head._arena_chunk` / `_selfplay_chunk` from a new module (spawn workers import `value_head`); the aux
   NOT_AVAILABLE flow and an arena STOP not blocking the judge; model entries built from records only.
+
+- 2026-12-17 claude: Codex code review of fed257e (BLOCK, Major 3), all addressed:
+  M1 `verify_prior` re-checks every earlier stage with `verify_stage` (stamp + full recomputation) before any stage
+  starts (`_begin`, so also on resume) and in `verify`; the judge never reads an arena record that does not recompute.
+  M2 the exclusion list is pinned with its commit and rebuilt from git there (`exclusion_sources_at`): a file dropped
+  from the list is refused even after it is deleted; every listed file must still have its pinned bytes.
+  M3 the judge reads aux NOT_AVAILABLE first (main NOT_CONFIRMED + aux STOP or LS10000 failure gives NOT_AVAILABLE);
+  `arena_block` returns no statistics when a suite has an illegal move or no scored pair, so the STOP record is
+  written and re-checked. `python -m pytest -q tests/test_value_head_confirm.py`: 35 passed; ruff E,F clean.
 
 ## Review

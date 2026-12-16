@@ -181,39 +181,26 @@ def model_of(c: dict, root: Path, name: str) -> dict:
 
 
 # --- suite exclusions ------------------------------------------------------------------------------------------------
-def is_opening_suite(path: Path) -> bool:
+def is_opening_suite(text: str) -> bool:
     from hybrid import h7r_openings as op
 
     try:
-        op.check_suite(json.loads(path.read_text(encoding='utf-8')))
+        op.check_suite(json.loads(text))
     except (ValueError, KeyError, TypeError, AttributeError):
         return False
     return True
 
 
-def exclusion_candidates(root: Path) -> list[str]:
-    """Every committed opening suite of ``SUITE_DIR`` except this contract's own (suite-stage records there, such as
-    ``O1-dev-record.json``, are not suites), then every committed contract sample of ``CONTRACT_DIRS``, as they are in
-    this checkout. Every suite VALUE-HEAD-1 excluded and its own two suites must be among them."""
-    root = Path(root)
-    own = set(seeds.OWN_FILES)
-    rels = [p.relative_to(root).as_posix() for p in sorted((root / SUITE_DIR).glob('*.json'))
-            if p.relative_to(root).as_posix() not in own and committed(p, root) and is_opening_suite(p)]
-    missing = sorted(set(FIXED_SUITES) - set(rels))
-    require(not missing, f'earlier suites missing from the exclusion candidates: {missing}')
-    for folder in CONTRACT_DIRS:
-        require((root / folder).is_dir(), f'{folder}: an exclusion folder is missing')
-        rels += [p.relative_to(root).as_posix() for p in sorted((root / folder).glob('*contract*.json'))
-                 if committed(p, root)]
-    return rels
-
-
-def first_added(root: Path, rel: str) -> str | None:
+def git_out(root: Path, *a: str) -> str:
     import subprocess
 
-    out = subprocess.run(['git', 'log', '--diff-filter=A', '--format=%H', '--', rel], cwd=root, capture_output=True,
-                         text=True, check=True).stdout.split()
-    return out[-1] if out else None
+    return subprocess.run(['git', *a], cwd=root, capture_output=True, text=True, check=True).stdout
+
+
+def git_blob(root: Path, commit: str, rel: str) -> bytes:
+    import subprocess
+
+    return subprocess.run(['git', 'show', f'{commit}:{rel}'], cwd=root, capture_output=True, check=True).stdout
 
 
 def is_ancestor(root: Path, a: str, b: str) -> bool:
@@ -222,34 +209,67 @@ def is_ancestor(root: Path, a: str, b: str) -> bool:
     return subprocess.run(['git', 'merge-base', '--is-ancestor', a, b], cwd=root).returncode == 0
 
 
-def check_exclusions(root: Path, refs: list, contract_file: Path | None) -> None:
-    """The pinned exclusion list in full: no duplicate, only exclusion candidates, every file committed with its
-    SHA-256, never one of this contract's suites, and every exclusion candidate of this checkout listed unless it was
-    added after the contract file was committed (so no earlier file can be dropped from the list)."""
+def exclusion_sources_at(root: Path, commit: str) -> list[dict]:
+    """The exclusion list as it is at ``commit`` (read from git, never the working tree): every opening suite of
+    ``SUITE_DIR`` except this contract's own (suite-stage records such as ``O1-dev-record.json`` are not suites), then
+    every contract sample (``*contract*.json``) of ``CONTRACT_DIRS``, each with the SHA-256 of its bytes there. Every
+    suite VALUE-HEAD-1 excluded and its own two suites must be among them."""
+    import fnmatch
+    import hashlib
+
     root = Path(root)
+    own = set(seeds.OWN_FILES)
+
+    def files(folder: str) -> list[str]:
+        return sorted(r for r in git_out(root, 'ls-tree', '--name-only', commit, f'{folder}/').split('\n') if r)
+
+    out = []
+    for rel in files(SUITE_DIR):
+        if rel.endswith('.json') and rel not in own:
+            blob = git_blob(root, commit, rel)
+            if is_opening_suite(blob.decode('utf-8')):
+                out.append({'path': rel, 'sha256': hashlib.sha256(blob).hexdigest()})
+    missing = sorted(set(FIXED_SUITES) - {r['path'] for r in out})
+    require(not missing, f'earlier suites missing from the exclusion list at {commit[:12]}: {missing}')
+    for folder in CONTRACT_DIRS:
+        rels = [r for r in files(folder) if fnmatch.fnmatch(Path(r).name, '*contract*.json')]
+        require(git_out(root, 'ls-tree', commit, f'{folder}/').strip() != '',
+                f'{folder}: an exclusion folder is missing at {commit[:12]}')
+        out += [{'path': rel, 'sha256': hashlib.sha256(git_blob(root, commit, rel)).hexdigest()} for rel in rels]
+    return out
+
+
+def check_exclusions(root: Path, exclude: dict) -> None:
+    """The pinned exclusion list is exactly the list rebuilt at its pinned commit (paths, order and SHA-256), that
+    commit is in this checkout's history, the list never names a suite of this contract, and every listed file is
+    still in the checkout with the pinned bytes (a file deleted or changed later refuses the contract)."""
+    root = Path(root)
+    require(isinstance(exclude, dict) and set(exclude) == {'commit', 'sources'}, 'suite exclusion fields')
+    commit, refs = exclude['commit'], exclude['sources']
+    require(isinstance(commit, str) and len(commit) == 40 and is_ancestor(root, commit, 'HEAD'),
+            f'suite exclusion commit {commit!r} is not in this checkout history')
     paths = [r.get('path') for r in refs]
     require(len(paths) == len(set(paths)), 'the suite exclusion list names a file twice')
     require(not set(paths) & set(seeds.OWN_FILES), 'the exclusion list names a suite of this contract')
-    now = exclusion_candidates(root)
-    stray = sorted(set(paths) - set(now))
-    require(not stray, f'not suite exclusion files of this contract: {stray}')
+    want = exclusion_sources_at(root, commit)
+    require(refs == want, f'the suite exclusion list is not the list rebuilt at {commit[:12]}')
     for r in refs:
-        rel = r['path']
-        require(file_sha256(root / rel) == r['sha256'], f'{rel}: not the exclusion file the contract pinned')
-    missing = sorted(set(now) - set(paths))
-    if missing:
-        require(contract_file is not None, f'suite exclusions miss {missing}')
-        rel = Path(contract_file).resolve().relative_to(root.resolve()).as_posix()
-        base = first_added(root, rel)
-        require(base is not None, f'suite exclusions miss {missing} and the contract is not committed')
-        for m in missing:
-            added = first_added(root, m)
-            require(added is not None and added != base and not is_ancestor(root, added, base),
-                    f'suite exclusions miss {m}, which was committed before the contract')
+        f = root / r['path']
+        require(f.is_file() and file_sha256(f) == r['sha256'], f"{r['path']}: not the exclusion file the contract "
+                                                                f"pinned")
+
+
+def exclusion_body(root: Path) -> dict:
+    """The exclusion list for write-contract: pinned at HEAD, with no tracked change in its folders."""
+    root = Path(root)
+    commit = git_out(root, 'rev-parse', 'HEAD').strip()
+    dirty = git_out(root, 'status', '--porcelain', '--untracked-files=no', '--', SUITE_DIR, *CONTRACT_DIRS).strip()
+    require(not dirty, f'tracked changes in the exclusion folders: {dirty.splitlines()[:3]}')
+    return {'commit': commit, 'sources': exclusion_sources_at(root, commit)}
 
 
 # --- the contract ---------------------------------------------------------------------------------------------------
-def contract_body(root=ROOT, sources=SOURCES) -> dict:
+def contract_body(root=ROOT, sources=SOURCES, exclude=True) -> dict:
     root = Path(root)
     lc = read_json(root, ls.CONTRACT)
     entries = model_entries(root)
@@ -283,8 +303,7 @@ def contract_body(root=ROOT, sources=SOURCES) -> dict:
                    'seed_policy': seeds.POLICY, 'distinct': 'no symmetry class (position under the 8 symmetries, '
                                                             'transposition-free) shared with an excluded file or '
                                                             'between the two suites',
-                   'exclude': {'sources': [{'path': rel, 'sha256': file_sha256(root / rel)}
-                                           for rel in exclusion_candidates(root)]}},
+                   'exclude': exclusion_body(root) if exclude else None},
         'arena': {'budget': 'S400 vs S400', 'pairs_per_suite': PAIRS, 'device': DEVICE, 'runtime': 'fast6 both sides',
                   'main': {'tested': 'h8x128', 'opponent': 'C5', 'seeds': seeds.ARENA_GAME_SEEDS['main']},
                   'aux': {'tested': 'h8x128', 'opponent': 'LS10000', 'seeds': seeds.ARENA_GAME_SEEDS['aux']},
@@ -326,17 +345,17 @@ def load_contract(path=None, root=ROOT, stage=None) -> tuple[dict, str, str]:
     for i, s in enumerate(APPROVALS):
         if a[s]:
             require(all(a[x] for x in APPROVALS[:i]), f'{path}: {s} approved before {list(APPROVALS[:i])}')
-    want = contract_body(root)
+    want = contract_body(root, exclude=False)
     require([r.get('path') for r in c['sources']] == [r['path'] for r in want['sources']],
             f'{path}: the source list is not {list(SOURCES)}')
     changed = [r['path'] for r, w in zip(c['sources'], want['sources']) if r.get('sha256') != w['sha256']]
     require(not changed, f'checkout differs from pinned sources: {changed}')
-    check_exclusions(root, c['suites']['exclude']['sources'], path if committed(path, root) else None)
+    check_exclusions(root, c['suites']['exclude'])
 
     def body(x):
         x = vh.as_json(x)
         x.pop('approved')
-        x['suites'].pop('exclude')
+        x['suites'].pop('exclude', None)
         return x
     got, exp = body(c), body(want)
     diff = sorted(k for k in KEYS if got.get(k) != exp.get(k))
@@ -362,6 +381,8 @@ def _begin(args, root: Path, stage: str) -> tuple[dict, str, str, dict | None]:
     out = root / record_path(stage)
     require(not out.exists(), f'{out} exists: never overwritten')
     check_not_stopped(root, stage)
+    verify_prior(root, c, eid, stage, contract_path(getattr(args, 'contract', None), root).resolve()
+                 .relative_to(root.resolve()).as_posix())
     prev = committed_record(root, PREVIOUS[stage], eid) if stage in PREVIOUS else None
     return c, sha, eid, prev
 
@@ -638,10 +659,13 @@ def arena_block(tables: dict) -> dict:
     from hybrid import h7r_eval as ev
 
     labels = list(BOOT['labels'])
-    illegal = any(tables[n]['tested_illegal'] > 0 or not tables[n]['valid'] for n in labels)
+    illegal = any(tables[n]['tested_illegal'] > 0 or not tables[n]['valid'] or not tables[n]['pairs']
+                  for n in labels)
+    if illegal:     # STOP_ILLEGAL (or no scored pair): no statistics, the record is still written and re-checked
+        return {'P': None, 'per_suite': None, 'illegal': True}
     stats = {'alpha_one_sided': ALPHA, 'bootstrap': {k: BOOT[k] for k in ('samples', 'seed', 'method', 'unit')}}
     return {'P': bootstrap(tables), 'per_suite': {n: ev.arm_summary(tables[n], stats) for n in labels},
-            'illegal': illegal}
+            'illegal': False}
 
 
 def arena_identity(eid: str, arena: str, label: str, suite: dict, seed: int, tested: dict, opponent: dict,
@@ -760,8 +784,9 @@ def arena_stage(args, root=ROOT, log=print, *, arena: str) -> dict:
            'opponent': opponent['identity'], 'arms': arms, 'r3': r3, 'r3_ok': r3_ok, 'block': block,
            'verdict': vh.arena_verdict(block, r3_ok)}
     p1.publish(root / record_path(stage), rec)
-    log(f"[value-head-confirm] {stage}: {rec['verdict']} P {block['P']['estimate']} "
-        f"[{block['P']['lower_one_sided']}, {block['P']['upper_one_sided']}]", flush=True)
+    pb = block['P'] or {}
+    log(f"[value-head-confirm] {stage}: {rec['verdict']} P {pb.get('estimate')} "
+        f"[{pb.get('lower_one_sided')}, {pb.get('upper_one_sided')}]", flush=True)
     return rec
 
 
@@ -850,10 +875,10 @@ def judge(main: dict, aux: dict) -> dict:
         m = 'NOT_CONFIRMED'
         if pm['upper_one_sided'] < -DELTA:
             marks.append('WEAKER')
-    if m != 'CONFIRMED':
-        a = 'NOT_TESTED'
-    elif av != 'PLAYED':
+    if av != 'PLAYED':          # main STOP, LS10000 R1 failure or aux STOP: first (draft section 6.1)
         a = 'NOT_AVAILABLE'
+    elif m != 'CONFIRMED':
+        a = 'NOT_TESTED'
     else:
         pa = aux['block']['P']
         if pa['lower_one_sided'] > 0:
@@ -902,12 +927,16 @@ def check_stamp(c: dict, eid: str, rec: dict, stage: str, root: Path, contract_r
             f'{stage}: {APPROVAL[stage]} was not approved at its commit')
 
 
-def verify(args, root=ROOT) -> dict:
-    root = Path(root)
-    c, _, eid = load_contract(getattr(args, 'contract', None), root)
-    crel = contract_path(getattr(args, 'contract', None), root).relative_to(root).as_posix()
-    stage = args.stage
-    rec = json.loads((root / record_path(stage)).read_text(encoding='utf-8'))
+def verify_stage(root: Path, c: dict, eid: str, stage: str, crel: str = CONTRACT, committed_only: bool = True) -> dict:
+    """One committed stage record re-checked in full: stamp (clean commit, the stage approved there) and the stage's
+    own recomputation from its sources (suites rebuilt, R1 and arena games re-read from their raw files, the judge
+    recomputed). Returns the record. ``committed_only=False`` only for the record the runner verifies before its
+    commit; every earlier record must be committed."""
+    rel = record_path(stage)
+    path = root / rel
+    require(path.is_file() and (committed(path, root) or not committed_only), f'{rel}: the {stage} record is not '
+                                                                             f'committed')
+    rec = json.loads(path.read_text(encoding='utf-8'))
     check_stamp(c, eid, rec, stage, root, contract_rel=crel)
     if stage == 'prepare':
         verify_prepare(root, c, rec)
@@ -920,6 +949,23 @@ def verify(args, root=ROOT) -> dict:
     elif stage == 'judge':
         want = judge(*(committed_record(root, f'arena-{a}', eid) for a in ARENAS))
         require(vh.as_json(want) == vh.as_json({k: rec.get(k) for k in want}), 'judge: does not recompute')
+    return rec
+
+
+def verify_prior(root: Path, c: dict, eid: str, stage: str, crel: str = CONTRACT) -> None:
+    """Every stage before ``stage`` re-checked by ``verify_stage`` (Codex review of fed257e, M1): a stage never builds
+    on a record that does not recompute, also when the runner resumes or skips a committed stage."""
+    for s in STAGES[:STAGES.index(stage)]:
+        verify_stage(root, c, eid, s, crel)
+
+
+def verify(args, root=ROOT) -> dict:
+    root = Path(root)
+    c, _, eid = load_contract(getattr(args, 'contract', None), root)
+    crel = contract_path(getattr(args, 'contract', None), root).relative_to(root).as_posix()
+    stage = args.stage
+    verify_prior(root, c, eid, stage, crel)
+    rec = verify_stage(root, c, eid, stage, crel, committed_only=False)
     return {'stage': stage, 'log_name': rec.get('log_name', ''), 'verdict': rec.get('verdict'), 'exit_code': 0}
 
 

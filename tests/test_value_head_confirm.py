@@ -62,6 +62,7 @@ class ContractTest(unittest.TestCase):
         self.assertTrue(body['models']['LS10000']['identity']['value_checkpoint_sha256'].startswith(LS))
         self.assertEqual(body['arena']['stats']['bootstrap']['labels'], ['vhc-a', 'vhc-b'])
         self.assertEqual([r['path'] for r in body['sources']], list(vc.SOURCES))
+        self.assertEqual(body['suites']['exclude']['commit'], vc.git_out(ROOT, 'rev-parse', 'HEAD').strip())
         excluded = [r['path'] for r in body['suites']['exclude']['sources']]
         for rel in ('docs/h7r/suites/O1-vh-a.json', 'docs/h7r/suites/O1-vh-b.json', 'docs/h7r/suites/O1-ls-a.json',
                     vh.CONTRACT, vh.ls.CONTRACT):
@@ -124,112 +125,110 @@ class ContractTest(unittest.TestCase):
         self._refused('source list', sources=body['sources'][1:])
 
 
-def _exclusion_root(tmp: str, names=('O1-old-a.json', 'O1-old-b.json')) -> tuple[Path, list]:
-    root = Path(tmp)
-    (root / vc.SUITE_DIR).mkdir(parents=True)
-    for folder in vc.CONTRACT_DIRS:
-        (root / folder).mkdir(parents=True, exist_ok=True)
-    for n in names + ('O1-vhc-a.json', 'O1-vhc-b.json'):
-        (root / vc.SUITE_DIR / n).write_text(n, encoding='utf-8')
-    (root / vc.vh.D / 'value-head-contract.json').write_text('{}', encoding='utf-8')
-    refs = [{'path': rel, 'sha256': vc.file_sha256(root / rel)} for rel in
-            [f'{vc.SUITE_DIR}/{n}' for n in names] + [f'{vc.vh.D}/value-head-contract.json']]
-    return root, refs
+class _Repo:
+    """A temporary git repository with the suite folder and every exclusion folder."""
+
+    def __init__(self, tmp: str):
+        self.root = Path(tmp)
+        self.git('init', '-q')
+        for folder in vc.CONTRACT_DIRS:
+            self.write(f'{folder}/keep.txt', 'keep')
+        for n in ('O1-old-a', 'O2', 'O1-old-record'):
+            self.write(f'{vc.SUITE_DIR}/{n}.json', n)
+        self.write(f'{vc.vh.D}/value-head-contract.json', 'contract')
+        self.commit('base')
+
+    def git(self, *a):
+        return subprocess.run(['git', '-c', 'user.name=t', '-c', 'user.email=t@t', *a], cwd=self.root, check=True,
+                              capture_output=True, text=True).stdout.strip()
+
+    def write(self, rel: str, text: str):
+        f = self.root / rel
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(text, encoding='utf-8')
+
+    def commit(self, msg: str) -> str:
+        self.git('add', '-A')
+        self.git('commit', '-qm', msg)
+        return self.git('rev-parse', 'HEAD')
 
 
 def _fake_suites():
     from contextlib import ExitStack
 
     stack = ExitStack()
-    stack.enter_context(mock.patch.object(vc, 'committed', return_value=True))
-    stack.enter_context(mock.patch.object(vc, 'is_opening_suite', side_effect=lambda p: 'record' not in p.name))
-    stack.enter_context(mock.patch.object(vc, 'FIXED_SUITES', ('docs/h7r/suites/O1-old-a.json',)))
+    stack.enter_context(mock.patch.object(vc, 'is_opening_suite', side_effect=lambda text: 'record' not in text))
+    stack.enter_context(mock.patch.object(vc, 'FIXED_SUITES', (f'{vc.SUITE_DIR}/O1-old-a.json',)))
     return stack
 
 
 class ExclusionTest(unittest.TestCase):
     def test_this_checkout(self):
         """Every earlier opening suite, never a suite-stage record or this contract's own suites."""
-        cands = vc.exclusion_candidates(ROOT)
-        self.assertTrue(set(vc.FIXED_SUITES) <= set(cands))
-        self.assertFalse([c for c in cands if 'record' in c])
+        ex = vc.exclusion_body(ROOT)
+        paths = [r['path'] for r in ex['sources']]
+        self.assertTrue(set(vc.FIXED_SUITES) <= set(paths))
+        self.assertFalse([p for p in paths if 'record' in p])
         for rel in ('docs/h7r/suites/O0.json', 'docs/h7r/suites/O2.json', vh.CONTRACT):
-            self.assertIn(rel, cands)
+            self.assertIn(rel, paths)
+        vc.check_exclusions(ROOT, ex)
 
-    def test_records_and_missing_earlier_suites(self):
+    def test_pinned_at_its_commit(self):
         with tempfile.TemporaryDirectory() as tmp, _fake_suites():
-            root, refs = _exclusion_root(tmp, names=('O1-old-a.json', 'O1-old-record.json'))
-            self.assertNotIn('docs/h7r/suites/O1-old-record.json', vc.exclusion_candidates(root))
-            (root / 'docs/h7r/suites/O1-old-a.json').unlink()
-            with self.assertRaisesRegex(ValueError, 'earlier suites missing'):
-                vc.exclusion_candidates(root)
+            repo = _Repo(tmp)
+            ex = vc.exclusion_body(repo.root)
+            paths = [r['path'] for r in ex['sources']]
+            self.assertEqual(paths, [f'{vc.SUITE_DIR}/O1-old-a.json', f'{vc.SUITE_DIR}/O2.json',
+                                     f'{vc.vh.D}/value-head-contract.json'])
+            vc.check_exclusions(repo.root, ex)
+            repo.write(f'{vc.SUITE_DIR}/O1-new.json', 'new')        # a suite added after the contract: fine
+            repo.write(f'{vc.SUITE_DIR}/O1-vhc-a.json', 'own')      # this contract's own suite: never listed
+            repo.commit('later')
+            vc.check_exclusions(repo.root, ex)
 
-    def test_own_suites_are_never_exclusion_candidates(self):
-        """Codex design re-review: on a later read the contract's own O1-vhc-a/b must not join the exclusion list."""
+    def test_a_dropped_file_is_refused_even_after_it_is_deleted(self):
+        """Codex review of fed257e (M2): O2 left out of the list, then deleted in a later commit."""
         with tempfile.TemporaryDirectory() as tmp, _fake_suites():
-            root, refs = _exclusion_root(tmp)
-            cands = vc.exclusion_candidates(root)
-            self.assertFalse(set(cands) & set(seeds.OWN_FILES))
-            vc.check_exclusions(root, refs, None)
-            own = [{'path': rel, 'sha256': vc.file_sha256(root / rel)} for rel in seeds.OWN_FILES]
-            with self.assertRaisesRegex(ValueError, 'suite of this contract'):
-                vc.check_exclusions(root, refs + own[:1], None)
+            repo = _Repo(tmp)
+            ex = vc.exclusion_body(repo.root)
+            short = {**ex, 'sources': [r for r in ex['sources'] if not r['path'].endswith('/O2.json')]}
+            with self.assertRaisesRegex(ValueError, 'not the list rebuilt'):
+                vc.check_exclusions(repo.root, short)
+            (repo.root / vc.SUITE_DIR / 'O2.json').unlink()
+            repo.commit('drop O2')
+            with self.assertRaisesRegex(ValueError, 'not the list rebuilt'):
+                vc.check_exclusions(repo.root, short)
+            with self.assertRaisesRegex(ValueError, 'O2.json: not the exclusion file'):
+                vc.check_exclusions(repo.root, ex)          # the full list now refuses too: the file is gone
 
-    def test_duplicates_strays_and_sha(self):
+    def test_duplicates_own_suites_sha_and_commit(self):
         with tempfile.TemporaryDirectory() as tmp, _fake_suites():
-            root, refs = _exclusion_root(tmp)
+            repo = _Repo(tmp)
+            ex = vc.exclusion_body(repo.root)
             with self.assertRaisesRegex(ValueError, 'twice'):
-                vc.check_exclusions(root, refs + refs[:1], None)
-            (root / 'AGENTS.md').write_text('x', encoding='utf-8')
-            with self.assertRaisesRegex(ValueError, 'not suite exclusion files'):
-                vc.check_exclusions(root, refs + [{'path': 'AGENTS.md', 'sha256': vc.file_sha256(root / 'AGENTS.md')}],
-                                    None)
-            bad = [dict(r) for r in refs]
+                vc.check_exclusions(repo.root, {**ex, 'sources': ex['sources'] + ex['sources'][:1]})
+            own = {'path': seeds.OWN_FILES[0], 'sha256': '0' * 64}
+            with self.assertRaisesRegex(ValueError, 'suite of this contract'):
+                vc.check_exclusions(repo.root, {**ex, 'sources': ex['sources'] + [own]})
+            bad = [dict(r) for r in ex['sources']]
             bad[0]['sha256'] = '0' * 64
+            with self.assertRaisesRegex(ValueError, 'not the list rebuilt'):
+                vc.check_exclusions(repo.root, {**ex, 'sources': bad})
+            with self.assertRaisesRegex(ValueError, 'not in this checkout history'):
+                vc.check_exclusions(repo.root, {**ex, 'commit': '0' * 40})
+            repo.write(f'{vc.SUITE_DIR}/O1-old-a.json', 'changed')
             with self.assertRaisesRegex(ValueError, 'not the exclusion file'):
-                vc.check_exclusions(root, bad, None)
+                vc.check_exclusions(repo.root, ex)
+            with self.assertRaisesRegex(ValueError, 'tracked changes'):
+                vc.exclusion_body(repo.root)
 
-    def test_a_missing_file_is_allowed_only_if_added_after_the_contract(self):
+    def test_missing_earlier_suites(self):
         with tempfile.TemporaryDirectory() as tmp, _fake_suites():
-            root, refs = _exclusion_root(tmp)
-            short = refs[1:]
-            with self.assertRaisesRegex(ValueError, 'miss'):
-                vc.check_exclusions(root, short, None)
-            contract = root / vc.D / 'c.json'
-            contract.parent.mkdir(parents=True)
-            contract.write_text('{}', encoding='utf-8')
-            commits = {f'{vc.D}/c.json': 'base', refs[0]['path']: 'later'}
-            with mock.patch.object(vc, 'first_added', side_effect=lambda r, p: commits.get(p)), \
-                    mock.patch.object(vc, 'is_ancestor', return_value=False):
-                vc.check_exclusions(root, short, contract)
-            with mock.patch.object(vc, 'first_added', side_effect=lambda r, p: commits.get(p)), \
-                    mock.patch.object(vc, 'is_ancestor', return_value=True):
-                with self.assertRaisesRegex(ValueError, 'committed before the contract'):
-                    vc.check_exclusions(root, short, contract)
-            same = {f'{vc.D}/c.json': 'base', refs[0]['path']: 'base'}
-            with mock.patch.object(vc, 'first_added', side_effect=lambda r, p: same.get(p)), \
-                    mock.patch.object(vc, 'is_ancestor', return_value=False):
-                with self.assertRaisesRegex(ValueError, 'committed before the contract'):
-                    vc.check_exclusions(root, short, contract)
-
-    def test_first_added_and_is_ancestor_on_a_real_repository(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-
-            def git(*a):
-                return subprocess.run(['git', '-c', 'user.name=t', '-c', 'user.email=t@t', *a], cwd=root,
-                                      check=True, capture_output=True, text=True).stdout.strip()
-            git('init', '-q')
-            (root / 'a').write_text('1', encoding='utf-8')
-            git('add', 'a')
-            git('commit', '-qm', 'a')
-            (root / 'b').write_text('1', encoding='utf-8')
-            git('add', 'b')
-            git('commit', '-qm', 'b')
-            a, b = vc.first_added(root, 'a'), vc.first_added(root, 'b')
-            self.assertTrue(vc.is_ancestor(root, a, b))
-            self.assertFalse(vc.is_ancestor(root, b, a))
-            self.assertIsNone(vc.first_added(root, 'c'))
+            repo = _Repo(tmp)
+            (repo.root / vc.SUITE_DIR / 'O1-old-a.json').unlink()
+            repo.commit('drop')
+            with self.assertRaisesRegex(ValueError, 'earlier suites missing'):
+                vc.exclusion_body(repo.root)
 
 
 def _tables(a_scores, b_scores):
@@ -299,8 +298,8 @@ class JudgeTest(unittest.TestCase):
         for av in ('STOP_RUNTIME', 'STOP_ILLEGAL', 'NOT_AVAILABLE'):
             r = vc.judge(_arena(0.001, 0.05), _arena(verdict=av))
             self.assertEqual((r['verdict'], r['main'], r['aux']), ('JUDGED', 'CONFIRMED', 'NOT_AVAILABLE'))
-            r = vc.judge(_arena(-0.01, 0.03), _arena(verdict=av))
-            self.assertEqual((r['main'], r['aux']), ('NOT_CONFIRMED', 'NOT_TESTED'))
+            r = vc.judge(_arena(-0.01, 0.03), _arena(verdict=av))      # Codex review of fed257e (M3)
+            self.assertEqual((r['main'], r['aux']), ('NOT_CONFIRMED', 'NOT_AVAILABLE'))
 
     def test_main_stop_gives_no_verdict(self):
         for mv in ('STOP_RUNTIME', 'STOP_ILLEGAL'):
@@ -353,6 +352,64 @@ class AvailabilityTest(unittest.TestCase):
                                              {'verdict': 'PLAYED'}))
         with self.assertRaisesRegex(ValueError, 'STOP_RUNTIME'):
             self._avail('main', {'verdict': 'STOP_RUNTIME', 'aux_available': False})
+
+
+class ArenaBlockTest(unittest.TestCase):
+    def _table(self, scores, valid=True, illegal=0):
+        return {'pairs': [{'pair_score': x} for x in scores], 'valid': valid, 'tested_illegal': illegal}
+
+    def test_illegal_or_no_pair_gives_a_stop_without_statistics(self):
+        """Codex review of fed257e (M3): no valid pair used to divide by zero before the STOP was written."""
+        for a in (self._table([]), self._table([1.0], valid=False), self._table([1.0], illegal=1)):
+            block = vc.arena_block({'vhc-a': a, 'vhc-b': self._table([1.0, 0.5])})
+            self.assertEqual(block, {'P': None, 'per_suite': None, 'illegal': True})
+            self.assertEqual(vh.arena_verdict(block, True), 'STOP_ILLEGAL')
+            self.assertEqual(vh.arena_verdict(block, False), 'STOP_RUNTIME')
+            r = vc.judge({'verdict': vh.arena_verdict(block, True), 'block': block},
+                         {'verdict': 'NOT_AVAILABLE', 'block': None})
+            self.assertEqual((r['verdict'], r['main']), ('STOP_ILLEGAL', None))
+
+
+class PriorTest(unittest.TestCase):
+    """Codex review of fed257e (M1): every stage, the judge and verify re-check every earlier record."""
+
+    def test_verify_prior_checks_every_earlier_stage(self):
+        seen = []
+        with mock.patch.object(vc, 'verify_stage', side_effect=lambda root, c, eid, s, crel=None: seen.append(s)):
+            vc.verify_prior(ROOT, {}, 'e', 'judge')
+        self.assertEqual(seen, list(vc.STAGES[:-1]))
+
+    def test_judge_refuses_an_arena_record_that_does_not_recompute(self):
+        def bad(root, c, eid, s, crel=None):
+            if s == 'arena-main':
+                raise ValueError('arena-main: R3, the block or the verdict does not recompute')
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.object(vc, 'load_contract', return_value=({}, 'sha', 'e')), \
+                mock.patch.object(vc, 'verify_stage', side_effect=bad), \
+                mock.patch.object(vc, 'committed_record') as cr:
+            args = mock.Mock(contract=str(Path(tmp) / 'c.json'))
+            with self.assertRaisesRegex(ValueError, 'does not recompute'):
+                vc._begin(args, Path(tmp), 'judge')
+            cr.assert_not_called()
+
+    def test_verify_checks_the_priors_and_the_uncommitted_record_last(self):
+        calls = []
+        with mock.patch.object(vc, 'load_contract', return_value=({}, 'sha', 'e')), \
+                mock.patch.object(vc, 'verify_prior', side_effect=lambda *a: calls.append(('prior', a[3]))), \
+                mock.patch.object(vc, 'verify_stage', side_effect=lambda *a, **k: calls.append(
+                    ('stage', a[3], k.get('committed_only'))) or {'verdict': 'PASS'}):
+            vc.verify(mock.Mock(contract=None, stage='recert'), ROOT)
+        self.assertEqual(calls, [('prior', 'recert'), ('stage', 'recert', False)])
+
+    def test_a_forged_arena_record_fails_its_own_verify(self):
+        """An arena record with no games and a positive lower bound (the reviewer's reproduction) never verifies."""
+        forged = {'played': True, 'tested': {}, 'opponent': {}, 'arms': {}, 'r3': {}, 'r3_ok': True,
+                  'block': {'P': {'lower_one_sided': 0.05, 'upper_one_sided': 0.1}, 'illegal': False},
+                  'verdict': 'PLAYED'}
+        with mock.patch.object(vc, 'arena_availability', return_value=None), \
+                mock.patch.object(vc, 'model_of', side_effect=lambda c, root, n: {'identity': {'n': n}}):
+            with self.assertRaises(ValueError):
+                vc.verify_arena(ROOT, {}, 'e', forged, 'main')
 
 
 class StopTest(unittest.TestCase):
