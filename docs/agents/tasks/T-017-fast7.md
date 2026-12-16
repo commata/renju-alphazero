@@ -53,3 +53,11 @@ JSON).
 - 2026-12-16 codex (relayed by the user): re-review of `cdc0daa..45230ad`: PASS (1.288x reproduced; native counts,
   G0-c, g0g identity, per-worker replay; common-start timing, re-derived verdicts, SHA chain). Two wording fixes
   (section 1.1 last paragraph, section 3.3 production entry fast7g only) done before the decision card.
+- 2026-12-16, claude: implementation step 1 (approved scope): `src/rt30/solvercore/` (`solver_core.c` with the six
+  stage-1 functions; the pattern code is copied unchanged from the frozen `tree_core.c`; `build.py` mirrors
+  `rt30.treecore.build`), `src/rt30/fast7.py` (`BINDINGS`, native and shadow wrappers with `native` / `handled`
+  counters, oracles `renju.rules.legal_black_points` and `model.masking.legal_moves_to_mask` left frozen, install on
+  top of fast6, `stray_aliases` / `spread_aliases`), `tests/test_fast7.py` (21 tests: each wrapper against the frozen
+  function, off and fast4; edge inputs; shadow; install / aliases). `agents_pinned` reports `src/rt30/fast7.py` as
+  PINNED by the `src/rt30/fast*.py` rule: it is a new file named in the approved draft section 3.1. Outside the
+  listed scope: three `.gitignore` lines for the solver core build outputs (`*.so`, `*.pyd`, `build_info.json`).
