@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "suites-WOfaDSPn.log",
+ "logs": [
+  {
+   "original": "runs/h7r/VALUE-HEAD-CONFIRM-1/logs/suites-WOfaDSPn.log",
+   "copy": "docs/h7r/v9/VALUE-HEAD-CONFIRM-1/stage-logs/suites-WOfaDSPn.log",
+   "bytes": 95,
+   "sha256": "bf6a201d72a59e88078d084fcadf87582b4283100fb6b1763836019add16f7b7"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}
