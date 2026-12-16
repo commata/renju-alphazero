@@ -397,3 +397,38 @@ def test_p3_transposition_is_two_nodes():
               (POLICY, order_b)]          # deferred expansion of B: no mask on this node
     cost = timed(lambda: FAKE_LOOP(root, script), codes)
     assert cost['p3'] == {'root': 1, 'reusable': 1, 'value_cache_hit': 1, 'no_value': 0, 'p1_overlap': 0}
+
+
+def test_port_targets_are_timed_inside_a_real_solver_call():
+    """v2: the S1 / P4 targets get their own exclusive time inside a real (frozen) threat-solver call."""
+    from analysis.threats import ThreatSolver
+
+    game = position((7, 7), (7, 8), (8, 8), (6, 6))
+    solver = ThreatSolver(node_limit=2000)
+    cost = timed(lambda: solver.decision(game, stop_at_safe=True))
+    calls, self_s = cost['calls'], cost['self_seconds']
+    for label in ('analysis/threats.py:decision', 'analysis/threats.py:ordered_moves',
+                  'analysis/threats.py:_after_move', 'renju/game.py:play', 'renju/game.py:undo'):
+        assert calls[label]['out'] > 0, label
+    assert calls['renju/game.py:play']['out'] == calls['renju/game.py:undo']['out']
+    total = sum(sum(row.values()) for row in self_s.values()) + cost['rest_seconds']
+    assert total == pytest.approx(cost['move_seconds'], rel=1e-6, abs=1e-6)
+    assert self_s['analysis/threats.py:ordered_moves']['out'] > 0
+
+
+def test_black_stone_classifier_time_is_split_by_caller():
+    """v2: `_classify_black_stone` is owned like the other legal-move labels, so the per-caller split stays whole."""
+    game = position((7, 7), (0, 0), (7, 8), (0, 2), (7, 9), (0, 4))  # black to move: 4 classifications
+    assert game.to_play == 1
+
+    def move():
+        POLICY(game)
+        VALUE(game)
+        game.legal_moves()
+
+    cost = timed(move)
+    label = 'renju/rules.py:_classify_black_stone'
+    assert cost['calls'][label]['out'] > 0
+    owned = cost['owned_seconds'][label]
+    assert owned['policy'] > 0 and owned['other'] > 0
+    assert sum(owned.values()) == pytest.approx(cost['self_seconds'][label]['out'], rel=1e-6, abs=1e-9)

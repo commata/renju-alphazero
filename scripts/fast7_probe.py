@@ -64,7 +64,7 @@ from scripts.selfplay_tree_probe import find_codes, position_key  # noqa: E402
 
 from hybrid.progress import Progress, run_chunks  # noqa: E402
 
-FORMAT = 'fast7-probe-s400-v1'
+FORMAT = 'fast7-probe-s400-v2'
 SRC = ROOT / 'src'
 MODES = ('baseline', 'timed', 'cprofile')
 SCOPES = ('in', 'out')
@@ -95,6 +95,19 @@ BOUNDARIES = {
     ('search/mcts_v7.py', '_vcf_safety_tiers'): 'solver',
     ('search/mcts_v7.py', '_penalize_within_tiers'): 'solver',
     ('rt30/fast5.py', 'find_vcf_with_stats'): 'solver_vcf_native',
+    # v2: the S1 / P4 port targets inside the groups above, so their own (exclusive) time is measured, not inferred
+    # from cProfile. Each is a live module-level function or method; nested helpers (threats' `key`) stay in their
+    # enclosing function. Calls per 10 games (cProfile, v1 run): 60k to 1.3M, so the event cost stays small.
+    ('analysis/threats.py', 'decision'): 'solver_threats',
+    ('analysis/threats.py', '_after_move'): 'solver_threats',
+    ('analysis/threats.py', 'ordered_moves'): 'solver_order',
+    ('analysis/threats.py', '_board_key'): 'solver_board_key',
+    ('search/mcts_v321.py', '_fast_pattern_features_for_move'): 'solver_patterns',
+    ('search/tactics.py', 'winning_points'): 'solver_winning_points',
+    ('analysis/mcts_v8.py', 'vcf'): 'solver_vcf_python',
+    ('renju/game.py', 'play'): 'game_play_undo',
+    ('renju/game.py', 'undo'): 'game_play_undo',
+    ('renju/rules.py', '_classify_black_stone'): 'legal_classify',
 }
 LABELS = tuple(':'.join(key) for key in BOUNDARIES)
 CONTAINER_LABEL = ':'.join(CONTAINER)
@@ -103,8 +116,8 @@ VALUE_LABEL = 'hybrid/h6_value_leaf.py:__call__'
 ENCODE_LABEL = 'model/encoding.py:encode_game'
 EXPAND_LABEL = 'analysis/puct_v8.py:_expand'
 LEAF_LABEL = 'analysis/puct_value_v1.py:leaf_evaluation'
-OWNED = ('renju/game.py:legal_moves', 'renju/rules.py:legal_black_points', 'model/masking.py:legal_moves_to_mask',
-         ENCODE_LABEL)
+OWNED = ('renju/game.py:legal_moves', 'renju/rules.py:legal_black_points', 'renju/rules.py:_classify_black_stone',
+         'model/masking.py:legal_moves_to_mask', ENCODE_LABEL)
 OWNERS = ('policy', 'value', 'other')
 P3_CLASSES = ('root', 'reusable', 'value_cache_hit', 'no_value')
 GROUPS = tuple(dict.fromkeys(BOUNDARIES.values())) + ('rest',)
