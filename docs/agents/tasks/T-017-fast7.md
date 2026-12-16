@@ -47,3 +47,6 @@ JSON).
 - 2026-12-16 codex (relayed by the user): document review of `8e40583..cdc0daa`: fix then re-review (M1 estimate
   includes unported time, M2 native path execution, M3 G2 timing boundary and evidence re-derivation). Agrees with
   stage 1 only, fast6g / fast7g at 1.15 / 1.05, seeds 90-109, three G2 passes.
+- 2026-12-16 codex (relayed by the user): re-review of `cdc0daa..45230ad`: PASS (1.288x reproduced; native counts,
+  G0-c, g0g identity, per-worker replay; common-start timing, re-derived verdicts, SHA chain). Two wording fixes
+  (section 1.1 last paragraph, section 3.3 production entry fast7g only) done before the decision card.

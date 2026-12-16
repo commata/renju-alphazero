@@ -33,7 +33,7 @@
 | 1단 (P4) | `model.masking.legal_moves_to_mask`의 인덱스 계산 | (2.7%의 일부) | 같은 `torch.bool` [225] 텐서. 텐서 생성·대입은 torch에 남으므로 아래 추정에서는 0으로 친다 |
 | 2단 (S1, 선택) | `threats.ThreatSolver.decision` / `_after_move` 재귀, 그 안의 `Game.play` / `undo` | 4.4% | 재귀, 캐시, VCF 호출을 함께 C로 옮겨야 해서 구현과 동치 위험이 크다 |
 
-- `Game.legal_moves`는 흑이면 `legal_black_points`를 부르고 백이면 빈칸을 모은다. 메서드 자체(자기 시간 0.6%)는 바꾸지 않는다. 그래도 §1.2의 P4 합계는 §12.8에서 사전 고정한 묶음(`legal_moves` + `legal_classify` + `mask`, 12.26%)을 그대로 쓴다. 남는 0.6%는 §5의 80% 규칙(이식 대상의 20%는 남는다고 본다) 안에 든다.
+- `Game.legal_moves`는 흑이면 `legal_black_points`를 부르고 백이면 빈칸을 모은다. 메서드 자체(자기 시간 0.6%)는 바꾸지 않는다. 그래서 §1.2의 기준 추정은 이 메서드와 마스크 함수 전체를 이식 대상에서 뺀다. §12.8의 넓은 P4 묶음(12.26%)은 §1.2에서 참고용 조건부 시나리오로만 쓴다.
 
 ### 1.2 단계별 추정 (§5 보수적 규칙, fast6 기준 처리량, 프로브 v2 원본)
 
@@ -67,7 +67,7 @@
 |---|---|
 | `src/rt30/solvercore/solver_core.c`, `build.py`, `__init__.py` | 1단 함수의 C 구현. 빌드는 `python -m rt30.solvercore.build --if-stale`(in `src/`). `forbidden.c`(동결)를 포함한다 |
 | `src/rt30/fast7.py` | `install(parts)`, `installed_parts()`, `stray_aliases()`, `frozen_aliases()`. `PARTS = ('order', 'patterns', 'winning_points', 'board_key', 'legal_black', 'mask')`. 다시 묶는 모듈은 명시한 목록(`ENGINE_MODULES`)으로 한정하고, 목록 밖 모듈에 원본 별칭이 남거나 C 판이 퍼지면 멈춘다 |
-| `src/analysis/tb_v3_fast7.py` | fast7 runtime identity(`runtime = 'TB-V3 Resolve/fast7'`, runtime hash = fast6 runtime hash + `FAST7_SOURCES` SHA-256 + 이 파일). fast6 설치·검사 뒤 fast7 부분을 설치한다. S400 경로, 아레나 예산 경로, 게이트 진입점, 운영 진입점(§3.3) |
+| `src/analysis/tb_v3_fast7.py` | fast7 runtime identity(`runtime = 'TB-V3 Resolve/fast7'`, runtime hash = fast6 runtime hash + `FAST7_SOURCES` SHA-256 + 이 파일). fast6 설치·검사 뒤 fast7 부분을 설치한다. S400 경로, 아레나 예산 경로, 게이트 진입점(운영 진입점 없음, §3.3) |
 | `src/analysis/tb_v3_fast7g.py` | fast7g runtime identity(fast7 runtime hash + `value_graph.py` SHA-256 + 이 파일). fast7 위에서 value leaf만 `GraphValueLeaf`로 바꾼다. fast6g의 환경 고정(`value_graph.PINNED_ENVIRONMENT`)을 그대로 요구한다 |
 | `src/analysis/tb_v3_fast7_evidence.py` | `check_fast7_evidence()`, `check_fast7g_evidence()`, `check_fast7g_adoption()`(정확성 인증과 운영 채택을 나눈다, §7) |
 | `scripts/fast7_gate.py` | `diff`(G0-a), `g0`(그림자, fast7 / fast7g), `g0c`(운영 짝), `g1`, `g2`, `verify` |
@@ -86,7 +86,7 @@
 
 - 생성 경로: fast6g와 같이 예산별로 둘이다. 아레나 예산(일반 50, 전술 100, G1 전용)과 S400(일반 400, 전술 800, G0·G2·학습). 생성 직후 예산을 검사한다.
 - 게이트 진입점: fast6 인증, 정식 모델 SHA 4개, 소스, 두 C 코어 빌드(fast6 `treecore`, fast7 `solvercore`), fast7g는 사전 고정 환경까지 확인한다.
-- 운영 진입점: 게이트 진입점의 검사에 더해 해당 판의 정확성 인증과 운영 채택(fast7g)을 요구한다. 학습 계약은 이 진입점만 쓴다.
+- 운영 진입점: **fast7g에만** 둔다. 게이트 진입점의 검사에 더해 fast7g의 정확성 인증과 운영 채택을 요구한다. 학습 계약은 이 진입점만 쓴다. fast7은 이 계약에서 게이트 진입점만 갖는다(운영 인증은 별도 계약, §6).
 - 각 runtime은 자기 프로세스에서만 돈다(fast6 규칙). fast5 프로세스에서는 `rt30.fast6.frozen_bindings()`와 같은 fast7 검사(`rt30.fast7.frozen_bindings()`)가 성립해야 한다.
 
 ## 4. 인증 범위
