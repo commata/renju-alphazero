@@ -206,3 +206,5 @@ No runtime code (no fast7) is written in this task.
 - 2026-12-16 codex (relayed by the user): probe v2 result review of `24147b8..0f2b5b7`: arithmetic PASS (S1
   1.240x, S1 + P4 1.374x, first two functions 1.169x); merge after fixing the contention wording and checking the
   raw aggregates (`game_play_undo` out only).
+- 2026-12-16 codex (relayed by the user): re-review of `0f2b5b7..da38b68`: document PASS (S1 170.89 s, 30.26%,
+  1.240x; S1 + P4 1.374x); combined share is 42.52% at full precision (fixed). Raw JSON cross-check pending.

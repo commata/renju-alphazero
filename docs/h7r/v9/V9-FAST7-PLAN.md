@@ -536,7 +536,7 @@ Codex 검토(§12.4)에 따라, 실제로 C로 옮길 함수의 시간을 timed 
 |---|---:|---:|
 | `ordered_moves` + v321 패턴 판정 | 22.58% | 1.169배 (문턱 미달) |
 | S1 전체 | 30.26% | 1.240배 |
-| S1 + P4 | 42.54% | 1.374배 |
+| S1 + P4 | 42.52% | 1.374배 |
 
 - **원본 집계 (timed 패스, 자기 시간, 초, 탐색 안 / 밖):** `solver_order` 0.00 / 82.22, `solver_patterns` 0.23 / 45.05, `solver_threats` 0.00 / 18.66, `solver_winning_points` 13.17 / 0.00, `solver_board_key` 0.00 / 5.63, `game_play_undo` 5.17 / 5.93(S1에는 밖 5.93만 넣음), `legal_moves` 14.08 / 14.84, `legal_classify` 10.69 / 14.53, `mask` 15.10 / 0.00, 전체 `move_seconds` 564.73. 원본은 `runs/agents/claude/t012/probe_v2.json`(데스크톱, 커밋하지 않음)이다.
 - 호출자별 합법수 시간(`owned_seconds`): `_classify_black_stone`은 policy 4.9초, value 5.8초, 그 밖 14.5초다.
