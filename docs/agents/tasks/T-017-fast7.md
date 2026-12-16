@@ -137,3 +137,7 @@ JSON).
   equal; G2 60 games x 3 passes equal, wall fast6 291.8 s, fast6g 219.6 s, fast7g 124.1 s: speed-up fast6g /
   fast7g 1.770 (SPEED_PASS), fast6 / fast7g 2.352 (1,741 games/hour at 8 workers). Raw files stay on the desktop;
   next: the user runs `fast7_gate.py adopt` (raw re-verification, then adoption.json).
+- 2026-12-17, user: adoption.json written on the desktop at `07f7014` (SPEED_PASS by rule, raw files of G0-c / G1 /
+  G2 verified); committed `63d4922`, `check_fast7g_adoption` passes. User OK (card 2026-12-17) for the
+  `check_track_b_frozen.py` entries and the AGENTS.md section 1 paragraph, and a PR to feat/v9; both added, the
+  checker reports PASS for the fast7 / fast7g runtime and fast7g evidence.

@@ -97,6 +97,17 @@ stop and ask the user.
   `fast6g` explicitly. Any other value checkpoint on fast6g needs its own factory and a same-move re-certification
   inside that contract (fast6 vs fast6g, as `tb_v3_fast6_net` and `LEARN-SCALE-1` R1–R3 for fast6). It is not in
   `canonical.RUNTIMES`; the web, benchmarks and `analysis.canonical` keep fast5.
+- fast7 / fast7g (`V9-FAST7-1`: fast6 plus six exact C solver parts, `src/rt30/solvercore/`; fast7g adds the fast6g
+  `GraphValueLeaf` unchanged) are exact speed-ups of TB-V3 with their own runtime identities
+  (`src/analysis/tb_v3_fast7.py`, `tb_v3_fast7g.py`). Their runtime hashes lock `FAST7_SOURCES` (`src/rt30/fast7.py`,
+  `src/rt30/solvercore/`, the frozen `rt30/native/forbidden.c`), `FAST7G_SOURCES` and both module files: never edit
+  them outside a new runtime step. fast7g is certified and adopted (six gate records and `adoption.json` under
+  `docs/h7r/v9/V9-FAST7-1/`, SPEED_PASS 1.770 over fast6g, checked by `src/analysis/tb_v3_fast7_evidence.py`, outside
+  the hashes) on fast6g's pinned CUDA environment, with the canonical models only; production code uses
+  `tb_v3_fast7g.make_agent` (S400). fast7 alone has only gate entries (its production use needs its own G1 / G2
+  contract). Neither is in `canonical.RUNTIMES`; a training contract names `fast7g` explicitly, and any other value
+  checkpoint needs its own factory and a same-move re-certification in that contract. Build the solver core with
+  `python -m rt30.solvercore.build --if-stale` (in `src/`).
 - Branches: `feat/h6-value` is frozen (H6, TB-V3, fast5 and its evidence); H7-c training is on `feat/h7-c1`; v9
   development (stage 1 on: `V9-OBSERVE-1`, `R3-S400-POLICY-GATE-1`, later v9 engine steps, `LEARN-SCALE-1`) is on
   `feat/v9`, branched from the training line at `fdb6d12`. It may take `feat/h7-c1` by merge; never merge the web line
