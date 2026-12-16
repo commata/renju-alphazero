@@ -124,3 +124,9 @@ JSON).
 - 2026-12-16, codex (relayed by the user): re-review of `b9793a9..2ecddbd` PASS (G1 counters, game identity,
   adoption SHA); proceed to the desktop gates. Gate sheet: project file `fast7/fast7-gate-commands.md`
   (diff -> g0 -> g0g -> g0c -> g1 -> g2, records to the git-ignored `runs/agents/claude/fast7/`).
+- 2026-12-16, user: first desktop G0-a at `ee1dd49`: DIFF_FAIL, 0 mismatches, but order, board_key, legal_black
+  and mask reached 7,755 comparisons (< 10,000): fast6 G2's games 10-19 are short (~25 plies), so real positions
+  x 24 children plus 1,000 random end positions fell short. Record not kept.
+- 2026-12-16, claude: G0-a compares every position of each of the 1,000 random games (seed unchanged), not only
+  its last one: about 47,000 random positions (counted locally with the same seed), every part well above 10,000.
+  Real games, children and the patterns sampling unchanged. Local timing: 200 random games 24 s.

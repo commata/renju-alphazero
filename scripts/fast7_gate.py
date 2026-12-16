@@ -629,17 +629,19 @@ def cmd_diff(args, parser) -> int:
                 positions['children'] += 1
                 game.undo()
         progress.update()
-    for i in range(DIFF_RANDOM_GAMES):
+    for i in range(DIFF_RANDOM_GAMES):   # every position of a random game of up to 90 moves
         game = Game()
-        for _ in range(rng.randrange(0, 90)):
+        differ.position(game, f'random{i}@0')
+        positions['random'] += 1
+        for ply in range(1, rng.randrange(0, 90) + 1):
             legal = game.legal_moves()
             if game.done or not legal:
                 break
             game.play(*rng.choice(legal))
-        differ.position(game, f'random{i}')
+            differ.position(game, f'random{i}@{ply}')
+            positions['random'] += 1
         if i % 50 == 0:
             differ.patterns(game, f'random{i}')
-        positions['random'] += 1
         progress.update()
     edges = _edges()
     counts = fast7.counts()
