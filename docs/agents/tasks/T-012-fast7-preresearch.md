@@ -176,6 +176,10 @@ No runtime code (no fast7) is written in this task.
   Pre-registered S1 port target 170.9 s = 30.26% of 564.7 s (threshold 26.0417%) -> S1 alone 1.240x, S1 + P4
   1.374x, both GO. The run is ~1.86x slower than v1 (value CPU/wall 0.95 -> likely another job on the desktop);
   only shares are used. `ordered_moves` + v321 pattern features are ~75% of S1.
+- 2026-12-16 claude: Codex review of `24147b8..0f2b5b7` (relayed by the user): arithmetic PASS. Fixed in §12.9: the
+  slowdown is now "cause and effect on the S1 share not established" (no contention claim); the 660 ns floor is no
+  longer used as an overhead correction; the two first functions alone (22.58%, 1.169x) are marked below the
+  threshold; raw in/out aggregates (incl. `game_play_undo` out-only) listed for re-derivation.
 
 ## Review
 
@@ -199,3 +203,6 @@ No runtime code (no fast7) is written in this task.
   overlap, exclusions, play/undo split, runtime checks: PASS; 54 tests.
 - 2026-12-16 codex (relayed by the user): re-review of `ad6b5cd..8cd26e6`: PASS, merge OK (PR 32 merged at
   `24147b8`). Per-caller split of `_classify_black_stone` sums to its self time; unrounded threshold 26.041666...%.
+- 2026-12-16 codex (relayed by the user): probe v2 result review of `24147b8..0f2b5b7`: arithmetic PASS (S1
+  1.240x, S1 + P4 1.374x, first two functions 1.169x); merge after fixing the contention wording and checking the
+  raw aggregates (`game_play_undo` out only).
