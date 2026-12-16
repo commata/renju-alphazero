@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "judge-1AeEQwpf.log",
+ "logs": [
+  {
+   "original": "runs/h7r/VALUE-HEAD-1/logs/judge-1AeEQwpf.log",
+   "copy": "docs/h7r/v9/VALUE-HEAD-1/stage-logs/judge-1AeEQwpf.log",
+   "bytes": 144,
+   "sha256": "52573268ec48a254144d22d535878147fb5d5329d0ca3904ed113511cd345289"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}
