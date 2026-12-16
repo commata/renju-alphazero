@@ -176,3 +176,7 @@ No runtime code (no fast7) is written in this task.
 - 2026-12-16 codex (relayed by the user): result review of `0935d5f`: arithmetic PASS (S1 1.291x, S1+P4 1.424x,
   S1+P4+P1 1.555x), GO agreed, first scope S1 + P4. Fix before merge: 2 majors (conditional estimate / port scope,
   C5 transfer provisional), 2 minors (P3 total, spin-wait wording).
+- 2026-12-16 codex (relayed by the user): re-review of `0935d5f..25f6b96`: PASS, merge OK. Both majors and both
+  minors resolved; break-even recomputed (79.21875 s / 44.61875 s). Nit: P3 nominal 4.73 s with the corrected
+  denominator (fixed). C5 time-share profile and the port-target re-measurement come before the V9-FAST7-1 draft;
+  expect games 10,000 and engine_moves 397,267 in the profile.
