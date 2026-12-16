@@ -1,0 +1,17 @@
+{
+ "format": "v9-fast7-adoption-v1",
+ "git_commit": "07f701428681d5bc2117b558fe5a9fe1ec014bca",
+ "git_dirty": false,
+ "tool_sha256": "33e4f08fe5c7417b9895e95259914de261a7a6bb6b057a36630227f51aa2e2e1",
+ "g2_sha256": "9f483982ba5a3440e94bc2a492060b304ec414bc1fb50e5323c15d92478b0c40",
+ "speed_verdict": "SPEED_PASS",
+ "speedup": 1.7701003682268297,
+ "speedup_vs_fast6": 2.3515983921712356,
+ "raw_verified": {
+  "g0c": "0ebf28b5d34f3d1c4cba36c769339dcaf8d5ad663f808c951e3f52c9f95016d9",
+  "g1": "94f83bb97adaedb1be81b0aadc02adf94cebec4c79d393fda55f6c3dbe1c78fd",
+  "g2": "4eb981cec7411a3c88f027042903c9e24cde767798a3f252dedfff1d42fbc0cb"
+ },
+ "decision": "adopt",
+ "decided_by": "rule"
+}
