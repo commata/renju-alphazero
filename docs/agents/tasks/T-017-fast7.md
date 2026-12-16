@@ -141,3 +141,8 @@ JSON).
   G2 verified); committed `63d4922`, `check_fast7g_adoption` passes. User OK (card 2026-12-17) for the
   `check_track_b_frozen.py` entries and the AGENTS.md section 1 paragraph, and a PR to feat/v9; both added, the
   checker reports PASS for the fast7 / fast7g runtime and fast7g evidence.
+- 2026-12-17 codex (relayed by the user): code review of `63d4922..8649a45` plus the G0-a change `ee1dd49..6712d95`:
+  PASS. Checker entries, required gate / adoption records, AGENTS.md section 1 paragraph and the widened G0-a sample
+  (pass rule unchanged) all accepted; 47 tests pass, `check_track_b_frozen.py --no-models` PASS, each of the 7 records
+  removed in turn is rejected. CUDA games and real checkpoints were not re-run in the cloud. Recommends a normal
+  merge into feat/v9 once the desktop is idle.
