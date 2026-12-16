@@ -151,6 +151,11 @@ No runtime code (no fast7) is written in this task.
   same check). 53 tests, ruff and `git diff --check` pass. `tests/test_fast7_probe.py` still needs pytest, which the
   CI unittest runner lacks, like the existing probe tests (`test_selfplay_tree_probe`, `test_selfplay_cprofile`);
   that CI gap belongs to T-013. Small post-PASS change: Codex may want to glance at it before the merge.
+- 2026-12-16 claude: desktop probe done (2026-12-15, `b8d2705`, 10 games, three records equal, timed overhead 0.3%).
+  Result section `V9-FAST7-PLAN.md` §12: Python solver 35.2% of fast6 time (mostly `threats.py`), NN 40.6%,
+  `legal_moves` + mask 11.4%. Conservative throughput (§5 rules): S1 1.29x, S1+P4 1.42x, S1+P4+P1 1.56x -> GO.
+  C5 route mix matches the probe games (tree 47.0% vs 45.3%). Needs Codex review of the arithmetic before the
+  `V9-FAST7-1` draft.
 
 ## Review
 
