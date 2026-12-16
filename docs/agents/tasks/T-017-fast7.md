@@ -83,3 +83,19 @@ JSON).
   games (seed 20261217) with 24 children per real position. A local G0-a run on stand-in games: 0 mismatches,
   every part >= 14,770 comparisons, native > 0. Tests: `tests/test_fast7_gate.py` 14 passed,
   `tests/test_fast7.py` 23 passed; ruff E,F clean. CUDA gates not run (desktop only).
+- 2026-12-16, codex (relayed by the user): review of `4ba05e3..fa4e129`, desktop gates on hold. B1 `check_prior`
+  read only the direct predecessor and looked its own predecessors up in the still empty `prior` (G0-c refused a
+  good G0). B2 G2 built two agents per game through the checked gate builders (`agents=2`) while `g2_analyze`
+  wanted 1; the check cost also differs per pass. M3 G0-c / G1 / G2 evidence trusted the stored difference lists,
+  did not open the raw file, and G2's raw lacked worker identity and check counts.
+- 2026-12-16, claude: fixes. B1: `prior_closure` (every gate a gate depends on, in gate order); `check_prior` reads
+  and re-derives each in that order, each linked to the ones already read, rebuilds the raw file of each paired
+  record (`verify_raw`), and names only the direct predecessors. B2: G2 runs `runtime_check()` (the pass's own checks
+  as its builders run them, section 6 "checks inside the timing") once at the start of each game and builds both
+  agents with `build_s400` (one construction for all three passes, budget checked); the record keeps checks (1)
+  and agents (2) per game. M3: per pass and game an entry (`game_entry` / `g1_entry`: SHA-256 of the untimed
+  content, the tree counters and the worker identity, seeds, plies, worker, counts, G2 checks / agents); the
+  evidence re-derives equality, seeds, workers (against the record's `worker_identities`, which it checks for
+  pass, runtime hashes, models, native, no shadow leaf) and the G2 worker and check counts from the entries;
+  `verify_raw` rebuilds every entry from the raw file named by SHA-256; the raw lines keep row, counters, worker,
+  pid, counts and checks. `fast7_gate.py verify --raw GATE=PATH` does it for committed records. Tests 21 + 23 pass.

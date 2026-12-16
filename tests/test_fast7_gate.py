@@ -10,6 +10,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 for _path in (ROOT, ROOT / 'src', ROOT / 'scripts'):
@@ -60,6 +61,19 @@ class EvidenceRules(unittest.TestCase):
             for b in before:
                 self.assertIn(b, self.ev.GATES)
                 self.assertLess(self.ev.GATES.index(b), self.ev.GATES.index(name))
+
+    def test_prior_closure(self):
+        c = self.ev.prior_closure
+        self.assertEqual(c('diff'), ())
+        self.assertEqual(c('g0'), ('diff',))
+        self.assertEqual(c('g0c'), ('diff', 'g0'))
+        self.assertEqual(c('g1'), ('diff', 'g0', 'g0g', 'g0c'))
+        self.assertEqual(c('g2'), ('diff', 'g0', 'g0g', 'g0c', 'g1'))
+
+    def test_canonical_sha_is_json_order_free(self):
+        a = self.ev.canonical_sha256({'b': (1, 2), 'a': {'y': 1, 'x': None}})
+        b = self.ev.canonical_sha256(json.loads(json.dumps({'a': {'x': None, 'y': 1}, 'b': [1, 2]})))
+        self.assertEqual(a, b)
 
     def test_unknown_gate_and_missing_records(self):
         with self.assertRaises(ValueError):
@@ -208,12 +222,14 @@ class GateTool(unittest.TestCase):
         self.assertEqual(self.gate.shadow_verdict('g0g', rows, {'w': 1})['verdict'], 'G0_FAIL')
 
     def _paired(self, indices):
+        from rt30.fast7 import PARTS
         seeds = {s['index']: s for s in self.gate._ev().derived_seeds(indices)}
         games = []
         for i in indices:
             row = {'game_index': i, 'game_seed': seeds[i]['game_seed'], 'opening_seed': seeds[i]['opening_seed'],
                    'truncated': False, 'plies': [{'move': [7, 7]}, {'move': [7, 8]}], 'winner': 1, 'k': 'v'}
-            games.append({'row': row, 'worker': {'w': 1},
+            games.append({'row': row, 'worker': {'w': 1}, 'pid': str(100 + i % 2), 'graph_replays': 0,
+                          'fast7_counts': {p: {'native': 2, 'handled': 0} for p in PARTS},
                           'counters': [{'nn_calls': 3, 'prior_fallbacks': 0}, {'nn_calls': 4, 'prior_fallbacks': 0}]})
         return games
 
@@ -239,6 +255,161 @@ class GateTool(unittest.TestCase):
         self.assertTrue(any('seed_mismatch' in r for r in reasons), reasons)
         _, reasons = self.gate.compare_passes({'fast6': base, 'fast7': base[:-1]}, ident, workers, idx)
         self.assertTrue(any('complete' in r for r in reasons), reasons)
+
+    # --- Codex review of fa4e129 -----------------------------------------------------------------------------------
+
+    def test_check_prior_verifies_the_whole_chain(self):
+        """B1: G0-c reads diff and g0; g0 is checked against the diff record just read; the new record names g0."""
+        import argparse
+
+        ev = self.gate._ev()
+        calls = []
+
+        def fake_verify(name, record, root, hashes, prior_of):
+            for earlier in ev.PRIOR[name]:
+                if not (prior_of(earlier) or {}).get('sha256') == record['prior'][earlier]:
+                    raise RuntimeError(f'{name}: {earlier} not linked')
+            calls.append(name)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            paths, shas = {}, {}
+            for name in ('diff', 'g0', 'g0g', 'g0c', 'g1'):
+                body = {'name': name, 'prior': {e: shas[e] for e in ev.PRIOR[name]}}
+                paths[name] = tmp / f'{name}.json'
+                paths[name].write_bytes(json.dumps(body).encode())
+                shas[name] = hashlib.sha256(paths[name].read_bytes()).hexdigest()
+            parser = self.gate.parser()
+            for gate, want in (('g0c', ['diff', 'g0']), ('g1', ['diff', 'g0', 'g0g', 'g0c']),
+                               ('g2', ['diff', 'g0', 'g0g', 'g0c', 'g1'])):
+                calls.clear()
+                args = argparse.Namespace(**{f'{e}_record': paths[e] for e in ev.prior_closure(gate)},
+                                          **{f'{e}_raw': tmp / 'raw' for e in ev.RAW_GATES})
+                c = {'ident': {'runtime_hashes': {}}, 'inputs': []}
+                with mock.patch.object(ev, 'verify_record', fake_verify), \
+                        mock.patch.object(ev, 'verify_raw', lambda *a: None):
+                    self.gate.check_prior(parser, args, c, gate)
+                self.assertEqual(calls, want)
+                self.assertEqual(set(c['prior']), set(ev.PRIOR[gate]))
+                self.assertTrue(all(c['prior'][e]['sha256'] == shas[e] for e in ev.PRIOR[gate]))
+            bad = argparse.Namespace(diff_record=paths['g0'], g0_record=paths['g0'])
+            with mock.patch.object(ev, 'verify_record', fake_verify), self.assertRaises(SystemExit):
+                self.gate.check_prior(parser, bad, {'ident': {'runtime_hashes': {}}, 'inputs': []}, 'g0c')
+
+    def test_g2_game_one_check_two_agents(self):
+        """B2: one runtime check at the start of a game, the two agents built without repeating it."""
+        import h7c_selfplay
+
+        gate = self.gate
+        order = []
+
+        def check():
+            order.append('check')
+            gate._W['checks'] += 1
+
+        def build(seed):
+            order.append('agent')
+            gate._W['agents'] += 1
+            return object()
+
+        def play(task, make_agent):
+            make_agent(1)
+            make_agent(2)
+            return {'game_index': 10}
+
+        gate._W.clear()
+        gate._W.update(agents=0, checks=0, identity={'w': 1})
+        zero = {'fast7_counts': {}, 'graph_replays': 0}
+        with mock.patch.object(gate, 'runtime_check', check), mock.patch.object(gate, 'build_s400', build), \
+                mock.patch.object(h7c_selfplay, 'play_game', play), mock.patch.object(gate, 'snapshot', dict), \
+                mock.patch.object(gate, 'since', lambda b: zero), mock.patch.object(gate, '_STARTED', 'fast7g'):
+            g = gate._g2_game({})
+        self.assertEqual((g['checks'], g['agents']), (1, 2))
+        self.assertEqual(order, ['check', 'agent', 'agent'])
+
+    def _g2_passes(self, checks=1, agents=2):
+        passes = {}
+        for mode in ('fast6', 'fast6g', 'fast7g'):
+            games = self._paired(list(self.gate.G2_INDICES))
+            for g in games:
+                g['row']['game_seconds'] = 1.0
+                for ply in g['row']['plies']:
+                    ply.update(route='tree', seconds=0.1)
+                g.update(checks=checks, agents=agents, graph_replays=3)
+            passes[mode] = games
+        return passes
+
+    def test_g2_analyze_wants_one_check_and_two_agents(self):
+        ident = {m: {'k': 'v'} for m in ('fast6', 'fast6g', 'fast7g')}
+        workers = {m: {'w': 1} for m in ident}
+        walls = {'fast6': 10.0, 'fast6g': 8.0, 'fast7g': 6.0}
+        ok = self.gate.g2_analyze(self._g2_passes(), walls, ident, workers, 2)
+        self.assertEqual(ok['verdict'], 'G2_PASS', ok['reasons'])
+        self.assertAlmostEqual(ok['speedup'], 8.0 / 6.0)
+        self.assertEqual(ok['passes']['fast7g']['runtime_checks']['agents_per_game'], 2)
+        bad = self.gate.g2_analyze(self._g2_passes(checks=2), walls, ident, workers, 2)
+        self.assertEqual(bad['verdict'], 'G2_FAIL')
+
+    def _g0c_record(self):
+        """A G0-c record body as cmd_g0c builds it (identity and worker checks aside)."""
+        from rt30.fast7 import PARTS
+
+        idx = list(self.gate.G0C_INDICES)
+        passes = {'fast6': self._paired(idx), 'fast7': self._paired(idx)}
+        hashes = {'h': 1}
+        workers = {m: {'pass': m, 'runtime_hashes': hashes, 'models': {'m': 1},
+                       'fast7_mode': 'native' if m == 'fast7' else None, 'shadow_leaf': False} for m in passes}
+        for m in passes:
+            for g in passes[m]:
+                g['worker'] = workers[m]
+        ident = {m: {'k': 'v'} for m in passes}
+        out, reasons = self.gate.compare_passes(passes, ident, workers, idx)
+        self.assertEqual(reasons, [])
+        record = {'passes': out, 'identities': ident, 'worker_identities': workers, 'models': {'m': 1},
+                  'fast7_counts': {p: {'native': 20, 'handled': 0} for p in PARTS}}
+        return record, passes, hashes
+
+    def test_paired_rederives_equality_from_entries(self):
+        """M3: the evidence compares the per-game SHA-256 itself, not the stored difference lists."""
+        ev = self.gate._ev()
+        record, _, hashes = self._g0c_record()
+        ev._paired('g0c', record, ev.G0C_PASSES, ev.G0C_GAMES, hashes)
+        for field in ('content_sha256', 'counters_sha256', 'worker_sha256'):
+            bad = copy.deepcopy(record)
+            bad['passes']['fast7']['games'][3][field] = '0' * 64
+            with self.assertRaises(RuntimeError):
+                ev._paired('g0c', bad, ev.G0C_PASSES, ev.G0C_GAMES, hashes)
+        bad = copy.deepcopy(record)
+        bad['worker_identities']['fast7']['fast7_mode'] = 'shadow'
+        with self.assertRaises(RuntimeError):
+            ev._paired('g0c', bad, ev.G0C_PASSES, ev.G0C_GAMES, hashes)
+        bad = copy.deepcopy(record)
+        del bad['passes']['fast6']['games'][0]
+        with self.assertRaises(RuntimeError):
+            ev._paired('g0c', bad, ev.G0C_PASSES, ev.G0C_GAMES, hashes)
+
+    def test_verify_raw_rebuilds_entries(self):
+        ev = self.gate._ev()
+        record, passes, _ = self._g0c_record()
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'g0c.jsonl.gz'
+            record['raw'] = {'file': str(path), 'sha256': self.gate.write_raw(path, self.gate.raw_lines(passes))}
+            record = json.loads(json.dumps(record))   # as the committed record reads
+            ev.verify_raw('g0c', record, path)
+            changed = copy.deepcopy(record)
+            changed['passes']['fast7']['games'][0]['plies'] += 1
+            with self.assertRaises(RuntimeError):
+                ev.verify_raw('g0c', changed, path)
+            moved = copy.deepcopy(passes)
+            moved['fast7'][1]['row']['plies'][0]['move'] = [6, 6]
+            other = Path(tmp) / 'other.jsonl.gz'
+            sha = self.gate.write_raw(other, self.gate.raw_lines(moved))
+            with self.assertRaises(RuntimeError):   # the record's entries are not those of the changed games
+                ev.verify_raw('g0c', {**record, 'raw': {'sha256': sha}}, other)
+            with self.assertRaises(RuntimeError):   # not the file the record names
+                ev.verify_raw('g0c', record, other)
+            with self.assertRaises(ValueError):
+                ev.verify_raw('g0', record, path)
 
 
 if __name__ == '__main__':

@@ -23,6 +23,12 @@ gates), and when its own work re-derives to its verdict:
 
 The records link by SHA-256 (``PRIOR``): G0-b to G0-a, G0-c to G0-b (fast7), G1 to G0-b (fast7g) and G0-c, G2 to G1.
 
+The paired gates (G0-c, G1, G2) keep one entry per game and pass (``game_entry`` / ``g1_entry``): the SHA-256 of the
+game's untimed content, of its tree counters and of the worker identity it ran in, with its seeds, worker, counts and
+(G2) runtime checks. The checks here re-derive the equality of the passes from these entries; ``verify_raw`` opens the
+raw file a record names, checks its SHA-256 and rebuilds every entry from it (the gate tool does that for each earlier
+record before a gate, ``fast7_gate.py verify --raw`` on demand).
+
 ``check_fast7_evidence`` (the base module): diff, g0, g0c. ``check_fast7g_evidence`` (correctness of fast7g): all
 six. ``check_fast7g_adoption`` (production use): ``adoption.json`` names the committed G2 record by SHA-256, its speed
 verdict and speed-up, and adopts as section 7 allows (SPEED_PASS by the rule, SPEED_MARGINAL by the user's recorded
@@ -58,6 +64,77 @@ G1_PASSES = ('fast6', 'fast7g')
 G2_PASSES = ('fast6', 'fast6g', 'fast7g')
 GRAPH_PASSES = ('fast6g', 'fast7g')
 SPEED_PASS, SPEED_MARGINAL = 1.15, 1.05
+COUNTERS = ('nn_calls', 'prior_fallbacks')
+RAW_GATES = ('g0c', 'g1', 'g2')
+
+
+def prior_closure(name: str) -> tuple:
+    """Every gate ``name`` depends on, directly or through another, in gate order."""
+    seen, stack = set(), list(PRIOR[name])
+    while stack:
+        earlier = stack.pop()
+        if earlier not in seen:
+            seen.add(earlier)
+            stack += PRIOR[earlier]
+    return tuple(g for g in GATES if g in seen)
+
+
+def canonical_sha256(value) -> str:
+    """SHA-256 of the canonical JSON of ``value`` (sorted keys; tuples as lists, as a record stores them)."""
+    import hashlib
+    import json
+
+    text = json.dumps(value, sort_keys=True, separators=(',', ':'), ensure_ascii=False)
+    return hashlib.sha256(text.encode('utf-8')).hexdigest()
+
+
+def _scripts() -> None:
+    import sys
+
+    for path in (ROOT, ROOT / 'scripts'):
+        if str(path) not in sys.path:
+            sys.path.insert(0, str(path))
+
+
+def counters_valid(counters, plies) -> bool:
+    """One counter entry per ply, each with both tree counters as counts (``fast7_gate.compare_passes``'s rule)."""
+    return (isinstance(counters, list) and len(counters) == plies
+            and all(isinstance(m, dict) and all(_count(m.get(k)) for k in COUNTERS) for m in counters))
+
+
+def game_entry(game: dict, identity_keys) -> dict:
+    """One self-play game of a paired pass as G0-c and G2 keep it. ``game``: the gate's result for the game (``row``,
+    ``counters``, ``worker``, ``pid``, ``fast7_counts``, ``graph_replays``, and in G2 ``checks`` and ``agents``),
+    which is also a raw file line without its ``pass``."""
+    _scripts()
+    from scripts.fast6_g2 import content
+
+    row = game['row']
+    plies = len(row['plies']) if isinstance(row.get('plies'), list) else None
+    entry = {'game_index': row.get('game_index'), 'game_seed': row.get('game_seed'),
+             'opening_seed': row.get('opening_seed'), 'plies': plies, 'truncated': row.get('truncated'),
+             'content_sha256': canonical_sha256(content(row, set(identity_keys))),
+             'counters_sha256': canonical_sha256(game['counters']),
+             'counters_valid': counters_valid(game['counters'], plies), 'pid': game['pid'],
+             'worker_sha256': canonical_sha256(game['worker']), 'fast7_counts': game['fast7_counts'],
+             'graph_replays': game['graph_replays']}
+    for key in ('checks', 'agents'):
+        if key in game:
+            entry[key] = game[key]
+    return entry
+
+
+def g1_entry(result: dict) -> dict:
+    """One replayed arena game of a G1 pass: its records' SHA-256 (all, and the played moves), the tree moves
+    without both counters, its worker."""
+    _scripts()
+    from scripts.fast6g_gate import counter_problems
+
+    records = result['records']
+    return {'records_sha256': canonical_sha256(records),
+            'played_sha256': canonical_sha256([x.get('played') for x in records]),
+            'counter_problems': counter_problems(records), 'moves': result['moves'], 'pid': result['pid'],
+            'worker_sha256': canonical_sha256(result['worker'])}
 
 
 def speed_verdict(speedup) -> str:
@@ -317,41 +394,78 @@ def _check_g0(name: str, r: dict, hashes: dict) -> None:
             _fail(name, 'per worker, the graph comparisons, replays and cache misses do not agree (or are zero)')
 
 
-def _paired(name: str, r: dict, passes, base: str = 'fast6') -> None:
-    s = r.get('passes') or {}
-    if set(s) != set(passes):
-        _fail(name, f'passes {sorted(s)}, wanted {list(passes)}')
+def _worker_identities(name: str, r: dict, passes, hashes: dict) -> dict:
+    """The expected worker identity of each pass, as the record names it: its pass, these runtime hashes, the record's
+    models, fast7 native and no shadow leaf."""
+    wids = r.get('worker_identities')
+    if not isinstance(wids, dict) or set(wids) != set(passes):
+        _fail(name, f'the worker identities are not those of the passes {list(passes)}')
     for mode in passes:
-        p = s[mode]
-        if (p.get('differences') != {} or p.get('counter_differences') != {} or p.get('identity_mismatch_games') != []
-                or p.get('worker_mismatch_games') != [] or p.get('seed_mismatch_games') != []
-                or p.get('complete') is not True):
-            _fail(name, f'{mode}: games differ from {base}, or carry another identity, worker or seeds, or are '
-                        'incomplete')
+        w = wids[mode]
+        fast7_mode = 'native' if mode in ('fast7', 'fast7g') else None
+        if (not isinstance(w, dict) or w.get('pass') != mode or w.get('runtime_hashes') != hashes
+                or w.get('models') != r.get('models') or w.get('fast7_mode') != fast7_mode
+                or w.get('shadow_leaf') is not False):
+            _fail(name, f'{mode}: the worker identity is not that pass on these runtimes and models, native')
+    return {mode: canonical_sha256(wids[mode]) for mode in passes}
+
+
+def _paired(name: str, r: dict, passes, games_spec: dict, hashes: dict) -> dict:
+    """Re-derive a paired self-play gate from its per-game entries: every pass has each pre-registered game once,
+    from its seeds, complete, with valid counters, in a worker of the expected identity; every pass's content and
+    counters equal fast6's. Returns mode -> game index -> entry."""
+    s = r.get('passes')
+    if not isinstance(s, dict) or set(s) != set(passes):
+        _fail(name, f'passes {sorted(s or {})}, wanted {list(passes)}')
+    worker_sha = _worker_identities(name, r, passes, hashes)
+    lo, hi = games_spec['indices']
+    want = list(range(lo, hi + 1))
+    seeds = {d['index']: (d['game_seed'], d['opening_seed']) for d in derived_seeds(want)}
+    by: dict = {}
+    for mode in passes:
+        games = (s[mode] or {}).get('games')
+        if (not isinstance(games, list) or not all(isinstance(e, dict) for e in games)
+                or sorted(e.get('game_index') for e in games) != want):
+            _fail(name, f'{mode}: the per-game entries are not games {lo}-{hi}, each once')
+        for e in games:
+            i = e['game_index']
+            if ((e.get('game_seed'), e.get('opening_seed')) != seeds[i] or not _positive(e.get('plies'))
+                    or e.get('truncated') is not False or e.get('counters_valid') is not True
+                    or not all(_hex64(e.get(k)) for k in ('content_sha256', 'counters_sha256', 'worker_sha256'))
+                    or not isinstance(e.get('pid'), str) or not _count(e.get('graph_replays'))
+                    or not _parts_ok(e.get('fast7_counts'), need_native=False)):
+                _fail(name, f'{mode}: game {i} is not from its seeds, complete, with valid counters and counts')
+            if e['worker_sha256'] != worker_sha[mode]:
+                _fail(name, f'{mode}: game {i} ran in a worker of another identity')
+        by[mode] = {e['game_index']: e for e in games}
+    for mode in passes:
+        differ = [i for i in want if (by[mode][i]['content_sha256'], by[mode][i]['counters_sha256'])
+                  != (by['fast6'][i]['content_sha256'], by['fast6'][i]['counters_sha256'])]
+        if differ:
+            _fail(name, f'{mode}: games {differ} differ from fast6 (content or tree counters)')
+        if s[mode].get('same_as_fast6') != len(want):
+            _fail(name, f'{mode}: the stored count of games equal to fast6 is not {len(want)}')
+    return by
 
 
 def _check_g0c(r: dict, hashes: dict) -> None:
     games = r.get('games') or {}
     if {k: games.get(k) for k in G0C_GAMES} != G0C_GAMES:
         _fail('g0c', 'not the pre-registered games 110-119')
-    _paired('g0c', r, G0C_PASSES)
     git = {'git_commit': r.get('git_commit'), 'git_dirty': r.get('git_dirty')}
     if r.get('identities') != {m: run_identity('g0c', m, git, hashes) for m in G0C_PASSES}:
         _fail('g0c', 'a pass identity is not the pre-registered one')
-    rows = r.get('per_game')
-    _games('g0c', rows, G0C_GAMES)
-    if not all(_parts_ok(row.get('fast7_counts'), need_native=False) for row in rows):
-        _fail('g0c', 'a game lacks its fast7 counts')
-    totals = _sum_parts(rows)
+    by = _paired('g0c', r, G0C_PASSES, G0C_GAMES, hashes)
+    totals = _sum_parts(by['fast7'].values())
     if r.get('fast7_counts') != totals or not all(totals[p]['native'] > 0 for p in PARTS):
         _fail('g0c', f'the fast7 counts are not the per-game sums or a part had no native answer: {totals}')
 
 
-def _workers_ok(name: str, mode: str, rows, pid_key: str) -> dict:
+def _workers_ok(name: str, mode: str, rows, pid_of) -> dict:
     """Per worker of a pass: graph replays > 0 and (fast7g) every part native > 0; returns the per-worker sums."""
     by: dict = {}
     for row in rows:
-        w = by.setdefault(row[pid_key], {'graph_replays': 0, 'native': {p: 0 for p in PARTS}})
+        w = by.setdefault(pid_of(row), {'graph_replays': 0, 'native': {p: 0 for p in PARTS}})
         if not _count(row.get('graph_replays')):
             _fail(name, f'{mode}: a game without its graph replay count')
         w['graph_replays'] += row['graph_replays']
@@ -366,7 +480,7 @@ def _workers_ok(name: str, mode: str, rows, pid_key: str) -> dict:
     return by
 
 
-def _check_g1(r: dict, root: Path) -> None:
+def _check_g1(r: dict, root: Path, hashes: dict) -> None:
     import json
 
     from . import tb_v3
@@ -392,9 +506,21 @@ def _check_g1(r: dict, root: Path) -> None:
             or any({x.get('key') for x in rows if x.get('run_sha256') == sha} != g1_keys(sha) for sha in G1_RUNS)
             or any(sum(x.get('moves') or 0 for x in rows if x.get('run_sha256') == sha) != want['moves']
                    for sha, want in G1_RUNS.items())
-            or not all(_positive(x.get('moves')) and isinstance(x.get('fast7g_pid'), str) for x in rows)):
-        _fail('g1', 'the per-game rows are not every game key of both runs with their moves and workers')
-    by = _workers_ok('g1', 'fast7g', rows, 'fast7g_pid')
+            or not all(_positive(x.get('moves')) and all(isinstance(x.get(m), dict) for m in G1_PASSES)
+                       for x in rows)):
+        _fail('g1', 'the per-game rows are not every game key of both runs with their moves and both passes')
+    worker_sha = _worker_identities('g1', r, G1_PASSES, hashes)
+    for x in rows:
+        a, b = x['fast6'], x['fast7g']
+        for mode, e in (('fast6', a), ('fast7g', b)):
+            if (e.get('moves') != x['moves'] or e.get('counter_problems') != [] or not isinstance(e.get('pid'), str)
+                    or not all(_hex64(e.get(k)) for k in ('records_sha256', 'played_sha256', 'worker_sha256'))):
+                _fail('g1', f"{mode}: game {x['key']} lacks a counter, its moves or its record SHA-256")
+            if e['worker_sha256'] != worker_sha[mode]:
+                _fail('g1', f"{mode}: game {x['key']} ran in a worker of another identity")
+        if a['played_sha256'] != b['played_sha256'] or a['records_sha256'] != b['records_sha256']:
+            _fail('g1', f"game {x['key']}: fast7g differs from fast6 (moves or records)")
+    by = _workers_ok('g1', 'fast7g', rows, lambda x: x['fast7g']['pid'])
     if s.get('fast7g_workers') != by:
         _fail('g1', 'the per-worker sums are not those of the rows')
 
@@ -411,28 +537,30 @@ def _check_g2(r: dict, hashes: dict) -> None:
     git = {'git_commit': r.get('git_commit'), 'git_dirty': r.get('git_dirty')}
     if r.get('identities') != {m: run_identity('g2', m, git, hashes) for m in G2_PASSES}:
         _fail('g2', 'a pass identity is not the pre-registered one')
-    _paired('g2', r, G2_PASSES)
+    by = _paired('g2', r, G2_PASSES, G2_GAMES, hashes)
     passes = r['passes']
+    n = hi - lo + 1
     for mode in G2_PASSES:
         p = passes[mode]
-        by_worker = p.get('games_by_worker')
-        if (p.get('games') != hi - lo + 1 or p.get('same_as_fast6') != hi - lo + 1 or p.get('bad_time_games') != []
-                or not _finite(p.get('wall_seconds')) or not p['wall_seconds'] > 0):
-            _fail('g2', f'{mode}: not 60 games equal to fast6 with finite times')
-        if (not isinstance(by_worker, dict) or len(by_worker) != G2_WORKERS
-                or not all(_positive(n) for n in by_worker.values()) or sum(by_worker.values()) != hi - lo + 1):
-            _fail('g2', f'{mode}: not 8 workers each with games ({by_worker})')
+        entries = list(by[mode].values())
+        games_by: dict = {}
+        for e in entries:
+            games_by[e['pid']] = games_by.get(e['pid'], 0) + 1
+        if (p.get('game_count') != n or p.get('bad_time_games') != [] or not _finite(p.get('wall_seconds'))
+                or not p['wall_seconds'] > 0):
+            _fail('g2', f'{mode}: not 60 games with finite times')
+        if len(games_by) != G2_WORKERS or p.get('games_by_worker') != dict(sorted(games_by.items())):
+            _fail('g2', f'{mode}: not 8 workers each with games, as the per-game entries give ({games_by})')
+        if not all(e.get('checks') == 1 and e.get('agents') == 2 for e in entries):
+            _fail('g2', f'{mode}: a game without exactly one runtime check and two agents inside the timing')
         checks = p.get('runtime_checks')
-        if not isinstance(checks, dict) or checks.get('per_game') != 1 or checks.get('games') != hi - lo + 1:
-            _fail('g2', f'{mode}: the runtime checks inside the timing are not one per game')
+        if (not isinstance(checks, dict) or checks.get('per_game') != 1 or checks.get('agents_per_game') != 2
+                or checks.get('games') != n):
+            _fail('g2', f'{mode}: the stored runtime checks are not one check and two agents per game')
     for mode in GRAPH_PASSES:
-        rows = passes[mode].get('per_game')
-        if (not isinstance(rows, list) or sorted(x.get('game_index') for x in rows) != list(range(lo, hi + 1))
-                or not all(isinstance(x.get('pid'), str) for x in rows)):
-            _fail('g2', f'{mode}: the per-game rows are not games 10-69 with their workers')
-        by = _workers_ok('g2', mode, rows, 'pid')
-        if set(by) != set(passes[mode]['games_by_worker']) or passes[mode].get('workers') != by:
-            _fail('g2', f'{mode}: the per-worker sums are not those of the rows')
+        got = _workers_ok('g2', mode, by[mode].values(), lambda e: e['pid'])
+        if passes[mode].get('workers') != got:
+            _fail('g2', f'{mode}: the per-worker sums are not those of the per-game entries')
     speedup = r.get('speedup')
     wall = {m: passes[m]['wall_seconds'] for m in G2_PASSES}
     if not _finite(speedup) or abs(wall['fast6g'] / wall['fast7g'] - speedup) > 1e-9 * max(1.0, speedup):
@@ -442,6 +570,50 @@ def _check_g2(r: dict, hashes: dict) -> None:
     vs6 = r.get('speedup_vs_fast6')
     if not _finite(vs6) or abs(wall['fast6'] / wall['fast7g'] - vs6) > 1e-9 * max(1.0, vs6):
         _fail('g2', 'the reported speed-up over fast6 is not wall fast6 / wall fast7g')
+
+
+def _raw_lines(name: str, record: dict, path) -> list:
+    import gzip
+    import hashlib
+    import json
+
+    raw = record.get('raw')
+    data = Path(path).read_bytes() if Path(path).is_file() else None
+    if data is None:
+        _fail(name, f'the raw file {path} is missing')
+    if not isinstance(raw, dict) or hashlib.sha256(data).hexdigest() != raw.get('sha256'):
+        _fail(name, f'{path} is not the raw file the record names (SHA-256)')
+    try:
+        return [json.loads(line) for line in gzip.decompress(data).decode('utf-8').splitlines()]
+    except (OSError, ValueError):
+        _fail(name, f'{path} is not a gzip file of JSON lines')
+
+
+def verify_raw(name: str, record: dict, path) -> None:
+    """Rebuild every per-game entry of a paired gate record from its raw file (the SHA-256 the record names) and
+    require them to be the record's."""
+    if name not in RAW_GATES:
+        raise ValueError(f'gate {name!r} keeps no raw file')
+    lines = _raw_lines(name, record, path)
+    if not all(isinstance(x, dict) and isinstance(x.get('pass'), str) for x in lines):
+        _fail(name, 'a raw line without its pass')
+    by: dict = {}
+    for x in lines:
+        by.setdefault(x['pass'], []).append({k: v for k, v in x.items() if k != 'pass'})
+    try:
+        if name == 'g1':
+            rows = (record.get('summary') or {}).get('rows') or []
+            got = {m: {(r['key'], r['run_sha256']): g1_entry(r) for r in results} for m, results in by.items()}
+            want = {m: {(x['key'], x['run_sha256']): x[m] for x in rows} for m in G1_PASSES}
+        else:
+            keys = sorted(set().union(*(set(i) for i in (record.get('identities') or {}).values())))
+            got = {m: sorted((game_entry(g, keys) for g in games), key=lambda e: e['game_index'])
+                   for m, games in by.items()}
+            want = {m: ((record.get('passes') or {}).get(m) or {}).get('games') for m in got}
+    except (KeyError, TypeError):
+        _fail(name, 'a raw line lacks a field of its game')
+    if set(got) != set(want) or got != want:
+        _fail(name, 'the per-game entries rebuilt from the raw file are not the record\'s')
 
 
 def verify_record(name: str, record: dict, root: Path, hashes: dict, prior_of) -> None:
@@ -454,7 +626,7 @@ def verify_record(name: str, record: dict, root: Path, hashes: dict, prior_of) -
     _common(name, record, root, hashes)
     {'diff': lambda: _check_diff(record, root), 'g0': lambda: _check_g0('g0', record, hashes),
      'g0g': lambda: _check_g0('g0g', record, hashes), 'g0c': lambda: _check_g0c(record, hashes),
-     'g1': lambda: _check_g1(record, root), 'g2': lambda: _check_g2(record, hashes)}[name]()
+     'g1': lambda: _check_g1(record, root, hashes), 'g2': lambda: _check_g2(record, hashes)}[name]()
     prior = record.get('prior')
     if not isinstance(prior, dict) or set(prior) != set(PRIOR[name]):
         _fail(name, f'the record does not name exactly the earlier gates {PRIOR[name]}')

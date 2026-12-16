@@ -183,16 +183,60 @@ def init_worker(mode: str, policy_checkpoint, value_checkpoint, device, fast7_mo
     _W.clear()
     _W.update(mode=mode, policy=policy, leaf=leaf, models=models, device=device, fast7_mode=fast7_mode,
               shadow_leaf=shadow_leaf, policy_checkpoint=policy_checkpoint, value_checkpoint=value_checkpoint,
-              agents=0)
+              agents=0, checks=0)
     _W['identity'] = worker_identity(mode)
 
 
-RUNTIME_CHECKS = {
-    'fast6': 'fast6_g2.make_fast6_budget_agent / tb_v3_fast6.make_tb_v3_fast6_agent (fast6 bound, models, sources)',
-    'fast6g': 'tb_v3_fast6g.make_gate_agent (fast6 bound, models, sources, graph leaf environment, budget)',
-    'fast7': 'tb_v3_fast7.make_gate_agent (fast6 and fast7 bound, aliases, solver core, models, sources, budget)',
-    'fast7g': 'tb_v3_fast7g.make_gate_agent (fast7 checks and the graph leaf environment, budget)',
+RUNTIME_CHECKS = {   # G2: once per game, at its start, inside the timing (draft section 6, "checks inside the timing")
+    'fast6': "fast6_g2.make_fast6_budget_agent's checks (TB-V3 identity, models, runtime sources, fast5 / fast6 "
+             'sources, fast6 bound, frozen configuration) and no fast7 part bound',
+    'fast6g': 'tb_v3_fast6g._check_all (the fast6 checks, fast6g sources, arena budget, graph leaf and its '
+              'environment) and no fast7 part bound',
+    'fast7g': 'tb_v3_fast7g._check_all (the fast6 checks, fast7 sources, fast7 bound and its aliases, arena budget, '
+              'fast7g sources, graph leaf and its environment)',
 }
+
+
+def runtime_check() -> None:
+    """The pass's own runtime checks, once (G2 runs this at the start of every game; the agents of the game are then
+    built without repeating them, ``build_s400``)."""
+    from analysis import tb_v2_runtime, tb_v2_value, tb_v3, tb_v3_fast5, tb_v3_fast6, tb_v3_net, track_b_guard
+    from analysis import tb_v3_fast6g, tb_v3_fast7g
+    from rt30 import fast7
+
+    w = _W
+    policy, leaf, p, v = w['policy'], w['leaf'], w['policy_checkpoint'], w['value_checkpoint']
+    if w['mode'] == 'fast6':
+        tb_v3.check_identity()
+        tb_v3_net.check_models(policy, leaf, p, v)
+        track_b_guard.check_runtime_sources()
+        tb_v3_fast5.check_sources()
+        tb_v3_fast6.check_sources()
+        tb_v3_fast6.check_bound(tb_v3_fast6.PARTS)
+        if tb_v2_value.config_hash() != tb_v2_runtime.ENGINE_HASH:
+            raise RuntimeError('analysis.tb_v2_value is not the frozen configuration')
+    elif w['mode'] == 'fast6g':
+        tb_v3_fast6g._check_all(policy, leaf, p, v, shadow_allowed=False)
+    elif w['mode'] == 'fast7g':
+        tb_v3_fast7g._check_all(policy, leaf, p, v, w['fast7_mode'], w['shadow_leaf'])
+    else:
+        raise ValueError(f"G2 has no pass {w['mode']!r}")
+    if w['mode'] in ('fast6', 'fast6g') and not fast7.frozen_bindings():
+        raise RuntimeError(f"{w['mode']}: a fast7 part is bound in this process")
+    w['checks'] += 1
+
+
+def build_s400(seed: int):
+    """An S400 agent on the worker's checked models, built the same way in every G2 pass
+    (``tb_v3_fast7.build_s400_agent``: ``fast6_g2.make_fast6_budget_agent``'s configuration, its budget checked)."""
+    from analysis import tb_v3_fast7
+
+    w = _W
+    agent = tb_v3_fast7.build_s400_agent(w['policy'], w['leaf'], seed)
+    if agent.base.root_policy is not w['policy'] or agent.base.leaf_value is not w['leaf']:
+        raise RuntimeError('the S400 agent does not run on the models the worker checked')
+    w['agents'] += 1
+    return agent
 
 
 def make_agent(budget: str, seed: int):
@@ -292,25 +336,39 @@ def check_common(parser, args, *, cuda: bool = True, workers: int | None = None)
     return out
 
 
+def _raw_path(record: dict, given) -> Path:
+    if given is not None:
+        return Path(given)
+    path = Path((record.get('raw') or {}).get('file') or '')
+    return path if path.is_absolute() else ROOT / path
+
+
 def check_prior(parser, args, c: dict, name: str) -> None:
-    """The gates run in order (``PRIOR``): each earlier official record is re-derived by
-    ``tb_v3_fast7_evidence.verify_record`` before any work starts; their SHA-256 go into the new record."""
+    """The gates run in order (``PRIOR``): every earlier official record this gate depends on, directly or through
+    another (``prior_closure``), is re-derived by ``tb_v3_fast7_evidence.verify_record`` in gate order, each linked to
+    the ones before it, and the raw file of each paired record is rebuilt (``verify_raw``) before any work starts.
+    The new record names the SHA-256 of its direct predecessors."""
     from scripts.fast6_g0 import read_input
 
     ev = _ev()
-    prior = {}
-    for earlier in ev.PRIOR[name]:
+    seen: dict = {}
+    for earlier in ev.prior_closure(name):
         path = Path(getattr(args, f'{earlier}_record'))
         data, sha = read_input(path) if path.is_file() else (None, None)
         if data is None:
             parser.error(f'the {earlier} record {path} is missing: the gates run in order ({ev.PRIOR})')
         try:
-            ev.verify_record(earlier, json.loads(data.decode('utf-8')), ROOT, c['ident']['runtime_hashes'], prior.get)
+            record = json.loads(data.decode('utf-8'))
+            ev.verify_record(earlier, record, ROOT, c['ident']['runtime_hashes'], seen.get)
+            if earlier in ev.RAW_GATES:
+                raw = _raw_path(record, getattr(args, f'{earlier}_raw', None))
+                ev.verify_raw(earlier, record, raw)
+                c['inputs'].append(raw)
         except (ValueError, RuntimeError) as exc:
             parser.error(f'the {earlier} record {path} does not allow the {name} gate: {exc}')
-        prior[earlier] = {'file': str(path), 'sha256': sha}
-    c['prior'] = prior
-    c['inputs'] += [Path(getattr(args, f'{e}_record')) for e in ev.PRIOR[name]]
+        seen[earlier] = {'file': str(path), 'sha256': sha}
+        c['inputs'].append(path)
+    c['prior'] = {e: seen[e] for e in ev.PRIOR[name]}
 
 
 def finish(parser, args, c: dict, name: str, verdict: str, reasons: list, body: dict) -> int:
@@ -351,6 +409,15 @@ def write_raw(path: Path, rows: list[dict]) -> str:
         for row in rows:
             handle.write((json.dumps(row, sort_keys=True) + '\n').encode())
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+RAW_FIELDS = ('row', 'counters', 'worker', 'pid', 'fast7_counts', 'graph_replays', 'checks', 'agents')
+
+
+def raw_lines(passes: dict) -> list[dict]:
+    """The raw file of a paired self-play gate: one line per pass and game, everything ``game_entry`` reads."""
+    return [{'pass': m, **{k: g[k] for k in RAW_FIELDS if k in g}}
+            for m in passes for g in sorted(passes[m], key=lambda g: g['row']['game_index'])]
 
 
 def _sum_parts(rows) -> dict:
@@ -697,7 +764,8 @@ def compare_passes(passes: dict, identities: dict, workers: dict, indices) -> tu
     from h7c_throughput import first_difference
     from scripts.fast6_g2 import content
 
-    seeds = {d['index']: (d['game_seed'], d['opening_seed']) for d in _ev().derived_seeds(indices)}
+    ev = _ev()
+    seeds = {d['index']: (d['game_seed'], d['opening_seed']) for d in ev.derived_seeds(indices)}
     keys = set().union(*(set(i) for i in identities.values()))
     want = list(indices)
     out, reasons = {}, []
@@ -727,7 +795,8 @@ def compare_passes(passes: dict, identities: dict, workers: dict, indices) -> tu
                 found = first_difference(b['counters'], g['counters'])
                 counter_diffs[str(r['game_index'])] = found or 'counter missing'
         p.update(differences=diffs, counter_differences=counter_diffs,
-                 same_as_fast6=len(rows) - len(set(diffs) | set(counter_diffs)))
+                 same_as_fast6=len(rows) - len(set(diffs) | set(counter_diffs)),
+                 games=sorted((ev.game_entry(g, sorted(keys)) for g in games), key=lambda e: e['game_index']))
         out[mode] = p
         for k in ('identity_mismatch_games', 'worker_mismatch_games', 'seed_mismatch_games'):
             if p[k]:
@@ -761,19 +830,14 @@ def cmd_g0c(args, parser) -> int:
             passes[mode] = [g for chunk in run_chunks(pool, _paired_chunk, [[t] for t in tasks], progress, len,
                                                       unit_name='games') for g in chunk]
     out, reasons = compare_passes(passes, identities, workers, G0C_INDICES)
-    per_game = [{'game_index': g['row']['game_index'], 'game_seed': g['row']['game_seed'],
-                 'opening_seed': g['row']['opening_seed'], 'plies': len(g['row']['plies']),
-                 'fast7_counts': g['fast7_counts'], 'pid': g['pid']}
-                for g in sorted(passes['fast7'], key=lambda g: g['row']['game_index'])]
-    totals = _sum_parts(per_game)
+    totals = _sum_parts(out['fast7']['games'])
     for p in PARTS:
         if totals[p]['native'] < 1:
             reasons.append(f'{p}: no native answer in the fast7 pass')
-    raw_sha = write_raw(Path(args.raw_out), [{'pass': m, **g['row'], 'counters': g['counters']} for m in passes
-                                            for g in sorted(passes[m], key=lambda g: g['row']['game_index'])])
+    raw_sha = write_raw(Path(args.raw_out), raw_lines(passes))
     body = {'games': {'seed': 8800, 'cycle': CYCLE, 'indices': [G0C_INDICES.start, G0C_INDICES.stop - 1]},
             'workers': args.workers, 'worker_environments': worker_envs([g for m in passes for g in passes[m]]),
-            'identities': identities, 'passes': out, 'per_game': per_game, 'fast7_counts': totals,
+            'identities': identities, 'worker_identities': workers, 'passes': out, 'fast7_counts': totals,
             'raw': {'file': str(args.raw_out), 'sha256': raw_sha}}
     verdict = 'G0C_FAIL' if reasons else 'G0C_PASS'
     return finish(parser, args, c, 'g0c', verdict,
@@ -796,12 +860,12 @@ def _g1_chunk(tasks):
     return [_g1_game(t) for t in tasks]
 
 
-def workers_summary(rows, pid_key: str, with_parts: bool) -> dict:
+def workers_summary(rows, pid_of, with_parts: bool) -> dict:
     from rt30.fast7 import PARTS
 
     by: dict = {}
     for r in rows:
-        w = by.setdefault(r[pid_key], {'graph_replays': 0, 'native': {p: 0 for p in PARTS}})
+        w = by.setdefault(pid_of(r), {'graph_replays': 0, 'native': {p: 0 for p in PARTS}})
         w['graph_replays'] += r['graph_replays']
         if with_parts:
             for p in PARTS:
@@ -836,11 +900,12 @@ def g1_compare(passes: dict, workers: dict, expected_games: int, expected_moves:
             s['paired_record_mismatches'].append({'key': k[0], 'path': found})
         for name in s['vs_arena']:
             s['vs_arena'][name] += len(b['vs_arena'][name])
+    ev = _ev()
     s['rows'] = [{'key': k[0], 'run_sha256': k[1], 'moves': by['fast6'][k]['moves'],
-                  'fast6_pid': by['fast6'][k]['pid'], 'fast7g_pid': by['fast7g'][k]['pid'],
+                  'fast6': ev.g1_entry(by['fast6'][k]), 'fast7g': ev.g1_entry(by['fast7g'][k]),
                   'graph_replays': by['fast7g'][k]['graph_replays'], 'fast7_counts': by['fast7g'][k]['fast7_counts']}
                  for k in keys if k in by['fast7g']]
-    s['fast7g_workers'] = workers_summary(s['rows'], 'fast7g_pid', True)
+    s['fast7g_workers'] = workers_summary(s['rows'], lambda r: r['fast7g']['pid'], True)
     if (s['games'], s['moves']) != (expected_games, expected_moves):
         reasons.append(f"{s['games']} games / {s['moves']} moves, the arena has {expected_games} / {expected_moves}")
     for name, why in (('paired_move_mismatches', 'games choose another move'),
@@ -902,7 +967,8 @@ def cmd_g1(args, parser) -> int:
                                              sorted(passes[m], key=lambda r: (r['key'], r['run_sha256']))])
     body = {'arena_sha256': arena_sha, 'runs': {str(p): s for p, (_, s) in zip(args.runs, loaded)},
             'workers': args.workers, 'worker_environments': worker_envs([r for m in modes for r in passes[m]]),
-            'raw': {'file': str(args.raw_out), 'sha256': raw_sha}, 'summary': result['summary']}
+            'raw': {'file': str(args.raw_out), 'sha256': raw_sha}, 'worker_identities': workers,
+            'summary': result['summary']}
     return finish(parser, args, c, 'g1', result['verdict'], result['reasons'], body)
 
 
@@ -926,7 +992,8 @@ def _init_g2(mode, model_args, warmup_task, ready, start, start_time):
         game.play(*move)
     warm.base.root_policy(game)
     warm.base.leaf_value(game)
-    _W['agents'] = 0          # the warm-up agent is not a game's runtime check
+    runtime_check()           # once outside the timing, so the first game's check is not a cold one
+    _W['agents'] = _W['checks'] = 0
     ready.put(None)
     start.wait()
     if start_time.value:
@@ -940,12 +1007,13 @@ def _g2_game(task):
     if _STARTED is None:
         raise RuntimeError('measurement cancelled during worker startup')
     sink: list = []
-    before, agents = snapshot(), _W['agents']
-    row = selfplay.play_game(task, make_agent=lambda seed: Counted(make_agent('s400', seed), sink))
+    before, agents, checks = snapshot(), _W['agents'], _W['checks']
+    runtime_check()
+    row = selfplay.play_game(task, make_agent=lambda seed: Counted(build_s400(seed), sink))
     d = since(before)
     return {'row': row, 'ended': perf_counter(), 'counters': sink, 'fast7_counts': d['fast7_counts'],
-            'graph_replays': d['graph_replays'], 'agents': _W['agents'] - agents, 'pid': str(os.getpid()),
-            'worker': _W['identity']}
+            'graph_replays': d['graph_replays'], 'checks': _W['checks'] - checks, 'agents': _W['agents'] - agents,
+            'pid': str(os.getpid()), 'worker': _W['identity']}
 
 
 def run_pass(mode: str, workers: int, tasks: list[dict], model_args, log=print):
@@ -1007,15 +1075,15 @@ def g2_analyze(passes: dict, walls: dict, identities: dict, workers: dict, worke
         games_by: dict = {}
         for g in games:
             games_by[g['pid']] = games_by.get(g['pid'], 0) + 1
-        checks = sorted({g['agents'] for g in games})
-        p = {**summary, **out[mode], 'bad_time_games': bad_times, 'games_by_worker': dict(sorted(games_by.items())),
-             'runtime_checks': {'per_game': checks[0] if len(checks) == 1 else checks, 'games': len(games),
+        checks = sorted({g['checks'] for g in games})
+        agents = sorted({g['agents'] for g in games})
+        one = lambda v: v[0] if len(v) == 1 else v  # noqa: E731
+        p = {**summary, **out[mode], 'game_count': len(games), 'bad_time_games': bad_times,
+             'games_by_worker': dict(sorted(games_by.items())),
+             'runtime_checks': {'per_game': one(checks), 'agents_per_game': one(agents), 'games': len(games),
                                 'kind': RUNTIME_CHECKS[mode]}}
         if mode in ev.GRAPH_PASSES:
-            p['per_game'] = [{'game_index': g['row']['game_index'], 'pid': g['pid'],
-                              'graph_replays': g['graph_replays'], 'fast7_counts': g['fast7_counts']}
-                             for g in sorted(games, key=lambda g: g['row']['game_index'])]
-            p['workers'] = workers_summary(p['per_game'], 'pid', mode == 'fast7g')
+            p['workers'] = workers_summary(out[mode]['games'], lambda e: e['pid'], mode == 'fast7g')
             for pid, w in p['workers'].items():
                 if w['graph_replays'] <= 0 or (mode == 'fast7g' and not all(n > 0 for n in w['native'].values())):
                     reasons.append(f'{mode} worker {pid}: no graph replay or a part without a native answer')
@@ -1023,8 +1091,8 @@ def g2_analyze(passes: dict, walls: dict, identities: dict, workers: dict, worke
             reasons.append(f'{mode}: {len(games_by)} workers played games, wanted {worker_count}')
         if bad_times:
             reasons.append(f'{mode}: {len(bad_times)} games with times not finite')
-        if p['runtime_checks']['per_game'] != 1:
-            reasons.append(f'{mode}: not one runtime check per game ({checks})')
+        if p['runtime_checks']['per_game'] != 1 or p['runtime_checks']['agents_per_game'] != 2:
+            reasons.append(f'{mode}: not one runtime check and two agents per game ({checks}, {agents})')
         result['passes'][mode] = p
     if reasons:
         failure = 'equality' if any('differ from fast6' in r for r in reasons) else 'identity'
@@ -1056,12 +1124,12 @@ def cmd_g2(args, parser) -> int:
         passes[mode], walls[mode] = run_pass(mode, args.workers, selfplay_tasks(G2_INDICES, identities[mode]),
                                              (c['policy'], c['value'], args.device))
     result = g2_analyze(passes, walls, identities, workers, args.workers)
-    raw_sha = write_raw(Path(args.raw_out), [{'pass': m, **g['row'], 'counters': g['counters']} for m in passes
-                                            for g in sorted(passes[m], key=lambda g: g['row']['game_index'])])
+    raw_sha = write_raw(Path(args.raw_out), raw_lines(passes))
     body = {'games': {'seed': 8800, 'cycle': CYCLE, 'indices': [G2_INDICES.start, G2_INDICES.stop - 1],
                       'derived': ev.derived_seeds(G2_INDICES)},
             'workers': args.workers, 'worker_environments': worker_envs([g for m in passes for g in passes[m]]),
-            'identities': identities, 'raw': {'file': str(args.raw_out), 'sha256': raw_sha},
+            'identities': identities, 'worker_identities': workers,
+            'raw': {'file': str(args.raw_out), 'sha256': raw_sha},
             'metric': 'speed-up = whole-pass wall seconds fast6g / fast7g (fast6 / fast7g reported)',
             'thresholds': [ev.SPEED_PASS, ev.SPEED_MARGINAL],
             **{k: v for k, v in result.items() if k not in ('verdict', 'reasons')}}
@@ -1080,6 +1148,13 @@ def cmd_verify(args, parser) -> int:
             out[name] = {k: v for k, v in result.items() if k != 'runtime_hashes'}
         except RuntimeError as exc:
             out[name] = {'error': str(exc)}
+    for item in args.raw:
+        gate, _, path = item.partition('=')
+        try:
+            ev.verify_raw(gate, json.loads(record_path(gate).read_text(encoding='utf-8')), Path(path))
+            out[f'raw {gate}'] = {'ok': path}
+        except (ValueError, RuntimeError, OSError) as exc:
+            out[f'raw {gate}'] = {'error': str(exc)}
     print(json.dumps(out, indent=1, sort_keys=True), flush=True)
     return 0 if not any('error' in v for v in out.values()) else 1
 
@@ -1087,14 +1162,19 @@ def cmd_verify(args, parser) -> int:
 def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest='cmd', required=True)
-    sub.add_parser('verify')
+    v = sub.add_parser('verify')
+    v.add_argument('--raw', nargs='*', default=[], metavar='GATE=PATH',
+                   help='also rebuild these committed records from their raw files (g0c, g1, g2)')
     ev = _ev()
     for name in ev.GATES:
         g = sub.add_parser(name)
         g.add_argument('--allow-dirty', action='store_true', help='smoke runs only: the verdict is NOT_OFFICIAL')
         g.add_argument('--output', type=Path)
-        for earlier in ev.PRIOR[name]:
+        for earlier in ev.prior_closure(name):
             g.add_argument(f'--{earlier}-record', type=Path, default=record_path(earlier))
+            if earlier in ev.RAW_GATES:
+                g.add_argument(f'--{earlier}-raw', type=Path, default=None,
+                               help=f'the raw file of the {earlier} record (default: the file it names)')
         if name == 'diff':
             g.add_argument('--games', type=Path, required=True, help="fast6 G2's raw games file (g2.json names it)")
             continue
