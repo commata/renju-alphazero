@@ -414,3 +414,21 @@ def test_port_targets_are_timed_inside_a_real_solver_call():
     total = sum(sum(row.values()) for row in self_s.values()) + cost['rest_seconds']
     assert total == pytest.approx(cost['move_seconds'], rel=1e-6, abs=1e-6)
     assert self_s['analysis/threats.py:ordered_moves']['out'] > 0
+
+
+def test_black_stone_classifier_time_is_split_by_caller():
+    """v2: `_classify_black_stone` is owned like the other legal-move labels, so the per-caller split stays whole."""
+    game = position((7, 7), (0, 0), (7, 8), (0, 2), (7, 9), (0, 4))  # black to move with an open three: 4 classifications
+    assert game.to_play == 1
+
+    def move():
+        POLICY(game)
+        VALUE(game)
+        game.legal_moves()
+
+    cost = timed(move)
+    label = 'renju/rules.py:_classify_black_stone'
+    assert cost['calls'][label]['out'] > 0
+    owned = cost['owned_seconds'][label]
+    assert owned['policy'] > 0 and owned['other'] > 0
+    assert sum(owned.values()) == pytest.approx(cost['self_seconds'][label]['out'], rel=1e-6, abs=1e-9)

@@ -116,8 +116,8 @@ VALUE_LABEL = 'hybrid/h6_value_leaf.py:__call__'
 ENCODE_LABEL = 'model/encoding.py:encode_game'
 EXPAND_LABEL = 'analysis/puct_v8.py:_expand'
 LEAF_LABEL = 'analysis/puct_value_v1.py:leaf_evaluation'
-OWNED = ('renju/game.py:legal_moves', 'renju/rules.py:legal_black_points', 'model/masking.py:legal_moves_to_mask',
-         ENCODE_LABEL)
+OWNED = ('renju/game.py:legal_moves', 'renju/rules.py:legal_black_points', 'renju/rules.py:_classify_black_stone',
+         'model/masking.py:legal_moves_to_mask', ENCODE_LABEL)
 OWNERS = ('policy', 'value', 'other')
 P3_CLASSES = ('root', 'reusable', 'value_cache_hit', 'no_value')
 GROUPS = tuple(dict.fromkeys(BOUNDARIES.values())) + ('rest',)
