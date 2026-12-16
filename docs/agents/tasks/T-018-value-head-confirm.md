@@ -96,4 +96,7 @@ re-review PASS, every section 9 decision approved 2026-12-17, section 9.1). Afte
 - 2026-12-17 claude: Codex re-review of 8fb067e PASS with one minor: `verify --stage judge` did not compare the
   `estimates` field. Now recomputed from the arena records with the verdict (`judge_estimates`), tested.
 
+- 2026-12-17 claude: the user approved the merge of PR 35 and all four stages (prepare, suites, recert, arena;
+  decision card, 2026-12-17 03:21 KST). All four `approved` flags true; experiment SHA unchanged.
+
 ## Review

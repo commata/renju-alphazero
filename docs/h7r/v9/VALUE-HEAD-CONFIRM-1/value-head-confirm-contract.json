@@ -3,10 +3,10 @@
  "contract_id": "VALUE-HEAD-CONFIRM-1",
  "status": "fixed",
  "approved": {
-  "prepare": false,
-  "suites": false,
-  "recert": false,
-  "arena": false
+  "prepare": true,
+  "suites": true,
+  "recert": true,
+  "arena": true
  },
  "purpose": "R3 development confirmation: the VALUE-HEAD-1 h8x128 value (no retraining) vs H3 + C5 on two new suites (1,200 pairs); only if CONFIRMED, h8x128 vs H3 + LS10000 (same data, 1x64 head) on the same openings. Never a promotion",
  "draft": {
