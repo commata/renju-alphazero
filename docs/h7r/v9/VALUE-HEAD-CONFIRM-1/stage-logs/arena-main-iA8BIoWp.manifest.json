@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "arena-main-iA8BIoWp.log",
+ "logs": [
+  {
+   "original": "runs/h7r/VALUE-HEAD-CONFIRM-1/logs/arena-main-iA8BIoWp.log",
+   "copy": "docs/h7r/v9/VALUE-HEAD-CONFIRM-1/stage-logs/arena-main-iA8BIoWp.log",
+   "bytes": 20828,
+   "sha256": "53425974db87c33dc12dd200316c4ba2d9548defbebb99223d6e3bcc88bc653b"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}
