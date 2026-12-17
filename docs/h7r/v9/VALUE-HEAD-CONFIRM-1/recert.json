@@ -1,0 +1,426 @@
+{
+ "format": "v9-value-head-confirm-recert-v1",
+ "log_name": "recert-8RuRqQUH.log",
+ "contract_id": "VALUE-HEAD-CONFIRM-1",
+ "experiment_sha256": "156ddd30c5f1ee41c74147885eff382fac31310664f5079a29e8f9d683a1c122",
+ "contract_file_sha256": "876b2d69f7bcce2aa211f082d6cfb56a143fe374c2363ab8d19032ac00be3060",
+ "git": {
+  "commit": "d20c0e75e8eaee8047d57b4efeff5e4ef89d35d9",
+  "dirty": false
+ },
+ "verdict": "PASS",
+ "aux_available": true,
+ "passed_models": [
+  "4e28a62a4a31e462ea116a28d625a80bf2833fdcb30dccbd308b7271c2803024",
+  "849ec47c2dd3e0e83b1b85d16fdd14188ef30620b572d92e926a8d2bc1d8774f",
+  "ae31c4b3958c0635efa2e6312b7380986f48132c431b5b5743bc7ddad82460c1"
+ ],
+ "device": "cuda",
+ "r1": {
+  "C5": {
+   "model": {
+    "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+    "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+    "value_checkpoint_sha256": "4e28a62a4a31e462ea116a28d625a80bf2833fdcb30dccbd308b7271c2803024",
+    "value_metadata_sha256": "1fcb49ead057881e964c4fac81f99968ee86f7494701343c6083eb82516008f1"
+   },
+   "workers": {
+    "fast5": 8,
+    "fast6": 8,
+    "fast6_w6": 6
+   },
+   "identities": {
+    "fast5": {
+     "format": "h7c-selfplay-v1",
+     "cycle": 1,
+     "run_seed": 8800,
+     "engine_id": "TB-V3",
+     "engine_hash": "d0ef0da6b8b922cf3020acf6ff6090424a3f321079b658abd88833dd4ce5f85b",
+     "runtime": "fast5",
+     "runtime_hash": "7c727150922dc87207e61447e26f9348cec4a19d15a61d16d00e6f209d98ad0e",
+     "value_device": "cuda",
+     "models": {
+      "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+      "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+      "value_checkpoint_sha256": "4e28a62a4a31e462ea116a28d625a80bf2833fdcb30dccbd308b7271c2803024",
+      "value_metadata_sha256": "1fcb49ead057881e964c4fac81f99968ee86f7494701343c6083eb82516008f1"
+     },
+     "model_hash": "d490b1ba1ae5487f2b2f4ab499919c14920f6125d22e39af70ec67c066fff7de",
+     "frozen_models": false,
+     "opening_rule": {
+      "random_plies": 2,
+      "radius": 2
+     },
+     "sampling": {
+      "format": "h7c-sampling-v1",
+      "plies": 4,
+      "temperature": 1.0
+     },
+     "target_format": "h7c-target-v1",
+     "generator_git": {
+      "commit": "d20c0e75e8eaee8047d57b4efeff5e4ef89d35d9",
+      "dirty": false
+     },
+     "actor_budget_factor": 8,
+     "actor_budget_name": "S400",
+     "purpose": "value-head-confirm-r1-C5"
+    },
+    "fast6": {
+     "format": "h7c-selfplay-v1",
+     "cycle": 1,
+     "run_seed": 8800,
+     "engine_id": "TB-V3",
+     "engine_hash": "d0ef0da6b8b922cf3020acf6ff6090424a3f321079b658abd88833dd4ce5f85b",
+     "runtime": "fast6",
+     "runtime_hash": "b1baf662e015b2ea543928d2a1670f7d097846bc9c83e2a8b08b41b18a7e38fd",
+     "value_device": "cuda",
+     "models": {
+      "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+      "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+      "value_checkpoint_sha256": "4e28a62a4a31e462ea116a28d625a80bf2833fdcb30dccbd308b7271c2803024",
+      "value_metadata_sha256": "1fcb49ead057881e964c4fac81f99968ee86f7494701343c6083eb82516008f1"
+     },
+     "model_hash": "d490b1ba1ae5487f2b2f4ab499919c14920f6125d22e39af70ec67c066fff7de",
+     "frozen_models": false,
+     "opening_rule": {
+      "random_plies": 2,
+      "radius": 2
+     },
+     "sampling": {
+      "format": "h7c-sampling-v1",
+      "plies": 4,
+      "temperature": 1.0
+     },
+     "target_format": "h7c-target-v1",
+     "generator_git": {
+      "commit": "d20c0e75e8eaee8047d57b4efeff5e4ef89d35d9",
+      "dirty": false
+     },
+     "actor_budget_factor": 8,
+     "actor_budget_name": "S400",
+     "purpose": "value-head-confirm-r1-C5"
+    },
+    "fast6_w6": {
+     "format": "h7c-selfplay-v1",
+     "cycle": 1,
+     "run_seed": 8800,
+     "engine_id": "TB-V3",
+     "engine_hash": "d0ef0da6b8b922cf3020acf6ff6090424a3f321079b658abd88833dd4ce5f85b",
+     "runtime": "fast6",
+     "runtime_hash": "b1baf662e015b2ea543928d2a1670f7d097846bc9c83e2a8b08b41b18a7e38fd",
+     "value_device": "cuda",
+     "models": {
+      "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+      "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+      "value_checkpoint_sha256": "4e28a62a4a31e462ea116a28d625a80bf2833fdcb30dccbd308b7271c2803024",
+      "value_metadata_sha256": "1fcb49ead057881e964c4fac81f99968ee86f7494701343c6083eb82516008f1"
+     },
+     "model_hash": "d490b1ba1ae5487f2b2f4ab499919c14920f6125d22e39af70ec67c066fff7de",
+     "frozen_models": false,
+     "opening_rule": {
+      "random_plies": 2,
+      "radius": 2
+     },
+     "sampling": {
+      "format": "h7c-sampling-v1",
+      "plies": 4,
+      "temperature": 1.0
+     },
+     "target_format": "h7c-target-v1",
+     "generator_git": {
+      "commit": "d20c0e75e8eaee8047d57b4efeff5e4ef89d35d9",
+      "dirty": false
+     },
+     "actor_budget_factor": 8,
+     "actor_budget_name": "S400",
+     "purpose": "value-head-confirm-r1-C5"
+    }
+   },
+   "passes": {
+    "fast5": {
+     "games": 60,
+     "identity_mismatch": [],
+     "worker_mismatch": [],
+     "complete": true
+    },
+    "fast6": {
+     "games": 60,
+     "identity_mismatch": [],
+     "worker_mismatch": [],
+     "complete": true,
+     "same": 60,
+     "differences": {}
+    }
+   },
+   "verdict": "PASS",
+   "failure": null,
+   "reasons": [
+    "every game of ['fast6'] equal to fast5 after the identity checks"
+   ],
+   "worker_check": {
+    "workers": 6,
+    "passes": {
+     "fast6": {
+      "games": 60,
+      "identity_mismatch": [],
+      "worker_mismatch": [],
+      "complete": true
+     },
+     "fast6_w6": {
+      "games": 60,
+      "identity_mismatch": [],
+      "worker_mismatch": [],
+      "complete": true,
+      "same": 60,
+      "differences": {}
+     }
+    },
+    "verdict": "PASS",
+    "failure": null,
+    "reasons": [
+     "every game of ['fast6_w6'] equal to fast6 after the identity checks"
+    ]
+   },
+   "wall_seconds": {
+    "fast5": 1073.2,
+    "fast6": 422.1,
+    "fast6_w6": 499.0
+   },
+   "time_ratio_tree_descriptive": 0.36897177242888785,
+   "raw": {
+    "path": "runs/h7r/VALUE-HEAD-CONFIRM-1/recert/r1_C5.jsonl.gz",
+    "sha256": "39018b98fd4b0d3f286086784b86b732beec4bc960628e1f68354ef16da30614"
+   }
+  },
+  "h8x128": {
+   "model": {
+    "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+    "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+    "value_checkpoint_sha256": "ae31c4b3958c0635efa2e6312b7380986f48132c431b5b5743bc7ddad82460c1",
+    "value_metadata_sha256": "fc669f81bfd8975dbc5a665f30c48a697087664e25b7e40139d28c248a03bfe1"
+   },
+   "workers": {
+    "fast5": 8,
+    "fast6": 8
+   },
+   "identities": {
+    "fast5": {
+     "format": "h7c-selfplay-v1",
+     "cycle": 1,
+     "run_seed": 8800,
+     "engine_id": "TB-V3",
+     "engine_hash": "d0ef0da6b8b922cf3020acf6ff6090424a3f321079b658abd88833dd4ce5f85b",
+     "runtime": "fast5",
+     "runtime_hash": "7c727150922dc87207e61447e26f9348cec4a19d15a61d16d00e6f209d98ad0e",
+     "value_device": "cuda",
+     "models": {
+      "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+      "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+      "value_checkpoint_sha256": "ae31c4b3958c0635efa2e6312b7380986f48132c431b5b5743bc7ddad82460c1",
+      "value_metadata_sha256": "fc669f81bfd8975dbc5a665f30c48a697087664e25b7e40139d28c248a03bfe1"
+     },
+     "model_hash": "19271bbacbf8d889217cf193ed87c45a1d6d10a50746b880595239e160e52b86",
+     "frozen_models": false,
+     "opening_rule": {
+      "random_plies": 2,
+      "radius": 2
+     },
+     "sampling": {
+      "format": "h7c-sampling-v1",
+      "plies": 4,
+      "temperature": 1.0
+     },
+     "target_format": "h7c-target-v1",
+     "generator_git": {
+      "commit": "d20c0e75e8eaee8047d57b4efeff5e4ef89d35d9",
+      "dirty": false
+     },
+     "actor_budget_factor": 8,
+     "actor_budget_name": "S400",
+     "purpose": "value-head-confirm-r1-h8x128"
+    },
+    "fast6": {
+     "format": "h7c-selfplay-v1",
+     "cycle": 1,
+     "run_seed": 8800,
+     "engine_id": "TB-V3",
+     "engine_hash": "d0ef0da6b8b922cf3020acf6ff6090424a3f321079b658abd88833dd4ce5f85b",
+     "runtime": "fast6",
+     "runtime_hash": "b1baf662e015b2ea543928d2a1670f7d097846bc9c83e2a8b08b41b18a7e38fd",
+     "value_device": "cuda",
+     "models": {
+      "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+      "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+      "value_checkpoint_sha256": "ae31c4b3958c0635efa2e6312b7380986f48132c431b5b5743bc7ddad82460c1",
+      "value_metadata_sha256": "fc669f81bfd8975dbc5a665f30c48a697087664e25b7e40139d28c248a03bfe1"
+     },
+     "model_hash": "19271bbacbf8d889217cf193ed87c45a1d6d10a50746b880595239e160e52b86",
+     "frozen_models": false,
+     "opening_rule": {
+      "random_plies": 2,
+      "radius": 2
+     },
+     "sampling": {
+      "format": "h7c-sampling-v1",
+      "plies": 4,
+      "temperature": 1.0
+     },
+     "target_format": "h7c-target-v1",
+     "generator_git": {
+      "commit": "d20c0e75e8eaee8047d57b4efeff5e4ef89d35d9",
+      "dirty": false
+     },
+     "actor_budget_factor": 8,
+     "actor_budget_name": "S400",
+     "purpose": "value-head-confirm-r1-h8x128"
+    }
+   },
+   "passes": {
+    "fast5": {
+     "games": 60,
+     "identity_mismatch": [],
+     "worker_mismatch": [],
+     "complete": true
+    },
+    "fast6": {
+     "games": 60,
+     "identity_mismatch": [],
+     "worker_mismatch": [],
+     "complete": true,
+     "same": 60,
+     "differences": {}
+    }
+   },
+   "verdict": "PASS",
+   "failure": null,
+   "reasons": [
+    "every game of ['fast6'] equal to fast5 after the identity checks"
+   ],
+   "worker_check": null,
+   "wall_seconds": {
+    "fast5": 1051.6,
+    "fast6": 421.1
+   },
+   "time_ratio_tree_descriptive": 0.36521533138720164,
+   "raw": {
+    "path": "runs/h7r/VALUE-HEAD-CONFIRM-1/recert/r1_h8x128.jsonl.gz",
+    "sha256": "77fb127452d972e415c67be4d1cdce796bf2c5fdbe30467767832237de6e8148"
+   }
+  },
+  "LS10000": {
+   "model": {
+    "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+    "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+    "value_checkpoint_sha256": "849ec47c2dd3e0e83b1b85d16fdd14188ef30620b572d92e926a8d2bc1d8774f",
+    "value_metadata_sha256": "a49fbb8e062afdaa0808464b55c48978c854888d142e141361bc46eabcfabb86"
+   },
+   "workers": {
+    "fast5": 8,
+    "fast6": 8
+   },
+   "identities": {
+    "fast5": {
+     "format": "h7c-selfplay-v1",
+     "cycle": 1,
+     "run_seed": 8800,
+     "engine_id": "TB-V3",
+     "engine_hash": "d0ef0da6b8b922cf3020acf6ff6090424a3f321079b658abd88833dd4ce5f85b",
+     "runtime": "fast5",
+     "runtime_hash": "7c727150922dc87207e61447e26f9348cec4a19d15a61d16d00e6f209d98ad0e",
+     "value_device": "cuda",
+     "models": {
+      "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+      "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+      "value_checkpoint_sha256": "849ec47c2dd3e0e83b1b85d16fdd14188ef30620b572d92e926a8d2bc1d8774f",
+      "value_metadata_sha256": "a49fbb8e062afdaa0808464b55c48978c854888d142e141361bc46eabcfabb86"
+     },
+     "model_hash": "3dc3664aa4e5e0ac7721a12445ef2102172a0e6a4dcf4abcfceff63e86296381",
+     "frozen_models": false,
+     "opening_rule": {
+      "random_plies": 2,
+      "radius": 2
+     },
+     "sampling": {
+      "format": "h7c-sampling-v1",
+      "plies": 4,
+      "temperature": 1.0
+     },
+     "target_format": "h7c-target-v1",
+     "generator_git": {
+      "commit": "d20c0e75e8eaee8047d57b4efeff5e4ef89d35d9",
+      "dirty": false
+     },
+     "actor_budget_factor": 8,
+     "actor_budget_name": "S400",
+     "purpose": "value-head-confirm-r1-LS10000"
+    },
+    "fast6": {
+     "format": "h7c-selfplay-v1",
+     "cycle": 1,
+     "run_seed": 8800,
+     "engine_id": "TB-V3",
+     "engine_hash": "d0ef0da6b8b922cf3020acf6ff6090424a3f321079b658abd88833dd4ce5f85b",
+     "runtime": "fast6",
+     "runtime_hash": "b1baf662e015b2ea543928d2a1670f7d097846bc9c83e2a8b08b41b18a7e38fd",
+     "value_device": "cuda",
+     "models": {
+      "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+      "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+      "value_checkpoint_sha256": "849ec47c2dd3e0e83b1b85d16fdd14188ef30620b572d92e926a8d2bc1d8774f",
+      "value_metadata_sha256": "a49fbb8e062afdaa0808464b55c48978c854888d142e141361bc46eabcfabb86"
+     },
+     "model_hash": "3dc3664aa4e5e0ac7721a12445ef2102172a0e6a4dcf4abcfceff63e86296381",
+     "frozen_models": false,
+     "opening_rule": {
+      "random_plies": 2,
+      "radius": 2
+     },
+     "sampling": {
+      "format": "h7c-sampling-v1",
+      "plies": 4,
+      "temperature": 1.0
+     },
+     "target_format": "h7c-target-v1",
+     "generator_git": {
+      "commit": "d20c0e75e8eaee8047d57b4efeff5e4ef89d35d9",
+      "dirty": false
+     },
+     "actor_budget_factor": 8,
+     "actor_budget_name": "S400",
+     "purpose": "value-head-confirm-r1-LS10000"
+    }
+   },
+   "passes": {
+    "fast5": {
+     "games": 60,
+     "identity_mismatch": [],
+     "worker_mismatch": [],
+     "complete": true
+    },
+    "fast6": {
+     "games": 60,
+     "identity_mismatch": [],
+     "worker_mismatch": [],
+     "complete": true,
+     "same": 60,
+     "differences": {}
+    }
+   },
+   "verdict": "PASS",
+   "failure": null,
+   "reasons": [
+    "every game of ['fast6'] equal to fast5 after the identity checks"
+   ],
+   "worker_check": null,
+   "wall_seconds": {
+    "fast5": 1034.6,
+    "fast6": 406.4
+   },
+   "time_ratio_tree_descriptive": 0.36575259705677243,
+   "raw": {
+    "path": "runs/h7r/VALUE-HEAD-CONFIRM-1/recert/r1_LS10000.jsonl.gz",
+    "sha256": "441200987eb04a23a72813a7681c508811cd3d4b1e67ea8101ba9382afba3d11"
+   }
+  }
+ }
+}
