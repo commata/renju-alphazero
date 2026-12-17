@@ -1,0 +1,148 @@
+{
+ "format": "v9-fast7-diff-v1",
+ "git_commit": "6712d9508ba63e3a13a88106d8b09909f1c252fb",
+ "git_dirty": false,
+ "tool_sha256": "33e4f08fe5c7417b9895e95259914de261a7a6bb6b057a36630227f51aa2e2e1",
+ "engine_hash": "d0ef0da6b8b922cf3020acf6ff6090424a3f321079b658abd88833dd4ce5f85b",
+ "runtime_hashes": {
+  "fast6": "b1baf662e015b2ea543928d2a1670f7d097846bc9c83e2a8b08b41b18a7e38fd",
+  "fast6g": "a15d07089df6bfb34f9a14917cfc6c9f6a454c924689b746dcfd0e0dc3989eea",
+  "fast7": "336149c343263b1c9fab2305ee74c2633a55fce04b515ffbc184a01e5bb4afa1",
+  "fast7_shadow": "bd352ec7095950b0b73a85393584b5a08cbe71c064c3b80e6a1c8869fb1b9c57",
+  "fast7g": "f09a8fdf7e00381832498b0597efc3e6a7921af622af55f42cc368b7b778e6e0",
+  "fast7g_shadow": "f7597a9eef9a13dae27f2e8056e176ba51c9f83331636fce5b43769e849f116e"
+ },
+ "fast7_sources": {
+  "src/rt30/fast7.py": "b882e35b104178fe2925df9b8e24e92da5d0d49164c8886a005b07b9f42f2b03",
+  "src/rt30/solvercore/solver_core.c": "a2e323ec22f4916e1cb2cfe6e353adafb5dc752518f6300fa25abe75955b0d66",
+  "src/rt30/solvercore/build.py": "1242d96c4ec957dbd5734eace180fd03d17509afd1f3cbc90efdc0a7b45a49c2",
+  "src/rt30/solvercore/__init__.py": "9561b1e377e151b9af6fac4d49be46444d2d69271ee51dba9cf5bb43a15f4b5b",
+  "src/rt30/native/forbidden.c": "211fd89d65db9963b8d1c31f09c4d235f927ad6744010672b0ae6c70d3435822"
+ },
+ "fast7g_sources": {
+  "src/rt30/value_graph.py": "353518135b1ccd61ba3cacf867d77db714bef108d213fb93018ff68e3f96b206"
+ },
+ "solver_core_build": {
+  "sources": {
+   "solver_core.c": "a2e323ec22f4916e1cb2cfe6e353adafb5dc752518f6300fa25abe75955b0d66",
+   "forbidden.c": "211fd89d65db9963b8d1c31f09c4d235f927ad6744010672b0ae6c70d3435822"
+  },
+  "modules": {
+   "_solver_core.cpython-312-x86_64-linux-gnu.so": "6bbeec1f67b53169fd8684ad326f6a0be0311f8bdcf50e66ae9995c9e7c9bd6c"
+  },
+  "loaded": "6bbeec1f67b53169fd8684ad326f6a0be0311f8bdcf50e66ae9995c9e7c9bd6c",
+  "python": "3.12.3",
+  "compiler": "x86_64-linux-gnu-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0"
+ },
+ "tree_core_build": {
+  "sources": {
+   "tree_core.c": "0f19528a410012c64f12e436db9963ee24b43bdf6fe46d43ed0cc7f40f48ecdf",
+   "forbidden.c": "211fd89d65db9963b8d1c31f09c4d235f927ad6744010672b0ae6c70d3435822"
+  },
+  "modules": {
+   "_tree_core.cpython-312-x86_64-linux-gnu.so": "4e1d602a505724f2393add24fdf8fe0731d2a25bab6ea3c35cbf0f560c31c841"
+  },
+  "loaded": "4e1d602a505724f2393add24fdf8fe0731d2a25bab6ea3c35cbf0f560c31c841"
+ },
+ "worker_code": {
+  "sources": {
+   "src/analysis/puct_value_lazy.py": "d53411f4d3f32dcdb39f04474b3ccea60d746b29bc74fadf14bb340063622934",
+   "src/analysis/tb_v3_fast5.py": "42a378ef3b182e6c932223606a394b0b6e653c6280d2dbbd1c33bf173bddd08e",
+   "src/analysis/tb_v3_fast6.py": "8d74eaab526006a6033eaf2e7ed559997b60c1662c4f15ad2617d55597416d3d",
+   "src/rt30/fast5.py": "891f3edb9ea2dff561da5412b78aa2f901733a877a3f3125ec557bcc44ea9289",
+   "src/rt30/fast6.py": "a24b65bfeef551b6a42db7517a8ff1deb40bcc7df1a730ae083ef54ac7a356d4",
+   "src/rt30/native/forbidden.c": "211fd89d65db9963b8d1c31f09c4d235f927ad6744010672b0ae6c70d3435822",
+   "src/rt30/treecore/__init__.py": "e3e9b14ffaf8c0c78d47f974b9241d3751d539a7cfc505a5a025b495a8b4ed32",
+   "src/rt30/treecore/build.py": "105e88f121318147403adbdae9fce9259249f4aef43e8787cdea375f26575f80",
+   "src/rt30/treecore/tree_core.c": "0f19528a410012c64f12e436db9963ee24b43bdf6fe46d43ed0cc7f40f48ecdf",
+   "src/rt30/vcfcore/__init__.py": "cf781caf4f2579ec9e770836128c807f451a1ed4b1040b396c7e80d7c1ba13a7",
+   "src/rt30/vcfcore/build.py": "ffafbc5da1dc62c90cbbaa23fb00baa34e7679ecc233ad9d967f0cf128d07572",
+   "src/rt30/vcfcore/vcf_core.c": "c9fcfec0751b6f3b8286d694f925a854b6c5e307e2ab47d4ea1149ac46d474d5"
+  },
+  "vcf_core_file": "6c65fa7044f975185996bba3f4d1cfe1c2ad9d958be53c433e4f157b44ce68d3"
+ },
+ "prior": {},
+ "games": {
+  "source": "docs/h7r/v9/V9-FAST6-1/g2.json",
+  "seed": 8800,
+  "cycle": 1,
+  "indices": [
+   10,
+   19
+  ],
+  "raw_sha256": "8c27b8aec0df476034d699f501012da5a018ce9a967b8fce259f36940664f788",
+  "raw_file": "/home/tack/renju-h6/runs/v9/fast6/g2_games_20261213_135741.jsonl.gz"
+ },
+ "positions": {
+  "real": 289,
+  "children": 6466,
+  "random": 46502
+ },
+ "children_per_position": 24,
+ "random_games": 1000,
+ "random_seed": 20261217,
+ "fast_mode": "fast4",
+ "parts": {
+  "order": {
+   "comparisons": 53257,
+   "mismatches": 0,
+   "board_changed": 0,
+   "native": 53258,
+   "handled": 0
+  },
+  "patterns": {
+   "comparisons": 864960,
+   "mismatches": 0,
+   "board_changed": 0,
+   "native": 707250,
+   "handled": 157714
+  },
+  "winning_points": {
+   "comparisons": 106514,
+   "mismatches": 0,
+   "board_changed": 0,
+   "native": 106514,
+   "handled": 0
+  },
+  "board_key": {
+   "comparisons": 53257,
+   "mismatches": 0,
+   "board_changed": 0,
+   "native": 53257,
+   "handled": 0
+  },
+  "legal_black": {
+   "comparisons": 53257,
+   "mismatches": 0,
+   "board_changed": 0,
+   "native": 53257,
+   "handled": 0
+  },
+  "mask": {
+   "comparisons": 53257,
+   "mismatches": 0,
+   "board_changed": 0,
+   "native": 53261,
+   "handled": 1
+  }
+ },
+ "edges": {
+  "pattern_off_board": "ok",
+  "pattern_taken": "ok",
+  "pattern_black_forbidden": "ok",
+  "order_initial": "ok",
+  "mask_empty": "ok",
+  "mask_duplicates": "ok",
+  "mask_off_board": "ok",
+  "mask_not_int": "ok",
+  "mask_bad_shape": "ok",
+  "mask_iterator": "ok",
+  "mask_device_cpu": "ok"
+ },
+ "examples": [],
+ "verdict": "DIFF_PASS",
+ "reasons": [
+  "every part equal to its frozen function"
+ ],
+ "practice": []
+}

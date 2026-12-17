@@ -25,6 +25,11 @@
                runtime) and the adoption record (``check_fast6g_adoption``), always: the records are committed, so
                a missing one is a FAIL, never pending. The graph itself is captured only on the pinned CUDA
                environment, by the fast6g factories, not here
+    fast7g     TB-V3 / fast7 and fast7g (V9-FAST7-1: fast6 plus six exact C solver parts; fast7g adds the fast6g
+               graph leaf; not canonical): their sources (``check_sources``) and runtime hashes, then always the
+               six gate records (``tb_v3_fast7_evidence.check_fast7g_evidence``) and the adoption record
+               (``check_fast7g_adoption``): committed, so a missing one is a FAIL. The raw game files the records
+               name are on the desktop; ``scripts/fast7_gate.py verify --raw`` re-checks them there
     v9-d1      the frozen engine version V9-D1 (docs/h7r/v9/V9-D1-FREEZE-draft.md, not canonical): its code manifest
                ``tests/v9_d1_frozen.sha256`` against its import closure, its identity (``v9_d1_frozen.check_identity``),
                its runtime hash on CUDA, and the same-move replay record ``docs/h7r/v9/V9-D1-FREEZE/replay.json``
@@ -164,6 +169,20 @@ def check_fast6g_records(root: Path = ROOT) -> str:
     return (f"PASS (G0 {e['g0_comparisons']:,} comparisons, G1 {e['g1_moves']} moves, G2 speed-up "
             f"{e['g2_speedup']:.3f} {e['g2_speed_verdict']}, adopted by {a['decided_by']}; "
             f"cuda {e['fast6g_runtime_hash'][:12]})")
+
+
+def check_fast7g_records(root: Path = ROOT) -> str:
+    """fast7g's certification (diff, G0-b x2, G0-c, G1, G2) and adoption, always checked: any record missing,
+    uncommitted or not holding for this checkout raises."""
+    from analysis import tb_v3_fast7_evidence as ev
+    missing = [rel for rel in (*ev.EVIDENCE.values(), ev.ADOPTION) if not (Path(root) / rel).is_file()]
+    if missing:
+        raise RuntimeError(f'fast7g is certified and adopted, but its records are missing: {missing}')
+    e = ev.check_fast7g_evidence(root)
+    a = ev.check_fast7g_adoption(root)
+    return (f"PASS (6 gate records; G2 speed-up fast6g / fast7g {e['g2_speedup']:.3f} {e['g2_speed_verdict']}, "
+            f"fast6 / fast7g {e['g2_speedup_vs_fast6']:.3f}; adopted by {a['decided_by']}; "
+            f"cuda {e['runtime_hashes']['fast7g'][:12]})")
 
 
 def checks(models: bool, policy_checkpoint: Path, value_checkpoint: Path) -> list[tuple[str, str, str]]:
@@ -308,6 +327,13 @@ def checks(models: bool, policy_checkpoint: Path, value_checkpoint: Path) -> lis
         tb_v3_fast6g.check_sources()
         return f'sources PASS, runtime {tb_v3_fast6g.runtime_hash("cuda")[:12]} (cuda)'
 
+    def v3_fast7():
+        from analysis import tb_v3_fast7, tb_v3_fast7g
+        tb_v3_fast7.check_sources()
+        tb_v3_fast7g.check_sources()
+        return (f'sources PASS, fast7 {tb_v3_fast7.runtime_hash("cuda", "native")[:12]}, '
+                f'fast7g {tb_v3_fast7g.runtime_hash("cuda", "native")[:12]} (cuda)')
+
     def v9_code():
         bad = guard.check_code(MANIFEST_V9_D1)
         missing = sorted(set(closure('v9-d1')) - set(guard.read_manifest(MANIFEST_V9_D1)))
@@ -335,6 +361,8 @@ def checks(models: bool, policy_checkpoint: Path, value_checkpoint: Path) -> lis
     run('tb-v3 fast6 evidence', fast6_evidence, allow_pending=True)
     run('tb-v3 fast6g runtime', v3_fast6g)
     run('tb-v3 fast6g evidence', check_fast6g_records)
+    run('tb-v3 fast7 / fast7g runtime', v3_fast7)
+    run('tb-v3 fast7g evidence', check_fast7g_records)
     run('v9-d1 code', v9_code)
     run('v9-d1 identity', v9_identity)
     run('v9-d1 runtime', v9_runtime)

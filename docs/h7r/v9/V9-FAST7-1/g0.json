@@ -1,0 +1,1417 @@
+{
+ "format": "v9-fast7-g0-v1",
+ "git_commit": "6712d9508ba63e3a13a88106d8b09909f1c252fb",
+ "git_dirty": false,
+ "tool_sha256": "33e4f08fe5c7417b9895e95259914de261a7a6bb6b057a36630227f51aa2e2e1",
+ "engine_hash": "d0ef0da6b8b922cf3020acf6ff6090424a3f321079b658abd88833dd4ce5f85b",
+ "runtime_hashes": {
+  "fast6": "b1baf662e015b2ea543928d2a1670f7d097846bc9c83e2a8b08b41b18a7e38fd",
+  "fast6g": "a15d07089df6bfb34f9a14917cfc6c9f6a454c924689b746dcfd0e0dc3989eea",
+  "fast7": "336149c343263b1c9fab2305ee74c2633a55fce04b515ffbc184a01e5bb4afa1",
+  "fast7_shadow": "bd352ec7095950b0b73a85393584b5a08cbe71c064c3b80e6a1c8869fb1b9c57",
+  "fast7g": "f09a8fdf7e00381832498b0597efc3e6a7921af622af55f42cc368b7b778e6e0",
+  "fast7g_shadow": "f7597a9eef9a13dae27f2e8056e176ba51c9f83331636fce5b43769e849f116e"
+ },
+ "fast7_sources": {
+  "src/rt30/fast7.py": "b882e35b104178fe2925df9b8e24e92da5d0d49164c8886a005b07b9f42f2b03",
+  "src/rt30/solvercore/solver_core.c": "a2e323ec22f4916e1cb2cfe6e353adafb5dc752518f6300fa25abe75955b0d66",
+  "src/rt30/solvercore/build.py": "1242d96c4ec957dbd5734eace180fd03d17509afd1f3cbc90efdc0a7b45a49c2",
+  "src/rt30/solvercore/__init__.py": "9561b1e377e151b9af6fac4d49be46444d2d69271ee51dba9cf5bb43a15f4b5b",
+  "src/rt30/native/forbidden.c": "211fd89d65db9963b8d1c31f09c4d235f927ad6744010672b0ae6c70d3435822"
+ },
+ "fast7g_sources": {
+  "src/rt30/value_graph.py": "353518135b1ccd61ba3cacf867d77db714bef108d213fb93018ff68e3f96b206"
+ },
+ "solver_core_build": {
+  "sources": {
+   "solver_core.c": "a2e323ec22f4916e1cb2cfe6e353adafb5dc752518f6300fa25abe75955b0d66",
+   "forbidden.c": "211fd89d65db9963b8d1c31f09c4d235f927ad6744010672b0ae6c70d3435822"
+  },
+  "modules": {
+   "_solver_core.cpython-312-x86_64-linux-gnu.so": "6bbeec1f67b53169fd8684ad326f6a0be0311f8bdcf50e66ae9995c9e7c9bd6c"
+  },
+  "loaded": "6bbeec1f67b53169fd8684ad326f6a0be0311f8bdcf50e66ae9995c9e7c9bd6c",
+  "python": "3.12.3",
+  "compiler": "x86_64-linux-gnu-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0"
+ },
+ "tree_core_build": {
+  "sources": {
+   "tree_core.c": "0f19528a410012c64f12e436db9963ee24b43bdf6fe46d43ed0cc7f40f48ecdf",
+   "forbidden.c": "211fd89d65db9963b8d1c31f09c4d235f927ad6744010672b0ae6c70d3435822"
+  },
+  "modules": {
+   "_tree_core.cpython-312-x86_64-linux-gnu.so": "4e1d602a505724f2393add24fdf8fe0731d2a25bab6ea3c35cbf0f560c31c841"
+  },
+  "loaded": "4e1d602a505724f2393add24fdf8fe0731d2a25bab6ea3c35cbf0f560c31c841"
+ },
+ "worker_code": {
+  "sources": {
+   "src/analysis/puct_value_lazy.py": "d53411f4d3f32dcdb39f04474b3ccea60d746b29bc74fadf14bb340063622934",
+   "src/analysis/tb_v3_fast5.py": "42a378ef3b182e6c932223606a394b0b6e653c6280d2dbbd1c33bf173bddd08e",
+   "src/analysis/tb_v3_fast6.py": "8d74eaab526006a6033eaf2e7ed559997b60c1662c4f15ad2617d55597416d3d",
+   "src/rt30/fast5.py": "891f3edb9ea2dff561da5412b78aa2f901733a877a3f3125ec557bcc44ea9289",
+   "src/rt30/fast6.py": "a24b65bfeef551b6a42db7517a8ff1deb40bcc7df1a730ae083ef54ac7a356d4",
+   "src/rt30/native/forbidden.c": "211fd89d65db9963b8d1c31f09c4d235f927ad6744010672b0ae6c70d3435822",
+   "src/rt30/treecore/__init__.py": "e3e9b14ffaf8c0c78d47f974b9241d3751d539a7cfc505a5a025b495a8b4ed32",
+   "src/rt30/treecore/build.py": "105e88f121318147403adbdae9fce9259249f4aef43e8787cdea375f26575f80",
+   "src/rt30/treecore/tree_core.c": "0f19528a410012c64f12e436db9963ee24b43bdf6fe46d43ed0cc7f40f48ecdf",
+   "src/rt30/vcfcore/__init__.py": "cf781caf4f2579ec9e770836128c807f451a1ed4b1040b396c7e80d7c1ba13a7",
+   "src/rt30/vcfcore/build.py": "ffafbc5da1dc62c90cbbaa23fb00baa34e7679ecc233ad9d967f0cf128d07572",
+   "src/rt30/vcfcore/vcf_core.c": "c9fcfec0751b6f3b8286d694f925a854b6c5e307e2ab47d4ea1149ac46d474d5"
+  },
+  "vcf_core_file": "6c65fa7044f975185996bba3f4d1cfe1c2ad9d958be53c433e4f157b44ce68d3"
+ },
+ "prior": {
+  "diff": {
+   "file": "runs/agents/claude/fast7/diff.json",
+   "sha256": "0f0d263f62df2a6e6ab3b0c6c859d0c01d19a8bb27e603b31eb34dd2212ca2d2"
+  }
+ },
+ "games": {
+  "seed": 8800,
+  "cycle": 1,
+  "indices": [
+   90,
+   109
+  ],
+  "count": 20
+ },
+ "identity": {
+  "format": "h7c-selfplay-v1",
+  "cycle": 1,
+  "run_seed": 8800,
+  "engine_id": "TB-V3",
+  "engine_hash": "d0ef0da6b8b922cf3020acf6ff6090424a3f321079b658abd88833dd4ce5f85b",
+  "runtime": "fast7",
+  "runtime_hash": "bd352ec7095950b0b73a85393584b5a08cbe71c064c3b80e6a1c8869fb1b9c57",
+  "value_device": "cuda",
+  "models": {
+   "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+   "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+   "value_checkpoint_sha256": "a0fcccc401a833a08994e21cd7e963d5e7adc7a7cff715de14259bbed733ceca",
+   "value_metadata_sha256": "51fd3fa4623314d415e1c75140c048a88daf9526098bd38ef771e11929d306ea"
+  },
+  "model_hash": "e0d88f7544c37c50d891fe77204b5193747891a9bff5913ad0ebffe89dd51422",
+  "frozen_models": true,
+  "opening_rule": {
+   "random_plies": 2,
+   "radius": 2
+  },
+  "sampling": {
+   "format": "h7c-sampling-v1",
+   "plies": 4,
+   "temperature": 1.0
+  },
+  "target_format": "h7c-target-v1",
+  "purpose": "measurement",
+  "generator_git": {
+   "git_commit": "6712d9508ba63e3a13a88106d8b09909f1c252fb",
+   "git_dirty": false
+  },
+  "actor_budget_factor": 8,
+  "actor_budget_name": "S400",
+  "budget": {
+   "simulations": 400,
+   "tactical_simulations": 800
+  },
+  "fast7_gate": "g0"
+ },
+ "workers": 8,
+ "worker_environments": [
+  {
+   "compute_capability": [
+    12,
+    0
+   ],
+   "cuda": "13.0",
+   "cudnn": 92400,
+   "cudnn.allow_tf32": true,
+   "cudnn.benchmark": false,
+   "cudnn.deterministic": false,
+   "deterministic_algorithms": false,
+   "device": "cuda",
+   "driver": "621.24",
+   "env": {
+    "CUBLAS_WORKSPACE_CONFIG": null,
+    "NVIDIA_TF32_OVERRIDE": null
+   },
+   "float32_matmul_precision": "highest",
+   "gpu_name": "NVIDIA GeForce RTX 5070",
+   "matmul.allow_tf32": false,
+   "torch": "2.14.0+cu130"
+  }
+ ],
+ "fast7_counts": {
+  "order": {
+   "native": 139368,
+   "handled": 0
+  },
+  "patterns": {
+   "native": 1175197,
+   "handled": 1135
+  },
+  "winning_points": {
+   "native": 313469,
+   "handled": 0
+  },
+  "board_key": {
+   "native": 1697820,
+   "handled": 0
+  },
+  "legal_black": {
+   "native": 224550,
+   "handled": 0
+  },
+  "mask": {
+   "native": 141392,
+   "handled": 0
+  }
+ },
+ "compared": {
+  "order": 139368,
+  "patterns": 1176332,
+  "winning_points": 313469,
+  "board_key": 1697820,
+  "legal_black": 224550,
+  "mask": 141392
+ },
+ "bad_games": [],
+ "examples": [],
+ "graph_examples": [],
+ "per_game": [
+  {
+   "game_index": 90,
+   "game_seed": 6347980682859756893,
+   "opening_seed": 1508975020271481731,
+   "plies": 22,
+   "fast7_counts": {
+    "order": {
+     "native": 3159,
+     "handled": 0
+    },
+    "patterns": {
+     "native": 24635,
+     "handled": 0
+    },
+    "winning_points": {
+     "native": 6872,
+     "handled": 0
+    },
+    "board_key": {
+     "native": 59173,
+     "handled": 0
+    },
+    "legal_black": {
+     "native": 5421,
+     "handled": 0
+    },
+    "mask": {
+     "native": 3248,
+     "handled": 0
+    }
+   },
+   "shadow": {
+    "order": {
+     "compared": 3159,
+     "mismatched": 0
+    },
+    "patterns": {
+     "compared": 24635,
+     "mismatched": 0
+    },
+    "winning_points": {
+     "compared": 6872,
+     "mismatched": 0
+    },
+    "board_key": {
+     "compared": 59173,
+     "mismatched": 0
+    },
+    "legal_black": {
+     "compared": 5421,
+     "mismatched": 0
+    },
+    "mask": {
+     "compared": 3248,
+     "mismatched": 0
+    }
+   },
+   "pid": "6421",
+   "worker_sha256": "a314e4bb10aafc8e5f0aa7494cbe3ad2f6d446c0b91a2802eeda9d0a7f869001"
+  },
+  {
+   "game_index": 91,
+   "game_seed": 5746807955940313138,
+   "opening_seed": 5115383211417186842,
+   "plies": 41,
+   "fast7_counts": {
+    "order": {
+     "native": 9662,
+     "handled": 0
+    },
+    "patterns": {
+     "native": 75221,
+     "handled": 62
+    },
+    "winning_points": {
+     "native": 9422,
+     "handled": 0
+    },
+    "board_key": {
+     "native": 111328,
+     "handled": 0
+    },
+    "legal_black": {
+     "native": 12764,
+     "handled": 0
+    },
+    "mask": {
+     "native": 4573,
+     "handled": 0
+    }
+   },
+   "shadow": {
+    "order": {
+     "compared": 9662,
+     "mismatched": 0
+    },
+    "patterns": {
+     "compared": 75283,
+     "mismatched": 0
+    },
+    "winning_points": {
+     "compared": 9422,
+     "mismatched": 0
+    },
+    "board_key": {
+     "compared": 111328,
+     "mismatched": 0
+    },
+    "legal_black": {
+     "compared": 12764,
+     "mismatched": 0
+    },
+    "mask": {
+     "compared": 4573,
+     "mismatched": 0
+    }
+   },
+   "pid": "6416",
+   "worker_sha256": "a314e4bb10aafc8e5f0aa7494cbe3ad2f6d446c0b91a2802eeda9d0a7f869001"
+  },
+  {
+   "game_index": 92,
+   "game_seed": 17853375884483556013,
+   "opening_seed": 10315751597251890055,
+   "plies": 25,
+   "fast7_counts": {
+    "order": {
+     "native": 3837,
+     "handled": 0
+    },
+    "patterns": {
+     "native": 33777,
+     "handled": 0
+    },
+    "winning_points": {
+     "native": 8160,
+     "handled": 0
+    },
+    "board_key": {
+     "native": 53580,
+     "handled": 0
+    },
+    "legal_black": {
+     "native": 5761,
+     "handled": 0
+    },
+    "mask": {
+     "native": 4125,
+     "handled": 0
+    }
+   },
+   "shadow": {
+    "order": {
+     "compared": 3837,
+     "mismatched": 0
+    },
+    "patterns": {
+     "compared": 33777,
+     "mismatched": 0
+    },
+    "winning_points": {
+     "compared": 8160,
+     "mismatched": 0
+    },
+    "board_key": {
+     "compared": 53580,
+     "mismatched": 0
+    },
+    "legal_black": {
+     "compared": 5761,
+     "mismatched": 0
+    },
+    "mask": {
+     "compared": 4125,
+     "mismatched": 0
+    }
+   },
+   "pid": "6424",
+   "worker_sha256": "a314e4bb10aafc8e5f0aa7494cbe3ad2f6d446c0b91a2802eeda9d0a7f869001"
+  },
+  {
+   "game_index": 93,
+   "game_seed": 10679633045857073311,
+   "opening_seed": 18389862132880532320,
+   "plies": 24,
+   "fast7_counts": {
+    "order": {
+     "native": 3524,
+     "handled": 0
+    },
+    "patterns": {
+     "native": 18277,
+     "handled": 0
+    },
+    "winning_points": {
+     "native": 4586,
+     "handled": 0
+    },
+    "board_key": {
+     "native": 16614,
+     "handled": 0
+    },
+    "legal_black": {
+     "native": 4434,
+     "handled": 0
+    },
+    "mask": {
+     "native": 2342,
+     "handled": 0
+    }
+   },
+   "shadow": {
+    "order": {
+     "compared": 3524,
+     "mismatched": 0
+    },
+    "patterns": {
+     "compared": 18277,
+     "mismatched": 0
+    },
+    "winning_points": {
+     "compared": 4586,
+     "mismatched": 0
+    },
+    "board_key": {
+     "compared": 16614,
+     "mismatched": 0
+    },
+    "legal_black": {
+     "compared": 4434,
+     "mismatched": 0
+    },
+    "mask": {
+     "compared": 2342,
+     "mismatched": 0
+    }
+   },
+   "pid": "6419",
+   "worker_sha256": "a314e4bb10aafc8e5f0aa7494cbe3ad2f6d446c0b91a2802eeda9d0a7f869001"
+  },
+  {
+   "game_index": 94,
+   "game_seed": 13588745414068255841,
+   "opening_seed": 403209310481374299,
+   "plies": 24,
+   "fast7_counts": {
+    "order": {
+     "native": 3089,
+     "handled": 0
+    },
+    "patterns": {
+     "native": 20590,
+     "handled": 0
+    },
+    "winning_points": {
+     "native": 5207,
+     "handled": 0
+    },
+    "board_key": {
+     "native": 31956,
+     "handled": 0
+    },
+    "legal_black": {
+     "native": 4892,
+     "handled": 0
+    },
+    "mask": {
+     "native": 2352,
+     "handled": 0
+    }
+   },
+   "shadow": {
+    "order": {
+     "compared": 3089,
+     "mismatched": 0
+    },
+    "patterns": {
+     "compared": 20590,
+     "mismatched": 0
+    },
+    "winning_points": {
+     "compared": 5207,
+     "mismatched": 0
+    },
+    "board_key": {
+     "compared": 31956,
+     "mismatched": 0
+    },
+    "legal_black": {
+     "compared": 4892,
+     "mismatched": 0
+    },
+    "mask": {
+     "compared": 2352,
+     "mismatched": 0
+    }
+   },
+   "pid": "6423",
+   "worker_sha256": "a314e4bb10aafc8e5f0aa7494cbe3ad2f6d446c0b91a2802eeda9d0a7f869001"
+  },
+  {
+   "game_index": 95,
+   "game_seed": 16238692277433770679,
+   "opening_seed": 7362031423817252285,
+   "plies": 36,
+   "fast7_counts": {
+    "order": {
+     "native": 6184,
+     "handled": 0
+    },
+    "patterns": {
+     "native": 43221,
+     "handled": 0
+    },
+    "winning_points": {
+     "native": 11199,
+     "handled": 0
+    },
+    "board_key": {
+     "native": 24136,
+     "handled": 0
+    },
+    "legal_black": {
+     "native": 9703,
+     "handled": 0
+    },
+    "mask": {
+     "native": 6054,
+     "handled": 0
+    }
+   },
+   "shadow": {
+    "order": {
+     "compared": 6184,
+     "mismatched": 0
+    },
+    "patterns": {
+     "compared": 43221,
+     "mismatched": 0
+    },
+    "winning_points": {
+     "compared": 11199,
+     "mismatched": 0
+    },
+    "board_key": {
+     "compared": 24136,
+     "mismatched": 0
+    },
+    "legal_black": {
+     "compared": 9703,
+     "mismatched": 0
+    },
+    "mask": {
+     "compared": 6054,
+     "mismatched": 0
+    }
+   },
+   "pid": "6425",
+   "worker_sha256": "a314e4bb10aafc8e5f0aa7494cbe3ad2f6d446c0b91a2802eeda9d0a7f869001"
+  },
+  {
+   "game_index": 96,
+   "game_seed": 17994803463740298080,
+   "opening_seed": 15498589588581726788,
+   "plies": 22,
+   "fast7_counts": {
+    "order": {
+     "native": 2345,
+     "handled": 0
+    },
+    "patterns": {
+     "native": 22697,
+     "handled": 9
+    },
+    "winning_points": {
+     "native": 4734,
+     "handled": 0
+    },
+    "board_key": {
+     "native": 26369,
+     "handled": 0
+    },
+    "legal_black": {
+     "native": 3414,
+     "handled": 0
+    },
+    "mask": {
+     "native": 2992,
+     "handled": 0
+    }
+   },
+   "shadow": {
+    "order": {
+     "compared": 2345,
+     "mismatched": 0
+    },
+    "patterns": {
+     "compared": 22706,
+     "mismatched": 0
+    },
+    "winning_points": {
+     "compared": 4734,
+     "mismatched": 0
+    },
+    "board_key": {
+     "compared": 26369,
+     "mismatched": 0
+    },
+    "legal_black": {
+     "compared": 3414,
+     "mismatched": 0
+    },
+    "mask": {
+     "compared": 2992,
+     "mismatched": 0
+    }
+   },
+   "pid": "6422",
+   "worker_sha256": "a314e4bb10aafc8e5f0aa7494cbe3ad2f6d446c0b91a2802eeda9d0a7f869001"
+  },
+  {
+   "game_index": 97,
+   "game_seed": 1659031394657835745,
+   "opening_seed": 3901143492491691413,
+   "plies": 30,
+   "fast7_counts": {
+    "order": {
+     "native": 5268,
+     "handled": 0
+    },
+    "patterns": {
+     "native": 48049,
+     "handled": 0
+    },
+    "winning_points": {
+     "native": 10723,
+     "handled": 0
+    },
+    "board_key": {
+     "native": 34289,
+     "handled": 0
+    },
+    "legal_black": {
+     "native": 8023,
+     "handled": 0
+    },
+    "mask": {
+     "native": 5323,
+     "handled": 0
+    }
+   },
+   "shadow": {
+    "order": {
+     "compared": 5268,
+     "mismatched": 0
+    },
+    "patterns": {
+     "compared": 48049,
+     "mismatched": 0
+    },
+    "winning_points": {
+     "compared": 10723,
+     "mismatched": 0
+    },
+    "board_key": {
+     "compared": 34289,
+     "mismatched": 0
+    },
+    "legal_black": {
+     "compared": 8023,
+     "mismatched": 0
+    },
+    "mask": {
+     "compared": 5323,
+     "mismatched": 0
+    }
+   },
+   "pid": "6420",
+   "worker_sha256": "a314e4bb10aafc8e5f0aa7494cbe3ad2f6d446c0b91a2802eeda9d0a7f869001"
+  },
+  {
+   "game_index": 98,
+   "game_seed": 7370544548792956847,
+   "opening_seed": 13101236819766826313,
+   "plies": 38,
+   "fast7_counts": {
+    "order": {
+     "native": 5188,
+     "handled": 0
+    },
+    "patterns": {
+     "native": 34937,
+     "handled": 0
+    },
+    "winning_points": {
+     "native": 12758,
+     "handled": 0
+    },
+    "board_key": {
+     "native": 28723,
+     "handled": 0
+    },
+    "legal_black": {
+     "native": 8738,
+     "handled": 0
+    },
+    "mask": {
+     "native": 6040,
+     "handled": 0
+    }
+   },
+   "shadow": {
+    "order": {
+     "compared": 5188,
+     "mismatched": 0
+    },
+    "patterns": {
+     "compared": 34937,
+     "mismatched": 0
+    },
+    "winning_points": {
+     "compared": 12758,
+     "mismatched": 0
+    },
+    "board_key": {
+     "compared": 28723,
+     "mismatched": 0
+    },
+    "legal_black": {
+     "compared": 8738,
+     "mismatched": 0
+    },
+    "mask": {
+     "compared": 6040,
+     "mismatched": 0
+    }
+   },
+   "pid": "6419",
+   "worker_sha256": "a314e4bb10aafc8e5f0aa7494cbe3ad2f6d446c0b91a2802eeda9d0a7f869001"
+  },
+  {
+   "game_index": 99,
+   "game_seed": 5157361061210479574,
+   "opening_seed": 4667628484688906282,
+   "plies": 22,
+   "fast7_counts": {
+    "order": {
+     "native": 3372,
+     "handled": 0
+    },
+    "patterns": {
+     "native": 21607,
+     "handled": 44
+    },
+    "winning_points": {
+     "native": 5375,
+     "handled": 0
+    },
+    "board_key": {
+     "native": 60681,
+     "handled": 0
+    },
+    "legal_black": {
+     "native": 4345,
+     "handled": 0
+    },
+    "mask": {
+     "native": 2784,
+     "handled": 0
+    }
+   },
+   "shadow": {
+    "order": {
+     "compared": 3372,
+     "mismatched": 0
+    },
+    "patterns": {
+     "compared": 21651,
+     "mismatched": 0
+    },
+    "winning_points": {
+     "compared": 5375,
+     "mismatched": 0
+    },
+    "board_key": {
+     "compared": 60681,
+     "mismatched": 0
+    },
+    "legal_black": {
+     "compared": 4345,
+     "mismatched": 0
+    },
+    "mask": {
+     "compared": 2784,
+     "mismatched": 0
+    }
+   },
+   "pid": "6422",
+   "worker_sha256": "a314e4bb10aafc8e5f0aa7494cbe3ad2f6d446c0b91a2802eeda9d0a7f869001"
+  },
+  {
+   "game_index": 100,
+   "game_seed": 692877814862388185,
+   "opening_seed": 13698383646495309471,
+   "plies": 27,
+   "fast7_counts": {
+    "order": {
+     "native": 6762,
+     "handled": 0
+    },
+    "patterns": {
+     "native": 64510,
+     "handled": 2
+    },
+    "winning_points": {
+     "native": 6261,
+     "handled": 0
+    },
+    "board_key": {
+     "native": 264632,
+     "handled": 0
+    },
+    "legal_black": {
+     "native": 9251,
+     "handled": 0
+    },
+    "mask": {
+     "native": 3591,
+     "handled": 0
+    }
+   },
+   "shadow": {
+    "order": {
+     "compared": 6762,
+     "mismatched": 0
+    },
+    "patterns": {
+     "compared": 64512,
+     "mismatched": 0
+    },
+    "winning_points": {
+     "compared": 6261,
+     "mismatched": 0
+    },
+    "board_key": {
+     "compared": 264632,
+     "mismatched": 0
+    },
+    "legal_black": {
+     "compared": 9251,
+     "mismatched": 0
+    },
+    "mask": {
+     "compared": 3591,
+     "mismatched": 0
+    }
+   },
+   "pid": "6423",
+   "worker_sha256": "a314e4bb10aafc8e5f0aa7494cbe3ad2f6d446c0b91a2802eeda9d0a7f869001"
+  },
+  {
+   "game_index": 101,
+   "game_seed": 13104041071841732253,
+   "opening_seed": 15543611911712770710,
+   "plies": 18,
+   "fast7_counts": {
+    "order": {
+     "native": 2276,
+     "handled": 0
+    },
+    "patterns": {
+     "native": 15058,
+     "handled": 0
+    },
+    "winning_points": {
+     "native": 3826,
+     "handled": 0
+    },
+    "board_key": {
+     "native": 30208,
+     "handled": 0
+    },
+    "legal_black": {
+     "native": 3514,
+     "handled": 0
+    },
+    "mask": {
+     "native": 2324,
+     "handled": 0
+    }
+   },
+   "shadow": {
+    "order": {
+     "compared": 2276,
+     "mismatched": 0
+    },
+    "patterns": {
+     "compared": 15058,
+     "mismatched": 0
+    },
+    "winning_points": {
+     "compared": 3826,
+     "mismatched": 0
+    },
+    "board_key": {
+     "compared": 30208,
+     "mismatched": 0
+    },
+    "legal_black": {
+     "compared": 3514,
+     "mismatched": 0
+    },
+    "mask": {
+     "compared": 2324,
+     "mismatched": 0
+    }
+   },
+   "pid": "6421",
+   "worker_sha256": "a314e4bb10aafc8e5f0aa7494cbe3ad2f6d446c0b91a2802eeda9d0a7f869001"
+  },
+  {
+   "game_index": 102,
+   "game_seed": 3174451159293729684,
+   "opening_seed": 2186026273545513543,
+   "plies": 222,
+   "fast7_counts": {
+    "order": {
+     "native": 38240,
+     "handled": 0
+    },
+    "patterns": {
+     "native": 431589,
+     "handled": 988
+    },
+    "winning_points": {
+     "native": 123520,
+     "handled": 0
+    },
+    "board_key": {
+     "native": 440437,
+     "handled": 0
+    },
+    "legal_black": {
+     "native": 70732,
+     "handled": 0
+    },
+    "mask": {
+     "native": 50758,
+     "handled": 0
+    }
+   },
+   "shadow": {
+    "order": {
+     "compared": 38240,
+     "mismatched": 0
+    },
+    "patterns": {
+     "compared": 432577,
+     "mismatched": 0
+    },
+    "winning_points": {
+     "compared": 123520,
+     "mismatched": 0
+    },
+    "board_key": {
+     "compared": 440437,
+     "mismatched": 0
+    },
+    "legal_black": {
+     "compared": 70732,
+     "mismatched": 0
+    },
+    "mask": {
+     "compared": 50758,
+     "mismatched": 0
+    }
+   },
+   "pid": "6424",
+   "worker_sha256": "a314e4bb10aafc8e5f0aa7494cbe3ad2f6d446c0b91a2802eeda9d0a7f869001"
+  },
+  {
+   "game_index": 103,
+   "game_seed": 15465782748262740683,
+   "opening_seed": 8818048536849309018,
+   "plies": 30,
+   "fast7_counts": {
+    "order": {
+     "native": 4345,
+     "handled": 0
+    },
+    "patterns": {
+     "native": 23464,
+     "handled": 0
+    },
+    "winning_points": {
+     "native": 9462,
+     "handled": 0
+    },
+    "board_key": {
+     "native": 31120,
+     "handled": 0
+    },
+    "legal_black": {
+     "native": 7680,
+     "handled": 0
+    },
+    "mask": {
+     "native": 4217,
+     "handled": 0
+    }
+   },
+   "shadow": {
+    "order": {
+     "compared": 4345,
+     "mismatched": 0
+    },
+    "patterns": {
+     "compared": 23464,
+     "mismatched": 0
+    },
+    "winning_points": {
+     "compared": 9462,
+     "mismatched": 0
+    },
+    "board_key": {
+     "compared": 31120,
+     "mismatched": 0
+    },
+    "legal_black": {
+     "compared": 7680,
+     "mismatched": 0
+    },
+    "mask": {
+     "compared": 4217,
+     "mismatched": 0
+    }
+   },
+   "pid": "6420",
+   "worker_sha256": "a314e4bb10aafc8e5f0aa7494cbe3ad2f6d446c0b91a2802eeda9d0a7f869001"
+  },
+  {
+   "game_index": 104,
+   "game_seed": 2360561407645905223,
+   "opening_seed": 37014840113642479,
+   "plies": 23,
+   "fast7_counts": {
+    "order": {
+     "native": 3638,
+     "handled": 0
+    },
+    "patterns": {
+     "native": 34408,
+     "handled": 10
+    },
+    "winning_points": {
+     "native": 6043,
+     "handled": 0
+    },
+    "board_key": {
+     "native": 24486,
+     "handled": 0
+    },
+    "legal_black": {
+     "native": 4867,
+     "handled": 0
+    },
+    "mask": {
+     "native": 3205,
+     "handled": 0
+    }
+   },
+   "shadow": {
+    "order": {
+     "compared": 3638,
+     "mismatched": 0
+    },
+    "patterns": {
+     "compared": 34418,
+     "mismatched": 0
+    },
+    "winning_points": {
+     "compared": 6043,
+     "mismatched": 0
+    },
+    "board_key": {
+     "compared": 24486,
+     "mismatched": 0
+    },
+    "legal_black": {
+     "compared": 4867,
+     "mismatched": 0
+    },
+    "mask": {
+     "compared": 3205,
+     "mismatched": 0
+    }
+   },
+   "pid": "6421",
+   "worker_sha256": "a314e4bb10aafc8e5f0aa7494cbe3ad2f6d446c0b91a2802eeda9d0a7f869001"
+  },
+  {
+   "game_index": 105,
+   "game_seed": 1999786900300932247,
+   "opening_seed": 6047119936688765468,
+   "plies": 36,
+   "fast7_counts": {
+    "order": {
+     "native": 6835,
+     "handled": 0
+    },
+    "patterns": {
+     "native": 47768,
+     "handled": 0
+    },
+    "winning_points": {
+     "native": 17460,
+     "handled": 0
+    },
+    "board_key": {
+     "native": 78340,
+     "handled": 0
+    },
+    "legal_black": {
+     "native": 11654,
+     "handled": 0
+    },
+    "mask": {
+     "native": 7646,
+     "handled": 0
+    }
+   },
+   "shadow": {
+    "order": {
+     "compared": 6835,
+     "mismatched": 0
+    },
+    "patterns": {
+     "compared": 47768,
+     "mismatched": 0
+    },
+    "winning_points": {
+     "compared": 17460,
+     "mismatched": 0
+    },
+    "board_key": {
+     "compared": 78340,
+     "mismatched": 0
+    },
+    "legal_black": {
+     "compared": 11654,
+     "mismatched": 0
+    },
+    "mask": {
+     "compared": 7646,
+     "mismatched": 0
+    }
+   },
+   "pid": "6425",
+   "worker_sha256": "a314e4bb10aafc8e5f0aa7494cbe3ad2f6d446c0b91a2802eeda9d0a7f869001"
+  },
+  {
+   "game_index": 106,
+   "game_seed": 5194895398580890055,
+   "opening_seed": 9632954633026633158,
+   "plies": 110,
+   "fast7_counts": {
+    "order": {
+     "native": 18899,
+     "handled": 0
+    },
+    "patterns": {
+     "native": 124656,
+     "handled": 10
+    },
+    "winning_points": {
+     "native": 44804,
+     "handled": 0
+    },
+    "board_key": {
+     "native": 229353,
+     "handled": 0
+    },
+    "legal_black": {
+     "native": 30019,
+     "handled": 0
+    },
+    "mask": {
+     "native": 19139,
+     "handled": 0
+    }
+   },
+   "shadow": {
+    "order": {
+     "compared": 18899,
+     "mismatched": 0
+    },
+    "patterns": {
+     "compared": 124666,
+     "mismatched": 0
+    },
+    "winning_points": {
+     "compared": 44804,
+     "mismatched": 0
+    },
+    "board_key": {
+     "compared": 229353,
+     "mismatched": 0
+    },
+    "legal_black": {
+     "compared": 30019,
+     "mismatched": 0
+    },
+    "mask": {
+     "compared": 19139,
+     "mismatched": 0
+    }
+   },
+   "pid": "6422",
+   "worker_sha256": "a314e4bb10aafc8e5f0aa7494cbe3ad2f6d446c0b91a2802eeda9d0a7f869001"
+  },
+  {
+   "game_index": 107,
+   "game_seed": 7843273373690485156,
+   "opening_seed": 9500554431060364925,
+   "plies": 32,
+   "fast7_counts": {
+    "order": {
+     "native": 4261,
+     "handled": 0
+    },
+    "patterns": {
+     "native": 28162,
+     "handled": 8
+    },
+    "winning_points": {
+     "native": 6900,
+     "handled": 0
+    },
+    "board_key": {
+     "native": 38763,
+     "handled": 0
+    },
+    "legal_black": {
+     "native": 6465,
+     "handled": 0
+    },
+    "mask": {
+     "native": 3151,
+     "handled": 0
+    }
+   },
+   "shadow": {
+    "order": {
+     "compared": 4261,
+     "mismatched": 0
+    },
+    "patterns": {
+     "compared": 28170,
+     "mismatched": 0
+    },
+    "winning_points": {
+     "compared": 6900,
+     "mismatched": 0
+    },
+    "board_key": {
+     "compared": 38763,
+     "mismatched": 0
+    },
+    "legal_black": {
+     "compared": 6465,
+     "mismatched": 0
+    },
+    "mask": {
+     "compared": 3151,
+     "mismatched": 0
+    }
+   },
+   "pid": "6416",
+   "worker_sha256": "a314e4bb10aafc8e5f0aa7494cbe3ad2f6d446c0b91a2802eeda9d0a7f869001"
+  },
+  {
+   "game_index": 108,
+   "game_seed": 4947501965482772195,
+   "opening_seed": 9694183921166231531,
+   "plies": 18,
+   "fast7_counts": {
+    "order": {
+     "native": 2924,
+     "handled": 0
+    },
+    "patterns": {
+     "native": 21637,
+     "handled": 0
+    },
+    "winning_points": {
+     "native": 5365,
+     "handled": 0
+    },
+    "board_key": {
+     "native": 39660,
+     "handled": 0
+    },
+    "legal_black": {
+     "native": 4455,
+     "handled": 0
+    },
+    "mask": {
+     "native": 2604,
+     "handled": 0
+    }
+   },
+   "shadow": {
+    "order": {
+     "compared": 2924,
+     "mismatched": 0
+    },
+    "patterns": {
+     "compared": 21637,
+     "mismatched": 0
+    },
+    "winning_points": {
+     "compared": 5365,
+     "mismatched": 0
+    },
+    "board_key": {
+     "compared": 39660,
+     "mismatched": 0
+    },
+    "legal_black": {
+     "compared": 4455,
+     "mismatched": 0
+    },
+    "mask": {
+     "compared": 2604,
+     "mismatched": 0
+    }
+   },
+   "pid": "6419",
+   "worker_sha256": "a314e4bb10aafc8e5f0aa7494cbe3ad2f6d446c0b91a2802eeda9d0a7f869001"
+  },
+  {
+   "game_index": 109,
+   "game_seed": 17675515537514162131,
+   "opening_seed": 827313543978454698,
+   "plies": 36,
+   "fast7_counts": {
+    "order": {
+     "native": 5560,
+     "handled": 0
+    },
+    "patterns": {
+     "native": 40934,
+     "handled": 2
+    },
+    "winning_points": {
+     "native": 10792,
+     "handled": 0
+    },
+    "board_key": {
+     "native": 73972,
+     "handled": 0
+    },
+    "legal_black": {
+     "native": 8418,
+     "handled": 0
+    },
+    "mask": {
+     "native": 4924,
+     "handled": 0
+    }
+   },
+   "shadow": {
+    "order": {
+     "compared": 5560,
+     "mismatched": 0
+    },
+    "patterns": {
+     "compared": 40936,
+     "mismatched": 0
+    },
+    "winning_points": {
+     "compared": 10792,
+     "mismatched": 0
+    },
+    "board_key": {
+     "compared": 73972,
+     "mismatched": 0
+    },
+    "legal_black": {
+     "compared": 8418,
+     "mismatched": 0
+    },
+    "mask": {
+     "compared": 4924,
+     "mismatched": 0
+    }
+   },
+   "pid": "6421",
+   "worker_sha256": "a314e4bb10aafc8e5f0aa7494cbe3ad2f6d446c0b91a2802eeda9d0a7f869001"
+  }
+ ],
+ "verdict": "G0_PASS",
+ "reasons": [
+  "every call of every part equal to its frozen function in 20 games"
+ ],
+ "practice": [],
+ "models": {
+  "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+  "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+  "value_checkpoint_sha256": "a0fcccc401a833a08994e21cd7e963d5e7adc7a7cff715de14259bbed733ceca",
+  "value_metadata_sha256": "51fd3fa4623314d415e1c75140c048a88daf9526098bd38ef771e11929d306ea"
+ },
+ "device": "cuda",
+ "environment": {
+  "device": "cuda",
+  "gpu_name": "NVIDIA GeForce RTX 5070",
+  "compute_capability": [
+   12,
+   0
+  ],
+  "driver": "621.24",
+  "torch": "2.14.0+cu130",
+  "cuda": "13.0",
+  "cudnn": 92400,
+  "cudnn.allow_tf32": true,
+  "matmul.allow_tf32": false,
+  "float32_matmul_precision": "highest",
+  "cudnn.benchmark": false,
+  "cudnn.deterministic": false,
+  "deterministic_algorithms": false,
+  "env": {
+   "CUBLAS_WORKSPACE_CONFIG": null,
+   "NVIDIA_TF32_OVERRIDE": null
+  }
+ }
+}
