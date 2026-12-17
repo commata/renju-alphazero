@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "arena-aux-qIrbCiPe.log",
+ "logs": [
+  {
+   "original": "runs/h7r/VALUE-HEAD-CONFIRM-1/logs/arena-aux-qIrbCiPe.log",
+   "copy": "docs/h7r/v9/VALUE-HEAD-CONFIRM-1/stage-logs/arena-aux-qIrbCiPe.log",
+   "bytes": 20003,
+   "sha256": "2b2b5ce2574689f157c45ccf6053229e63fd25106ad7b85a6dbe25e6f1ba82dd"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}
