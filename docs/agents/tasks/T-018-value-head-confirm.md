@@ -6,7 +6,7 @@
 | Reviewer | codex (code) / user |
 | Base branch | `feat/v9` |
 | Work branch | `claude/project-thread-hwrls8` |
-| Status | in review |
+| Status | done |
 | Created | 2026-12-17 by claude (the user approved all seven draft section 9 decisions and the implementation) |
 
 ## Goal
@@ -63,7 +63,7 @@ re-review PASS, every section 9 decision approved 2026-12-17, section 9.1). Afte
 - [x] `ruff check --select E,F --line-length 120` and the tests below pass.
 - [x] Codex code review PASS (8fb067e; minor estimates check fixed after).
 - [x] `write-contract` (approvals all false; experiment SHA 156ddd30…, exclusions pinned at 0312fa8).
-- [ ] Merge with the user's OK.
+- [x] Merge with the user's OK (PR 35, feat/v9 0b9acf4).
 
 ## Context
 
@@ -98,5 +98,9 @@ re-review PASS, every section 9 decision approved 2026-12-17, section 9.1). Afte
 
 - 2026-12-17 claude: the user approved the merge of PR 35 and all four stages (prepare, suites, recert, arena;
   decision card, 2026-12-17 03:21 KST). All four `approved` flags true; experiment SHA unchanged.
+
+- 2026-12-17 claude: run finished (judge 5f79af0): main h8x128 vs C5 +0.77%p [-0.73, +2.25], p 0.160, NOT_CONFIRMED;
+  aux NOT_TESTED (descriptive +0.69%p). R1 / R3 PASS, no illegal move. `check_stamp` for all six records and
+  `verify_stage` suites / judge re-run in the cloud: pass. Result: `docs/h7r/v9/VALUE-HEAD-CONFIRM-1-result.md`.
 
 ## Review
