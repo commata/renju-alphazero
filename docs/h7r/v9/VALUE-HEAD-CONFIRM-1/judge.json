@@ -1,0 +1,44 @@
+{
+ "format": "v9-value-head-confirm-judge-v1",
+ "log_name": "judge-AWw3QRTu.log",
+ "contract_id": "VALUE-HEAD-CONFIRM-1",
+ "experiment_sha256": "156ddd30c5f1ee41c74147885eff382fac31310664f5079a29e8f9d683a1c122",
+ "contract_file_sha256": "876b2d69f7bcce2aa211f082d6cfb56a143fe374c2363ab8d19032ac00be3060",
+ "git": {
+  "commit": "1a370a412a2f137b0c030251a6c569d3418e9d9c",
+  "dirty": false
+ },
+ "verdict": "JUDGED",
+ "main": "NOT_CONFIRMED",
+ "aux": "NOT_TESTED",
+ "marks": [],
+ "next": "the user chooses the next candidate (h8x128 is not used for self-play)",
+ "reason": "fixed sequence at nominal one-sided alpha 0.025 (draft section 6)",
+ "estimates": {
+  "main": {
+   "estimate": 0.007708,
+   "lower_one_sided": -0.00729,
+   "upper_one_sided": 0.0225,
+   "at_or_below_zero": 3197,
+   "samples": 20000,
+   "p_value": 0.15989200539973,
+   "units": {
+    "vhc-a": 600,
+    "vhc-b": 600
+   }
+  },
+  "aux": {
+   "estimate": 0.006875,
+   "lower_one_sided": -0.0075,
+   "upper_one_sided": 0.02146,
+   "at_or_below_zero": 3493,
+   "samples": 20000,
+   "p_value": 0.17469126543672817,
+   "units": {
+    "vhc-a": 600,
+    "vhc-b": 600
+   }
+  }
+ },
+ "scope": "development reading; the aux reading is the difference of two fixed checkpoints (head size and widening initialisation together)"
+}

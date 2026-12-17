@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "judge-AWw3QRTu.log",
+ "logs": [
+  {
+   "original": "runs/h7r/VALUE-HEAD-CONFIRM-1/logs/judge-AWw3QRTu.log",
+   "copy": "docs/h7r/v9/VALUE-HEAD-CONFIRM-1/stage-logs/judge-AWw3QRTu.log",
+   "bytes": 139,
+   "sha256": "7ff1dda2f47e3fc657905686c8181b4b89f50506affc7af369d62a2e87301b80"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}
