@@ -1,6 +1,6 @@
 # V9-BIGNET-PLAN: 더 큰 신경망으로 policy와 value를 다시 여는 계획 (계획, 계약 아님)
 
-- 상태: **계획 v2 (미승인, 계약 아님).** v1 `5b35039`의 Codex 설계 리뷰(Major 3, Minor 4)를 반영했다(§9). 2026-12-17, VALUE-HEAD-CONFIRM-1 `NOT_CONFIRMED` 뒤 사용자가 "큰 신경망 계획서
+- 상태: **계획 v2, §7 결정 5개 승인(2026-12-17, 사용자 결정 카드: 권고대로). 계약 아님.** v1 `5b35039`의 Codex 설계 리뷰(Major 3, Minor 4)를 반영했다(§9). 2026-12-17, VALUE-HEAD-CONFIRM-1 `NOT_CONFIRMED` 뒤 사용자가 "큰 신경망 계획서
   먼저"를 골랐다. 수치와 판정 규칙은 단계마다 별도 계약 초안이 정한다. 이 문서와 계약이 다르면 계약이 우선한다.
 - 근거 문서: `docs/mcts-v8-teacher.md` §12.11–12.12(H3 학습), `docs/h7r/r3/R3-S400-POLICY-GATE-1-draft.md` §5,
   `docs/h7r/r3/R3-POLICY-LOOP-1-draft.md` §14, `docs/h7r/v9/V9-POST-LEARN-PLAN.md` §2–§3,
@@ -156,6 +156,12 @@
 4. **B0 판정 구간 GO +2%p / MARGINAL +1–2%p / STOP +1%p 미만** — 권고: 이대로 계약 초안에서 고정.
 5. **외부 근거 조사** — 오목·연주 계열 공개 엔진의 망 크기와 학습 자료 규모 조사는 Antigravity 과제로 넘긴다
    (역할 규칙상 Claude는 넓은 문헌 조사를 하지 않는다). B0와 병행 가능.
+
+### 7.1 승인 (2026-12-17 23:18 KST, 사용자 결정 카드 "권고대로 승인, 병합 후 B0 초안")
+
+① B0부터 시작, ② 96×6 / 128×6 / 128×10 모두 B0에서 학습, ③ B0·B1은 policy 학습 뒤 trunk 동결하고 value head만 학습,
+④ B0 판정 GO ≥ +2.0%p / MARGINAL ≥ +1.0%p 그리고 < +2.0%p / STOP < +1.0%p, ⑤ 외부 근거 조사는 Antigravity 과제로 B0와
+병행. 다음은 B0 계약 초안이다(실행 승인은 별도).
 
 ## 8. 이 계획이 하지 않는 것
 
