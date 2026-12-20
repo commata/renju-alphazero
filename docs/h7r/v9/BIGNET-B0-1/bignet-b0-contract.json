@@ -3,8 +3,8 @@
  "contract_id": "BIGNET-B0-1",
  "status": "fixed",
  "approved": {
-  "prepare": false,
-  "smoke": false,
+  "prepare": true,
+  "smoke": true,
   "train": false,
   "extend": false,
   "test": false
