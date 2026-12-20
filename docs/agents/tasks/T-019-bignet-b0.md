@@ -6,7 +6,7 @@
 | Reviewer | codex (code) / user |
 | Base branch | `feat/v9` |
 | Work branch | `claude/project-thread-hwrls8` (PR to `feat/v9`) |
-| Status | review |
+| Status | review (code PASS; contract written, approvals false) |
 | Created | 2026-12-21 by claude (the user approved the draft decisions and "merge, then implement") |
 
 ## Goal
@@ -43,7 +43,7 @@ B0 on the desktop.
       batch row, auto finalists, choose seat rules (primary seat, replace-second, 512 removal, NO_PRIMARY_SELECTION),
       test demotion, main verdict from 10-epoch results only, EXT_* side verdicts, NOT_MEASURED / STOP_RUNTIME.
 - [x] Every stage re-verifies the earlier records (`verify_prior`), the records recompute from runs/ on the desktop.
-- [x] Tests run (output below). Codex code review: BLOCK at ed2be14 (Major 5, Minor 2), fixed; re-review pending.
+- [x] Tests run (output below). Codex code review: PASS at 5d6ddb8 (after BLOCKs at ed2be14 and a18b9b1).
 
 ## Context
 
@@ -99,3 +99,5 @@ B0 on the desktop.
   m1 interrupted writes, m2 probe summaries. Seed, cache STOP, single-candidate NaN, hook: PASS.
 - 2026-12-21 codex (via user): re-review of a18b9b1: BLOCK, M1 smoke attempts not checked against result.json,
   minor empty resume comparisons pass records-only; the other six findings PASS.
+- 2026-12-21 codex (via user): final re-review of 5d6ddb8: PASS (smoke attempts vs result.json, complete resume
+  comparisons; reproduced refusals and the 1,024 OOM -> 512 path). write-contract with approvals false is OK.
