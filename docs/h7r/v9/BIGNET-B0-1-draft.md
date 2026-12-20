@@ -1,8 +1,8 @@
-# BIGNET-B0-1: 큰 trunk의 RenjuNet policy 지도학습 오프라인 판정 (계약 초안 v2)
+# BIGNET-B0-1: 큰 trunk의 RenjuNet policy 지도학습 오프라인 판정 (계약 초안 v3)
 
-- 상태: **초안 v2 (미승인).** 계획: `docs/h7r/v9/V9-BIGNET-PLAN.md` v2 (§7 결정 5개 승인 2026-12-17, PR 37 `91d0e40`).
+- 상태: **초안 v3 (미승인).** 계획: `docs/h7r/v9/V9-BIGNET-PLAN.md` v2 (§7 결정 5개 승인 2026-12-17, PR 37 `91d0e40`).
   이 초안은 계획의 B0-s와 B0이다. 계획과 이 초안이 다르면 이 초안(승인 뒤 계약)이 우선한다.
-- v1 `d2676e4`에 대한 Codex 설계 리뷰(BLOCK, Major 3, Minor 3)를 반영했다(§10).
+- v1 `d2676e4`, v2 `c8103f5`에 대한 Codex 설계 리뷰를 반영했다(§10).
 - 과제 파일(구현 때): `docs/agents/tasks/T-019-bignet-b0.md`. 도구는 Codex 코드 리뷰 뒤 `write-contract`로 계약 JSON을
   고정하고, 단계마다 사용자 실행 승인을 받는다.
 - 범위: GPU 지도학습과 오프라인 평가만 한다. 자가대국, 아레나, 런타임, factory는 하지 않는다(§8).
@@ -111,21 +111,28 @@ RenjuNet val top-1이 H3보다 몇 %p 오르는지로 GO / MARGINAL / STOP을 �
   검사(형식, cache SHA, 학습에 중요한 설정 11개)를 한 뒤, 모델과 optimizer 상태는 `load_state_dict`로 장치에 올리고, 난수
   상태는 CPU 텐서 그대로 복원한다. 재개할 때도 train / val 텐서 SHA를 다시 검사한다(§3.4).
 - **평가 체크포인트 보존:** 하위 클래스의 `_validate`는 원래 `_validate`를 부른 뒤 그 step의 모델을 `evals/step-<n>.pt`로
-  저장한다(11개). 선택 규칙은 바뀌지 않는다.
+  저장한다. 선택 규칙은 바뀌지 않는다. 평가 수는 설정에서 계산해(`ceil(total_steps / eval_every)`) 기록과 대조한다: batch
+  1,024 / 10 epoch 31,030 step 11개, batch 512 / 10 epoch 62,070 step 11개, batch 1,024 / 15 epoch 46,545 step 16개,
+  batch 512 / 15 epoch 93,105 step 16개.
 - **snapshot보다 앞선 기록 정리:** 중단이 snapshot 사이에 나면 `train.jsonl`, `metrics.jsonl`에 snapshot step보다 뒤의 줄이
   남는다. 재개 때 그 줄을 지우고(지운 줄은 `discarded-<시각>.jsonl`로 옮김), snapshot step보다 뒤의 `evals/` 파일도 같은
   곳으로 옮긴다. `best.json`의 step이 snapshot의 `best.step`과 다르면 `best.pt`와 `best.json`을 `evals/step-<best.step>.pt`와
   snapshot의 `best`로 되돌린다. 재개 기록에 snapshot step, 지운 줄 수, 되돌림 여부를 남긴다.
 - **smoke 재개 시험 (필수):** N0b와 N3 설정 각각에서, 결정성 모드(`torch.use_deterministic_algorithms(True)`,
   `cudnn.benchmark` false, `CUBLAS_WORKSPACE_CONFIG=:4096:8`)로 본 학습과 같은 10 epoch 스케줄의 처음 300 step을 돈다.
+  - **시험 전용 간격:** `log_every` 50, `eval_every` 150, `checkpoint_every` 150(셋 다 재개 검사의 중요 설정이 아니다).
+    `train()`의 loss 집계(`loss_sum`, `loss_n`)는 지역 변수라 snapshot에 없으므로, 재시작 step 150이 집계 구간의 끝이
+    되도록 맞춘다.
+  - **시험 종료 경계:** `max_steps`는 쓰지 않는다(`Trainer`가 스케줄 길이까지 줄인다). 도구는 `Trainer`를 만든 뒤(스케줄이
+    10 epoch 길이로 고정된 뒤) `total_steps`만 150 또는 300으로 낮춘다. smoke의 300 step 속도 측정도 같은 방식이다.
   - A: 한 프로세스에서 150 step(그 step에서 평가와 snapshot) 뒤 같은 프로세스에서 300 step까지.
   - A′: A를 한 번 더(결정성 확인).
   - B: 150 step에서 프로세스를 끝내고, 새 프로세스에서 새 재개 경로로 300 step까지.
   - 300 step에서 비교: 모델 가중치와 BN 통계, optimizer 상태, step마다 학습률, `train.jsonl`의 loss, `augment_rng`와
     `torch_rng` 상태, 고정 입력 256개에 대한 policy 출력. 표본 순서는 step만의 함수(`_order`)라 같은 step이면 같다.
-  - **통과:** A = A′이고 B = A(모두 비트 단위). 결정성 모드에서 A ≠ A′이면(결정적 구현이 없는 연산) 학습률, 난수 상태,
-    step은 비트 단위로 같아야 하고, 가중치와 출력의 최대 차이 |B − A|가 2 × |A′ − A| 이하이면 통과로 본다.
-  - **실패하면** 본 학습에서 재개를 쓰지 않는다. 중단된 학습은 출력을 `aborted-<시각>/`로 옮기고 처음부터 다시 돈다.
+  - **통과:** A = A′이고 B = A(모두 비트 단위). 허용 오차는 두지 않는다.
+  - **실패하면**(A ≠ A′인 경우 포함) 본 학습에서 재개를 쓰지 않는다. 중단된 학습은 출력을 `aborted-<시각>/`로 옮기고
+    처음부터 다시 돈다.
 
 ### 3.4 입력 신원
 
@@ -195,8 +202,13 @@ RenjuNet val top-1이 H3보다 몇 %p 오르는지로 GO / MARGINAL / STOP을 �
   - 연장 결과가 구간 상승한 후보가 있다.
   - 자동 진출 후보에 batch 512 후보(`recipe_deviation`)가 있다.
 
-  choose는 사용자가 `bignet_b0.py choose`로 실행해 기록한다. 연장 후보를 더하거나 자동 진출 후보와 바꿀 수 있고, 512 후보의
-  진출을 확인하거나 뺄 수 있다. 어느 경우에도 test 진출은 **최대 둘**이다. 연장 후보는 `<후보>-e15`로 구별한다.
+  choose는 사용자가 `bignet_b0.py choose`로 실행해 기록한다. 연장 후보는 `<후보>-e15`로 구별한다. test 진출은 **최대
+  둘**이고, 주 판정을 지키기 위해 다음 규칙을 따른다.
+  - 10 epoch 자동 진출 후보가 있으면 **한 자리는 반드시 10 epoch 후보**다. 연장 후보는 남은 자리에 더하거나 두 번째 자동
+    진출 후보와 바꿀 수만 있다.
+  - batch 512 후보는 사용자가 진출을 확인하거나 뺄 수 있다. 빼면 그 자리는 다음 10 epoch GO 후보(연산량이 작은 순)에 간다.
+  - 사용자가 10 epoch GO 후보를 모두 빼면(512 후보 제외로 남은 GO 후보가 없는 경우 포함) choose 기록에
+    `NO_PRIMARY_SELECTION`을 남기고, 주 판정은 §6.4의 그 행을 따른다.
 - **test 확인:** 진출 후보의 test top-1 − 52.044146%가 1.0%p 미만이면 그 후보를 한 구간 낮춘다(GO → MARGINAL,
   EXT_GO → EXT_MARGINAL). 낮아진 후보 대신 탈락한 후보를 다시 고르지 않는다.
 - N0b는 판정 대상이 아니다(seed 기준선, 서술용).
@@ -214,7 +226,9 @@ val CE 변화, ply 구간별 top-1, 전술 probe 정답 확률 질량, 학습 �
 |---|---|---|
 | 10 epoch 진출 후보 1–2개가 test 확인 통과 | `GO` | B1 계약 초안 |
 | 10 epoch GO 없음, MARGINAL 있음 (test로 낮아진 경우 포함) | `MARGINAL` | 사용자 결정 |
+| 10 epoch GO 후보가 있었으나 choose에서 모두 빠짐 | `NO_PRIMARY_SELECTION` | 사용자 결정(연장 보조 판정을 함께 봄) |
 | 측정한 10 epoch 후보 모두 STOP | `STOP` | 연장 결과를 보고 사용자 결정, 없으면 이 레시피의 확대 실험 보류와 결과 문서 |
+| N1, N2, N3 모두 NOT_MEASURED(OOM) | `NOT_MEASURED` | STOP 결론을 내리지 않는다. 원인 기록 |
 | prepare 신원 불일치, 재개 불가 상태의 학습 오류, NaN 등으로 판정할 후보가 없음 | `STOP_RUNTIME` | 원인 기록, 판정 없음 |
 
 연장 보조 판정(choose로 진출한 연장 후보가 있을 때만): 그 후보의 `EXT_GO` / `EXT_MARGINAL` / `EXT_STOP`(test 확인 뒤)을 주
@@ -245,7 +259,7 @@ val CE 변화, ply 구간별 top-1, 전술 probe 정답 확률 질량, 학습 �
 3. **메모리 부족 시 batch 512 설정 표(§3.2), 512도 안 되면 NOT_MEASURED, 512 후보 진출은 choose로 확인** — 권고: 예.
    smoke에서 필요 없으면 쓰지 않는다.
 4. **전술 조건 must_block 40/40, immediate_win ≥ 38, vcf ≥ 28 (H3 이상)** — 권고: 예.
-5. **진출 규칙(가장 작은 GO, 1%p 이상 차이면 둘), 연장 후보는 choose로만, test 진출 최대 둘, test 강등** — 권고: 예.
+5. **진출 규칙(가장 작은 GO, 1%p 이상 차이면 둘), 연장 후보는 choose로만(10 epoch 후보 한 자리 보장), test 진출 최대 둘, test 강등** — 권고: 예.
 
 ## 10. 검토 기록
 
@@ -258,3 +272,9 @@ val CE 변화, ply 구간별 top-1, 전술 probe 정답 확률 질량, 학습 �
     진출 최대 둘, `e10/`과 `e15/` 분리(§3.1, §6.2, §6.4).
   - m1 N0b는 서술용 참고값(§2.1). m2 `verify_hash=True` 검사 시점(§3.4). m3 `min_lr_ratio` 0.02 표기(§2, §3.2).
   - 시간 표를 Codex 계산으로 바꿈(§3.5).
+- v2 `c8103f5` Codex 재검토 (2026-12-20): **BLOCK**, Major 2, Minor 2(앞선 6건은 PASS). v3에서 반영:
+  - M1 재개 시험의 loss 집계 구간: §3.3에 시험 전용 간격(`log_every` 50, `eval_every` 150, `checkpoint_every` 150)과
+    `max_steps` 대신 스케줄 고정 뒤 `total_steps`만 낮추는 종료 경계.
+  - M2 choose 뒤 주 판정 누락: §6.2에 10 epoch 후보 한 자리 보장, 512 후보를 빼면 다음 GO 후보로, 모두 빼면
+    `NO_PRIMARY_SELECTION`. §6.4에 그 행과 모든 확대 후보 OOM일 때 `NOT_MEASURED` 행.
+  - m1 허용 오차 삭제: A ≠ A′이면 재개 금지(§3.3). m2 평가 체크포인트 수를 설정에서 계산(11 / 16개, §3.3).
