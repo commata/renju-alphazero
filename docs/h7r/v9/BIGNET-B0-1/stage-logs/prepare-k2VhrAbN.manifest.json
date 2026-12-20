@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "prepare-k2VhrAbN.log",
+ "logs": [
+  {
+   "original": "runs/h7r/BIGNET-B0-1/logs/prepare-k2VhrAbN.log",
+   "copy": "docs/h7r/v9/BIGNET-B0-1/stage-logs/prepare-k2VhrAbN.log",
+   "bytes": 92,
+   "sha256": "772751cec4728f6f67ad53b4ddaa08e1518b69984a958a147613672a1d6e501f"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}

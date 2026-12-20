@@ -1,0 +1,87 @@
+{
+ "format": "v9-bignet-b0-prepare-v1",
+ "log_name": "prepare-k2VhrAbN.log",
+ "contract_id": "BIGNET-B0-1",
+ "experiment_sha256": "5500bde5dd5d5f5c8de6d79a14ab349fb7ec7252feec7f8320b4716e2cfbe19a",
+ "contract_file_sha256": "1f44d77694aa4cd3bd0ed1ac934d0784ea445f36918541736d939b25877c4dfe",
+ "git": {
+  "commit": "ec0af9abae506e64b40db6deb36f92bd1965a106",
+  "dirty": false
+ },
+ "verdict": "PASS",
+ "reason": null,
+ "device": "cuda",
+ "environment": {
+  "torch": "2.14.0+cu130",
+  "cuda": "13.0",
+  "cudnn": 92400,
+  "gpu": "NVIDIA GeForce RTX 5070"
+ },
+ "data": {
+  "train": {
+   "states": 3178091,
+   "sha256": "b48a8735bc6d1c87d7efaca52e7c8bf2838c3090b7639f5e1db2682a89430277"
+  },
+  "val": {
+   "states": 127316,
+   "sha256": "96f598810e46e9996317b11e13ff72d1e85a47f46666983cab719eca316bd3e7"
+  },
+  "test": {
+   "states": 125040,
+   "sha256": "bb2f022b30822202c9a77e42c1d6bf4134aaedb3210847d2615d371d92abc8ae"
+  }
+ },
+ "reference": {
+  "val": {
+   "hits": 66728,
+   "states": 127316,
+   "top1": 0.5241132300732037
+  },
+  "test": {
+   "hits": 65076,
+   "states": 125040,
+   "top1": 0.5204414587332054
+  },
+  "probes": {
+   "must_block": {
+    "hits": 40,
+    "probes": 40
+   },
+   "immediate_win": {
+    "hits": 38,
+    "probes": 40
+   },
+   "vcf": {
+    "hits": 28,
+    "probes": 40
+   }
+  },
+  "window": {
+   "start": 27000,
+   "end": 31030,
+   "delta_pp": 0.06126488422507776
+  },
+  "config": {
+   "cache_dir": "data/external/renjunet/h3_cache",
+   "out_dir": "runs/h3_policy_64x4",
+   "device": "cuda",
+   "torch_threads": 4,
+   "seed": 20261003,
+   "channels": 64,
+   "blocks": 4,
+   "batch_size": 1024,
+   "epochs": 10,
+   "max_steps": 0,
+   "learning_rate": 0.002,
+   "weight_decay": 0.0001,
+   "warmup_steps": 1000,
+   "min_lr_ratio": 0.02,
+   "augment_d4": true,
+   "amp_bf16": false,
+   "eval_every": 3000,
+   "eval_max_states": 0,
+   "checkpoint_every": 1000,
+   "log_every": 100
+  }
+ }
+}
