@@ -1,0 +1,345 @@
+{
+ "format": "v9-bignet-b0-contract-v1",
+ "contract_id": "BIGNET-B0-1",
+ "status": "fixed",
+ "approved": {
+  "prepare": false,
+  "smoke": false,
+  "train": false,
+  "extend": false,
+  "test": false
+ },
+ "purpose": "V9-BIGNET-PLAN B0-s / B0: policy-only RenjuNet supervised training of bigger trunks (96x6, 128x6, 128x10) with the H3 data and recipe; offline val / probe / test reading only. Never a model adoption, never an engine path",
+ "draft": {
+  "path": "docs/h7r/v9/BIGNET-B0-1-draft.md",
+  "sha256": "20f3b902d5336061744db1bdf6977026b59d9e7b3c825c470b8e33f41efe7beb",
+  "plan": "docs/h7r/v9/V9-BIGNET-PLAN.md",
+  "task": "docs/agents/tasks/T-019-bignet-b0.md",
+  "approval": "user 2026-12-21: all five section 9 decisions as recommended"
+ },
+ "basis": {
+  "best": {
+   "path": "docs/mcts-v8-results/h3_best.json",
+   "sha256": "33679875e0ece99b6590959b03cf95557868b93894936a89891cb98cd1177e4e"
+  },
+  "gate": {
+   "path": "docs/mcts-v8-results/h3_gate.json",
+   "sha256": "fe90849da2fcb76b2d9370dbeb052eccf021273536c2607fab818406853232a9"
+  },
+  "metrics": {
+   "path": "docs/mcts-v8-results/h3_metrics.jsonl",
+   "sha256": "e1377a5c2addfa3a4b53aae454e2f52dae73f6c3edc45d1dd414af722f8c24f0"
+  },
+  "cache_report": {
+   "path": "docs/mcts-v8-results/h3_cache_report.json",
+   "sha256": "b27dd17ed40c7d00f032bed594caf989047610fbccc010e5ce2b4b16bf15ec7d"
+  },
+  "plan": {
+   "path": "docs/h7r/v9/V9-BIGNET-PLAN.md",
+   "sha256": "c5cbadf50b2cf081d96bb5e33b8142c329c1fba82e25e7b73128ce071fbdd92d"
+  }
+ },
+ "data": {
+  "cache_dir": "data/external/renjunet/h3_cache",
+  "format": "h3-cache-v1",
+  "h2_output_sha256": "228f14b27a159109156d3780226fa4a4bdb5c1d78a311c3513b96f4378b07e74",
+  "rules_sha256": "8b5ed710aeaa986aa213a482a2ad8c5e52637aaea8ecc875657a0d9689dab910",
+  "encoder_version": "renju-relative-6p-v1",
+  "action_index_version": "row-major-15x15-v1",
+  "splits": {
+   "train": {
+    "states": 3178091,
+    "sha256": "b48a8735bc6d1c87d7efaca52e7c8bf2838c3090b7639f5e1db2682a89430277"
+   },
+   "val": {
+    "states": 127316,
+    "sha256": "96f598810e46e9996317b11e13ff72d1e85a47f46666983cab719eca316bd3e7"
+   },
+   "test": {
+    "states": 125040,
+    "sha256": "bb2f022b30822202c9a77e42c1d6bf4134aaedb3210847d2615d371d92abc8ae"
+   }
+  },
+  "probes": {
+   "path": "tests/fixtures/stage7_probes_v1.json",
+   "sha256": "865ead9c3ffa5e407765da9b611b57ef95b9eb7a8834e559182ae0faf0815eae"
+  }
+ },
+ "reference": {
+  "val": {
+   "hits": 66728,
+   "states": 127316,
+   "top1": 0.5241132300732037
+  },
+  "test": {
+   "hits": 65076,
+   "states": 125040,
+   "top1": 0.5204414587332054
+  },
+  "probes": {
+   "must_block": {
+    "hits": 40,
+    "probes": 40
+   },
+   "immediate_win": {
+    "hits": 38,
+    "probes": 40
+   },
+   "vcf": {
+    "hits": 28,
+    "probes": 40
+   }
+  },
+  "window": {
+   "start": 27000,
+   "end": 31030,
+   "delta_pp": 0.06126488422507776
+  },
+  "config": {
+   "cache_dir": "data/external/renjunet/h3_cache",
+   "out_dir": "runs/h3_policy_64x4",
+   "device": "cuda",
+   "torch_threads": 4,
+   "seed": 20261003,
+   "channels": 64,
+   "blocks": 4,
+   "batch_size": 1024,
+   "epochs": 10,
+   "max_steps": 0,
+   "learning_rate": 0.002,
+   "weight_decay": 0.0001,
+   "warmup_steps": 1000,
+   "min_lr_ratio": 0.02,
+   "augment_d4": true,
+   "amp_bf16": false,
+   "eval_every": 3000,
+   "eval_max_states": 0,
+   "checkpoint_every": 1000,
+   "log_every": 100
+  }
+ },
+ "recipe": {
+  "file": "configs/hybrid/h3_policy_64x4.yaml",
+  "base": {
+   "cache_dir": "data/external/renjunet/h3_cache",
+   "out_dir": "runs/h3_policy_64x4",
+   "device": "cuda",
+   "torch_threads": 4,
+   "seed": 20261003,
+   "channels": 64,
+   "blocks": 4,
+   "batch_size": 1024,
+   "epochs": 10,
+   "max_steps": 0,
+   "learning_rate": 0.002,
+   "weight_decay": 0.0001,
+   "warmup_steps": 1000,
+   "min_lr_ratio": 0.02,
+   "augment_d4": true,
+   "amp_bf16": false,
+   "eval_every": 3000,
+   "eval_max_states": 0,
+   "checkpoint_every": 1000,
+   "log_every": 100
+  },
+  "train_states": 3178091,
+  "epochs": {
+   "e10": 10,
+   "e15": 15
+  },
+  "changed": "channels, blocks, seed (n0b only), out_dir, the batch row below; epochs 15 for an extension; the smoke resume test alone uses its own log / eval / checkpoint intervals",
+  "batch": {
+   "1024": {
+    "batch_size": 1024,
+    "learning_rate": 0.002,
+    "warmup_steps": 1000,
+    "eval_every": 3000,
+    "checkpoint_every": 1000,
+    "log_every": 100,
+    "window_start": 27000,
+    "steps_per_epoch": 3103,
+    "total_steps": {
+     "e10": 31030,
+     "e15": 46545
+    },
+    "eval_count": {
+     "e10": 11,
+     "e15": 16
+    },
+    "window": [
+     27000,
+     31030
+    ]
+   },
+   "512": {
+    "batch_size": 512,
+    "learning_rate": 0.001,
+    "warmup_steps": 2000,
+    "eval_every": 6000,
+    "checkpoint_every": 2000,
+    "log_every": 200,
+    "window_start": 54000,
+    "steps_per_epoch": 6207,
+    "total_steps": {
+     "e10": 62070,
+     "e15": 93105
+    },
+    "eval_count": {
+     "e10": 11,
+     "e15": 16
+    },
+    "window": [
+     54000,
+     62070
+    ]
+   }
+  },
+  "determinism": "training sets no determinism flag (as H3)",
+  "trainer": "hybrid.h3_train.Trainer subclass: CPU-mapped resume with log / eval cleanup, eval checkpoints kept; loop, order, augmentation, schedule and selection unchanged"
+ },
+ "candidates": {
+  "n0b": {
+   "channels": 64,
+   "blocks": 4,
+   "seed": 20261290,
+   "compute": "1",
+   "judged": false
+  },
+  "n1": {
+   "channels": 96,
+   "blocks": 6,
+   "seed": 20261003,
+   "compute": "27/8",
+   "judged": true
+  },
+  "n2": {
+   "channels": 128,
+   "blocks": 6,
+   "seed": 20261003,
+   "compute": "6",
+   "judged": true
+  },
+  "n3": {
+   "channels": 128,
+   "blocks": 10,
+   "seed": 20261003,
+   "compute": "10",
+   "judged": true
+  }
+ },
+ "smoke": {
+  "steps": 300,
+  "batches": [
+   1024,
+   512
+  ],
+  "resume_test": {
+   "steps": 300,
+   "restart": 150,
+   "log_every": 50,
+   "eval_every": 150,
+   "checkpoint_every": 150,
+   "outputs": 256,
+   "cublas": ":4096:8",
+   "candidates": [
+    "n0b",
+    "n3"
+   ]
+  },
+  "resume_candidates": "n0b and n3, both required: either not measured or failing forbids resume",
+  "resume_pass": "A = A2 and B = A, bit for bit (weights and BN buffers, optimizer state, scheduler, LR of every step, train / val log lines without rates, RNG states, policy outputs on the first 256 val states); otherwise no resume in training"
+ },
+ "rules": {
+  "go_pp": 2.0,
+  "marginal_pp": 1.0,
+  "unconverged_pp": 0.3,
+  "test_min_pp": 1.0,
+  "tactical_min": {
+   "must_block": 40,
+   "immediate_win": 38,
+   "vcf": 28
+  },
+  "table": [
+   "band: delta = val top-1 - H3 val top-1; GO >= 2.0pp, MARGINAL >= 1.0pp, else STOP; a probe count below H3 makes STOP",
+   "unconverged: val top-1 gain over the window >= 0.30pp; a fresh 15-epoch run (extension)",
+   "extension: EXT_GO / EXT_MARGINAL / EXT_STOP, never the main band; a band rise is only marked",
+   "automatic finalists: the smallest 10-epoch GO; also the best GO when >= 1.0pp above it",
+   "choose before test when an extension rose a band or an automatic finalist trained at 512: one seat stays a 10-epoch candidate; extensions fill the free seat or replace the second; a removed 512 candidate passes its seat to the next GO; at most two finalists",
+   "test: test top-1 - H3 test top-1 < 1.0pp lowers one band; no re-picking",
+   "main verdict: GO if a tested 10-epoch finalist stays GO; NO_PRIMARY_SELECTION when choose removed every 10-epoch GO; MARGINAL when a 10-epoch finalist was lowered or a measured candidate is MARGINAL; STOP otherwise; NOT_MEASURED / STOP_RUNTIME when no judged candidate trained"
+  ]
+ },
+ "seeds": {
+  "n0b": 20261290,
+  "h3": 20261003,
+  "augmentation": "seed + 1",
+  "order": "seed * 1000 + epoch"
+ },
+ "stages": {
+  "prepare": "prepare",
+  "smoke": "smoke",
+  "train-n0b": "train",
+  "train-n1": "train",
+  "train-n2": "train",
+  "train-n3": "train",
+  "select": "train",
+  "extend-n1": "extend",
+  "extend-n2": "extend",
+  "extend-n3": "extend",
+  "choose": "train",
+  "test": "test",
+  "judge": "test"
+ },
+ "output": {
+  "records": "docs/h7r/v9/BIGNET-B0-1/<stage>.json",
+  "runs": "runs/h7r/BIGNET-B0-1",
+  "models": "runs/h7r/BIGNET-B0-1/<candidate>/e10 | e15"
+ },
+ "sources": [
+  {
+   "path": "scripts/bignet_b0.py",
+   "sha256": "e299e0f613436b5c7e4e1308091b3f5f525e1109472bd1b7d2dedd9cac06892d"
+  },
+  {
+   "path": "src/hybrid/h3_train.py",
+   "sha256": "0110271d4191d1722c9d091b97d7c5a8f331cee9af7b38e9e3a0b9c0fa4e1a79"
+  },
+  {
+   "path": "src/hybrid/h3_cache.py",
+   "sha256": "958867fe121155c037284492a855a4ae102de979dd550d049f2a7a9af0ceb25c"
+  },
+  {
+   "path": "src/model/network.py",
+   "sha256": "fc832003f3e1e89c7afb7d7d7773477ddefcc9ea724331446048a098302f01ee"
+  },
+  {
+   "path": "src/model/config.py",
+   "sha256": "df4b35559c5958ff343d21ce933cdd845a39e57cfa58f4de483b80ba6c8cb091"
+  },
+  {
+   "path": "src/model/checkpoint.py",
+   "sha256": "8ee73d314ba09485659a55470eb91fea15ce636a7615d913e6d3b6699d6c70e1"
+  },
+  {
+   "path": "src/model/symmetry.py",
+   "sha256": "7bb3691e325cb763af7171a957219b482033142928d3764f322aa587bf9c862a"
+  },
+  {
+   "path": "src/training/probes.py",
+   "sha256": "f6f989c28058fa4708ddea710bfc306d1fd19de173a385688a0f63b9e5fa032d"
+  },
+  {
+   "path": "scripts/h7r_p1.py",
+   "sha256": "4796f49f7d12a402a447554abe5b5f5fbfb568569a56892a78ea71debfcd4f12"
+  },
+  {
+   "path": "configs/hybrid/h3_policy_64x4.yaml",
+   "sha256": "e0ddd1cc222428a8ba2204e7b5af203091e35a9297fb7fa93d0b4e5d87d91acd"
+  },
+  {
+   "path": "tests/fixtures/stage7_probes_v1.json",
+   "sha256": "865ead9c3ffa5e407765da9b611b57ef95b9eb7a8834e559182ae0faf0815eae"
+  }
+ ],
+ "scope": "offline development measurement: no model enters any engine path; RenjuNet-derived files stay under runs/"
+}
