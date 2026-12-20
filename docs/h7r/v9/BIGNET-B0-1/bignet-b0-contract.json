@@ -5,9 +5,9 @@
  "approved": {
   "prepare": true,
   "smoke": true,
-  "train": false,
-  "extend": false,
-  "test": false
+  "train": true,
+  "extend": true,
+  "test": true
  },
  "purpose": "V9-BIGNET-PLAN B0-s / B0: policy-only RenjuNet supervised training of bigger trunks (96x6, 128x6, 128x10) with the H3 data and recipe; offline val / probe / test reading only. Never a model adoption, never an engine path",
  "draft": {
