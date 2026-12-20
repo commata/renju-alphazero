@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "smoke-R22pmM0h.log",
+ "logs": [
+  {
+   "original": "runs/h7r/BIGNET-B0-1/logs/smoke-R22pmM0h.log",
+   "copy": "docs/h7r/v9/BIGNET-B0-1/stage-logs/smoke-R22pmM0h.log",
+   "bytes": 5013,
+   "sha256": "78351dd2277ec15927b73f4a7bf62c207138bf62d7112425e8491aeb4a2cd4a6"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}

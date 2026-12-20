@@ -1,0 +1,220 @@
+{
+ "format": "v9-bignet-b0-smoke-v1",
+ "log_name": "smoke-R22pmM0h.log",
+ "contract_id": "BIGNET-B0-1",
+ "experiment_sha256": "5500bde5dd5d5f5c8de6d79a14ab349fb7ec7252feec7f8320b4716e2cfbe19a",
+ "contract_file_sha256": "1f44d77694aa4cd3bd0ed1ac934d0784ea445f36918541736d939b25877c4dfe",
+ "git": {
+  "commit": "d6a882e1ec5289b8b72cb554ffdfe060a1ce8046",
+  "dirty": false
+ },
+ "verdict": "PASS",
+ "device": "cuda",
+ "environment": {
+  "torch": "2.14.0+cu130",
+  "cuda": "13.0",
+  "cudnn": 92400,
+  "gpu": "NVIDIA GeForce RTX 5070"
+ },
+ "candidates": {
+  "n0b": {
+   "batch": 1024,
+   "recipe_deviation": null,
+   "attempts": [
+    {
+     "batch": 1024,
+     "oom": false,
+     "steps": 300,
+     "train_seconds": 36.303984315,
+     "eval_seconds": 2.271287436999998,
+     "window_rates": [
+      10022.180912667314,
+      9704.703200338912
+     ],
+     "samples_per_second": 9863.442056503114,
+     "peak_memory_bytes": 1321604608
+    }
+   ],
+   "estimate_hours": {
+    "e10": 0.9017910574579687,
+    "e15": 1.3523711295984808
+   }
+  },
+  "n1": {
+   "batch": 1024,
+   "recipe_deviation": null,
+   "attempts": [
+    {
+     "batch": 1024,
+     "oom": false,
+     "steps": 300,
+     "train_seconds": 64.408979418,
+     "eval_seconds": 5.500449311000011,
+     "window_rates": [
+      5427.869611951743,
+      5327.745627018128
+     ],
+     "samples_per_second": 5377.8076194849355,
+     "peak_memory_bytes": 2661276160
+    }
+   ],
+   "estimate_hours": {
+    "e10": 1.6580540193896258,
+    "e15": 2.4863170777912447
+   }
+  },
+  "n2": {
+   "batch": 1024,
+   "recipe_deviation": null,
+   "attempts": [
+    {
+     "batch": 1024,
+     "oom": false,
+     "steps": 300,
+     "train_seconds": 78.96621156499998,
+     "eval_seconds": 7.139235248999995,
+     "window_rates": [
+      4397.410086462684,
+      4423.5806210692945
+     ],
+     "samples_per_second": 4410.495353765989,
+     "peak_memory_bytes": 3525826560
+    }
+   ],
+   "estimate_hours": {
+    "e10": 2.0230206351500164,
+    "e15": 3.0335393922737746
+   }
+  },
+  "n3": {
+   "batch": 1024,
+   "recipe_deviation": null,
+   "attempts": [
+    {
+     "batch": 1024,
+     "oom": false,
+     "steps": 300,
+     "train_seconds": 117.40093670599998,
+     "eval_seconds": 11.700405309999951,
+     "window_rates": [
+      2971.5781537479966,
+      2961.3515678425006
+     ],
+     "samples_per_second": 2966.4648607952486,
+     "peak_memory_bytes": 5427464192
+    }
+   ],
+   "estimate_hours": {
+    "e10": 3.0111146846014294,
+    "e15": 4.515046970609088
+   }
+  }
+ },
+ "measured": [
+  "n1",
+  "n2",
+  "n3"
+ ],
+ "resume_test": {
+  "runs": [
+   {
+    "candidate": "n0b",
+    "batch": 1024,
+    "equal": {
+     "A_A2": {
+      "lr_trace": true,
+      "state": true,
+      "train_log": true,
+      "val_log": true
+     },
+     "B_A": {
+      "lr_trace": true,
+      "state": true,
+      "train_log": true,
+      "val_log": true
+     }
+    },
+    "max_abs_diff": {
+     "A_A2": {
+      "weights": 0.0,
+      "outputs": 0.0
+     },
+     "B_A": {
+      "weights": 0.0,
+      "outputs": 0.0
+     }
+    },
+    "lr_steps": 300,
+    "cleanup_on_resume": {
+     "snapshot_step": 150,
+     "lines": {
+      "train.jsonl": 0,
+      "metrics.jsonl": 0
+     },
+     "evals": [],
+     "best_restored": false,
+     "discarded_dir": null
+    },
+    "files": {
+     "A/A.json": "9a4c704a15fb3524425a570324e08eadc8b7e87bf6bc38b39693e1e270b46a1a",
+     "A2/A.json": "9a4c704a15fb3524425a570324e08eadc8b7e87bf6bc38b39693e1e270b46a1a",
+     "B/B1.json": "65cb0fe471434b2d1f3ba177a672eee8758709b81dc5717fde224b10c8e8d86b",
+     "B/B2.json": "4cbec5f77b657630dde7b00d01dbf438d101f7c7368e309d49589aa2b2fa98e7"
+    },
+    "pass": true
+   },
+   {
+    "candidate": "n3",
+    "batch": 1024,
+    "equal": {
+     "A_A2": {
+      "lr_trace": true,
+      "state": true,
+      "train_log": true,
+      "val_log": true
+     },
+     "B_A": {
+      "lr_trace": true,
+      "state": true,
+      "train_log": true,
+      "val_log": true
+     }
+    },
+    "max_abs_diff": {
+     "A_A2": {
+      "weights": 0.0,
+      "outputs": 0.0
+     },
+     "B_A": {
+      "weights": 0.0,
+      "outputs": 0.0
+     }
+    },
+    "lr_steps": 300,
+    "cleanup_on_resume": {
+     "snapshot_step": 150,
+     "lines": {
+      "train.jsonl": 0,
+      "metrics.jsonl": 0
+     },
+     "evals": [],
+     "best_restored": false,
+     "discarded_dir": null
+    },
+    "files": {
+     "A/A.json": "ea3899af15e64303cb0c60ce18942bdb3865eddc79cd51668416368d88bdf040",
+     "A2/A.json": "ea3899af15e64303cb0c60ce18942bdb3865eddc79cd51668416368d88bdf040",
+     "B/B1.json": "65cb0fe471434b2d1f3ba177a672eee8758709b81dc5717fde224b10c8e8d86b",
+     "B/B2.json": "43f2e345573c0a2d722bba74513ac0646aa707f0a6e0f1b929f96c796e563511"
+    },
+    "pass": true
+   }
+  ],
+  "verdict": "PASS"
+ },
+ "resume_allowed": true,
+ "estimate_hours_total": {
+  "e10": 7.59398039659904,
+  "e15": 10.034903440674107
+ }
+}
