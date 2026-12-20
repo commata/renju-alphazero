@@ -225,7 +225,7 @@ val CE 변화, ply 구간별 top-1, 전술 probe 정답 확률 질량, 학습 �
 | 결과 | judge 주 판정 | 다음 |
 |---|---|---|
 | 10 epoch 진출 후보 1–2개가 test 확인 통과 | `GO` | B1 계약 초안 |
-| 10 epoch GO 없음, MARGINAL 있음 (test로 낮아진 경우 포함) | `MARGINAL` | 사용자 결정 |
+| test를 통과한 10 epoch 진출 GO 후보가 없고, MARGINAL이 있음 (test로 낮아진 경우 포함. 진출하지 못한 후보의 10 epoch GO 기록은 주 판정에 쓰지 않는다) | `MARGINAL` | 사용자 결정 |
 | 10 epoch GO 후보가 있었으나 choose에서 모두 빠짐 | `NO_PRIMARY_SELECTION` | 사용자 결정(연장 보조 판정을 함께 봄) |
 | 측정한 10 epoch 후보 모두 STOP | `STOP` | 연장 결과를 보고 사용자 결정, 없으면 이 레시피의 확대 실험 보류와 결과 문서 |
 | N1, N2, N3 모두 NOT_MEASURED(OOM) | `NOT_MEASURED` | STOP 결론을 내리지 않는다. 원인 기록 |
@@ -278,3 +278,5 @@ val CE 변화, ply 구간별 top-1, 전술 probe 정답 확률 질량, 학습 �
   - M2 choose 뒤 주 판정 누락: §6.2에 10 epoch 후보 한 자리 보장, 512 후보를 빼면 다음 GO 후보로, 모두 빼면
     `NO_PRIMARY_SELECTION`. §6.4에 그 행과 모든 확대 후보 OOM일 때 `NOT_MEASURED` 행.
   - m1 허용 오차 삭제: A ≠ A′이면 재개 금지(§3.3). m2 평가 체크포인트 수를 설정에서 계산(11 / 16개, §3.3).
+- v3 `0c7106a` Codex 최종 재검토 (2026-12-20): **PASS**, Minor 1. §6.4 MARGINAL 행을 "test를 통과한 10 epoch 진출 GO 후보가
+  없음"으로 고침(N1, N2 모두 GO, N1만 진출해 test 강등이면 `MARGINAL`). 구현 때 이 사례를 회귀 시험에 넣는다.
