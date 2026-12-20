@@ -85,9 +85,17 @@ B0 on the desktop.
     eval checkpoint unless both already equal it.
   - m2 the probe record keeps the per-kind summaries (correct_mass, top-3, lifts).
   - Tests: 24 passed; ruff clean; `bash -n` clean.
+- 2026-12-21 claude: Codex re-review of a18b9b1 fixed: verify (with runs/) rebuilds every smoke attempt from the
+  child's `result.json` (missing file, success recorded as OOM, an untried 512 attempt and a 512 folder after a
+  working 1,024 are refused); the resume comparisons must hold exactly A_A2 / B_A with lr_trace, state, train_log,
+  val_log booleans. Small default-ruff items fixed (explicit `check=False`, set literal, parenthesised string
+  concatenations, unused variable, merged `with`); the import order and `noqa: E402` follow the other stage tools.
+  Tests: 25 passed; ruff E,F clean.
 
 ## Review
 
 - 2026-12-21 codex (via user): BLOCK at ed2be14: M1 test record not checked against the contract, M2 smoke / train
   linkage, M3 512 seat succession, M4 runner LAST past an unlisted extension, M5 determinism weaker than the draft;
   m1 interrupted writes, m2 probe summaries. Seed, cache STOP, single-candidate NaN, hook: PASS.
+- 2026-12-21 codex (via user): re-review of a18b9b1: BLOCK, M1 smoke attempts not checked against result.json,
+  minor empty resume comparisons pass records-only; the other six findings PASS.

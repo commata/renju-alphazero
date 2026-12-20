@@ -358,7 +358,7 @@ def smoke_rec(n3_oom=False):
     if n3_oom:
         cands['n3'] = b.smoke_candidate([attempt(1024, True), attempt(512, True)])
     runs = [{'candidate': x, 'batch': 1024, 'pass': True, 'lr_steps': b.RESUME['steps'],
-             'equal': {'A_A2': {'state': True}, 'B_A': {'state': True}}}
+             'equal': {k: dict.fromkeys(b.RESUME_ITEMS, True) for k in ('A_A2', 'B_A')}}
             for x in b.RESUME['candidates'] if cands[x]['batch']]
     ok = b.resume_allowed(runs)
     return {'candidates': cands, 'measured': [x for x in b.JUDGED if cands[x]['batch']], 'device': 'cuda',
@@ -383,11 +383,46 @@ class SmokeRecordTest(unittest.TestCase):
                         lambda r: r['resume_test'].update(runs=[]),
                         lambda r: r['resume_test']['runs'][1].update(lr_steps=299),
                         lambda r: r.update(resume_allowed=False),
-                        lambda r: r['candidates']['n2'].update(recipe_deviation='batch_512')):
+                        lambda r: r['candidates']['n2'].update(recipe_deviation='batch_512'),
+                        lambda r: r['resume_test']['runs'][0].update(equal={}),       # re-review minor
+                        lambda r: r['resume_test']['runs'][1]['equal']['B_A'].pop('state')):
             rec = smoke_rec()
             breaker(rec)
             with self.assertRaises((ValueError, KeyError, IndexError)):
                 b.verify_smoke(ROOT, rec, files=False)
+
+    def test_attempts_are_checked_against_result_files(self):
+        # Codex re-review of a18b9b1, M1: n3 worked at 1,024 on disk but the record says OOM at both batches
+        def write(root, cand, res):
+            d = b.smoke_dir(root, cand, res['batch'])
+            d.mkdir(parents=True, exist_ok=True)
+            (d / 'result.json').write_text(json.dumps(res), encoding='utf-8')
+
+        def check(root, rec):
+            with mock.patch.object(b, 'compare_resume', side_effect=lambda base: {
+                    k: next(t for t in rec['resume_test']['runs'] if t['candidate'] == base.name)[k]
+                    for k in ('equal', 'lr_steps', 'pass')}):
+                b.verify_smoke(root, rec, files=True)
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for x in b.CANDIDATES:
+                write(root, x, attempt(1024))
+            check(root, smoke_rec())
+            lied = smoke_rec(n3_oom=True)
+            with self.assertRaises(ValueError):                    # success on disk, OOM in the record
+                check(root, lied)
+            write(root, 'n3', attempt(1024, True))
+            with self.assertRaises(ValueError):                    # a 512 attempt with no result file
+                check(root, lied)
+            write(root, 'n3', attempt(512, True))
+            check(root, lied)
+            write(root, 'n2', attempt(512))
+            with self.assertRaises(ValueError):                    # a 512 folder after a working 1,024
+                check(root, smoke_rec(n3_oom=True))
+            shutil.rmtree(b.smoke_dir(root, 'n2', 512))
+            (b.smoke_dir(root, 'n1', 1024) / 'result.json').unlink()
+            with self.assertRaises(ValueError):                    # a missing result file
+                check(root, smoke_rec(n3_oom=True))
 
     def test_resume_allowed_needs_n0b_and_n3(self):
         good = [{'candidate': 'n0b', 'pass': True}, {'candidate': 'n3', 'pass': True}]
@@ -436,15 +471,14 @@ class StageListTest(unittest.TestCase):
 
     def test_finalists_need_choose_when_required(self):
         sel = sel_of({'n1': entry('GO', 5200, dev='batch_512'), 'n2': entry('STOP', 5000), 'n3': entry('STOP', 5000)})
-        with mock.patch.object(b, 'record_if_committed', return_value=None):
-            with self.assertRaises(ValueError):
-                b.finalists_of(ROOT, 'e', sel, {})
+        with mock.patch.object(b, 'record_if_committed', return_value=None), self.assertRaises(ValueError):
+            b.finalists_of(ROOT, 'e', sel, {})
         plain = sel_of({'n1': entry('GO', 5200), 'n2': entry('STOP', 5000), 'n3': entry('STOP', 5000)})
         with mock.patch.object(b, 'record_if_committed', return_value=None):
             self.assertEqual(b.finalists_of(ROOT, 'e', plain, {}), (['n1'], None))
-        with mock.patch.object(b, 'record_if_committed', return_value={'finalists': ['n1']}):
-            with self.assertRaises(ValueError):                     # a choose record where none was needed
-                b.finalists_of(ROOT, 'e', plain, {})
+        with mock.patch.object(b, 'record_if_committed', return_value={'finalists': ['n1']}), \
+                self.assertRaises(ValueError):                      # a choose record where none was needed
+            b.finalists_of(ROOT, 'e', plain, {})
 
 
 class RunnerTest(unittest.TestCase):
@@ -458,7 +492,7 @@ tracked() { return 1; }
     def drive(self, needs_body, last, *extra):
         script = (f'BIGNET_B0_SOURCE_ONLY=1 source scripts/bignet_b0_run.sh\n{self.STUBS}\n'
                   f'needs() {{ {needs_body} ; }}\nrun_all {last} {" ".join(extra)}\n')
-        return subprocess.run(['bash', '-c', script], cwd=ROOT, capture_output=True, text=True)
+        return subprocess.run(['bash', '-c', script], cwd=ROOT, capture_output=True, text=True, check=False)
 
     def test_runner_parses_and_stops_where_asked(self):
         if shutil.which('bash') is None:

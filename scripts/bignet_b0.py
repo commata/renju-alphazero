@@ -248,7 +248,7 @@ def h3_reference(root: Path) -> dict:
     best, gate = read_json(root, H3['best']), read_json(root, H3['gate'])
     metrics = {m['step']: m['val'] for m in read_jsonl(root / H3['metrics'])}
     start, end = window(1024)
-    require(best['step'] == end and set((start, end)) <= set(metrics), 'H3 records: not the 10-epoch batch-1,024 run')
+    require(best['step'] == end and {start, end} <= set(metrics), 'H3 records: not the 10-epoch batch-1,024 run')
     val, test = best['val'], gate['test']
     summary = gate['probes']['summary']
     probes = {}
@@ -376,19 +376,19 @@ def contract_body(root=ROOT) -> dict:
                   'test_min_pp': pp(TEST_MIN),
                   'tactical_min': {k: v['hits'] for k, v in h3_reference(root)['probes'].items()},
                   'table': [
-                      'band: delta = val top-1 - H3 val top-1; GO >= 2.0pp, MARGINAL >= 1.0pp, else STOP; a probe '
-                      'count below H3 makes STOP',
+                      ('band: delta = val top-1 - H3 val top-1; GO >= 2.0pp, MARGINAL >= 1.0pp, else STOP; a probe '
+                       'count below H3 makes STOP'),
                       'unconverged: val top-1 gain over the window >= 0.30pp; a fresh 15-epoch run (extension)',
                       'extension: EXT_GO / EXT_MARGINAL / EXT_STOP, never the main band; a band rise is only marked',
                       'automatic finalists: the smallest 10-epoch GO; also the best GO when >= 1.0pp above it',
-                      'choose before test when an extension rose a band or an automatic finalist trained at 512: one '
-                      'seat stays a 10-epoch candidate; extensions fill the free seat or replace the second; a '
-                      'removed 512 candidate passes its seat to the next GO; at most two finalists',
+                      ('choose before test when an extension rose a band or an automatic finalist trained at 512: '
+                       'one seat stays a 10-epoch candidate; extensions fill the free seat or replace the second; a '
+                       'removed 512 candidate passes its seat to the next GO; at most two finalists'),
                       'test: test top-1 - H3 test top-1 < 1.0pp lowers one band; no re-picking',
-                      'main verdict: GO if a tested 10-epoch finalist stays GO; NO_PRIMARY_SELECTION when choose '
-                      'removed every 10-epoch GO; MARGINAL when a 10-epoch finalist was lowered or a measured '
-                      'candidate is MARGINAL; STOP otherwise; NOT_MEASURED / STOP_RUNTIME when no judged candidate '
-                      'trained']},
+                      ('main verdict: GO if a tested 10-epoch finalist stays GO; NO_PRIMARY_SELECTION when choose '
+                       'removed every 10-epoch GO; MARGINAL when a 10-epoch finalist was lowered or a measured '
+                       'candidate is MARGINAL; STOP otherwise; NOT_MEASURED / STOP_RUNTIME when no judged candidate '
+                       'trained')]},
         'seeds': {'n0b': N0B_SEED, 'h3': H3_SEED, 'augmentation': 'seed + 1', 'order': 'seed * 1000 + epoch'},
         'stages': {s: APPROVAL[s] for s in STAGES},
         'output': {'records': f'{D}/<stage>.json', 'runs': RUNS, 'models': f'{RUNS}/<candidate>/e10 | e15'},
@@ -769,7 +769,8 @@ def child(root: Path, argv: list[str], env_extra: dict | None = None, *, check: 
     env = {**os.environ, **(env_extra or {})}
     if not env_extra:
         env.pop('CUBLAS_WORKSPACE_CONFIG', None)
-    r = subprocess.run([sys.executable, '-u', str(Path(__file__).resolve()), *argv], cwd=root, env=env)
+    r = subprocess.run([sys.executable, '-u', str(Path(__file__).resolve()), *argv], cwd=root, env=env,
+                       check=False)
     require(r.returncode == 0 or not check, f'child {argv[0]} {argv[1:4]} exited {r.returncode}')
     return r.returncode
 
@@ -894,7 +895,7 @@ def compare_resume(base: Path) -> dict:
     runs = {'A': run('A', ['A']), 'A2': run('A2', ['A']), 'B': run('B', ['B1', 'B2'])}
 
     def same(x, y):
-        return {k: as_json(runs[x][k]) == as_json(runs[y][k]) for k in ('lr_trace', 'state', 'train_log', 'val_log')}
+        return {k: as_json(runs[x][k]) == as_json(runs[y][k]) for k in RESUME_ITEMS}
     finals = {n: torch.load(base / n / 'final.pt', map_location='cpu', weights_only=True) for n in runs}
 
     def maxdiff(x, y):
@@ -1331,11 +1332,38 @@ def check_stamp(c: dict, eid: str, rec: dict, stage: str, root: Path, crel: str 
             f'{stage}: {APPROVAL[stage]} was not approved at its commit')
 
 
+def smoke_dir(root: Path, cand: str, batch: int) -> Path:
+    return Path(root) / RUNS / 'smoke' / f'{cand}-b{batch}'
+
+
+def attempts_on_disk(root: Path, cand: str) -> list[dict]:
+    """The attempts as the child processes wrote them (``result.json``): 1,024 first, 512 only after a 1,024 OOM,
+    and no folder for a batch that was never tried (Codex re-review of a18b9b1, M1)."""
+    out, tried = [], True
+    for batch in BATCH:
+        d = smoke_dir(root, cand, batch)
+        if not tried:
+            require(not d.exists(), f'smoke {cand}: {d.name} exists although an earlier batch worked')
+            continue
+        require((d / 'result.json').is_file(), f'smoke {cand}: {d.name}/result.json missing')
+        res = json.loads((d / 'result.json').read_text(encoding='utf-8'))
+        require(res.get('batch') == batch, f'smoke {cand}: {d.name}/result.json is of batch {res.get("batch")}')
+        out.append(res)
+        tried = res['oom'] is True
+    return out
+
+
+RESUME_ITEMS = ('lr_trace', 'state', 'train_log', 'val_log')
+
+
 def verify_smoke(root: Path, rec: dict, files: bool) -> None:
     cands = rec['candidates']
     require(list(cands) == list(CANDIDATES), f'smoke: candidates {list(cands)}')
     for x, v in cands.items():
         check_attempts(x, v['attempts'])
+        if files:
+            require(as_json(attempts_on_disk(root, x)) == as_json(v['attempts']),
+                    f'smoke {x}: the recorded attempts differ from the result.json files')
         require(as_json(smoke_candidate(v['attempts'])) == as_json(v), f'smoke {x}: does not recompute')
     measured = [x for x in JUDGED if cands[x]['batch']]
     runs = rec['resume_test']['runs']
@@ -1347,6 +1375,10 @@ def verify_smoke(root: Path, rec: dict, files: bool) -> None:
             require(t['pass'] is False, 'smoke: a failed resume phase marked as passing')
             continue
         require(t['lr_steps'] == RESUME['steps'], f"smoke: resume test {t['candidate']} LR trace length")
+        require(list(t['equal']) == ['A_A2', 'B_A'] and all(list(v) == list(RESUME_ITEMS) and
+                                                            all(type(f) is bool for f in v.values())
+                                                            for v in t['equal'].values()),
+                f"smoke: resume test {t['candidate']} comparisons incomplete")
         require(t['pass'] == all(all(v.values()) for v in t['equal'].values()), 'smoke: resume pass')
         if files:
             got = compare_resume(Path(root) / RUNS / 'smoke' / 'resume' / t['candidate'])
@@ -1444,7 +1476,7 @@ def verify(args, root=ROOT) -> dict:
 def needs(args, root=ROOT) -> dict:
     """Runner helper: the extension list, and whether choose is required (after the listed extensions)."""
     root = Path(root)
-    c, _, eid = load_contract(getattr(args, 'contract', None), root)
+    _, _, eid = load_contract(getattr(args, 'contract', None), root)
     sel = committed_record(root, 'select', eid)
     done = {x: record_if_committed(root, f'extend-{x}', eid) for x in sel['extend']}
     out = {'extend': sel['extend'], 'extensions_done': all(done.values())}
