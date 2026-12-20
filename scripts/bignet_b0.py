@@ -91,7 +91,7 @@ BANDS = ('STOP', 'MARGINAL', 'GO')
 TACTICAL_KINDS = ('must_block', 'immediate_win', 'vcf')
 SMOKE_STEPS = 300
 RESUME = {'steps': 300, 'restart': 150, 'log_every': 50, 'eval_every': 150, 'checkpoint_every': 150,
-          'outputs': 256, 'cublas': ':4096:8'}
+          'outputs': 256, 'cublas': ':4096:8', 'candidates': ('n0b', 'n3')}
 
 STAGES = ('prepare', 'smoke', 'train-n0b', 'train-n1', 'train-n2', 'train-n3', 'select', 'extend-n1', 'extend-n2',
           'extend-n3', 'choose', 'test', 'judge')
@@ -368,7 +368,7 @@ def contract_body(root=ROOT) -> dict:
                               'checkpoints kept; loop, order, augmentation, schedule and selection unchanged'},
         'candidates': {c: {**x, 'compute': str(compute(c)), 'judged': c in JUDGED} for c, x in CANDIDATES.items()},
         'smoke': {'steps': SMOKE_STEPS, 'batches': [1024, 512], 'resume_test': RESUME,
-                  'resume_candidates': 'n0b and the largest measured judged candidate',
+                  'resume_candidates': 'n0b and n3, both required: either not measured or failing forbids resume',
                   'resume_pass': 'A = A2 and B = A, bit for bit (weights and BN buffers, optimizer state, scheduler, '
                                  'LR of every step, train / val log lines without rates, RNG states, policy outputs '
                                  'on the first 256 val states); otherwise no resume in training'},
@@ -522,8 +522,12 @@ def clean_after_snapshot(out: Path, cfg, manifest: dict, step: int, best: dict |
         if not path.is_file():
             continue
         lines = [x for x in path.read_text(encoding='utf-8').splitlines() if x.strip()]
-        keep = [x for x in lines if json.loads(x)['step'] <= step]
-        drop = [x for x in lines if json.loads(x)['step'] > step]
+        keep, drop = [], []
+        for x in lines:
+            try:
+                (keep if json.loads(x)['step'] <= step else drop).append(x)
+            except (ValueError, KeyError, TypeError):   # a line cut off by the interruption: always after it
+                drop.append(x)
         if drop:
             trash.mkdir(exist_ok=True)
             (trash / name).write_text('\n'.join(drop) + '\n', encoding='utf-8')
@@ -539,20 +543,34 @@ def clean_after_snapshot(out: Path, cfg, manifest: dict, step: int, best: dict |
                 trash.mkdir(exist_ok=True)
                 shutil.move(str(f), str(trash / f.name))
                 moved['evals'].append(n)
-    on_disk = out / 'best.json'
-    disk_step = json.loads(on_disk.read_text(encoding='utf-8'))['step'] if on_disk.is_file() else None
+    # best.pt / best.json always come back from the snapshot's best and its eval checkpoint: an interruption
+    # between the two writes can leave a new best.pt beside an old best.json
     want_step = best['step'] if best else None
-    if disk_step != want_step:
+    meta = json.dumps(_metadata(cfg, manifest, want_step, best['metrics']), indent=1) if best else None
+    same = (best is not None and (out / 'best.json').is_file() and (out / 'best.pt').is_file()
+            and (out / 'best.json').read_text(encoding='utf-8') == meta
+            and same_state(out / 'best.pt', evals / f'step-{want_step}.pt'))
+    if not same and (best is not None or (out / 'best.pt').exists() or (out / 'best.json').exists()):
         trash.mkdir(exist_ok=True)
         for name in ('best.pt', 'best.json'):
             if (out / name).exists():
                 shutil.move(str(out / name), str(trash / name))
         if best:
             shutil.copyfile(evals / f'step-{want_step}.pt', out / 'best.pt')
-            (out / 'best.json').write_text(json.dumps(_metadata(cfg, manifest, want_step, best['metrics']), indent=1),
-                                           encoding='utf-8')
+            (out / 'best.json').write_text(meta, encoding='utf-8')
         moved['best_restored'] = True
     return {'snapshot_step': step, **moved, 'discarded_dir': trash.name if trash.exists() else None}
+
+
+def same_state(a: Path, b: Path) -> bool:
+    import torch
+
+    try:
+        x = torch.load(a, map_location='cpu', weights_only=True)['model_state']
+        y = torch.load(b, map_location='cpu', weights_only=True)['model_state']
+    except Exception:   # noqa: BLE001 - a cut-off file is simply not the same
+        return False
+    return x.keys() == y.keys() and all(torch.equal(x[k], y[k]) for k in x)
 
 
 def make_trainer(cfg, log=print):
@@ -628,7 +646,8 @@ def probe_counts(model) -> dict:
         rows = [r for r in result['rows'] if r['kind'] == k]
         out[k] = {'hits': sum(bool(r['top1']) for r in rows), 'probes': len(rows)}
     out['avoid'] = result['summary'].get('avoid')
-    return {'file_sha256': sha, 'counts': out}
+    summary = {k: result['summary'][k] for k in (*TACTICAL_KINDS, 'avoid') if k in result['summary']}
+    return {'file_sha256': sha, 'counts': out, 'summary': summary}
 
 
 def tactical_ok(c: dict, counts: dict) -> bool:
@@ -669,8 +688,7 @@ def run_summary(c: dict, out: Path, cand: str, batch: int, ep: str, *, probes: b
     evals = {eval_file_step(f): f for f in (out / 'evals').iterdir() if eval_file_step(f) is not None}
     require(sorted(evals) == steps, f'{out}: eval checkpoints differ from the eval steps')
     a = torch.load(out / 'best.pt', map_location='cpu', weights_only=True)['model_state']
-    b = torch.load(evals[bm['step']], map_location='cpu', weights_only=True)['model_state']
-    require(a.keys() == b.keys() and all(torch.equal(a[k], b[k]) for k in a), f'{out}: best.pt is not its eval model')
+    require(same_state(out / 'best.pt', evals[bm['step']]), f'{out}: best.pt is not its eval model')
     require((out / 'last.pt').is_file(), f'{out}: last.pt missing (training did not finish)')
     by_step = {m['step']: m['val'] for m in metrics}
 
@@ -747,12 +765,13 @@ def environment(device: str) -> dict:
 
 
 # --- smoke -----------------------------------------------------------------------------------------------------------
-def child(root: Path, argv: list[str], env_extra: dict | None = None) -> None:
+def child(root: Path, argv: list[str], env_extra: dict | None = None, *, check: bool = True) -> int:
     env = {**os.environ, **(env_extra or {})}
     if not env_extra:
         env.pop('CUBLAS_WORKSPACE_CONFIG', None)
     r = subprocess.run([sys.executable, '-u', str(Path(__file__).resolve()), *argv], cwd=root, env=env)
-    require(r.returncode == 0, f'child {argv[0]} {argv[1:4]} exited {r.returncode}')
+    require(r.returncode == 0 or not check, f'child {argv[0]} {argv[1:4]} exited {r.returncode}')
+    return r.returncode
 
 
 def smoke_part(ns, root=ROOT) -> dict:
@@ -816,7 +835,7 @@ def resume_part(ns, root=ROOT) -> dict:
 
     if ns.device == 'cuda':
         require(os.environ.get('CUBLAS_WORKSPACE_CONFIG') == RESUME['cublas'], 'CUBLAS_WORKSPACE_CONFIG')
-    torch.use_deterministic_algorithms(True, warn_only=True)
+    torch.use_deterministic_algorithms(True)
     torch.backends.cudnn.benchmark = False
     torch.backends.cudnn.deterministic = True
     out = Path(ns.out)
@@ -897,9 +916,41 @@ def run_resume_test(root: Path, cand: str, batch: int, device: str) -> dict:
     env = {'CUBLAS_WORKSPACE_CONFIG': RESUME['cublas']}
     for name, phases in (('A', ['A']), ('A2', ['A']), ('B', ['B1', 'B2'])):
         for ph in phases:
-            child(root, ['_resume-part', '--cand', cand, '--batch', str(batch), '--out', str(base / name),
-                         '--phase', ph, '--device', device], env)
+            rc = child(root, ['_resume-part', '--cand', cand, '--batch', str(batch), '--out', str(base / name),
+                              '--phase', ph, '--device', device], env, check=False)
+            if rc != 0:     # e.g. an operation without a deterministic implementation: a failed test, no resume
+                return {'candidate': cand, 'batch': batch, 'pass': False, 'failed_phase': f'{name}/{ph}',
+                        'exit_code': rc}
     return {'candidate': cand, 'batch': batch, **compare_resume(base)}
+
+
+def resume_allowed(tests: list[dict]) -> bool:
+    """Draft section 3.3: n0b and n3 both tested and both passing; anything else forbids resume."""
+    return [t['candidate'] for t in tests] == list(RESUME['candidates']) and all(t['pass'] for t in tests)
+
+
+def total_hours(cands: dict) -> dict:
+    return {e: sum(v['estimate_hours'][e] for x, v in cands.items() if v['estimate_hours'] and
+                   (e == 'e10' or x != 'n0b')) for e in EPOCHS}
+
+
+def smoke_candidate(attempts: list[dict]) -> dict:
+    ok = [a for a in attempts if not a['oom']]
+    return {'batch': ok[0]['batch'] if ok else None,
+            'recipe_deviation': 'batch_512' if ok and ok[0]['batch'] == 512 else None,
+            'attempts': attempts, 'estimate_hours': estimate_hours(ok[0]) if ok else None}
+
+
+def check_attempts(cand: str, attempts: list[dict]) -> None:
+    """1,024 first; 512 only after a 1,024 OOM; every attempt before the last an OOM."""
+    require(1 <= len(attempts) <= len(BATCH) and [a['batch'] for a in attempts] == list(BATCH)[:len(attempts)],
+            f'smoke {cand}: attempt order')
+    require(all(a['oom'] for a in attempts[:-1]), f'smoke {cand}: an attempt after a working batch')
+    require(attempts[-1]['oom'] is False or len(attempts) == len(BATCH), f'smoke {cand}: stopped after an OOM')
+    for a in attempts:
+        if not a['oom']:
+            require(a['steps'] == SMOKE_STEPS and a['samples_per_second'] and a['samples_per_second'] > 0
+                    and a['eval_seconds'] >= 0, f'smoke {cand}: incomplete attempt')
 
 
 def smoke_stage(args, root=ROOT, log=print) -> dict:
@@ -925,16 +976,11 @@ def smoke_stage(args, root=ROOT, log=print) -> dict:
                 f"{res['samples_per_second']:.0f} samples/s, peak {res['peak_memory_bytes']}"), flush=True)
             if not res['oom']:
                 break
-        ok = [a for a in attempts if not a['oom']]
-        cands[cand] = {'batch': ok[0]['batch'] if ok else None,
-                       'recipe_deviation': 'batch_512' if ok and ok[0]['batch'] == 512 else None,
-                       'attempts': attempts, 'estimate_hours': estimate_hours(ok[0]) if ok else None}
+        cands[cand] = smoke_candidate(attempts)
     measured = [x for x in JUDGED if cands[x]['batch']]
-    targets = ['n0b'] + measured[-1:] if cands['n0b']['batch'] else []
-    tests = [run_resume_test(root, x, cands[x]['batch'], device) for x in targets]
-    resume_ok = bool(tests) and all(t['pass'] for t in tests)
-    hours = {e: sum(v['estimate_hours'][e] for v in cands.values() if v['estimate_hours'] and
-                    (e == 'e10' or v is not cands['n0b'])) for e in EPOCHS}
+    tests = [run_resume_test(root, x, cands[x]['batch'], device) for x in RESUME['candidates'] if cands[x]['batch']]
+    resume_ok = resume_allowed(tests)
+    hours = total_hours(cands)
     verdict = 'PASS' if cands['n0b']['batch'] else 'STOP_RUNTIME'
     rec = {'format': record_format('smoke'), **log_field(args, 'smoke'), **stamp(sha, eid, g.check()),
            'verdict': verdict, 'device': device, 'environment': environment(device), 'candidates': cands,
@@ -1007,11 +1053,25 @@ def train_stage(args, root=ROOT, log=print, *, cand: str, ep: str) -> dict:
     return rec
 
 
-def verify_train(root: Path, c: dict, rec: dict, cand: str, ep: str, files: bool) -> None:
-    if rec['verdict'] != 'TRAINED':
-        require(rec['verdict'] in ('NOT_MEASURED', 'STOP_RUNTIME'), f'{cand}: verdict {rec["verdict"]}')
+def verify_train(root: Path, c: dict, rec: dict, cand: str, ep: str, files: bool, smoke: dict) -> None:
+    """The batch and recipe deviation come from the smoke record, never from the train record itself."""
+    entry = smoke['candidates'][cand]
+    require(rec['candidate'] == cand and rec['epochs_label'] == ep, f'{cand}: candidate / epochs label')
+    if entry['batch'] is None:
+        require(rec['verdict'] == 'NOT_MEASURED', f'{cand}: smoke measured no batch, the record says {rec["verdict"]}')
         return
-    batch = rec['batch']
+    if rec['verdict'] == 'STOP_RUNTIME':
+        require(isinstance(rec.get('reason'), str) and rec['reason'] and isinstance(rec.get('step'), int),
+                f'{cand}: STOP_RUNTIME without its reason and step')
+        return
+    require(rec['verdict'] == 'TRAINED', f'{cand}: verdict {rec["verdict"]}')
+    batch = entry['batch']
+    require(rec['batch'] == batch and rec['recipe_deviation'] == entry['recipe_deviation'] and rec['device'] in DEVICES,
+            f'{cand}: batch / recipe deviation / device differ from the smoke record')
+    val = c['data']['splits']['val']['states']
+    require(rec['best']['states'] == val and all(e['states'] == val for e in rec['evals'])
+            and 0 <= rec['best']['hits'] <= val and rec['best']['top1'] == rec['best']['hits'] / val,
+            f'{cand}: val counts are not the contract val split')
     require(rec['total_steps'] == total_steps(batch, EPOCHS[ep]) and rec['epochs'] == EPOCHS[ep], f'{cand}: schedule')
     cfg = make_config(root, cand, batch, EPOCHS[ep], Path(root) / rec['config']['out_dir'], rec['device'])
     want = asdict(cfg) | {'cache_dir': c['data']['cache_dir'], 'out_dir': rec['config']['out_dir']}
@@ -1090,6 +1150,20 @@ def choose_needed(sel: dict, exts: dict) -> bool:
     return bool(upgrades(sel, exts)) or bool(sel['deviated_finalists'])
 
 
+def succeed(entries: dict, exclude) -> list[str]:
+    """The automatic seats with each removed candidate's seat passed to the next 10-epoch GO candidate by compute
+    (draft section 6.2), without re-applying the 1.0pp rule."""
+    auto = auto_finalists(entries)
+    spare = [x for x in JUDGED if entries[x].get('band') == 'GO' and x not in auto and x not in exclude]
+    seats = []
+    for x in auto:
+        if x not in exclude:
+            seats.append(x)
+        elif spare:
+            seats.append(spare.pop(0))
+    return seats
+
+
 def choose_body(sel: dict, exts: dict, exclude: list[str], extension: list[str], replace_second: bool) -> dict:
     """Draft section 6.2: one seat stays a 10-epoch candidate while any 10-epoch GO remains; extensions fill the
     free seat or (``replace_second``) the second; a removed 512 candidate passes its seat on."""
@@ -1102,7 +1176,7 @@ def choose_body(sel: dict, exts: dict, exclude: list[str], extension: list[str],
     up = upgrades(sel, exts)
     for x in extension:
         require(x in up, f'{x}: its extension did not rise a band ({up})')
-    seats = auto_finalists(entries, exclude)
+    seats = succeed(entries, exclude)
     if replace_second:
         require(len(seats) == 2 and len(extension) == 1, '--replace-second needs two 10-epoch seats and one extension')
         seats = seats[:1]
@@ -1257,6 +1331,34 @@ def check_stamp(c: dict, eid: str, rec: dict, stage: str, root: Path, crel: str 
             f'{stage}: {APPROVAL[stage]} was not approved at its commit')
 
 
+def verify_smoke(root: Path, rec: dict, files: bool) -> None:
+    cands = rec['candidates']
+    require(list(cands) == list(CANDIDATES), f'smoke: candidates {list(cands)}')
+    for x, v in cands.items():
+        check_attempts(x, v['attempts'])
+        require(as_json(smoke_candidate(v['attempts'])) == as_json(v), f'smoke {x}: does not recompute')
+    measured = [x for x in JUDGED if cands[x]['batch']]
+    runs = rec['resume_test']['runs']
+    require([t['candidate'] for t in runs] == [x for x in RESUME['candidates'] if cands[x]['batch']],
+            'smoke: resume test candidates')
+    for t in runs:
+        require(t['batch'] == cands[t['candidate']]['batch'], f"smoke: resume test {t['candidate']} batch")
+        if 'failed_phase' in t:
+            require(t['pass'] is False, 'smoke: a failed resume phase marked as passing')
+            continue
+        require(t['lr_steps'] == RESUME['steps'], f"smoke: resume test {t['candidate']} LR trace length")
+        require(t['pass'] == all(all(v.values()) for v in t['equal'].values()), 'smoke: resume pass')
+        if files:
+            got = compare_resume(Path(root) / RUNS / 'smoke' / 'resume' / t['candidate'])
+            require(as_json(got) == as_json({k: t[k] for k in got}), f"smoke: resume test {t['candidate']} "
+                                                                      'does not recompute')
+    require(rec['measured'] == measured and rec['resume_allowed'] == resume_allowed(runs)
+            and rec['resume_test']['verdict'] == ('PASS' if rec['resume_allowed'] else 'FAIL')
+            and rec['estimate_hours_total'] == total_hours(cands)
+            and rec['verdict'] == ('PASS' if cands['n0b']['batch'] else 'STOP_RUNTIME')
+            and rec['device'] in DEVICES, 'smoke: summary fields do not recompute')
+
+
 def applicable(root: Path, eid: str, upto: str) -> list[str]:
     """The stages before ``upto`` whose records the experiment needs: extensions only as the select record lists
     them, choose only when its record exists (test refuses when it was needed and is missing)."""
@@ -1285,20 +1387,11 @@ def verify_stage(root: Path, c: dict, eid: str, stage: str, crel: str = CONTRACT
             require(set(rec['data']) == set(SPLITS) and all(rec['data'][s] == c['data']['splits'][s] for s in SPLITS),
                     'prepare: the checked data differ from the contract')
     elif stage == 'smoke':
-        for x, v in rec['candidates'].items():
-            ok = [a for a in v['attempts'] if not a['oom']]
-            require([a['batch'] for a in v['attempts']] == list(BATCH)[:len(v['attempts'])]
-                    and v['batch'] == (ok[0]['batch'] if ok else None) and len(ok) <= 1, f'smoke {x}: attempts')
-        if files:
-            for t in rec['resume_test']['runs']:
-                got = compare_resume(Path(root) / RUNS / 'smoke' / 'resume' / t['candidate'])
-                require(as_json(got) == as_json({k: t[k] for k in got}), f"smoke: resume test {t['candidate']} "
-                                                                          'does not recompute')
-        runs = rec['resume_test']['runs']
-        require(rec['resume_allowed'] == (bool(runs) and all(t['pass'] for t in runs)), 'smoke: resume_allowed')
+        verify_smoke(root, rec, files)
     elif stage.startswith(('train-', 'extend-')):
         kind, cand = stage.split('-')
-        verify_train(root, c, rec, cand, 'e10' if kind == 'train' else 'e15', files)
+        verify_train(root, c, rec, cand, 'e10' if kind == 'train' else 'e15', files,
+                     committed_record(root, 'smoke', eid))
     elif stage == 'select':
         recs = {x: committed_record(root, f'train-{x}', eid) for x in CANDIDATES}
         want = select_body(c, recs)
@@ -1313,7 +1406,12 @@ def verify_stage(root: Path, c: dict, eid: str, stage: str, crel: str = CONTRACT
         exts = extension_records(root, eid, sel)
         finalists, _ = finalists_of(root, eid, sel, exts)
         require(rec['finalists'] == finalists and sorted(rec['results']) == sorted(finalists), 'test: finalists')
+        tsplit = c['data']['splits']['test']
+        require(rec['device'] in DEVICES and rec['verdict'] == ('TESTED' if finalists else 'NO_FINALIST')
+                and rec['data'] == ({'test': tsplit} if finalists else None), 'test: device, verdict or data identity')
         for name, r in rec['results'].items():
+            require(r['states'] == tsplit['states'] and 0 <= r['hits'] <= tsplit['states']
+                    and r['top1'] == r['hits'] / tsplit['states'], f'test {name}: not a count over the test split')
             cand, ep = (name[:-4], 'e15') if name.endswith('-e15') else (name, 'e10')
             src = committed_record(root, f"{'train' if ep == 'e10' else 'extend'}-{cand}", eid)
             want = test_result(c, name, src['band'] if ep == 'e10' else src['ext_band'],

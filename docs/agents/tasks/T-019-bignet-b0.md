@@ -43,7 +43,7 @@ B0 on the desktop.
       batch row, auto finalists, choose seat rules (primary seat, replace-second, 512 removal, NO_PRIMARY_SELECTION),
       test demotion, main verdict from 10-epoch results only, EXT_* side verdicts, NOT_MEASURED / STOP_RUNTIME.
 - [x] Every stage re-verifies the earlier records (`verify_prior`), the records recompute from runs/ on the desktop.
-- [x] Tests run (output below). Codex code review: pending.
+- [x] Tests run (output below). Codex code review: BLOCK at ed2be14 (Major 5, Minor 2), fixed; re-review pending.
 
 ## Context
 
@@ -69,5 +69,25 @@ B0 on the desktop.
   `ruff check --select E,F --line-length 120 scripts/bignet_b0.py tests/test_bignet_b0.py` -> clean;
   `bash -n scripts/bignet_b0_run.sh` -> clean.
 
+- 2026-12-21 claude: Codex review of ed2be14 fixed:
+  - M1 verify test: device, verdict, data identity (contract test SHA and states), counts over the test split.
+  - M2 verify smoke: exact candidate set, attempt order (512 only after a 1,024 OOM), each entry rebuilt, resume
+    candidates and LR trace length, summary fields; train / extend batch and recipe deviation come from the smoke
+    record, NOT_MEASURED only where smoke measured nothing, STOP_RUNTIME needs reason and step; val counts against
+    the contract val split.
+  - M3 choose: a removed 512 seat passes to the next 10-epoch GO by compute (`succeed`), the 1.0pp rule is not
+    re-applied.
+  - M4 runner: an unlisted `extend-<c>` as LAST stops right after select; a failing `needs` stops; choose arguments
+    after a recorded choose stop the run.
+  - M5 strict `use_deterministic_algorithms(True)`; resume test on n0b and n3 only; n3 not measured or a failed /
+    crashed phase gives `resume_allowed: false` (no substitute candidate).
+  - m1 cleanup drops a cut-off JSONL line; best.pt / best.json always come back from the snapshot's best and its
+    eval checkpoint unless both already equal it.
+  - m2 the probe record keeps the per-kind summaries (correct_mass, top-3, lifts).
+  - Tests: 24 passed; ruff clean; `bash -n` clean.
+
 ## Review
 
+- 2026-12-21 codex (via user): BLOCK at ed2be14: M1 test record not checked against the contract, M2 smoke / train
+  linkage, M3 512 seat succession, M4 runner LAST past an unlisted extension, M5 determinism weaker than the draft;
+  m1 interrupted writes, m2 probe summaries. Seed, cache STOP, single-candidate NaN, hook: PASS.

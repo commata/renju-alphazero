@@ -128,6 +128,13 @@ class ChooseTest(unittest.TestCase):
         out = b.choose_body(sel, {'n2': ext('EXT_GO')}, ['n1'], ['n2'], False)
         self.assertEqual((out['finalists'], out['primary']), (['n2-e15'], 'NO_PRIMARY_SELECTION'))
 
+    def test_removed_512_seat_passes_to_the_next_go(self):
+        # Codex review of ed2be14, M3: n3 (512) removed -> its seat goes to n2, the 1.0pp rule is not re-applied
+        sel = sel_of({'n1': entry('GO', 5500), 'n2': entry('GO', 5530), 'n3': entry('GO', 5700, dev='batch_512')})
+        self.assertEqual(sel['auto_finalists'], ['n1', 'n3'])
+        self.assertEqual(b.choose_body(sel, {}, ['n3'], [], False)['finalists'], ['n1', 'n2'])
+        self.assertEqual(b.choose_body(sel, {}, [], [], False)['finalists'], ['n1', 'n3'])
+
     def test_choose_refused_when_not_needed(self):
         sel = sel_of({'n1': entry('GO', 5200), 'n2': entry('STOP', 5000), 'n3': entry('STOP', 5000)})
         with self.assertRaises(ValueError):
@@ -249,10 +256,13 @@ class TinyRunTest(unittest.TestCase):
             meta['step'] = 9                      # as if step 9 had become best after that snapshot
             (out / 'best.json').write_text(json.dumps(meta), encoding='utf-8')
             shutil.copyfile(Path(tmp, 'snap6.pt'), out / 'snapshot.pt')
+            with (out / 'train.jsonl').open('a', encoding='utf-8') as f:
+                f.write('{"step": 1')               # m1: a line cut off by the interruption
             fresh = b.make_trainer(cfg, log=lambda *a, **k: None)
             info = fresh.resume(out / 'snapshot.pt')
             self.assertEqual(info['snapshot_step'], 6)
             self.assertEqual(info['lines']['metrics.jsonl'], 1)
+            self.assertEqual(info['lines']['train.jsonl'], 4)  # steps 7, 8, 9 and the cut-off line
             self.assertEqual(info['evals'], [9])
             self.assertTrue(info['best_restored'])
             self.assertTrue(all(r['step'] <= 6 for r in b.read_jsonl(out / 'train.jsonl')))
@@ -293,7 +303,8 @@ class TinyRunTest(unittest.TestCase):
             self.assertGreater(est['e15'], est['e10'])
 
     def test_train_stage_record_recomputes(self):
-        c = {**ctx(val=(1, 10), test=(1, 10)), 'data': {'cache_dir': 'cache'}}
+        c = {**ctx(val=(1, 10), test=(1, 10)),
+             'data': {'cache_dir': 'cache', 'splits': {'val': {'states': self.manifest['splits']['val']['states']}}}}
         c['rules']['tactical_min'] = {'must_block': 0, 'immediate_win': 0, 'vcf': 0}
         smoke = {'candidates': {'n1': {'batch': 1024, 'recipe_deviation': None}}, 'resume_allowed': True}
         published = {}
@@ -307,11 +318,16 @@ class TinyRunTest(unittest.TestCase):
         self.assertEqual(rec, published['rec'])
         self.assertEqual((rec['verdict'], rec['config']['out_dir']), ('TRAINED', f'{b.RUNS}/n1/e10'))
         self.assertIn(rec['band'], b.BANDS)
-        b.verify_train(self.root, c, rec, 'n1', 'e10', files=True)
+        b.verify_train(self.root, c, rec, 'n1', 'e10', True, smoke)
         bad = json.loads(json.dumps(rec))
         bad['best']['hits'] += 1
         with self.assertRaises(ValueError):
-            b.verify_train(self.root, c, bad, 'n1', 'e10', files=True)
+            b.verify_train(self.root, c, bad, 'n1', 'e10', True, smoke)
+        dev = {'candidates': {'n1': {'batch': 1024, 'recipe_deviation': 'batch_512'}}}
+        with self.assertRaises(ValueError):                         # M2: the deviation comes from smoke
+            b.verify_train(self.root, c, rec, 'n1', 'e10', False, dev)
+        with self.assertRaises(ValueError):
+            b.verify_train(self.root, c, rec, 'n1', 'e10', False, {'candidates': {'n1': {'batch': None}}})
         shutil.rmtree(self.root / b.RUNS)
 
     def test_prepare_run_dir(self):
@@ -329,6 +345,83 @@ class TinyRunTest(unittest.TestCase):
             events = b.read_jsonl(Path(tmp, 'n1', 'events.jsonl'))
             self.assertEqual([e['had_snapshot'] for e in events], [False, True])
             self.assertEqual(len([p for p in Path(tmp, 'n1').iterdir() if p.name.startswith('aborted-')]), 2)
+
+
+def attempt(batch, oom=False):
+    return ({'batch': batch, 'oom': True, 'error': 'oom'} if oom else
+            {'batch': batch, 'oom': False, 'steps': b.SMOKE_STEPS, 'samples_per_second': 1000.0, 'eval_seconds': 5.0,
+             'train_seconds': 60.0, 'window_rates': [1000.0], 'peak_memory_bytes': 1})
+
+
+def smoke_rec(n3_oom=False):
+    cands = {x: b.smoke_candidate([attempt(1024)]) for x in b.CANDIDATES}
+    if n3_oom:
+        cands['n3'] = b.smoke_candidate([attempt(1024, True), attempt(512, True)])
+    runs = [{'candidate': x, 'batch': 1024, 'pass': True, 'lr_steps': b.RESUME['steps'],
+             'equal': {'A_A2': {'state': True}, 'B_A': {'state': True}}}
+            for x in b.RESUME['candidates'] if cands[x]['batch']]
+    ok = b.resume_allowed(runs)
+    return {'candidates': cands, 'measured': [x for x in b.JUDGED if cands[x]['batch']], 'device': 'cuda',
+            'resume_test': {'runs': runs, 'verdict': 'PASS' if ok else 'FAIL'}, 'resume_allowed': ok,
+            'estimate_hours_total': b.total_hours(cands), 'verdict': 'PASS'}
+
+
+class SmokeRecordTest(unittest.TestCase):
+    def test_a_sound_record_verifies(self):
+        b.verify_smoke(ROOT, smoke_rec(), files=False)
+        rec = smoke_rec(n3_oom=True)
+        self.assertFalse(rec['resume_allowed'])                    # M5: no n3 test, no resume
+        b.verify_smoke(ROOT, rec, files=False)
+
+    def test_broken_records_are_refused(self):
+        # Codex review of ed2be14, M2: missing candidates, attempts or resume runs must not verify
+        for breaker in (lambda r: r['candidates'].pop('n2'),
+                        lambda r: r['candidates']['n1'].update(attempts=[]),
+                        lambda r: r['candidates']['n1'].update(attempts=[attempt(512)], batch=512,
+                                                               recipe_deviation='batch_512'),
+                        lambda r: r['candidates']['n1'].update(attempts=[attempt(1024), attempt(512)]),
+                        lambda r: r['resume_test'].update(runs=[]),
+                        lambda r: r['resume_test']['runs'][1].update(lr_steps=299),
+                        lambda r: r.update(resume_allowed=False),
+                        lambda r: r['candidates']['n2'].update(recipe_deviation='batch_512')):
+            rec = smoke_rec()
+            breaker(rec)
+            with self.assertRaises((ValueError, KeyError, IndexError)):
+                b.verify_smoke(ROOT, rec, files=False)
+
+    def test_resume_allowed_needs_n0b_and_n3(self):
+        good = [{'candidate': 'n0b', 'pass': True}, {'candidate': 'n3', 'pass': True}]
+        self.assertTrue(b.resume_allowed(good))
+        self.assertFalse(b.resume_allowed(good[:1]))
+        self.assertFalse(b.resume_allowed([good[0], {'candidate': 'n2', 'pass': True}]))
+        self.assertFalse(b.resume_allowed([good[0], {'candidate': 'n3', 'pass': False}]))
+
+
+class TestRecordTest(unittest.TestCase):
+    def test_test_record_is_checked_against_the_contract(self):
+        # Codex review of ed2be14, M1: a 1-state, 100% CPU result with no data identity must not verify
+        c = {**ctx(test=(5000, 10000)), 'data': {'splits': {'test': {'states': 10000, 'sha256': 'f' * 64}}}}
+        sel = sel_of({'n1': entry('GO', 5200), 'n2': entry('STOP', 5000), 'n3': entry('STOP', 5000)})
+        src = {'band': 'GO', 'files': {'best.pt': 'm' * 64}}
+        good = {'finalists': ['n1'], 'device': 'cuda', 'verdict': 'TESTED',
+                'data': {'test': {'states': 10000, 'sha256': 'f' * 64}},
+                'results': {'n1': {**b.test_result(c, 'n1', 'GO', {'top1': 0.52, 'states': 10000}),
+                                   'model_sha256': 'm' * 64}}}
+        bad = json.loads(json.dumps(good))
+        bad.update(device='cpu', data=None)
+        bad['results']['n1'] = {**b.test_result(c, 'n1', 'GO', {'top1': 1.0, 'states': 1}), 'model_sha256': 'm' * 64}
+        with TemporaryDirectory() as tmp, mock.patch.object(b, 'check_stamp'), \
+                mock.patch.object(b, 'committed', return_value=True), \
+                mock.patch.object(b, 'record_if_committed', return_value=None), \
+                mock.patch.object(b, 'committed_record', side_effect=lambda root, s, eid: sel if s == 'select'
+                                  else src):
+            path = Path(tmp) / b.record_path('test')
+            path.parent.mkdir(parents=True)
+            path.write_text(json.dumps(good), encoding='utf-8')
+            b.verify_stage(Path(tmp), c, 'e', 'test')
+            path.write_text(json.dumps(bad), encoding='utf-8')
+            with self.assertRaises(ValueError):
+                b.verify_stage(Path(tmp), c, 'e', 'test')
 
 
 class StageListTest(unittest.TestCase):
@@ -355,10 +448,43 @@ class StageListTest(unittest.TestCase):
 
 
 class RunnerTest(unittest.TestCase):
-    def test_runner_parses(self):
+    STUBS = '''
+run_stage() { echo "RUN $1"; }
+report() { :; }
+field() { echo PASS; }
+tracked() { return 1; }
+'''
+
+    def drive(self, needs_body, last, *extra):
+        script = (f'BIGNET_B0_SOURCE_ONLY=1 source scripts/bignet_b0_run.sh\n{self.STUBS}\n'
+                  f'needs() {{ {needs_body} ; }}\nrun_all {last} {" ".join(extra)}\n')
+        return subprocess.run(['bash', '-c', script], cwd=ROOT, capture_output=True, text=True)
+
+    def test_runner_parses_and_stops_where_asked(self):
         if shutil.which('bash') is None:
             self.skipTest('requires bash')
         subprocess.run(['bash', '-n', str(ROOT / 'scripts/bignet_b0_run.sh')], check=True)
+        no_ext = 'case "$1" in *extend*) echo "" ;; *) echo False ;; esac'
+        r = self.drive(no_ext, 'judge')
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn('RUN test', r.stdout)
+        # Codex review of ed2be14, M4: an unlisted extension as LAST stops before test
+        r = self.drive(no_ext, 'extend-n3')
+        self.assertNotEqual(r.returncode, 0)
+        self.assertNotIn('RUN test', r.stdout)
+        self.assertIn('extend-n3 is not needed', r.stdout)
+        r = self.drive('return 3', 'judge')                        # a failing needs helper stops the run
+        self.assertNotEqual(r.returncode, 0)
+        self.assertNotIn('RUN test', r.stdout)
+        need = 'case "$1" in *extend*) echo "n3" ;; *) echo True ;; esac'
+        r = self.drive(need, 'judge')                              # choose required: stop before test
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn('RUN extend-n3', r.stdout)
+        self.assertNotIn('RUN test', r.stdout)
+        r = self.drive(need, 'choose', '--extension', 'n3')
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn('RUN choose', r.stdout)
+        self.assertIn('RUN judge', r.stdout)
 
 
 if __name__ == '__main__':

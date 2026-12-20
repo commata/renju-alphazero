@@ -198,24 +198,32 @@ run_and_check() {
   fi
 }
 
-# run_all LAST [CHOOSE_ARGS...]
+# run_all LAST [CHOOSE_ARGS...]: stops after LAST; a LAST that the records make unnecessary (an extension the select
+# record does not list, choose when none is required) stops the run before any later stage (Codex review of ed2be14)
 run_all() {
-  local last=$1 stage x
+  local last=$1 stage x ext need_choose
   shift
   for stage in "${FIRST[@]}"; do
     run_and_check "$stage"
     [ "$stage" != "$last" ] || { say "stopped after $stage as asked (rerun to continue)"; return 0; }
   done
-  for x in $(needs "' '.join(r['extend'])"); do
+  ext="$(needs "' '.join(r['extend'])")" || stop "the needs helper failed"
+  if [[ "$last" == extend-* ]] && ! printf '%s\n' $ext | grep -qx -- "${last#extend-}"; then
+    stop "$last is not needed: the select record lists extensions [${ext}]; nothing after select was run"
+  fi
+  for x in $ext; do
     run_and_check "extend-$x"
     [ "extend-$x" != "$last" ] || { say "stopped after extend-$x as asked (rerun to continue)"; return 0; }
   done
+  need_choose="$(needs "r['choose']")" || stop "the needs helper failed"
   if tracked "$DOCS/choose.json"; then
     report choose
-  elif [ "$(needs "r['choose']")" = True ]; then
+    [ $# -eq 0 ] || stop "choose is already recorded: its arguments are not used again"
+  elif [ "$need_choose" = True ]; then
     [ "$last" = choose ] || stop "choose is required before test (draft section 6.2). Read the select / extend records, then run: bash scripts/bignet_b0_run.sh choose [--exclude C ...] [--extension C ...] [--replace-second]"
     run_and_check choose -- "$@"
   else
+    [ "$need_choose" = False ] || stop "the needs helper gave '$need_choose' for choose"
     [ "$last" != choose ] || stop "choose is not required (no extension rose a band, no finalist trained at batch 512)"
   fi
   for stage in test judge; do
