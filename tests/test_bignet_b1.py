@@ -177,6 +177,29 @@ class TinyH6Test(unittest.TestCase):
         with self.assertRaises(ValueError):
             b.h6_summary(out, 6, 3)
 
+    def test_resume_refuses_another_experiment_or_arm(self):
+        """Codex M2: a snapshot of another experiment SHA-256 (or arm, or head init) is refused before any change."""
+        def make(eid, arm='a'):
+            return b.trainer_class()(self.cfg('run_x'), log=lambda *a, **k: None,
+                                     extra_meta={'bignet_b1_experiment_sha256': eid, 'arm': arm})
+        first = make('a' * 64)
+        first.total_steps = 3
+        first.train()
+        out = Path(first.cfg.out_dir)
+        before = {p.name: p.read_bytes() for p in out.rglob('*') if p.is_file()}
+        for other in (make('b' * 64), make('a' * 64, arm='b')):
+            with self.assertRaisesRegex(ValueError, 'bignet_b1'):
+                other.resume(out / 'snapshot.pt')
+        self.assertEqual(before, {p.name: p.read_bytes() for p in out.rglob('*') if p.is_file()})
+        snap = torch.load(out / 'snapshot.pt', map_location='cpu', weights_only=False)
+        del snap['identity']['bignet_b1']                    # an H6-2a snapshot without the B1 identity
+        torch.save(snap, out / 'old.pt')
+        with self.assertRaisesRegex(ValueError, 'bignet_b1'):
+            make('a' * 64).resume(out / 'old.pt')
+        info = make('a' * 64).resume(out / 'snapshot.pt')   # the same experiment and arm resume
+        self.assertEqual(info['snapshot_step'], 3)
+        shutil.rmtree(out)
+
 
     def test_h6_stage_record_recomputes(self):
         import yaml
@@ -187,11 +210,15 @@ class TinyH6Test(unittest.TestCase):
                       checkpoint_every=3, log_every=1, require_clean_git=False)
         (root / b.H6_RECIPE).parent.mkdir(parents=True, exist_ok=True)
         (root / b.H6_RECIPE).write_text(yaml.safe_dump(recipe), encoding='utf-8')
-        c = {'trunks': {'h3': {'path': 'h3/best.pt', 'channels': 64, 'blocks': 4}}}
+        man = json.loads((self.cache / 'manifest.json').read_text(encoding='utf-8'))
+        c = {'trunks': {'h3': {'path': 'h3/best.pt', 'channels': 64, 'blocks': 4}},
+             'data': {'h6': {'labels_sha256': man['labels_sha256'],
+                             'splits': {x: man['splits'][x]['sha256'] for x in ('train', 'val')}}},
+             'recipes': {'h6': {'total_steps': 17}}}               # 1 epoch of the tiny cache at batch 16
         model = b.with_head(self.base, 64, 4)
         prep = {'checked': {'arms': {'a': {'frozen_state_sha256': state_sha256(frozen_state(self.base)),
-                                           'head': b.head_digests(model)}},
-                            'cross_eval': {'status': 'SKIPPED'}}}
+                                           'head': b.head_digests(model), **b.trunk_files(root, c, 'a')}},
+                            'sets': {}, 'cross_eval': {'status': 'SKIPPED', 'val_games_sha256': {}}}}
         published = {}
         g = mock.Mock()
         g.check.return_value = {'commit': 'x', 'dirty': False}
@@ -219,6 +246,19 @@ class TinyH6Test(unittest.TestCase):
             bad['config']['seed'] += 1
             with self.assertRaises(ValueError):
                 b.verify_h6(root, c, bad, 'a', False, prep)
+            bad = json.loads(json.dumps(rec))              # Codex M4: a shorter run with matching evaluations
+            bad['total_steps'], bad['evaluations'] = 3, bad['evaluations'][:1]
+            bad['best'] = {**bad['best'], 'step': 3, 'weighted_mse': bad['evaluations'][0]['weighted_mse']}
+            with self.assertRaisesRegex(ValueError, 'steps'):
+                b.verify_h6(root, c, bad, 'a', False, prep)
+            with self.assertRaisesRegex(ValueError, 'device'):
+                b.verify_h6(root, c, {**rec, 'device': 'cuda:1'}, 'a', False, prep)
+            with self.assertRaisesRegex(ValueError, 'trunk files'):
+                b.verify_h6(root, c, {**rec, 'trunk_files': {**rec['trunk_files'], 'metadata_sha256': '0' * 64}},
+                            'a', False, prep)
+            other = {**c, 'recipes': {'h6': {'total_steps': 5}}}
+            with self.assertRaisesRegex(ValueError, 'steps'):  # a contract schedule the record does not have
+                b.verify_h6(root, other, rec, 'a', False, prep)
         shutil.rmtree(root / b.RUNS)
 
 
@@ -251,6 +291,12 @@ class CrossEvalSealTest(unittest.TestCase):
             model = b.with_head(h3_model(), 64, 4)
             out = b.cross_eval(model, (v3, masks), 'cpu')
             self.assertEqual(set(out), {'raw', 'd4'})
+            from h7r_p1 import file_sha256
+            games = {'v3': file_sha256(root / b.H6_CACHE / 'val_games.json'),
+                     'v2': file_sha256(v2 / 'val_games.json')}
+            self.assertIsNotNone(b.cross_eval_sets(root, c, games))
+            with self.assertRaisesRegex(ValueError, 'val_games'):     # Codex M4: changed since prepare
+                b.cross_eval_sets(root, c, {**games, 'v2': '0' * 64})
             c['data']['v2_val']['labels_sha256'] = 'x'
             with self.assertRaises(ValueError):
                 b.cross_eval_sets(root, c)
@@ -258,35 +304,134 @@ class CrossEvalSealTest(unittest.TestCase):
 
 @unittest.skipIf(torch is None, 'requires torch')
 class StageTwoTest(unittest.TestCase):
-    def test_train_value_accepts_an_8x128_parent(self):
-        from hybrid import h7c_train as tr
+    """sp_stage on tiny caches with an 8x128 parent: the record, its checks, the offline source file and the stops
+    (Codex M1, M3)."""
 
-        with TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            cyc = _cache(root, 'cycle', 21, count=20)
-            rep = _cache(root, 'replay', 22, count=60)
-            cycle = {s: load_value_cache(cyc, s)[0] for s in ('train', 'val')}
-            replay = {s: load_value_cache(rep, s)[0] for s in ('train', 'val')}
-            parent = b.with_head(h3_model(), 64, 4)
-            cfg = tr.ValueConfig.from_dict({**json.loads((ROOT / b.SP_RECIPE).read_text(encoding='utf-8')),
-                                            'batch_size': 16, 'epochs': 1.0, 'evaluations': 2, 'device': 'cpu'})
-            result = tr.train_value(cfg, parent, cycle, replay, log=lambda *a, **k: None)
-        rec = result['record']
-        self.assertEqual(rec['frozen_state_sha256'], state_sha256(frozen_state(parent)))
-        self.assertIn(rec['verdict'], ('CANDIDATE', 'NO_CANDIDATE'))
-        good = {'arm': 'a', 'trunk': 'h3', 'verdict': rec['verdict'], 'parent': {'checkpoint_sha256': 'p'},
-                'training': b.as_json(rec), 'candidate': {} if rec['verdict'] == 'CANDIDATE' else None,
-                'offline': {} if rec['verdict'] == 'CANDIDATE' else None}
-        h6rec = {'verdict': 'TRAINED', 'files': {'best.pt': 'p'}}
-        b.verify_sp(ROOT, good, 'a', False, h6rec)
-        bad = json.loads(json.dumps(good))
-        bad['training']['evaluations'][0]['eligible'] = not bad['training']['evaluations'][0]['eligible']
-        with self.assertRaises(ValueError):
-            b.verify_sp(ROOT, bad, 'a', False, h6rec)
-        with self.assertRaises(ValueError):
-            b.verify_sp(ROOT, {**good, 'parent': {'checkpoint_sha256': 'q'}}, 'a', False, h6rec)
-        with self.assertRaises(ValueError):                        # stage 1 stopped: stage 2 must say so
-            b.verify_sp(ROOT, good, 'a', False, {'verdict': 'STOP_RUNTIME'})
+    @classmethod
+    def setUpClass(cls):
+        from hybrid import h7c_train as tr
+        from model.checkpoint import save_checkpoint
+        from h7r_p1 import file_sha256
+
+        cls.tmp = TemporaryDirectory()
+        root = Path(cls.tmp.name)
+        cyc = _cache(root, 'cycle', 21, count=20)
+        rep = _cache(root, 'replay', 22, count=60)
+        cls.cycle = {s: load_value_cache(cyc, s)[0] for s in ('train', 'val')}
+        cls.replay = {s: load_value_cache(rep, s)[0] for s in ('train', 'val')}
+        cls.cfg = tr.ValueConfig.from_dict({**json.loads((ROOT / b.SP_RECIPE).read_text(encoding='utf-8')),
+                                            'batch_size': 16, 'epochs': 1.0, 'evaluations': 2, 'device': 'cpu',
+                                            'h6_guard_ratio': 100.0})
+        cls.parent = b.with_head(h3_model(), 64, 4)
+        cls.sets = {'cycle_train': cls.cycle['train'], 'cycle_val': cls.cycle['val'], 'replay_val': cls.replay['val']}
+        cls.prep = {'checked': {'arms': {'a': {'frozen_state_sha256': state_sha256(frozen_state(cls.parent))}},
+                                'sets': b.set_digests(cls.sets)}}
+        h6 = b.run_dir(root, 'a', 'h6')
+        h6.mkdir(parents=True)
+        save_checkpoint(h6 / 'best.pt', cls.parent)
+        (h6 / 'best.json').write_text(json.dumps({'model_config': {
+            **json.loads(json.dumps(cls.parent.config.__dict__))}}), encoding='utf-8')
+        cls.h6rec = {'verdict': 'TRAINED', 'files': {'best.pt': file_sha256(h6 / 'best.pt')},
+                     'descriptive': {'ls_sets': {}}}
+        cls.c = {'trunks': {'h3': {'checkpoint_sha256': 'x'}},
+                 'data': {'ls': {'cycle_labels_sha256': 'c', 'replay_labels_sha256': 'r'}}}
+        cls.root = root
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def run_stage(self, *, inputs=None, train=None, metrics=None):
+        root = self.root
+        (root / b.record_path('sp-a')).unlink(missing_ok=True)
+        shutil.rmtree(b.run_dir(root, 'a', 'sp'), ignore_errors=True)
+        g = mock.Mock()
+        g.check.return_value = {'commit': 'x', 'dirty': False}
+        g.start = {'git': {'commit': 'x'}}
+        data = inputs or (dict(self.cycle), dict(self.replay), self.sets)
+        patches = [mock.patch.object(b, 'DEVICES', ('cpu',)),
+                   mock.patch.object(b, 'begin', return_value=(self.c, 'sha', 'eid')),
+                   mock.patch.object(b, 'committed_record',
+                                     side_effect=lambda r, stage, e: self.prep if stage == 'prepare' else self.h6rec),
+                   mock.patch.object(b, 'guard', return_value=g), mock.patch.object(b, 'sp_inputs', return_value=data),
+                   mock.patch.object(b, 'sp_config', return_value=self.cfg)]
+        if train is not None:
+            from hybrid import h7c_train as tr
+            patches.append(mock.patch.object(tr, 'train_value', side_effect=train))
+        if metrics is not None:
+            patches.append(mock.patch.object(b, 'metrics_of', return_value=metrics))
+        for x in patches:
+            x.start()
+        try:
+            b.sp_stage(mock.Mock(device='cpu', log_name=None), root, log=lambda *a, **k: None, arm='a')
+        finally:
+            for x in patches:
+                x.stop()
+        text = (root / b.record_path('sp-a')).read_text(encoding='utf-8')
+        return json.loads(text, parse_constant=lambda x: self.fail(f'{x} in the record'))
+
+    def verify(self, rec, files=True):
+        with mock.patch.object(b, 'DEVICES', ('cpu',)), mock.patch.object(b, 'sp_config', return_value=self.cfg):
+            b.verify_sp(self.root, self.c, rec, 'a', files, self.h6rec, self.prep)
+
+    def test_candidate_record_and_its_offline_source(self):
+        rec = self.run_stage()
+        self.assertEqual(rec['verdict'], 'CANDIDATE')
+        self.assertEqual(rec['parent'], {'checkpoint_sha256': self.h6rec['files']['best.pt']})
+        self.assertEqual(rec['offline_source']['sets'], self.prep['checked']['sets'])
+        self.verify(rec)
+        bad = json.loads(json.dumps(rec))                     # Codex M1: a better score than measured
+        bad['offline']['cycle_val']['raw']['all']['weighted_mse'] /= 4
+        self.verify(bad, files=False)                         # the record alone cannot tell ...
+        with self.assertRaisesRegex(ValueError, 'offline.json'):
+            self.verify(bad)                                  # ... the measured file can
+        for edit, why in ((lambda r: r['training'].update(union_masking={}), 'masking'),
+                          (lambda r: r['training'].update(evaluations=r['training']['evaluations'][-1:]),
+                           'evaluation steps'),
+                          (lambda r: r['training']['evaluations'][0].update(objective=0.0), 'objective'),
+                          (lambda r: r.update(device='cuda'), 'device'),
+                          (lambda r: r['config'].update(seed=1), 'config'),
+                          (lambda r: r['offline_source'].update(model_sha256='0' * 64), 'linked')):
+            bad = json.loads(json.dumps(rec))
+            edit(bad)
+            with self.assertRaisesRegex(ValueError, why):
+                self.verify(bad, files=False)
+        with self.assertRaisesRegex(ValueError, 'stage 1 stopped'):
+            b.verify_sp(self.root, self.c, rec, 'a', False, {'verdict': 'STOP_RUNTIME'}, self.prep)
+
+    def test_cuda_oom_is_a_verifiable_stop(self):
+        def oom(*a, **k):
+            raise torch.OutOfMemoryError('CUDA out of memory. Tried to allocate 2.00 GiB')
+        rec = self.run_stage(train=oom)
+        self.assertEqual(rec['verdict'], 'STOP_RUNTIME')
+        self.assertIn('OutOfMemoryError', rec['reason'])
+        self.assertEqual(rec['parent'], {'checkpoint_sha256': self.h6rec['files']['best.pt']})
+        self.verify(rec)
+        with self.assertRaisesRegex(ValueError, 'parent'):
+            self.verify({**rec, 'parent': None})
+        self.assertEqual(b.judge_verdict({'a': rec, 'b': {'verdict': 'CANDIDATE'}})['verdict'], 'STOP_RUNTIME')
+
+    def test_nonfinite_metrics_are_a_stop_not_a_crash(self):
+        nan = {'raw': {'all': {'weighted_mse': float('nan')}}}
+        rec = self.run_stage(metrics={'calibration': {'a': 1.0, 'b': 0.0}, 'cycle_val': nan,
+                                      'replay_val': {'raw': {'all': {'weighted_mse': 0.5}}}})
+        self.assertEqual(rec['verdict'], 'STOP_RUNTIME')
+        self.assertIn('non-finite', rec['reason'])
+        self.assertEqual(rec['offline']['cycle_val']['raw']['all']['weighted_mse'], 'NaN')
+        self.verify(rec)
+        self.assertEqual(b.judge_verdict({'a': {'verdict': 'CANDIDATE'}, 'b': rec})['verdict'], 'STOP_RUNTIME')
+
+    def test_val_rows_in_a_train_split_stop(self):
+        overlap = {k: torch.cat([self.cycle['train'][k][:3], self.replay['val'][k]]) for k in self.replay['val']}
+        rec = self.run_stage(inputs=(dict(self.cycle), {**self.replay, 'val': overlap}, self.sets))
+        self.assertEqual(rec['verdict'], 'STOP_RUNTIME')
+        self.assertIn('union masking', rec['reason'])
+        self.assertIsNone(rec['candidate'])
+        self.verify(rec)
+        rec = self.run_stage(inputs=(dict(self.cycle), {**self.replay, 'val': self.cycle['train']}, self.sets))
+        self.assertEqual(rec['verdict'], 'STOP_RUNTIME')         # nothing left to guard with: a data error
+        self.assertIn('ValueError', rec['reason'])
+        self.verify(rec)
 
 
 def sp(verdict, cycle=None, replay=None):

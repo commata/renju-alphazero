@@ -72,5 +72,31 @@ B1 on the desktop.
 - Tests: `PYTHONPATH=src:scripts:. python -m pytest -q tests/test_bignet_b1.py` -> 13 passed (CPU, tiny caches);
   `ruff check --select E,F --line-length 120 scripts/bignet_b1.py tests/test_bignet_b1.py` -> clean;
   `bash -n scripts/bignet_b1_run.sh` -> clean.
+- 2026-12-22 claude: Codex review of 1384064 fixed:
+  - M1 sp writes `offline.json` (model SHA, device, prepare set digests, metrics) and records its SHA as
+    `offline_source`; verify (with runs/) compares the file with the record, and records-only checks the model and set
+    links. verify_sp now rebuilds the config from the recipe, the schedule (`sp_schedule`: rows, steps, warm-up,
+    evaluation steps from the prepare cycle-train count), each objective, the guard (the trainer's float rule),
+    `union_masking == {cycle_val_dropped: 0, replay_val_dropped: 0}` and the frozen SHA.
+  - M2 the trainer subclass adds `bignet_b1` (experiment SHA, arm, head shape, init seeds, head init digests) to the
+    snapshot identity; a snapshot of another experiment / arm, or one without it, is refused before any file changes.
+  - M3 every sp STOP record carries `parent`, `device` and `config` (only a stage-1 stop has `parent: null`); a STOP
+    needs a reason; `stop_if_nonfinite` turns NaN / infinity in h6 / sp records into STOP_RUNTIME with the values as
+    strings (judge references scrubbed too); tests for CUDA OOM, NaN metrics, val rows in a train split and an empty
+    guard set.
+  - M4 prepare checks the H6 schedule (3 x (train rows // 1,024) = 7,860, `recipes.h6.total_steps` in the contract);
+    h6 checks the trainer's splits, labels, total steps and the trunk files against prepare / the contract, and the
+    LEARN-SCALE-1 set digests; sp re-hashes the sets and the cycle cache it trains on (`sp_inputs`); cross-eval checks
+    `val_games.json` against prepare; verify_h6 takes the step count from the contract and requires the CUDA device;
+    `verify --stage prepare` with runs/ re-hashes the sets.
+  - m1 cross-eval batch 512 before the D4 x8 expansion (`recipes.cross_eval.batch_size`), both arms.
+  - m2 h6 records `trunk_files` (checkpoint and best.json SHA) and checks them against prepare; verify with runs/
+    re-hashes them.
+  - Tests: 17 passed; ruff E,F clean.
 
 ## Review
+
+- 2026-12-22 codex (via user): BLOCK at 1384064: M1 offline metrics not tied to a measured source, M2 snapshot of
+  another experiment resumes, M3 STOP records fail verify / NaN fails publish, M4 data identity and H6 schedule not
+  rebuilt from the contract; m1 D4 cross-eval batch, m2 N3 metadata SHA. The five listed choices: PASS (verify without
+  GPU conditional on M1).

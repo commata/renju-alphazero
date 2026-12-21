@@ -66,6 +66,8 @@ V2_BEST = 'docs/h6/h6_2a_best.json'
 H6_VAL_STATES = 106_274
 REPLAY_VAL_STATES = 106_059
 CYCLE_VAL_STATES = 8_491
+H6_TOTAL_STEPS = 7_860         # 3 epochs x (H6 v3 train rows // 1,024), draft section 3.1
+CE_BATCH = 512                 # cross-eval positions per batch before the D4 x8 expansion (both arms)
 
 B0 = {'judge': 'docs/h7r/v9/BIGNET-B0-1/judge.json', 'train_n3': 'docs/h7r/v9/BIGNET-B0-1/train-n3.json',
       'result': 'docs/h7r/v9/BIGNET-B0-1-result.md'}
@@ -184,6 +186,38 @@ def finite(x) -> bool:
     return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
 
 
+def nonfinite(value, path: str = '') -> list[str]:
+    """The paths of NaN / infinite floats in a JSON-like value (records are written with allow_nan=False)."""
+    if isinstance(value, float):
+        return [] if math.isfinite(value) else [path or '.']
+    if isinstance(value, dict):
+        return [x for k, v in value.items() for x in nonfinite(v, f'{path}.{k}')]
+    if isinstance(value, (list, tuple)):
+        return [x for i, v in enumerate(value) for x in nonfinite(v, f'{path}[{i}]')]
+    return []
+
+
+def scrub(value):
+    """NaN / infinite floats as the strings 'NaN' / 'Infinity' / '-Infinity' (the record stays valid JSON)."""
+    if isinstance(value, float) and not math.isfinite(value):
+        return 'NaN' if value != value else ('Infinity' if value > 0 else '-Infinity')
+    if isinstance(value, dict):
+        return {k: scrub(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [scrub(v) for v in value]
+    return value
+
+
+def stop_if_nonfinite(rec: dict) -> dict:
+    """A record holding a non-finite value becomes STOP_RUNTIME (values kept as strings, their paths listed)."""
+    bad = nonfinite(as_json(rec))
+    if not bad:
+        return rec
+    why = f'non-finite values at {bad[:8]}' + (f' (+{len(bad) - 8})' if len(bad) > 8 else '')
+    return {**scrub(as_json(rec)), 'verdict': 'STOP_RUNTIME', 'reason': '; '.join(x for x in (rec.get('reason'), why)
+                                                                                    if x), 'nonfinite': bad}
+
+
 # --- identities read from committed records (cloud-safe) --------------------------------------------------------------
 def n3_identity(root: Path) -> dict:
     rec, judge = read_json(root, B0['train_n3']), read_json(root, B0['judge'])
@@ -268,7 +302,11 @@ def contract_body(root=ROOT) -> dict:
                            'trainer': 'hybrid.h6_value_train.Trainer subclass: 8x128 head with the contract init, '
                                       'CPU-mapped resume with log / eval cleanup, eval models kept; loop, order, '
                                       'augmentation, schedule and selection unchanged',
-                           'selection': 'lowest H6 val weighted MSE over the evaluations (106,274 states)'},
+                           'selection': 'lowest H6 val weighted MSE over the evaluations (106,274 states)',
+                           'total_steps': H6_TOTAL_STEPS},
+                    'cross_eval': {'sets': 'H6 v3 val only, split by h6_cross_eval.subsets against the v2 val',
+                                   'batch_size': CE_BATCH, 'modes': ['raw', 'd4'],
+                                   'use': 'descriptive; SKIPPED without the v2 cache'},
                     'sp': {'file': SP_RECIPE, 'sha256': file_sha256(root / SP_RECIPE),
                            'trainer': 'hybrid.h7c_train.train_value from the arm stage-1 best',
                            'data': 'LEARN-SCALE-1 condition 10000 cache + replay anchor 50:50; replay val = H6 v3 '
@@ -473,6 +511,15 @@ def trainer_class():
                 self.optimizer, lambda s: h6.lr_factor(s, schedule_steps, cfg))
             self.extra_meta = dict(extra_meta or {})
 
+        def _identity(self):
+            """The H6 identity plus what this contract adds: a snapshot of another experiment, arm or head init is
+            refused by ``resume`` before anything is changed."""
+            meta = getattr(self, 'extra_meta', {})
+            return {**super()._identity(),
+                    'bignet_b1': {'experiment_sha256': meta.get('bignet_b1_experiment_sha256'), 'arm': meta.get('arm'),
+                                  'value_head': [HEAD['value_channels'], HEAD['value_hidden']],
+                                  'init_seeds': INIT_SEEDS, 'head_init': self.head_init}}
+
         def metadata(self, step, metrics):
             return {**super().metadata(step, metrics), 'value_head': [HEAD['value_channels'], HEAD['value_hidden']],
                     'value_head_init': {'seeds': INIT_SEEDS, **self.head_init}, **self.extra_meta}
@@ -643,12 +690,17 @@ def h6_val(root: Path, c: dict) -> dict:
     return data
 
 
-def cross_eval_sets(root: Path, c: dict):
+def cross_eval_sets(root: Path, c: dict, games: dict | None = None):
     """The val states of the v3 cache split by what v3 changed (``h6_cross_eval.subsets``), val only; None when the
-    v2 cache is absent (SKIPPED)."""
+    v2 cache is absent (SKIPPED). ``games``: the val_games.json SHA-256 prepare recorded (checked when given)."""
     if not (Path(root) / V2_CACHE / 'manifest.json').is_file():
         return None
     import h6_cross_eval as ce
+
+    if games is not None:
+        now = {'v3': file_sha256(Path(root) / H6_CACHE / 'val_games.json'),
+               'v2': file_sha256(Path(root) / V2_CACHE / 'val_games.json')}
+        require(now == games, 'val_games.json changed since prepare')
 
     v3, v3_games, _ = ce.load_set(Path(root) / H6_CACHE, 'val')
     v2, v2_games, info = ce.load_set(Path(root) / V2_CACHE, 'val')
@@ -668,7 +720,7 @@ def cross_eval(model, ce_sets, device: str) -> dict | None:
     raw = lambda planes: value_forward(model, planes)  # noqa: E731
     out = {}
     for mode, fn in (('raw', raw), ('d4', d4_average(raw, device))):
-        v = values(fn, v3, device)
+        v = values(fn, v3, device, batch_size=CE_BATCH)
         out[mode] = {k: ce.metrics(v, v3['value'], m) for k, m in masks.items()}
     return out
 
@@ -721,6 +773,10 @@ def prepare_checks(root: Path, c: dict) -> dict:
     require(manifest.get('h6_report_sha256') == text_sha256(root / H6_REPORT) == h6['report_sha256'],
             'H6 v3 cache: report')
     require(splits['val'] == H6_VAL_STATES, 'H6 v3 val: state count')
+    import yaml
+    recipe = yaml.safe_load((root / H6_RECIPE).read_text(encoding='utf-8'))
+    total = int(recipe['epochs'] * (splits['train'] // recipe['batch_size']))
+    require(total == c['recipes']['h6']['total_steps'], f'H6 v3 train: {total} steps, not the contract\'s')
     sets = ls_sets(root, c)
     games = {'v3': file_sha256(cache / 'val_games.json')}
     v2 = root / V2_CACHE
@@ -736,7 +792,8 @@ def prepare_checks(root: Path, c: dict) -> dict:
     for name, m in c['references'].items():
         vd.check_model(root, name, m)
         refs[name] = {'checkpoint_sha256': m['checkpoint_sha256'], 'metadata_sha256': m['metadata_sha256']}
-    return {'arms': arms, 'h6_splits': splits, 'sets': set_digests(sets), 'cross_eval': cross, 'references': refs}
+    return {'arms': arms, 'h6_splits': splits, 'h6_total_steps': total, 'sets': set_digests(sets),
+            'cross_eval': cross, 'references': refs}
 
 
 def h6_stage(args, root=ROOT, log=print, *, arm: str) -> dict:
@@ -757,10 +814,19 @@ def h6_stage(args, root=ROOT, log=print, *, arm: str) -> dict:
         dest = aside(out, 'aborted-h6')
         shutil.move(str(out), str(dest))
         events.append({'event': 'aborted', 'moved_to': dest.name, 'time': strftime('%F %T')})
-    t = make_h6_trainer(cfg, log, {'bignet_b1_experiment_sha256': eid, 'arm': arm})
     want = prep['checked']['arms'][arm]
+    trunk = trunk_files(root, c, arm)
+    require(trunk == {k: want[k] for k in trunk}, f'{stage}: the trunk files are not the ones prepare checked')
+    t = make_h6_trainer(cfg, log, {'bignet_b1_experiment_sha256': eid, 'arm': arm})
     require(t.frozen_sha256 == want['frozen_state_sha256'] and t.head_init == want['head'],
             f'{stage}: the model is not the one prepare checked')
+    h6 = c['data']['h6']
+    require(t.manifest['labels_sha256'] == h6['labels_sha256']
+            and all(t.manifest['splits'][x]['sha256'] == h6['splits'][x] for x in ('train', 'val')),
+            f'{stage}: the trainer read other H6 v3 splits')
+    require(t.total_steps == c['recipes']['h6']['total_steps'], f'{stage}: {t.total_steps} steps, not the contract\'s')
+    sets = ls_sets(root, c)
+    require(set_digests(sets) == prep['checked']['sets'], f'{stage}: the LEARN-SCALE-1 sets are not prepare\'s')
     if snap.is_file():
         info = t.resume(snap)
         events.append({'event': 'resumed', **info, 'time': strftime('%F %T')})
@@ -770,28 +836,45 @@ def h6_stage(args, root=ROOT, log=print, *, arm: str) -> dict:
     started = perf_counter()
     try:
         result = t.train()
-    except (FloatingPointError, RuntimeError) as exc:
-        rec = {**head, **stamp(sha, eid, g.check()), 'verdict': 'STOP_RUNTIME', 'reason': str(exc), 'step': t.step,
-               'events': events}
-        p1.publish(root / record_path(stage), rec)
-        log(f'[bignet-b1] {stage} STOP_RUNTIME: {exc}', flush=True)
-        return rec
+    except (FloatingPointError, RuntimeError, ValueError) as exc:
+        return h6_stop(root, stage, {**head, **stamp(sha, eid, g.check()), 'trunk_files': trunk}, exc, t.step,
+                       events, log)
     seconds = perf_counter() - started
-    summary = h6_summary(out, t.total_steps, cfg.eval_every)
+    try:
+        summary = h6_summary(out, t.total_steps, cfg.eval_every)
+    except ValueError as exc:
+        return h6_stop(root, stage, {**head, **stamp(sha, eid, g.check()), 'trunk_files': trunk}, exc, t.step,
+                       events, log)
     require(summary['best']['step'] == result['best']['step'], f'{stage}: the trainer best differs from its folder')
     model = load_value(out / 'best.pt', device)
-    sets = ls_sets(root, c)
-    rec = {**head, **stamp(sha, eid, g.check()), 'verdict': 'TRAINED', 'device': device,
-           'config': config_record(root, cfg), 'frozen_state_sha256': t.frozen_sha256, 'head_init': t.head_init,
+    games = prep['checked']['cross_eval']['val_games_sha256']
+    rec = {**head, **stamp(sha, eid, g.check()), 'verdict': 'TRAINED', 'reason': None, 'device': device,
+           'trunk_files': trunk, 'config': config_record(root, cfg), 'frozen_state_sha256': t.frozen_sha256,
+           'head_init': t.head_init,
            **summary, 'samples_per_second': result['samples_per_second'], 'seconds_this_process': seconds,
            'peak_memory_bytes': torch.cuda.max_memory_allocated() if device == 'cuda' else None, 'events': events,
            'descriptive': {'ls_sets': metrics_of(model, sets, device),
-                           'cross_eval_val': cross_eval(model, cross_eval_sets(root, c), device)
+                           'cross_eval_val': cross_eval(model, cross_eval_sets(root, c, games), device)
                            if prep['checked']['cross_eval']['status'] == 'AVAILABLE' else 'SKIPPED'}}
+    rec = stop_if_nonfinite(rec)
     p1.publish(root / record_path(stage), rec)
-    log(f"[bignet-b1] {stage} TRAINED: H6 val wmse {summary['best']['weighted_mse']:.5f} at step "
-        f"{summary['best']['step']}", flush=True)
+    log(f"[bignet-b1] {stage} {rec['verdict']}: H6 val wmse {summary['best']['weighted_mse']:.5f} at step "
+        f"{summary['best']['step']}" + (f" ({rec['reason']})" if rec['reason'] else ''), flush=True)
     return rec
+
+
+def h6_stop(root: Path, stage: str, head: dict, exc: Exception, step: int, events: list, log) -> dict:
+    rec = {**head, 'verdict': 'STOP_RUNTIME', 'reason': f'{type(exc).__name__}: {exc}', 'step': step,
+           'events': events}
+    p1.publish(root / record_path(stage), rec)
+    log(f'[bignet-b1] {stage} STOP_RUNTIME: {exc}', flush=True)
+    return rec
+
+
+def trunk_files(root: Path, c: dict, arm: str) -> dict:
+    """The arm trunk checkpoint and its metadata file, as they are now."""
+    path = Path(root) / c['trunks'][ARMS[arm]]['path']
+    return {'checkpoint_sha256': file_sha256(path), 'metadata_sha256': file_sha256(path.with_name('best.json'))}
 
 
 def make_h6_trainer(cfg, log, extra_meta):
@@ -803,11 +886,29 @@ def sp_config(root: Path, device: str):
     return tr.ValueConfig.from_dict({**read_json(root, SP_RECIPE), 'device': device})
 
 
-def sp_stage(args, root=ROOT, log=print, *, arm: str) -> dict:
+def sp_inputs(root: Path, c: dict, prep: dict) -> tuple[dict, dict, dict]:
+    """The stage-2 training data and the offline sets, each checked against the prepare record's tensor SHA-256."""
     import h7c_train_value as tv
+    import value_diag as vd
+
+    sets = ls_sets(root, c)
+    digests = set_digests(sets)
+    require(digests == prep['checked']['sets'], 'the LEARN-SCALE-1 sets are not prepare\'s')
+    inputs = c['data']['ls']
+    cmeta = read_json(root, LS['cache'])['conditions'][str(vd.PROBE_CONDITION)]
+    cycle, cman = tv.load_cache_splits(root / cmeta['cache_dir'])
+    require(cman['labels_sha256'] == inputs['cycle_labels_sha256'], 'the cycle cache labels are not the record\'s')
+    require(set_digests({f'cycle_{x}': cycle[x] for x in ('train', 'val')})
+            == {k: digests[k] for k in ('cycle_train', 'cycle_val')}, 'the cycle cache is not prepare\'s')
+    replay, rman = tv.load_cache_splits(root / vd.REPLAY_CACHE_DIR)
+    vd.check_replay_manifest(rman, inputs, ('train', 'val'))
+    replay['val'] = sets['replay_val']
+    return cycle, replay, sets
+
+
+def sp_stage(args, root=ROOT, log=print, *, arm: str) -> dict:
     from hybrid import h7c_train as tr
     from model.checkpoint import save_checkpoint
-    import value_diag as vd
 
     root = Path(root)
     stage = f'sp-{arm}'
@@ -818,45 +919,40 @@ def sp_stage(args, root=ROOT, log=print, *, arm: str) -> dict:
     g = guard(root, args, c)
     head = {'format': record_format(stage), **log_field(args, stage), 'arm': arm, 'trunk': ARMS[arm]}
     if h6rec['verdict'] != 'TRAINED':
-        rec = {**head, **stamp(sha, eid, g.check()), 'verdict': 'STOP_RUNTIME',
+        rec = {**head, **stamp(sha, eid, g.check()), 'verdict': 'STOP_RUNTIME', 'parent': None,
                'reason': f"stage 1 recorded {h6rec['verdict']}"}
         p1.publish(root / record_path(stage), rec)
         log(f'[bignet-b1] {stage} STOP_RUNTIME: stage 1 stopped', flush=True)
         return rec
+    parent_id = {'checkpoint_sha256': h6rec['files']['best.pt']}
+    head = {**head, 'device': device, 'parent': parent_id}
     src = run_dir(root, arm, 'h6') / 'best.pt'
-    require(file_sha256(src) == h6rec['files']['best.pt'], f'{src}: not the stage-1 best of the record')
+    require(file_sha256(src) == parent_id['checkpoint_sha256'], f'{src}: not the stage-1 best of the record')
     parent = load_value(src, device)
     out = run_dir(root, arm, 'sp')
     if out.exists() and any(out.iterdir()):
         dest = aside(out, 'aborted-sp')
         shutil.move(str(out), str(dest))
-    inputs = c['data']['ls']
-    sets = ls_sets(root, c)
-    cmeta = read_json(root, LS['cache'])['conditions'][str(vd.PROBE_CONDITION)]
-    cycle, cman = tv.load_cache_splits(root / cmeta['cache_dir'])
-    require(cman['labels_sha256'] == inputs['cycle_labels_sha256'], 'the cycle cache labels are not the record\'s')
-    replay, rman = tv.load_cache_splits(root / vd.REPLAY_CACHE_DIR)
-    vd.check_replay_manifest(rman, inputs, ('train', 'val'))
-    replay['val'] = sets['replay_val']
     cfg = sp_config(root, device)
     started = perf_counter()
     try:
+        cycle, replay, sets = sp_inputs(root, c, prep)
         result = tr.train_value(cfg, parent, cycle, replay, log=log)
-    except (ValueError, RuntimeError) as exc:
-        rec = {**head, **stamp(sha, eid, g.check()), 'verdict': 'STOP_RUNTIME', 'reason': str(exc)}
+    except (ValueError, RuntimeError, FloatingPointError) as exc:   # CUDA OOM is a RuntimeError
+        rec = {**head, **stamp(sha, eid, g.check()), 'verdict': 'STOP_RUNTIME',
+               'reason': f'{type(exc).__name__}: {exc}', 'config': tr.config_dict(cfg)}
         p1.publish(root / record_path(stage), rec)
         log(f'[bignet-b1] {stage} STOP_RUNTIME: {exc}', flush=True)
         return rec
     rec_t = result['record']
     frozen = prep['checked']['arms'][arm]['frozen_state_sha256']
     problems = []
-    if not all(v == 0 for v in rec_t['union_masking'].values()):
+    if rec_t['union_masking'] != {'cycle_val_dropped': 0, 'replay_val_dropped': 0}:
         problems.append(f"union masking dropped val rows: {rec_t['union_masking']}")
     if rec_t['frozen_state_sha256'] != frozen:
         problems.append('the trunk / policy head are not the checked ones')
     out.mkdir(parents=True, exist_ok=True)
-    cand = None
-    offline = None
+    cand, offline, source = None, None, None
     if result['state'] is not None and not problems:
         model = load_value(src, device)
         model.load_state_dict(result['state'])
@@ -864,27 +960,33 @@ def sp_stage(args, root=ROOT, log=print, *, arm: str) -> dict:
         meta = {'stage': tr.VALUE_LOADER_STAGE, 'h7c_stage': tr.VALUE_STAGE, 'track': 'B', 'policy_trained': True,
                 'value_trained': True, 'trunk_frozen': True, 'policy_head_frozen': True,
                 'parent_h3_checkpoint_sha256': c['trunks'][ARMS[arm]]['checkpoint_sha256'],
-                'parent_value_checkpoint_sha256': h6rec['files']['best.pt'],
+                'parent_value_checkpoint_sha256': parent_id['checkpoint_sha256'],
                 'value_head': [HEAD['value_channels'], HEAD['value_hidden']], 'bignet_b1_arm': arm,
                 'frozen_state_sha256': rec_t['frozen_state_sha256'], 'model_config': asdict(model.config),
-                'training_sources': {'cycle_labels_sha256': inputs['cycle_labels_sha256'],
-                                     'replay_anchor_labels_sha256': inputs['replay_labels_sha256']},
+                'training_sources': {'cycle_labels_sha256': c['data']['ls']['cycle_labels_sha256'],
+                                     'replay_anchor_labels_sha256': c['data']['ls']['replay_labels_sha256']},
                 'mix': 'cycle:replay = 50:50 per epoch', 'config': tr.config_dict(cfg), 'best': rec_t['best'],
                 'bignet_b1_experiment_sha256': eid, 'git': g.start['git']}
         (out / 'best.json.tmp').write_text(json.dumps(meta, indent=1) + '\n', encoding='utf-8')
         os.replace(out / 'best.pt.tmp', out / 'best.pt')
         os.replace(out / 'best.json.tmp', out / 'best.json')
         cand = {'checkpoint_sha256': file_sha256(out / 'best.pt'), 'metadata_sha256': file_sha256(out / 'best.json')}
-        offline = metrics_of(model, sets, device)
-    (out / 'record.json').write_text(json.dumps({'record': rec_t}, indent=1, default=str) + '\n', encoding='utf-8')
-    verdict = 'STOP_RUNTIME' if problems else rec_t['verdict']
-    rec = {**head, **stamp(sha, eid, g.check()), 'verdict': verdict, 'reason': '; '.join(problems) or None,
-           'device': device, 'config': tr.config_dict(cfg), 'parent': {'checkpoint_sha256': h6rec['files']['best.pt']},
-           'training': as_json(rec_t), 'run_record_sha256': file_sha256(out / 'record.json'), 'candidate': cand,
-           'offline': offline, 'seconds': perf_counter() - started,
+        offline = as_json(metrics_of(model, sets, device))
+        body = {'model_sha256': cand['checkpoint_sha256'], 'device': device, 'sets': prep['checked']['sets'],
+                'metrics': scrub(offline)}
+        (out / 'offline.json').write_text(json.dumps(body, indent=1, sort_keys=True) + '\n', encoding='utf-8')
+        source = {'file_sha256': file_sha256(out / 'offline.json'), 'model_sha256': cand['checkpoint_sha256'],
+                  'sets': prep['checked']['sets']}
+    (out / 'record.json').write_text(json.dumps({'record': scrub(as_json(rec_t))}, indent=1) + '\n',
+                                     encoding='utf-8')
+    rec = {**head, **stamp(sha, eid, g.check()), 'verdict': 'STOP_RUNTIME' if problems else rec_t['verdict'],
+           'reason': '; '.join(problems) or None, 'config': tr.config_dict(cfg), 'training': as_json(rec_t),
+           'run_record_sha256': file_sha256(out / 'record.json'), 'candidate': cand, 'offline': offline,
+           'offline_source': source, 'seconds': perf_counter() - started,
            'parent_offline': h6rec['descriptive']['ls_sets']}
+    rec = stop_if_nonfinite(rec)
     p1.publish(root / record_path(stage), rec)
-    log(f'[bignet-b1] {stage} {verdict}', flush=True)
+    log(f"[bignet-b1] {stage} {rec['verdict']}" + (f": {rec['reason']}" if rec['reason'] else ''), flush=True)
     return rec
 
 
@@ -942,7 +1044,7 @@ def judge_stage(args, root=ROOT, log=print) -> dict:
             from hybrid.h6_value_train import evaluate
             refs[name]['h6_val'] = evaluate(model, h6_val(root, c), device)
     rec = {'format': record_format('judge'), **log_field(args, 'judge'), **stamp(sha, eid, g.check()), **body,
-           'next': c['rules']['next'][body['verdict']], 'references': refs, 'device': device}
+           'next': c['rules']['next'][body['verdict']], 'references': scrub(as_json(refs)), 'device': device}
     p1.publish(root / record_path('judge'), rec)
     log(f"[bignet-b1] judge: {rec['verdict']}; ratio {rec['ratio']}; next {rec['next']}", flush=True)
     return rec
@@ -974,6 +1076,8 @@ def verify_prepare(c: dict, rec: dict) -> None:
                 and arm['metadata_sha256'] == t.get('metadata_sha256', arm['metadata_sha256']),
                 f'prepare: arm {a} trunk')
     require(x['arms']['a']['head']['common'] == x['arms']['b']['head']['common'], 'prepare: common head layers')
+    require(x['h6_total_steps'] == c['recipes']['h6']['total_steps'], 'prepare: H6 steps')
+    require(set(x['sets']) == {'cycle_train', 'cycle_val', 'replay_val'}, 'prepare: sets')
     require(x['h6_splits']['val'] == H6_VAL_STATES and x['sets']['replay_val']['states'] == REPLAY_VAL_STATES
             and x['sets']['cycle_val']['states'] == CYCLE_VAL_STATES, 'prepare: state counts')
     require(x['cross_eval']['status'] in ('AVAILABLE', 'SKIPPED'), 'prepare: cross-eval status')
@@ -985,46 +1089,89 @@ def verify_h6(root: Path, c: dict, rec: dict, arm: str, files: bool, prep: dict)
     require(rec['arm'] == arm and rec['trunk'] == ARMS[arm], f'h6-{arm}: arm')
     require(rec['verdict'] in ('TRAINED', 'STOP_RUNTIME'), f'h6-{arm}: verdict')
     if rec['verdict'] != 'TRAINED':
+        require(isinstance(rec.get('reason'), str) and rec['reason'], f'h6-{arm}: a stop without a reason')
         return
     want = prep['checked']['arms'][arm]
+    require(rec['device'] in DEVICES, f'h6-{arm}: device')
+    require(rec['trunk_files'] == {k: want[k] for k in ('checkpoint_sha256', 'metadata_sha256')},
+            f'h6-{arm}: trunk files')
     require(rec['frozen_state_sha256'] == want['frozen_state_sha256'] and rec['head_init'] == want['head'],
             f'h6-{arm}: model identity')
     cfg = h6_config(root, c, arm, rec['device'])
     require(as_json(rec['config']) == as_json(config_record(root, cfg)), f'h6-{arm}: config')
+    total = c['recipes']['h6']['total_steps']
+    require(rec['total_steps'] == total, f'h6-{arm}: {rec["total_steps"]} steps, not the contract\'s {total}')
     ev = rec['evaluations']
-    require([e['step'] for e in ev] == eval_steps(rec['total_steps'], cfg.eval_every), f'h6-{arm}: eval steps')
+    require([e['step'] for e in ev] == eval_steps(total, cfg.eval_every), f'h6-{arm}: eval steps')
+    require(all(finite(e['weighted_mse']) for e in ev), f'h6-{arm}: a non-finite evaluation')
     i = min(range(len(ev)), key=lambda k: (ev[k]['weighted_mse'], k))
     require(rec['best']['step'] == ev[i]['step'] and rec['best']['weighted_mse'] == ev[i]['weighted_mse'],
             f'h6-{arm}: best does not recompute')
     if files:
-        got = h6_summary(run_dir(root, arm, 'h6'), rec['total_steps'], cfg.eval_every)
+        require(trunk_files(root, c, arm) == rec['trunk_files'], f'h6-{arm}: the trunk files changed')
+        got = h6_summary(run_dir(root, arm, 'h6'), total, cfg.eval_every)
         require(as_json(got) == as_json({k: rec.get(k) for k in got}), f'h6-{arm}: does not recompute from its run '
                                                                        'folder')
 
 
-def verify_sp(root: Path, rec: dict, arm: str, files: bool, h6rec: dict) -> None:
+def sp_schedule(cfg, cycle_train_states: int) -> dict:
+    """``h7c_train.train_value``'s step counts from the recipe and the cycle train rows prepare recorded."""
+    from hybrid import h7c_train as tr
+
+    n = 2 * cycle_train_states
+    per = math.ceil(n / cfg.batch_size)
+    total = max(1, round(cfg.epochs * per))
+    return {'train_rows_per_epoch': n, 'steps_per_epoch': per, 'total_steps': total,
+            'warmup_steps': tr.warmup_steps(total), 'evaluations': tr.evaluation_steps(total, cfg.evaluations)}
+
+
+def verify_sp(root: Path, c: dict, rec: dict, arm: str, files: bool, h6rec: dict, prep: dict) -> None:
+    from hybrid import h7c_train as tr
+
     require(rec['arm'] == arm and rec['trunk'] == ARMS[arm], f'sp-{arm}: arm')
     require(rec['verdict'] in ('CANDIDATE', 'NO_CANDIDATE', 'STOP_RUNTIME'), f'sp-{arm}: verdict')
     if h6rec['verdict'] != 'TRAINED':
-        require(rec['verdict'] == 'STOP_RUNTIME', f'sp-{arm}: stage 1 stopped')
+        require(rec['verdict'] == 'STOP_RUNTIME' and rec.get('parent') is None, f'sp-{arm}: stage 1 stopped')
         return
-    require(rec['parent']['checkpoint_sha256'] == h6rec['files']['best.pt'], f'sp-{arm}: parent')
-    t = rec.get('training') or {}
+    require((rec.get('parent') or {}).get('checkpoint_sha256') == h6rec['files']['best.pt'], f'sp-{arm}: parent')
+    require(rec.get('device') in DEVICES, f'sp-{arm}: device')
+    cfg = sp_config(root, rec['device'])
+    require(as_json(rec.get('config')) == as_json(tr.config_dict(cfg)), f'sp-{arm}: config is not the recipe')
     if rec['verdict'] == 'STOP_RUNTIME':
+        require(isinstance(rec.get('reason'), str) and rec['reason'], f'sp-{arm}: a stop without a reason')
         return
-    require(t.get('verdict') == rec['verdict'] and all(v == 0 for v in t['union_masking'].values()),
+    t = rec['training']
+    plan = sp_schedule(cfg, prep['checked']['sets']['cycle_train']['states'])
+    require(all(t.get(k) == plan[k] for k in ('train_rows_per_epoch', 'steps_per_epoch', 'total_steps',
+                                              'warmup_steps')), f'sp-{arm}: schedule is not the recipe\'s')
+    require([e['step'] for e in t['evaluations']] == plan['evaluations'], f'sp-{arm}: evaluation steps')
+    require(t.get('verdict') == rec['verdict'] and t.get('union_masking') == {'cycle_val_dropped': 0,
+                                                                               'replay_val_dropped': 0},
             f'sp-{arm}: training verdict or masking')
+    require(t['frozen_state_sha256'] == prep['checked']['arms'][arm]['frozen_state_sha256'], f'sp-{arm}: frozen')
+    pv = t['parent_val']
+    require(pv['objective'] == sum([pv['cycle_wmse'], pv['replay_wmse']]) / 2, f'sp-{arm}: parent objective')
+    for e in t['evaluations']:
+        require(e['objective'] == sum([e['cycle_wmse'], e['replay_wmse']]) / 2, f'sp-{arm}: objective at step '
+                                                                                  f'{e["step"]}')
+        require(e['eligible'] == (e['replay_wmse'] <= cfg.h6_guard_ratio * pv['replay_wmse']),
+                f'sp-{arm}: guard at step {e["step"]}')
     best = t['best']
     evs = [e for e in t['evaluations'] if e['eligible']]
     if rec['verdict'] == 'CANDIDATE':
         k = min(range(len(evs)), key=lambda j: (evs[j]['objective'], j))
         require(best == evs[k] and rec['candidate'] is not None and rec['offline'] is not None,
                 f'sp-{arm}: best is not the lowest eligible objective')
+        src = rec['offline_source']
+        require(src['model_sha256'] == rec['candidate']['checkpoint_sha256']
+                and src['sets'] == prep['checked']['sets'], f'sp-{arm}: the offline metrics are not linked to the '
+                                                            'model and the prepare sets')
+        require(set(rec['offline']) == {'calibration', 'cycle_val', 'replay_val'}
+                and all(finite(rec['offline'][s]['raw']['all']['weighted_mse']) for s in ('cycle_val', 'replay_val')),
+                f'sp-{arm}: offline metrics')
     else:
-        require(not evs and best is None and rec['candidate'] is None, f'sp-{arm}: NO_CANDIDATE with an eligible step')
-    for e in t['evaluations']:
-        bound = Fraction(t['parent_val']['replay_wmse']) * GUARD
-        require(e['eligible'] == (Fraction(e['replay_wmse']) <= bound), f'sp-{arm}: guard at step {e["step"]}')
+        require(not evs and best is None and rec['candidate'] is None and rec['offline'] is None
+                and rec['offline_source'] is None, f'sp-{arm}: NO_CANDIDATE with an eligible step or a model')
     if files:
         out = run_dir(root, arm, 'sp')
         require(file_sha256(out / 'record.json') == rec['run_record_sha256'], f'sp-{arm}: run record')
@@ -1033,6 +1180,12 @@ def verify_sp(root: Path, rec: dict, arm: str, files: bool, h6rec: dict) -> None
         if rec['candidate'] is not None:
             require(file_sha256(out / 'best.pt') == rec['candidate']['checkpoint_sha256']
                     and file_sha256(out / 'best.json') == rec['candidate']['metadata_sha256'], f'sp-{arm}: model files')
+            require(file_sha256(out / 'offline.json') == rec['offline_source']['file_sha256'],
+                    f'sp-{arm}: offline.json')
+            body = json.loads((out / 'offline.json').read_text(encoding='utf-8'))
+            require(body == {'model_sha256': rec['candidate']['checkpoint_sha256'], 'device': rec['device'],
+                             'sets': prep['checked']['sets'], 'metrics': rec['offline']},
+                    f'sp-{arm}: the offline metrics do not match offline.json')
 
 
 def applicable(stage: str) -> list[str]:
@@ -1052,7 +1205,8 @@ def verify_stage(root: Path, c: dict, eid: str, stage: str, crel: str = CONTRACT
     elif stage.startswith('h6-'):
         verify_h6(root, c, rec, stage[3:], files, committed_record(root, 'prepare', eid))
     elif stage.startswith('sp-'):
-        verify_sp(root, rec, stage[3:], files, committed_record(root, f'h6-{stage[3:]}', eid))
+        verify_sp(root, c, rec, stage[3:], files, committed_record(root, f'h6-{stage[3:]}', eid),
+                  committed_record(root, 'prepare', eid))
     elif stage == 'judge':
         want = judge_verdict({a: committed_record(root, f'sp-{a}', eid) for a in ARMS})
         require(as_json(want) == as_json({k: rec.get(k) for k in want}), 'judge: does not recompute')
@@ -1073,6 +1227,9 @@ def verify(args, root=ROOT) -> dict:
     files = not getattr(args, 'records_only', False)
     verify_prior(root, c, eid, args.stage, crel, files)
     rec = verify_stage(root, c, eid, args.stage, crel, committed_only=False, files=files)
+    if args.stage == 'prepare' and files and rec['verdict'] == 'PASS':
+        require(set_digests(ls_sets(root, c)) == rec['checked']['sets'], 'prepare: the set SHA-256 do not '
+                                                                         'recompute')
     return {'stage': args.stage, 'log_name': rec.get('log_name', ''), 'verdict': rec.get('verdict'), 'exit_code': 0}
 
 
