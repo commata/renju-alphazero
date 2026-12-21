@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "train-n1-t3Zw6Pku.log",
+ "logs": [
+  {
+   "original": "runs/h7r/BIGNET-B0-1/logs/train-n1-t3Zw6Pku.log",
+   "copy": "docs/h7r/v9/BIGNET-B0-1/stage-logs/train-n1-t3Zw6Pku.log",
+   "bytes": 23129,
+   "sha256": "a674791a3962bcd2e33f5812ed4dd35225fff65633e43fe83cef0cdcbb68fbbe"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}
