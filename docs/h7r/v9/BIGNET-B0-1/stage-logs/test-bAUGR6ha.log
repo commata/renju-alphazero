@@ -1,0 +1,5 @@
+/home/tack/renju-h6/.venv/lib/python3.12/site-packages/torch/_subclasses/functional_tensor.py:368: UserWarning: Failed to initialize NumPy: No module named 'numpy' (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:84.)
+  cpu = _conversion_method_template(device=torch.device("cpu"))
+[bignet-b0] test n3: top-1 0.550144 (+2.970pp) GO
+{"verdict": "TESTED", "log_name": "test-bAUGR6ha.log"}
+__EXIT__ 0

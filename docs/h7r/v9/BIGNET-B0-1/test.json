@@ -1,0 +1,37 @@
+{
+ "format": "v9-bignet-b0-test-v1",
+ "log_name": "test-bAUGR6ha.log",
+ "contract_id": "BIGNET-B0-1",
+ "experiment_sha256": "5500bde5dd5d5f5c8de6d79a14ab349fb7ec7252feec7f8320b4716e2cfbe19a",
+ "contract_file_sha256": "611df7317018db592a0c024033cb40cc0bf9f40ee731d0f6e97baedeb8cd52fc",
+ "git": {
+  "commit": "95b5adf068a39d19a23f1b80fdae8b6184e3cb1a",
+  "dirty": false
+ },
+ "verdict": "TESTED",
+ "device": "cuda",
+ "finalists": [
+  "n3"
+ ],
+ "data": {
+  "test": {
+   "states": 125040,
+   "sha256": "bb2f022b30822202c9a77e42c1d6bf4134aaedb3210847d2615d371d92abc8ae"
+  }
+ },
+ "results": {
+  "n3": {
+   "hits": 68790,
+   "states": 125040,
+   "top1": 0.5501439539347409,
+   "delta_pp": 2.970249520153551,
+   "passed": true,
+   "band_before": "GO",
+   "band_after": "GO",
+   "model_sha256": "dc3aea8b7c15dffb59e160202f08574118390800182af582175d2f9aef810286",
+   "top3": 0.7904430582213692,
+   "top5": 0.873456493921945,
+   "ce": 1.4692938652697543
+  }
+ }
+}
