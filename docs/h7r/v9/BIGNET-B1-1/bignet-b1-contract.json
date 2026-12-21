@@ -1,0 +1,284 @@
+{
+ "format": "v9-bignet-b1-contract-v1",
+ "contract_id": "BIGNET-B1-1",
+ "status": "fixed",
+ "approved": {
+  "prepare": true,
+  "train": true
+ },
+ "purpose": "V9-BIGNET-PLAN B1: an 8x128 value head on the frozen BIGNET-B0-1 N3 trunk against the same head on the frozen H3 trunk, both through H6 v3 labels then the LEARN-SCALE-1 condition 10000 cache; offline val reading only. Never a model adoption, never an engine path",
+ "draft": {
+  "path": "docs/h7r/v9/BIGNET-B1-1-draft.md",
+  "sha256": "a0aad63519a7e12753ab1d0b505512d3fca0fdbf46d4432b79a638e9bfcd293c",
+  "plan": "docs/h7r/v9/V9-BIGNET-PLAN.md",
+  "task": "docs/agents/tasks/T-020-bignet-b1.md",
+  "approval": "user 2026-12-22 00:15 KST: all five section 9 decisions as recommended"
+ },
+ "basis": {
+  "b0_judge": {
+   "path": "docs/h7r/v9/BIGNET-B0-1/judge.json",
+   "sha256": "01058ba5ada0e8fd1623bcd9b5c42651d630963b79129f7031a99849ff1606f9"
+  },
+  "b0_train_n3": {
+   "path": "docs/h7r/v9/BIGNET-B0-1/train-n3.json",
+   "sha256": "f36f6f23edf908d807b21610207b2c5593106435ca57f47c9e41449c390ff0ee"
+  },
+  "b0_result": {
+   "path": "docs/h7r/v9/BIGNET-B0-1-result.md",
+   "sha256": "48879f8b19cf258c110b13077451e9cfc068c2b80d344aa60f8534113f3bbcfc"
+  },
+  "ls_prepare": {
+   "path": "docs/h7r/v9/LEARN-SCALE-1/prepare.json",
+   "sha256": "1f36af6ccdc3ae2070d008a43e214adab62aa6eefdd46be4b5fc632a31864d8c"
+  },
+  "ls_split": {
+   "path": "docs/h7r/v9/LEARN-SCALE-1/split.json",
+   "sha256": "87c45bf5593fccaeacd19188629db8ceb5997e49b8dd6208755171b670abc44f"
+  },
+  "ls_cache": {
+   "path": "docs/h7r/v9/LEARN-SCALE-1/cache.json",
+   "sha256": "a1afd25db5ade7aeaba14642331af79d9fd44c0ba67ee31f4064cf82369eb156"
+  },
+  "ls_train": {
+   "path": "docs/h7r/v9/LEARN-SCALE-1/train.json",
+   "sha256": "71ef70987400174378883048859f4005aad00899f841f79f63f989a315782547"
+  },
+  "value_head_train": {
+   "path": "docs/h7r/v9/VALUE-HEAD-1/train.json",
+   "sha256": "2359a0f22f920ffedb63c9df6d8eff3b85ae652b45c91c47076142840e19e46c"
+  },
+  "h6_v2_best": {
+   "path": "docs/h6/h6_2a_best.json",
+   "sha256": "600b235ab2d85f442f0a23ad939a0276ec6e0e84393f7453dbca13043deab738"
+  },
+  "plan": {
+   "path": "docs/h7r/v9/V9-BIGNET-PLAN.md",
+   "sha256": "c5cbadf50b2cf081d96bb5e33b8142c329c1fba82e25e7b73128ce071fbdd92d"
+  }
+ },
+ "trunks": {
+  "h3": {
+   "path": "runs/h3_policy_64x4/best.pt",
+   "channels": 64,
+   "blocks": 4,
+   "checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+   "metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609"
+  },
+  "n3": {
+   "path": "runs/h7r/BIGNET-B0-1/n3/e10/best.pt",
+   "channels": 128,
+   "blocks": 10,
+   "checkpoint_sha256": "dc3aea8b7c15dffb59e160202f08574118390800182af582175d2f9aef810286",
+   "b0_experiment_sha256": "5500bde5dd5d5f5c8de6d79a14ab349fb7ec7252feec7f8320b4716e2cfbe19a"
+  }
+ },
+ "head": {
+  "value_channels": 8,
+  "value_hidden": 128,
+  "init": {
+   "linear": "both Linear layers in order (weight, bias): U(-1/sqrt(fan_in), 1/sqrt(fan_in)) from Generator(seed linear)",
+   "batchnorm": "defaults (weight 1, bias 0, running mean 0, var 1)",
+   "conv": "1x1 conv: Kaiming normal, fan_out (std sqrt(2/8)) from Generator(seed conv)",
+   "check": "the common layers (BatchNorm, both Linear) hash equal in both arms"
+  }
+ },
+ "data": {
+  "h6": {
+   "cache_dir": "data/tactical/h6/value_cache_v3",
+   "report": "docs/h6/h6_1_report_v3.json",
+   "report_sha256": "fc81b8ff88351889ac65d7ccfa740242d451e6e44a83fea8ebf79a436b5bb37e",
+   "labels_sha256": "b80f617f203b7bf1a579ff48a1056fe4d54fa2b1718818d5d83187a7ecda5084",
+   "splits": {
+    "train": "bedea484532f25385b0598ab0ce813bef894583ddf5449dbc496d74657e7b2c7",
+    "val": "a84ce0f076e5ee905fd50471272c77446af006b10b1272808397745a53ae6939"
+   },
+   "val_states": 106274
+  },
+  "v2_val": {
+   "cache_dir": "data/tactical/h6/value_cache_v2",
+   "labels_sha256": "1e8a37b561b6bc1e1493d7c40dff2c452a6d2c3e3387dafdac441f2e926db6eb",
+   "val": "ace71ef1a1377841411362fb0ecfa773966ebfca36c8ac1d9a3a4a86b32d4609",
+   "use": "descriptive cross-eval only (new_loss / old_loss); SKIPPED when the cache is absent"
+  },
+  "ls": {
+   "parent_checkpoint_sha256": "4e28a62a4a31e462ea116a28d625a80bf2833fdcb30dccbd308b7271c2803024",
+   "config_sha256": "d151bc73923549e1e68787a98b676483a21dbda6f89258f01c9768609311aaa0",
+   "cycle_cache_manifest_sha256": "cc5a756cc03221f3a6816149341dec0ef1c3991d66e376a27e4f6f8e4dc1cedb",
+   "cycle_labels_sha256": "a1ea4dc69ef564a41f88ddabb63e856a39ea3cb4b803c6709d4989e64c61d888",
+   "replay_labels_sha256": "b80f617f203b7bf1a579ff48a1056fe4d54fa2b1718818d5d83187a7ecda5084",
+   "replay_cache_splits": {
+    "train": "bedea484532f25385b0598ab0ce813bef894583ddf5449dbc496d74657e7b2c7",
+    "val": "a84ce0f076e5ee905fd50471272c77446af006b10b1272808397745a53ae6939"
+   },
+   "replay_val_keep_sha256": "b10c56a71f86491d4c8e2c2a544eb2e16d716ff7b469019b191063de10fc74f4"
+  },
+  "sets": {
+   "h6_val": 106274,
+   "replay_val": 106059,
+   "cycle_val": 8491
+  },
+  "test": "never opened (H6 test, part A included, and the fresh probes stay sealed)"
+ },
+ "references": {
+  "H6v3": {
+   "path": "runs/h6_value_head_v3/best.pt",
+   "checkpoint_sha256": "a0fcccc401a833a08994e21cd7e963d5e7adc7a7cff715de14259bbed733ceca",
+   "metadata_sha256": "51fd3fa4623314d415e1c75140c048a88daf9526098bd38ef771e11929d306ea"
+  },
+  "C5": {
+   "path": "runs/h7c/c5/value/best.pt",
+   "checkpoint_sha256": "4e28a62a4a31e462ea116a28d625a80bf2833fdcb30dccbd308b7271c2803024",
+   "metadata_sha256": "1fcb49ead057881e964c4fac81f99968ee86f7494701343c6083eb82516008f1"
+  },
+  "LS10000": {
+   "path": "runs/h7r/LEARN-SCALE-1/cond_10000/value/best.pt",
+   "checkpoint_sha256": "849ec47c2dd3e0e83b1b85d16fdd14188ef30620b572d92e926a8d2bc1d8774f",
+   "metadata_sha256": "a49fbb8e062afdaa0808464b55c48978c854888d142e141361bc46eabcfabb86"
+  },
+  "h8x128": {
+   "path": "runs/h7r/VALUE-HEAD-1/train/h8x128/best.pt",
+   "checkpoint_sha256": "ae31c4b3958c0635efa2e6312b7380986f48132c431b5b5743bc7ddad82460c1",
+   "metadata_sha256": "fc669f81bfd8975dbc5a665f30c48a697087664e25b7e40139d28c248a03bfe1"
+  }
+ },
+ "recipes": {
+  "h6": {
+   "file": "configs/hybrid/h6_value_head.yaml",
+   "sha256": "85e2b5dcb6d036103d166061df5a54a6ef4a4ee9da5e425e616ae6a88544a0ce",
+   "changed": "h3_checkpoint (the arm trunk), channels, blocks, cache_dir and h6_report (v3, as H6-2a'), out_dir, torch_threads 4; value head 8x128",
+   "trainer": "hybrid.h6_value_train.Trainer subclass: 8x128 head with the contract init, CPU-mapped resume with log / eval cleanup, eval models kept; loop, order, augmentation, schedule and selection unchanged",
+   "selection": "lowest H6 val weighted MSE over the evaluations (106,274 states)",
+   "total_steps": 7860
+  },
+  "cross_eval": {
+   "sets": "H6 v3 val only, split by h6_cross_eval.subsets against the v2 val",
+   "batch_size": 512,
+   "modes": [
+    "raw",
+    "d4"
+   ],
+   "use": "descriptive; SKIPPED without the v2 cache; a failed descriptive evaluation is written as an error, never a stop"
+  },
+  "sp": {
+   "file": "configs/h7c/c1_value.json",
+   "sha256": "d151bc73923549e1e68787a98b676483a21dbda6f89258f01c9768609311aaa0",
+   "trainer": "hybrid.h7c_train.train_value from the arm stage-1 best",
+   "data": "LEARN-SCALE-1 condition 10000 cache + replay anchor 50:50; replay val = H6 v3 val minus the 215 rows the split record keep list drops (106,059)",
+   "guard": "replay val weighted MSE <= 1.05 x the parent (stage-1 best) on the same rows",
+   "masking": "union_masks must drop no val row"
+  }
+ },
+ "rules": {
+  "metric": "value_diag.model_metrics(...)['cycle_val' | 'replay_val']['raw']['all']['weighted_mse'] of the stage-2 models; calibrated values descriptive",
+  "ratio": "r = MSE_B / MSE_A before rounding (exact fractions of the recorded floats); NaN, infinity or a zero denominator is STOP_RUNTIME",
+  "guard_ratio": "21/20",
+  "near_one": "1/100",
+  "table": [
+   "STOP_RUNTIME: an arm stopped (non-finite loss, frozen check, dropped val rows, bad metric)",
+   "FAIL: arm b NO_CANDIDATE",
+   "PASS_NO_CONTROL: arm a NO_CANDIDATE, arm b CANDIDATE (the user decides)",
+   "PASS: r_cycle <= 1 and r_replay <= 1",
+   "MIXED: one r <= 1 and the other <= 1.05 (the user decides)",
+   "FAIL: otherwise"
+  ],
+  "reading": "an operational threshold for spending on B2 / B3, not a statistical superiority test; |r - 1| <= 0.01 is reported as close to no difference",
+  "next": {
+   "PASS": "B2 contract draft",
+   "MIXED": "user decision",
+   "PASS_NO_CONTROL": "user decision",
+   "FAIL": "B1 failed: joint training (B4 style) considered separately",
+   "STOP_RUNTIME": "check the cause; a rerun is the user's decision"
+  }
+ },
+ "seeds": {
+  "h6": {
+   "seed": 20261012,
+   "augmentation": "seed + 1",
+   "order": "seed * 1000 + epoch"
+  },
+  "sp": {
+   "seed": 20261025
+  },
+  "head_init": {
+   "linear": 20261012,
+   "conv": 20261013
+  },
+  "note": "recipe seeds on purpose (H6-2a' and c1), the same in both arms; no new seed"
+ },
+ "stages": {
+  "prepare": "prepare",
+  "h6-a": "train",
+  "h6-b": "train",
+  "sp-a": "train",
+  "sp-b": "train",
+  "judge": "train"
+ },
+ "output": {
+  "records": "docs/h7r/v9/BIGNET-B1-1/<stage>.json",
+  "runs": "runs/h7r/BIGNET-B1-1",
+  "models": "runs/h7r/BIGNET-B1-1/<arm>/h6 | sp"
+ },
+ "sources": [
+  {
+   "path": "scripts/bignet_b1.py",
+   "sha256": "d83c6090233d2dda26e7bd6655b0e117fa7be1d4e89c0079ed28d12476570215"
+  },
+  {
+   "path": "src/hybrid/h6_value_train.py",
+   "sha256": "5d0094504abe4d7dbc0f964bd879344b8e3159951cce6b1dc8b37772d7f77770"
+  },
+  {
+   "path": "src/hybrid/h6_value_cache.py",
+   "sha256": "45ace308f7bf9509123f69f18d24177b899872f42f998bb01e6540d322b9cbcd"
+  },
+  {
+   "path": "src/hybrid/h7c_train.py",
+   "sha256": "ceaea83320ef2fad92e85f0072a9a4c440e34c1b0d607255d26f3a5388c5c488"
+  },
+  {
+   "path": "scripts/h7c_train_value.py",
+   "sha256": "00c572ef5b6c6017026a1adede5206cb701ae481f7c802db56caa68be6dbc09e"
+  },
+  {
+   "path": "scripts/value_diag.py",
+   "sha256": "6852e31c2dfac85f74b3438e4c74e26098a0861e159d5e2ca3a9bb34a7570afc"
+  },
+  {
+   "path": "scripts/h6_cross_eval.py",
+   "sha256": "0a922596f9b4ee11fdc95e1136b707fa45fd5496a270c40f35f53b09cd602e26"
+  },
+  {
+   "path": "src/hybrid/h6_gate.py",
+   "sha256": "16fdcf46bd3d545cce3a6ce4b9d1542b0842da9da0203f6055c3bd81c5a9daf7"
+  },
+  {
+   "path": "src/hybrid/h3_train.py",
+   "sha256": "0110271d4191d1722c9d091b97d7c5a8f331cee9af7b38e9e3a0b9c0fa4e1a79"
+  },
+  {
+   "path": "src/model/network.py",
+   "sha256": "fc832003f3e1e89c7afb7d7d7773477ddefcc9ea724331446048a098302f01ee"
+  },
+  {
+   "path": "src/model/config.py",
+   "sha256": "df4b35559c5958ff343d21ce933cdd845a39e57cfa58f4de483b80ba6c8cb091"
+  },
+  {
+   "path": "src/model/checkpoint.py",
+   "sha256": "8ee73d314ba09485659a55470eb91fea15ce636a7615d913e6d3b6699d6c70e1"
+  },
+  {
+   "path": "scripts/h7r_p1.py",
+   "sha256": "4796f49f7d12a402a447554abe5b5f5fbfb568569a56892a78ea71debfcd4f12"
+  },
+  {
+   "path": "configs/hybrid/h6_value_head.yaml",
+   "sha256": "85e2b5dcb6d036103d166061df5a54a6ef4a4ee9da5e425e616ae6a88544a0ce"
+  },
+  {
+   "path": "configs/h7c/c1_value.json",
+   "sha256": "d151bc73923549e1e68787a98b676483a21dbda6f89258f01c9768609311aaa0"
+  }
+ ],
+ "scope": "offline development measurement: no model enters any engine path; RenjuNet-derived files stay under runs/; the H6 test split is never opened"
+}
