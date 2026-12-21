@@ -6,7 +6,7 @@
 | Reviewer | codex (code) / user |
 | Base branch | `feat/v9` |
 | Work branch | `claude/project-thread-hwrls8` (PR to `feat/v9`) |
-| Status | review |
+| Status | done (code review PASS at 8d74889; contract written, approvals false) |
 | Created | 2026-12-21 by claude (the user approved the draft decisions and "merge, then implement") |
 
 ## Goal
@@ -48,7 +48,7 @@ B1 on the desktop.
 - [x] CPU threads fixed to 4 in every stage and verify process (B0 lesson); the runner exports `OMP_NUM_THREADS=4`.
 - [x] Every stage re-verifies the earlier records (`verify_prior`); with runs/ the records recompute from the run
       folders; `--records-only` for cloud checks.
-- [x] Tests run (output below). Codex code review: pending.
+- [x] Tests run (output below). Codex code review: PASS at 8d74889 (after BLOCKs at 1384064 and 85356d3).
 
 ## Context
 
@@ -112,3 +112,6 @@ B1 on the desktop.
   GPU conditional on M1).
 - 2026-12-22 codex (via user): re-review of 85356d3: BLOCK, M1 partial offline readings pass, M3 an OOM after
   training leaves no record; minor: records-only could recompute the offline.json SHA. M2, M4, m1, m2 PASS.
+- 2026-12-22 codex (via user): final re-review of 8d74889: PASS (partial readings refused raw / calibrated, OOM in
+  parent load / checkpoint save / offline metrics give STOP_RUNTIME, stage-1 descriptive failure goes on,
+  records-only refuses a changed metric). write-contract with approvals false is OK.
