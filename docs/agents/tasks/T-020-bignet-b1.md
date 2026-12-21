@@ -1,0 +1,76 @@
+# T-020: BIGNET-B1-1 tools (8x128 value head on the frozen N3 trunk vs the H3-trunk control)
+
+| Field | Value |
+|---|---|
+| Owner | claude |
+| Reviewer | codex (code) / user |
+| Base branch | `feat/v9` |
+| Work branch | `claude/project-thread-hwrls8` (PR to `feat/v9`) |
+| Status | review |
+| Created | 2026-12-21 by claude (the user approved the draft decisions and "merge, then implement") |
+
+## Goal
+
+Implement the approved BIGNET-B1-1 contract draft (`docs/h7r/v9/BIGNET-B1-1-draft.md` v2): a stage tool, the
+desktop runner and tests, so that after a Codex code review the contract JSON can be written and the user can run
+B1 on the desktop.
+
+## Write scope
+
+- `scripts/bignet_b1.py`
+- `scripts/bignet_b1_run.sh`
+- `tests/test_bignet_b1.py`
+- `docs/agents/tasks/T-020-bignet-b1.md`
+- later, after the code review: `docs/h7r/v9/BIGNET-B1-1/bignet-b1-contract.json` (`write-contract`, approvals false;
+  flags only on the user's word)
+
+## Forbidden
+
+- `src/hybrid/h6_value_train.py`, `src/hybrid/h7c_train.py`, `scripts/h7c_train_value.py`, `scripts/value_diag.py`,
+  `scripts/value_head.py`, `scripts/h6_cross_eval.py`, `src/hybrid/h3_train.py` (PINNED / used unchanged).
+- Every frozen engine file, `canonical.py`, AGENTS.md (no rule change in this contract: B1 is offline only).
+- Running any stage or writing stage records (the user runs the runner).
+
+## Done criteria
+
+- [x] Stage tool with prepare, h6-a, h6-b, sp-a, sp-b, judge, verify, write-contract.
+- [x] Head init per draft section 3.1: both Linear layers from `Generator(20261012)` (U(-1/sqrt(fan_in), +)), BN
+      defaults, the first conv from `Generator(20261013)` (Kaiming normal); the common layers' SHA-256 is equal
+      across arms (checked in prepare and again before stage 1).
+- [x] Stage 1 through an `h6_value_train.Trainer` subclass only: 8x128 model swapped in, eval checkpoints kept,
+      CPU-mapped resume with cleanup of later log lines / eval checkpoints and best restore; recipe unchanged.
+- [x] Stage 2 through `h7c_train.train_value` unchanged (`configs/h7c/c1_value.json`); replay val = the 106,059-row
+      keep-list set, union masking must drop 0 rows, frozen trunk / policy SHA checked.
+- [x] Judge: raw weighted MSE, exact Fraction ratios, PASS / MIXED / FAIL / PASS_NO_CONTROL / STOP_RUNTIME,
+      near_one flag (descriptive).
+- [x] Cross-eval on val only (`h6_cross_eval.load_set` / `subsets`), SKIPPED without the v2 cache; a test-split read
+      fails (test).
+- [x] CPU threads fixed to 4 in every stage and verify process (B0 lesson); the runner exports `OMP_NUM_THREADS=4`.
+- [x] Every stage re-verifies the earlier records (`verify_prior`); with runs/ the records recompute from the run
+      folders; `--records-only` for cloud checks.
+- [x] Tests run (output below). Codex code review: pending.
+
+## Context
+
+- Draft: `docs/h7r/v9/BIGNET-B1-1-draft.md` (v2, Codex PASS, decisions approved 2026-12-21).
+- B0 result: `docs/h7r/v9/BIGNET-B0-1-result.md` (N3 trunk `runs/h7r/BIGNET-B0-1/n3/e10/best.pt`).
+
+## Log
+
+- 2026-12-21 claude: implemented. Choices the review should check:
+  - Seeds are the recipe seeds (H6 20261012, sp 20261025), the same in both arms on purpose (draft decision 3);
+    no new registry entry.
+  - prepare records `STOP_RUNTIME` (instead of raising) on an identity error; the runner stops on anything but PASS.
+  - A stage-1 non-finite loss records `STOP_RUNTIME` for that arm; sp of that arm then records `STOP_RUNTIME` and the
+    judge gives STOP_RUNTIME.
+  - Stage 2 does not resume: an interrupted run folder is moved aside and the arm restarts (about 10 minutes).
+  - The judge measures the reference models (C5, LS10000, VALUE-HEAD-1 h8x128, H6v3 on H6 val) descriptively; verify
+    recomputes the verdict from the two sp records and checks the reference names, not the GPU metrics.
+  - verify with runs/ recomputes stage-1 summaries (evaluation steps, first-argmin best, best.pt equal to its eval
+    checkpoint by tensors) and stage-2 eligibility (Fraction guard, best = lowest eligible objective); it does not
+    re-run GPU metrics.
+- Tests: `PYTHONPATH=src:scripts:. python -m pytest -q tests/test_bignet_b1.py` -> 13 passed (CPU, tiny caches);
+  `ruff check --select E,F --line-length 120 scripts/bignet_b1.py tests/test_bignet_b1.py` -> clean;
+  `bash -n scripts/bignet_b1_run.sh` -> clean.
+
+## Review
