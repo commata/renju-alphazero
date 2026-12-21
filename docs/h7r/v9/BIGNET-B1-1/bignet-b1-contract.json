@@ -3,8 +3,8 @@
  "contract_id": "BIGNET-B1-1",
  "status": "fixed",
  "approved": {
-  "prepare": false,
-  "train": false
+  "prepare": true,
+  "train": true
  },
  "purpose": "V9-BIGNET-PLAN B1: an 8x128 value head on the frozen BIGNET-B0-1 N3 trunk against the same head on the frozen H3 trunk, both through H6 v3 labels then the LEARN-SCALE-1 condition 10000 cache; offline val reading only. Never a model adoption, never an engine path",
  "draft": {
