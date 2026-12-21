@@ -93,6 +93,16 @@ B1 on the desktop.
   - m2 h6 records `trunk_files` (checkpoint and best.json SHA) and checks them against prepare; verify with runs/
     re-hashes them.
   - Tests: 17 passed; ruff E,F clean.
+- 2026-12-22 claude: Codex re-review of 85356d3 fixed:
+  - M1 every offline reading (cycle / replay val, raw and calibrated) must cover the prepare row count
+    (`offline_states_problem`), checked when the stage writes the record (else STOP_RUNTIME) and in verify.
+  - M2 the parent load and everything after training (checkpoint, metadata, offline metrics: `sp_candidate`) are
+    inside the stop handling: an OOM there gives a verifiable STOP_RUNTIME with the training run kept in the record.
+    Stage-1 descriptive metrics and cross-eval failures are written as `{error}` and the arm stays TRAINED (they are
+    descriptive by the contract; stage 2 reads only best.pt).
+  - m1 offline.json has a fixed serialisation (`offline_text`), so records-only verify recomputes its SHA-256 from
+    the record: a changed metric is refused without runs/.
+  - Tests: 19 passed; ruff E,F clean.
 
 ## Review
 
@@ -100,3 +110,5 @@ B1 on the desktop.
   another experiment resumes, M3 STOP records fail verify / NaN fails publish, M4 data identity and H6 schedule not
   rebuilt from the contract; m1 D4 cross-eval batch, m2 N3 metadata SHA. The five listed choices: PASS (verify without
   GPU conditional on M1).
+- 2026-12-22 codex (via user): re-review of 85356d3: BLOCK, M1 partial offline readings pass, M3 an OOM after
+  training leaves no record; minor: records-only could recompute the offline.json SHA. M2, M4, m1, m2 PASS.

@@ -261,6 +261,21 @@ class TinyH6Test(unittest.TestCase):
                 b.verify_h6(root, other, rec, 'a', False, prep)
         shutil.rmtree(root / b.RUNS)
 
+        def oom(*a, **k):
+            raise torch.OutOfMemoryError('CUDA out of memory in the descriptive metrics')
+        with mock.patch.object(b, 'H6_CACHE', 'cache'), mock.patch.object(b, 'H6_REPORT', 'cache.report.json'), \
+                mock.patch.object(b, 'DEVICES', ('cpu',)), \
+                mock.patch.object(b, 'begin', return_value=(c, 'sha', 'eid')), \
+                mock.patch.object(b, 'committed_record', return_value=prep), \
+                mock.patch.object(b, 'guard', return_value=g), mock.patch.object(b, 'ls_sets', return_value={}), \
+                mock.patch.object(b, 'metrics_of', side_effect=oom), \
+                mock.patch.object(b.p1, 'publish', side_effect=lambda path, rec: published.update(rec=rec)):
+            rec = b.h6_stage(mock.Mock(device='cpu', log_name=None), root, log=lambda *a, **k: None, arm='a')
+            self.assertEqual(rec['verdict'], 'TRAINED')               # descriptive only: written down, no stop
+            self.assertIn('OutOfMemoryError', rec['descriptive']['ls_sets']['error'])
+            b.verify_h6(root, c, rec, 'a', True, prep)
+        shutil.rmtree(root / b.RUNS)
+
 
 @unittest.skipIf(torch is None, 'requires torch')
 class CrossEvalSealTest(unittest.TestCase):
@@ -341,7 +356,7 @@ class StageTwoTest(unittest.TestCase):
     def tearDownClass(cls):
         cls.tmp.cleanup()
 
-    def run_stage(self, *, inputs=None, train=None, metrics=None):
+    def run_stage(self, *, inputs=None, train=None, metrics=None, metrics_fn=None):
         root = self.root
         (root / b.record_path('sp-a')).unlink(missing_ok=True)
         shutil.rmtree(b.run_dir(root, 'a', 'sp'), ignore_errors=True)
@@ -360,6 +375,8 @@ class StageTwoTest(unittest.TestCase):
             patches.append(mock.patch.object(tr, 'train_value', side_effect=train))
         if metrics is not None:
             patches.append(mock.patch.object(b, 'metrics_of', return_value=metrics))
+        if metrics_fn is not None:
+            patches.append(mock.patch.object(b, 'metrics_of', side_effect=metrics_fn))
         for x in patches:
             x.start()
         try:
@@ -382,9 +399,14 @@ class StageTwoTest(unittest.TestCase):
         self.verify(rec)
         bad = json.loads(json.dumps(rec))                     # Codex M1: a better score than measured
         bad['offline']['cycle_val']['raw']['all']['weighted_mse'] /= 4
-        self.verify(bad, files=False)                         # the record alone cannot tell ...
-        with self.assertRaisesRegex(ValueError, 'offline.json'):
-            self.verify(bad)                                  # ... the measured file can
+        with self.assertRaisesRegex(ValueError, 'SHA-256'):
+            self.verify(bad, files=False)                     # the record alone recomputes offline.json's SHA
+        with self.assertRaisesRegex(ValueError, 'SHA-256'):
+            self.verify(bad)
+        bad = json.loads(json.dumps(rec))
+        bad['offline']['replay_val']['calibrated']['all']['states'] = 1
+        with self.assertRaisesRegex(ValueError, 'too few rows'):
+            self.verify(bad, files=False)
         for edit, why in ((lambda r: r['training'].update(union_masking={}), 'masking'),
                           (lambda r: r['training'].update(evaluations=r['training']['evaluations'][-1:]),
                            'evaluation steps'),
@@ -398,6 +420,27 @@ class StageTwoTest(unittest.TestCase):
                 self.verify(bad, files=False)
         with self.assertRaisesRegex(ValueError, 'stage 1 stopped'):
             b.verify_sp(self.root, self.c, rec, 'a', False, {'verdict': 'STOP_RUNTIME'}, self.prep)
+
+    def test_partial_offline_reading_is_a_stop(self):
+        real = b.metrics_of
+
+        def partial(model, sets, device):            # an evaluation that scored one row of each val set
+            return real(model, {**sets, 'cycle_val': {k: v[:1] for k, v in sets['cycle_val'].items()},
+                                'replay_val': {k: v[:1] for k, v in sets['replay_val'].items()}}, device)
+        rec = self.run_stage(metrics_fn=partial)
+        self.assertEqual(rec['verdict'], 'STOP_RUNTIME')
+        self.assertIn('too few rows', rec['reason'])
+        self.verify(rec)
+
+    def test_oom_after_training_is_a_verifiable_stop(self):
+        def oom(*a, **k):
+            raise torch.OutOfMemoryError('CUDA out of memory in the offline metrics')
+        rec = self.run_stage(metrics_fn=oom)
+        self.assertEqual(rec['verdict'], 'STOP_RUNTIME')
+        self.assertIn('offline evaluation: OutOfMemoryError', rec['reason'])
+        self.assertIsNone(rec['candidate'])
+        self.assertTrue(rec['training']['evaluations'])          # the training run is kept in the record
+        self.verify(rec)
 
     def test_cuda_oom_is_a_verifiable_stop(self):
         def oom(*a, **k):

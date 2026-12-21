@@ -306,7 +306,8 @@ def contract_body(root=ROOT) -> dict:
                            'total_steps': H6_TOTAL_STEPS},
                     'cross_eval': {'sets': 'H6 v3 val only, split by h6_cross_eval.subsets against the v2 val',
                                    'batch_size': CE_BATCH, 'modes': ['raw', 'd4'],
-                                   'use': 'descriptive; SKIPPED without the v2 cache'},
+                                   'use': 'descriptive; SKIPPED without the v2 cache; a failed descriptive '
+                                          'evaluation is written as an error, never a stop'},
                     'sp': {'file': SP_RECIPE, 'sha256': file_sha256(root / SP_RECIPE),
                            'trainer': 'hybrid.h7c_train.train_value from the arm stage-1 best',
                            'data': 'LEARN-SCALE-1 condition 10000 cache + replay anchor 50:50; replay val = H6 v3 '
@@ -846,21 +847,35 @@ def h6_stage(args, root=ROOT, log=print, *, arm: str) -> dict:
         return h6_stop(root, stage, {**head, **stamp(sha, eid, g.check()), 'trunk_files': trunk}, exc, t.step,
                        events, log)
     require(summary['best']['step'] == result['best']['step'], f'{stage}: the trainer best differs from its folder')
-    model = load_value(out / 'best.pt', device)
     games = prep['checked']['cross_eval']['val_games_sha256']
     rec = {**head, **stamp(sha, eid, g.check()), 'verdict': 'TRAINED', 'reason': None, 'device': device,
            'trunk_files': trunk, 'config': config_record(root, cfg), 'frozen_state_sha256': t.frozen_sha256,
            'head_init': t.head_init,
            **summary, 'samples_per_second': result['samples_per_second'], 'seconds_this_process': seconds,
            'peak_memory_bytes': torch.cuda.max_memory_allocated() if device == 'cuda' else None, 'events': events,
-           'descriptive': {'ls_sets': metrics_of(model, sets, device),
-                           'cross_eval_val': cross_eval(model, cross_eval_sets(root, c, games), device)
-                           if prep['checked']['cross_eval']['status'] == 'AVAILABLE' else 'SKIPPED'}}
+           'descriptive': h6_descriptive(root, c, out, sets, games, prep, device)}
     rec = stop_if_nonfinite(rec)
     p1.publish(root / record_path(stage), rec)
     log(f"[bignet-b1] {stage} {rec['verdict']}: H6 val wmse {summary['best']['weighted_mse']:.5f} at step "
         f"{summary['best']['step']}" + (f" ({rec['reason']})" if rec['reason'] else ''), flush=True)
     return rec
+
+
+def h6_descriptive(root, c, out, sets, games, prep, device) -> dict:
+    """The stage-1 best on the LEARN-SCALE-1 sets and the cross-eval: descriptive only, so a failure (e.g. CUDA OOM)
+    is written down in its place and the arm goes on (stage 2 reads only best.pt)."""
+    def attempt(fn):
+        try:
+            return fn()
+        except (ValueError, RuntimeError, FloatingPointError, OSError) as exc:
+            return {'error': f'{type(exc).__name__}: {exc}'}
+
+    model = attempt(lambda: load_value(out / 'best.pt', device))
+    if isinstance(model, dict):
+        return {'ls_sets': model, 'cross_eval_val': model}
+    ce = (attempt(lambda: cross_eval(model, cross_eval_sets(root, c, games), device))
+          if prep['checked']['cross_eval']['status'] == 'AVAILABLE' else 'SKIPPED')
+    return {'ls_sets': attempt(lambda: metrics_of(model, sets, device)), 'cross_eval_val': ce}
 
 
 def h6_stop(root: Path, stage: str, head: dict, exc: Exception, step: int, events: list, log) -> dict:
@@ -886,6 +901,23 @@ def sp_config(root: Path, device: str):
     return tr.ValueConfig.from_dict({**read_json(root, SP_RECIPE), 'device': device})
 
 
+def offline_text(model_sha256: str, device: str, sets: dict, metrics: dict) -> str:
+    """offline.json: a fixed serialisation, so its SHA-256 also recomputes from the stage record alone."""
+    body = {'model_sha256': model_sha256, 'device': device, 'sets': sets, 'metrics': scrub(as_json(metrics))}
+    return json.dumps(body, indent=1, sort_keys=True) + '\n'
+
+
+def offline_states_problem(offline: dict, sets: dict) -> str | None:
+    """Every val reading (raw and calibrated) must cover all the rows prepare recorded for that set."""
+    bad = {}
+    for split in ('cycle_val', 'replay_val'):
+        for mode in ('raw', 'calibrated'):
+            got = (((offline.get(split) or {}).get(mode) or {}).get('all') or {}).get('states')
+            if got != sets[split]['states']:
+                bad[f'{split}.{mode}'] = got
+    return f'offline metrics over too few rows: {bad}' if bad else None
+
+
 def sp_inputs(root: Path, c: dict, prep: dict) -> tuple[dict, dict, dict]:
     """The stage-2 training data and the offline sets, each checked against the prepare record's tensor SHA-256."""
     import h7c_train_value as tv
@@ -906,9 +938,38 @@ def sp_inputs(root: Path, c: dict, prep: dict) -> tuple[dict, dict, dict]:
     return cycle, replay, sets
 
 
-def sp_stage(args, root=ROOT, log=print, *, arm: str) -> dict:
+def sp_candidate(root, c, out, src, result, rec_t, cfg, arm, parent_id, eid, g, sets, prep, device):
+    """The stage-2 best as a checkpoint, its metadata, and its offline metrics written to offline.json."""
     from hybrid import h7c_train as tr
     from model.checkpoint import save_checkpoint
+
+    model = load_value(src, device)
+    model.load_state_dict(result['state'])
+    save_checkpoint(out / 'best.pt.tmp', model)
+    meta = {'stage': tr.VALUE_LOADER_STAGE, 'h7c_stage': tr.VALUE_STAGE, 'track': 'B', 'policy_trained': True,
+            'value_trained': True, 'trunk_frozen': True, 'policy_head_frozen': True,
+            'parent_h3_checkpoint_sha256': c['trunks'][ARMS[arm]]['checkpoint_sha256'],
+            'parent_value_checkpoint_sha256': parent_id['checkpoint_sha256'],
+            'value_head': [HEAD['value_channels'], HEAD['value_hidden']], 'bignet_b1_arm': arm,
+            'frozen_state_sha256': rec_t['frozen_state_sha256'], 'model_config': asdict(model.config),
+            'training_sources': {'cycle_labels_sha256': c['data']['ls']['cycle_labels_sha256'],
+                                 'replay_anchor_labels_sha256': c['data']['ls']['replay_labels_sha256']},
+            'mix': 'cycle:replay = 50:50 per epoch', 'config': tr.config_dict(cfg), 'best': rec_t['best'],
+            'bignet_b1_experiment_sha256': eid, 'git': g.start['git']}
+    (out / 'best.json.tmp').write_text(json.dumps(meta, indent=1) + '\n', encoding='utf-8')
+    os.replace(out / 'best.pt.tmp', out / 'best.pt')
+    os.replace(out / 'best.json.tmp', out / 'best.json')
+    cand = {'checkpoint_sha256': file_sha256(out / 'best.pt'), 'metadata_sha256': file_sha256(out / 'best.json')}
+    offline = as_json(metrics_of(model, sets, device))
+    (out / 'offline.json').write_text(offline_text(cand['checkpoint_sha256'], device, prep['checked']['sets'],
+                                                   offline), encoding='utf-8')
+    source = {'file_sha256': file_sha256(out / 'offline.json'), 'model_sha256': cand['checkpoint_sha256'],
+              'sets': prep['checked']['sets']}
+    return cand, offline, source
+
+
+def sp_stage(args, root=ROOT, log=print, *, arm: str) -> dict:
+    from hybrid import h7c_train as tr
 
     root = Path(root)
     stage = f'sp-{arm}'
@@ -928,7 +989,6 @@ def sp_stage(args, root=ROOT, log=print, *, arm: str) -> dict:
     head = {**head, 'device': device, 'parent': parent_id}
     src = run_dir(root, arm, 'h6') / 'best.pt'
     require(file_sha256(src) == parent_id['checkpoint_sha256'], f'{src}: not the stage-1 best of the record')
-    parent = load_value(src, device)
     out = run_dir(root, arm, 'sp')
     if out.exists() and any(out.iterdir()):
         dest = aside(out, 'aborted-sp')
@@ -936,11 +996,12 @@ def sp_stage(args, root=ROOT, log=print, *, arm: str) -> dict:
     cfg = sp_config(root, device)
     started = perf_counter()
     try:
+        parent = load_value(src, device)
         cycle, replay, sets = sp_inputs(root, c, prep)
         result = tr.train_value(cfg, parent, cycle, replay, log=log)
     except (ValueError, RuntimeError, FloatingPointError) as exc:   # CUDA OOM is a RuntimeError
         rec = {**head, **stamp(sha, eid, g.check()), 'verdict': 'STOP_RUNTIME',
-               'reason': f'{type(exc).__name__}: {exc}', 'config': tr.config_dict(cfg)}
+               'reason': f'training: {type(exc).__name__}: {exc}', 'config': tr.config_dict(cfg)}
         p1.publish(root / record_path(stage), rec)
         log(f'[bignet-b1] {stage} STOP_RUNTIME: {exc}', flush=True)
         return rec
@@ -954,29 +1015,15 @@ def sp_stage(args, root=ROOT, log=print, *, arm: str) -> dict:
     out.mkdir(parents=True, exist_ok=True)
     cand, offline, source = None, None, None
     if result['state'] is not None and not problems:
-        model = load_value(src, device)
-        model.load_state_dict(result['state'])
-        save_checkpoint(out / 'best.pt.tmp', model)
-        meta = {'stage': tr.VALUE_LOADER_STAGE, 'h7c_stage': tr.VALUE_STAGE, 'track': 'B', 'policy_trained': True,
-                'value_trained': True, 'trunk_frozen': True, 'policy_head_frozen': True,
-                'parent_h3_checkpoint_sha256': c['trunks'][ARMS[arm]]['checkpoint_sha256'],
-                'parent_value_checkpoint_sha256': parent_id['checkpoint_sha256'],
-                'value_head': [HEAD['value_channels'], HEAD['value_hidden']], 'bignet_b1_arm': arm,
-                'frozen_state_sha256': rec_t['frozen_state_sha256'], 'model_config': asdict(model.config),
-                'training_sources': {'cycle_labels_sha256': c['data']['ls']['cycle_labels_sha256'],
-                                     'replay_anchor_labels_sha256': c['data']['ls']['replay_labels_sha256']},
-                'mix': 'cycle:replay = 50:50 per epoch', 'config': tr.config_dict(cfg), 'best': rec_t['best'],
-                'bignet_b1_experiment_sha256': eid, 'git': g.start['git']}
-        (out / 'best.json.tmp').write_text(json.dumps(meta, indent=1) + '\n', encoding='utf-8')
-        os.replace(out / 'best.pt.tmp', out / 'best.pt')
-        os.replace(out / 'best.json.tmp', out / 'best.json')
-        cand = {'checkpoint_sha256': file_sha256(out / 'best.pt'), 'metadata_sha256': file_sha256(out / 'best.json')}
-        offline = as_json(metrics_of(model, sets, device))
-        body = {'model_sha256': cand['checkpoint_sha256'], 'device': device, 'sets': prep['checked']['sets'],
-                'metrics': scrub(offline)}
-        (out / 'offline.json').write_text(json.dumps(body, indent=1, sort_keys=True) + '\n', encoding='utf-8')
-        source = {'file_sha256': file_sha256(out / 'offline.json'), 'model_sha256': cand['checkpoint_sha256'],
-                  'sets': prep['checked']['sets']}
+        try:
+            cand, offline, source = sp_candidate(root, c, out, src, result, rec_t, cfg, arm, parent_id, eid, g,
+                                                 sets, prep, device)
+            problem = offline_states_problem(offline, prep['checked']['sets'])
+            if problem:
+                problems.append(problem)
+        except (ValueError, RuntimeError, FloatingPointError, OSError) as exc:     # e.g. CUDA OOM in the metrics
+            problems.append(f'offline evaluation: {type(exc).__name__}: {exc}')
+            cand, offline, source = None, None, None
     (out / 'record.json').write_text(json.dumps({'record': scrub(as_json(rec_t))}, indent=1) + '\n',
                                      encoding='utf-8')
     rec = {**head, **stamp(sha, eid, g.check()), 'verdict': 'STOP_RUNTIME' if problems else rec_t['verdict'],
@@ -1169,6 +1216,12 @@ def verify_sp(root: Path, c: dict, rec: dict, arm: str, files: bool, h6rec: dict
         require(set(rec['offline']) == {'calibration', 'cycle_val', 'replay_val'}
                 and all(finite(rec['offline'][s]['raw']['all']['weighted_mse']) for s in ('cycle_val', 'replay_val')),
                 f'sp-{arm}: offline metrics')
+        problem = offline_states_problem(rec['offline'], prep['checked']['sets'])
+        require(problem is None, f'sp-{arm}: {problem}')
+        text = offline_text(rec['candidate']['checkpoint_sha256'], rec['device'], prep['checked']['sets'],
+                            rec['offline'])
+        require(hashlib.sha256(text.encode('utf-8')).hexdigest() == src['file_sha256'],
+                f'sp-{arm}: the offline metrics do not recompute offline.json\'s SHA-256')
     else:
         require(not evs and best is None and rec['candidate'] is None and rec['offline'] is None
                 and rec['offline_source'] is None, f'sp-{arm}: NO_CANDIDATE with an eligible step or a model')
@@ -1181,11 +1234,7 @@ def verify_sp(root: Path, c: dict, rec: dict, arm: str, files: bool, h6rec: dict
             require(file_sha256(out / 'best.pt') == rec['candidate']['checkpoint_sha256']
                     and file_sha256(out / 'best.json') == rec['candidate']['metadata_sha256'], f'sp-{arm}: model files')
             require(file_sha256(out / 'offline.json') == rec['offline_source']['file_sha256'],
-                    f'sp-{arm}: offline.json')
-            body = json.loads((out / 'offline.json').read_text(encoding='utf-8'))
-            require(body == {'model_sha256': rec['candidate']['checkpoint_sha256'], 'device': rec['device'],
-                             'sets': prep['checked']['sets'], 'metrics': rec['offline']},
-                    f'sp-{arm}: the offline metrics do not match offline.json')
+                    f'sp-{arm}: offline.json is not the recorded file')
 
 
 def applicable(stage: str) -> list[str]:
