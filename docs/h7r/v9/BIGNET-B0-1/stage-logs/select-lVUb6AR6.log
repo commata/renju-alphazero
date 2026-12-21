@@ -1,0 +1,3 @@
+[bignet-b0] select: bands {'n1': 'STOP', 'n2': 'STOP', 'n3': 'GO'} auto ['n3'] extend []
+{"verdict": "SELECTED", "log_name": "select-lVUb6AR6.log"}
+__EXIT__ 0

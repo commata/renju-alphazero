@@ -1,0 +1,151 @@
+{
+ "format": "v9-bignet-b0-select-v1",
+ "log_name": "select-lVUb6AR6.log",
+ "contract_id": "BIGNET-B0-1",
+ "experiment_sha256": "5500bde5dd5d5f5c8de6d79a14ab349fb7ec7252feec7f8320b4716e2cfbe19a",
+ "contract_file_sha256": "611df7317018db592a0c024033cb40cc0bf9f40ee731d0f6e97baedeb8cd52fc",
+ "git": {
+  "commit": "2619becc46271ba2e466cfced039c5ff80ad7e40",
+  "dirty": false
+ },
+ "verdict": "SELECTED",
+ "candidates": {
+  "n0b": {
+   "verdict": "TRAINED",
+   "batch": 1024,
+   "recipe_deviation": null,
+   "hits": 66648,
+   "states": 127316,
+   "top1": 0.5234848722862798,
+   "tactical_ok": false,
+   "probes": {
+    "must_block": {
+     "hits": 40,
+     "probes": 40
+    },
+    "immediate_win": {
+     "hits": 40,
+     "probes": 40
+    },
+    "vcf": {
+     "hits": 22,
+     "probes": 40
+    },
+    "avoid": {
+     "probes": 18,
+     "avoid_mass": 0.033490008561380416,
+     "avoid_uniform_mass": 0.00751065175842754,
+     "avoid_lift": 4.459001647067713
+    }
+   },
+   "window_gain_pp": 0.06833390932797134,
+   "unconverged": false
+  },
+  "n1": {
+   "verdict": "TRAINED",
+   "batch": 1024,
+   "recipe_deviation": null,
+   "hits": 68753,
+   "states": 127316,
+   "top1": 0.5400185365547142,
+   "tactical_ok": false,
+   "probes": {
+    "must_block": {
+     "hits": 39,
+     "probes": 40
+    },
+    "immediate_win": {
+     "hits": 40,
+     "probes": 40
+    },
+    "vcf": {
+     "hits": 26,
+     "probes": 40
+    },
+    "avoid": {
+     "probes": 18,
+     "avoid_mass": 0.028843538401108364,
+     "avoid_uniform_mass": 0.00751065175842754,
+     "avoid_lift": 3.8403509214421576
+    }
+   },
+   "window_gain_pp": 0.11388984887995224,
+   "unconverged": false,
+   "band": "STOP",
+   "delta_pp": 1.5905306481510573
+  },
+  "n2": {
+   "verdict": "TRAINED",
+   "batch": 1024,
+   "recipe_deviation": null,
+   "hits": 69530,
+   "states": 127316,
+   "top1": 0.5461214615602124,
+   "tactical_ok": false,
+   "probes": {
+    "must_block": {
+     "hits": 40,
+     "probes": 40
+    },
+    "immediate_win": {
+     "hits": 40,
+     "probes": 40
+    },
+    "vcf": {
+     "hits": 27,
+     "probes": 40
+    },
+    "avoid": {
+     "probes": 18,
+     "avoid_mass": 0.029791637435361434,
+     "avoid_uniform_mass": 0.00751065175842754,
+     "avoid_lift": 3.96658484424243
+    }
+   },
+   "window_gain_pp": 0.08404285400106822,
+   "unconverged": false,
+   "band": "STOP",
+   "delta_pp": 2.2008231487008705
+  },
+  "n3": {
+   "verdict": "TRAINED",
+   "batch": 1024,
+   "recipe_deviation": null,
+   "hits": 70136,
+   "states": 127316,
+   "top1": 0.5508812717961608,
+   "tactical_ok": true,
+   "probes": {
+    "must_block": {
+     "hits": 40,
+     "probes": 40
+    },
+    "immediate_win": {
+     "hits": 40,
+     "probes": 40
+    },
+    "vcf": {
+     "hits": 30,
+     "probes": 40
+    },
+    "avoid": {
+     "probes": 18,
+     "avoid_mass": 0.032103339369819475,
+     "avoid_uniform_mass": 0.00751065175842754,
+     "avoid_lift": 4.274374635170245
+    }
+   },
+   "window_gain_pp": 0.135096924188633,
+   "unconverged": false,
+   "band": "GO",
+   "delta_pp": 2.676804172295705
+  }
+ },
+ "auto_finalists": [
+  "n3"
+ ],
+ "extend": [],
+ "deviated_finalists": [],
+ "n0b_minus_h3_pp": -0.06283577869238745,
+ "n0b_note": "descriptive: two observations do not estimate seed noise (draft section 2.1)"
+}

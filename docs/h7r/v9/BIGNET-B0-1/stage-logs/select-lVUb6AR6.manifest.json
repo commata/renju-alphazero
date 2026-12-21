@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "select-lVUb6AR6.log",
+ "logs": [
+  {
+   "original": "runs/h7r/BIGNET-B0-1/logs/select-lVUb6AR6.log",
+   "copy": "docs/h7r/v9/BIGNET-B0-1/stage-logs/select-lVUb6AR6.log",
+   "bytes": 159,
+   "sha256": "42f396ebaafcae8ffbd87b4b3a18803c4b38c4b7c0dc76e333bab0153e6de03e"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}
