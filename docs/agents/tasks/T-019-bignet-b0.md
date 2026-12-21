@@ -6,7 +6,7 @@
 | Reviewer | codex (code) / user |
 | Base branch | `feat/v9` |
 | Work branch | `claude/project-thread-hwrls8` (PR to `feat/v9`) |
-| Status | review (code PASS; contract written, approvals false) |
+| Status | done (run finished 2026-12-21, judge GO; result doc docs/h7r/v9/BIGNET-B0-1-result.md) |
 | Created | 2026-12-21 by claude (the user approved the draft decisions and "merge, then implement") |
 
 ## Goal
@@ -91,6 +91,11 @@ B0 on the desktop.
   val_log booleans. Small default-ruff items fixed (explicit `check=False`, set literal, parenthesised string
   concatenations, unused variable, merged `with`); the import order and `noqa: E402` follow the other stage tools.
   Tests: 25 passed; ruff E,F clean.
+- 2026-12-21 claude: the user ran the contract (records d6a882e..00075ab). The first run's train-n0b verify failed:
+  probe summary `value_mean` (untrained value head) differs in the last bits at 8 CPU threads vs the 4 used in
+  training. No code change; the runner was re-run with `OMP_NUM_THREADS=4`. All 9 records pass
+  `verify --records-only` in the cloud. Judge GO (N3 128x10, val +2.677pp, test +2.970pp; N1/N2 stopped by the
+  tactical condition). Next contract tools must fix the probe thread count.
 
 ## Review
 
