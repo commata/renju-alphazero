@@ -1,0 +1,26 @@
+{
+ "format": "v9-bignet-b0-judge-v1",
+ "log_name": "judge-sYLPOWj4.log",
+ "contract_id": "BIGNET-B0-1",
+ "experiment_sha256": "5500bde5dd5d5f5c8de6d79a14ab349fb7ec7252feec7f8320b4716e2cfbe19a",
+ "contract_file_sha256": "611df7317018db592a0c024033cb40cc0bf9f40ee731d0f6e97baedeb8cd52fc",
+ "git": {
+  "commit": "2706cc810aa4a2ed04999533342f5b1b73a74815",
+  "dirty": false
+ },
+ "verdict": "GO",
+ "measured": [
+  "n1",
+  "n2",
+  "n3"
+ ],
+ "not_measured": [],
+ "finalists": [
+  "n3"
+ ],
+ "tested": {
+  "n3": "GO"
+ },
+ "extensions": {},
+ "next": "B1 contract draft (value head on the finalist trunk)"
+}

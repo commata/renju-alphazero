@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "judge-sYLPOWj4.log",
+ "logs": [
+  {
+   "original": "runs/h7r/BIGNET-B0-1/logs/judge-sYLPOWj4.log",
+   "copy": "docs/h7r/v9/BIGNET-B0-1/stage-logs/judge-sYLPOWj4.log",
+   "bytes": 165,
+   "sha256": "82a332ce3f3e035a0be2316e29a01775dc4160fb3ff1d4c5b3eca956baa6bf9d"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}
