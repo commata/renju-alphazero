@@ -1,0 +1,375 @@
+/home/tack/renju-h6/.venv/lib/python3.12/site-packages/torch/_subclasses/functional_tensor.py:368: UserWarning: Failed to initialize NumPy: No module named 'numpy' (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:84.)
+  cpu = _conversion_method_template(device=torch.device("cpu"))
+step 100/31030 loss 4.7698 lr 2.02e-04 7873 samples/s
+step 200/31030 loss 3.9856 lr 4.02e-04 10030 samples/s
+step 300/31030 loss 3.5392 lr 6.02e-04 10061 samples/s
+step 400/31030 loss 3.3290 lr 8.02e-04 9969 samples/s
+step 500/31030 loss 3.0030 lr 1.00e-03 9938 samples/s
+step 600/31030 loss 2.4743 lr 1.20e-03 10032 samples/s
+step 700/31030 loss 2.2041 lr 1.40e-03 10098 samples/s
+[train-n0b] 600/30,930 steps  1.9%  1.0 min  ETA 52 min
+step 800/31030 loss 2.1212 lr 1.60e-03 9747 samples/s
+step 900/31030 loss 2.0588 lr 1.80e-03 9744 samples/s
+step 1000/31030 loss 2.0339 lr 2.00e-03 9918 samples/s
+step 1100/31030 loss 1.9849 lr 2.00e-03 9809 samples/s
+step 1200/31030 loss 1.9642 lr 2.00e-03 9781 samples/s
+step 1300/31030 loss 1.9466 lr 2.00e-03 10033 samples/s
+[train-n0b] 1,200/30,930 steps  3.9%  2.1 min  ETA 51 min
+step 1400/31030 loss 1.9346 lr 2.00e-03 10009 samples/s
+step 1500/31030 loss 1.9096 lr 2.00e-03 10089 samples/s
+step 1600/31030 loss 1.9037 lr 2.00e-03 9955 samples/s
+step 1700/31030 loss 1.8905 lr 2.00e-03 10030 samples/s
+step 1800/31030 loss 1.8853 lr 2.00e-03 10072 samples/s
+step 1900/31030 loss 1.8672 lr 2.00e-03 10044 samples/s
+[train-n0b] 1,800/30,930 steps  5.8%  3.1 min  ETA 50 min
+step 2000/31030 loss 1.8561 lr 1.99e-03 10001 samples/s
+step 2100/31030 loss 1.8471 lr 1.99e-03 10048 samples/s
+step 2200/31030 loss 1.8409 lr 1.99e-03 9859 samples/s
+step 2300/31030 loss 1.8336 lr 1.99e-03 9333 samples/s
+step 2400/31030 loss 1.8314 lr 1.99e-03 9692 samples/s
+step 2500/31030 loss 1.8127 lr 1.99e-03 9660 samples/s
+[train-n0b] 2,400/30,930 steps  7.8%  4.1 min  ETA 49 min
+step 2600/31030 loss 1.8153 lr 1.99e-03 9885 samples/s
+step 2700/31030 loss 1.8050 lr 1.98e-03 10015 samples/s
+step 2800/31030 loss 1.7991 lr 1.98e-03 10018 samples/s
+step 2900/31030 loss 1.7915 lr 1.98e-03 10063 samples/s
+step 3000/31030 loss 1.7929 lr 1.98e-03 10020 samples/s
+step 3000 val top1 0.4647 top3 0.7050 top5 0.7993 ce 1.9019
+step 3100/31030 loss 1.7920 lr 1.98e-03 8023 samples/s
+[train-n0b] 3,000/30,930 steps  9.7%  5.2 min  ETA 48 min
+step 3200/31030 loss 1.7762 lr 1.97e-03 9973 samples/s
+step 3300/31030 loss 1.7655 lr 1.97e-03 10058 samples/s
+step 3400/31030 loss 1.7793 lr 1.97e-03 10067 samples/s
+step 3500/31030 loss 1.7799 lr 1.97e-03 10051 samples/s
+step 3600/31030 loss 1.7594 lr 1.96e-03 10023 samples/s
+step 3700/31030 loss 1.7498 lr 1.96e-03 10071 samples/s
+[train-n0b] 3,600/30,930 steps  11.6%  6.2 min  ETA 47 min
+step 3800/31030 loss 1.7436 lr 1.96e-03 10132 samples/s
+step 3900/31030 loss 1.7523 lr 1.96e-03 10098 samples/s
+step 4000/31030 loss 1.7363 lr 1.95e-03 10033 samples/s
+step 4100/31030 loss 1.7361 lr 1.95e-03 10064 samples/s
+step 4200/31030 loss 1.7384 lr 1.95e-03 9991 samples/s
+step 4300/31030 loss 1.7365 lr 1.94e-03 10019 samples/s
+[train-n0b] 4,200/30,930 steps  13.6%  7.2 min  ETA 46 min
+step 4400/31030 loss 1.7253 lr 1.94e-03 10054 samples/s
+step 4500/31030 loss 1.7207 lr 1.94e-03 9885 samples/s
+step 4600/31030 loss 1.7237 lr 1.93e-03 10008 samples/s
+step 4700/31030 loss 1.7329 lr 1.93e-03 9978 samples/s
+step 4800/31030 loss 1.7284 lr 1.92e-03 9856 samples/s
+step 4900/31030 loss 1.7184 lr 1.92e-03 9978 samples/s
+[train-n0b] 4,800/30,930 steps  15.5%  8.3 min  ETA 45 min
+step 5000/31030 loss 1.7124 lr 1.92e-03 10027 samples/s
+step 5100/31030 loss 1.7161 lr 1.91e-03 10049 samples/s
+step 5200/31030 loss 1.7035 lr 1.91e-03 10052 samples/s
+step 5300/31030 loss 1.7106 lr 1.90e-03 10061 samples/s
+step 5400/31030 loss 1.7102 lr 1.90e-03 9849 samples/s
+step 5500/31030 loss 1.6993 lr 1.89e-03 9525 samples/s
+[train-n0b] 5,400/30,930 steps  17.5%  9.3 min  ETA 44 min
+step 5600/31030 loss 1.6930 lr 1.89e-03 9833 samples/s
+step 5700/31030 loss 1.7016 lr 1.88e-03 9943 samples/s
+step 5800/31030 loss 1.6911 lr 1.88e-03 9934 samples/s
+step 5900/31030 loss 1.6878 lr 1.87e-03 9794 samples/s
+step 6000/31030 loss 1.6878 lr 1.87e-03 9537 samples/s
+step 6000 val top1 0.4861 top3 0.7271 top5 0.8201 ce 1.7804
+step 6100/31030 loss 1.6915 lr 1.86e-03 7764 samples/s
+[train-n0b] 6,000/30,930 steps  19.4%  10.4 min  ETA 43 min
+step 6200/31030 loss 1.6895 lr 1.86e-03 9821 samples/s
+step 6300/31030 loss 1.6816 lr 1.85e-03 9821 samples/s
+step 6400/31030 loss 1.6748 lr 1.85e-03 9658 samples/s
+step 6500/31030 loss 1.6737 lr 1.84e-03 8736 samples/s
+step 6600/31030 loss 1.6775 lr 1.84e-03 8404 samples/s
+step 6700/31030 loss 1.6730 lr 1.83e-03 9970 samples/s
+[train-n0b] 6,600/30,930 steps  21.3%  11.5 min  ETA 42 min
+step 6800/31030 loss 1.6671 lr 1.83e-03 9549 samples/s
+step 6900/31030 loss 1.6687 lr 1.82e-03 9987 samples/s
+step 7000/31030 loss 1.6676 lr 1.81e-03 10009 samples/s
+step 7100/31030 loss 1.6643 lr 1.81e-03 9210 samples/s
+step 7200/31030 loss 1.6669 lr 1.80e-03 9824 samples/s
+step 7300/31030 loss 1.6599 lr 1.79e-03 10088 samples/s
+[train-n0b] 7,200/30,930 steps  23.3%  12.5 min  ETA 41 min
+step 7400/31030 loss 1.6573 lr 1.79e-03 10172 samples/s
+step 7500/31030 loss 1.6603 lr 1.78e-03 10090 samples/s
+step 7600/31030 loss 1.6627 lr 1.78e-03 9525 samples/s
+step 7700/31030 loss 1.6504 lr 1.77e-03 10003 samples/s
+step 7800/31030 loss 1.6432 lr 1.76e-03 9416 samples/s
+step 7900/31030 loss 1.6495 lr 1.76e-03 9220 samples/s
+[train-n0b] 7,800/30,930 steps  25.2%  13.6 min  ETA 40 min
+step 8000/31030 loss 1.6379 lr 1.75e-03 9555 samples/s
+step 8100/31030 loss 1.6373 lr 1.74e-03 9503 samples/s
+step 8200/31030 loss 1.6417 lr 1.73e-03 9512 samples/s
+step 8300/31030 loss 1.6491 lr 1.73e-03 9466 samples/s
+step 8400/31030 loss 1.6485 lr 1.72e-03 9576 samples/s
+step 8500/31030 loss 1.6425 lr 1.71e-03 9503 samples/s
+[train-n0b] 8,400/30,930 steps  27.2%  14.7 min  ETA 39 min
+step 8600/31030 loss 1.6330 lr 1.71e-03 9478 samples/s
+step 8700/31030 loss 1.6427 lr 1.70e-03 9435 samples/s
+step 8800/31030 loss 1.6367 lr 1.69e-03 9552 samples/s
+step 8900/31030 loss 1.6347 lr 1.68e-03 9475 samples/s
+step 9000/31030 loss 1.6412 lr 1.68e-03 9710 samples/s
+step 9000 val top1 0.4942 top3 0.7365 top5 0.8281 ce 1.7272
+step 9100/31030 loss 1.6323 lr 1.67e-03 7858 samples/s
+[train-n0b] 9,000/30,930 steps  29.1%  15.8 min  ETA 38 min
+step 9200/31030 loss 1.6274 lr 1.66e-03 9560 samples/s
+step 9300/31030 loss 1.6252 lr 1.65e-03 9374 samples/s
+step 9400/31030 loss 1.6236 lr 1.65e-03 9100 samples/s
+step 9500/31030 loss 1.6207 lr 1.64e-03 9314 samples/s
+step 9600/31030 loss 1.6284 lr 1.63e-03 9514 samples/s
+step 9700/31030 loss 1.6147 lr 1.62e-03 9824 samples/s
+[train-n0b] 9,600/30,930 steps  31.0%  16.9 min  ETA 37 min
+step 9800/31030 loss 1.6205 lr 1.61e-03 9556 samples/s
+step 9900/31030 loss 1.6194 lr 1.61e-03 9514 samples/s
+step 10000/31030 loss 1.6151 lr 1.60e-03 9561 samples/s
+step 10100/31030 loss 1.6104 lr 1.59e-03 9463 samples/s
+step 10200/31030 loss 1.6257 lr 1.58e-03 9530 samples/s
+step 10300/31030 loss 1.6179 lr 1.57e-03 9521 samples/s
+[train-n0b] 10,200/30,930 steps  33.0%  17.9 min  ETA 36 min
+step 10400/31030 loss 1.6036 lr 1.56e-03 9454 samples/s
+step 10500/31030 loss 1.6134 lr 1.55e-03 9346 samples/s
+step 10600/31030 loss 1.6086 lr 1.55e-03 9385 samples/s
+step 10700/31030 loss 1.6125 lr 1.54e-03 9402 samples/s
+step 10800/31030 loss 1.6072 lr 1.53e-03 9602 samples/s
+step 10900/31030 loss 1.6040 lr 1.52e-03 9498 samples/s
+[train-n0b] 10,800/30,930 steps  34.9%  19.0 min  ETA 35 min
+step 11000/31030 loss 1.6073 lr 1.51e-03 9584 samples/s
+step 11100/31030 loss 1.6095 lr 1.50e-03 9637 samples/s
+step 11200/31030 loss 1.6038 lr 1.49e-03 9587 samples/s
+step 11300/31030 loss 1.5929 lr 1.48e-03 9568 samples/s
+step 11400/31030 loss 1.5966 lr 1.47e-03 9637 samples/s
+step 11500/31030 loss 1.5998 lr 1.47e-03 9649 samples/s
+[train-n0b] 11,400/30,930 steps  36.9%  20.1 min  ETA 34 min
+step 11600/31030 loss 1.6005 lr 1.46e-03 9505 samples/s
+step 11700/31030 loss 1.5961 lr 1.45e-03 9096 samples/s
+step 11800/31030 loss 1.5995 lr 1.44e-03 9389 samples/s
+step 11900/31030 loss 1.5912 lr 1.43e-03 9002 samples/s
+step 12000/31030 loss 1.5935 lr 1.42e-03 9106 samples/s
+step 12000 val top1 0.5014 top3 0.7427 top5 0.8327 ce 1.7101
+step 12100/31030 loss 1.5989 lr 1.41e-03 7852 samples/s
+[train-n0b] 12,000/30,930 steps  38.8%  21.2 min  ETA 33 min
+step 12200/31030 loss 1.5889 lr 1.40e-03 9591 samples/s
+step 12300/31030 loss 1.5853 lr 1.39e-03 9573 samples/s
+step 12400/31030 loss 1.5854 lr 1.38e-03 9442 samples/s
+step 12500/31030 loss 1.5814 lr 1.37e-03 9580 samples/s
+step 12600/31030 loss 1.5917 lr 1.36e-03 9473 samples/s
+step 12700/31030 loss 1.5891 lr 1.35e-03 9533 samples/s
+[train-n0b] 12,600/30,930 steps  40.7%  22.3 min  ETA 32 min
+step 12800/31030 loss 1.5863 lr 1.34e-03 9328 samples/s
+step 12900/31030 loss 1.5801 lr 1.33e-03 9836 samples/s
+step 13000/31030 loss 1.5761 lr 1.32e-03 9149 samples/s
+step 13100/31030 loss 1.5726 lr 1.31e-03 9870 samples/s
+step 13200/31030 loss 1.5839 lr 1.30e-03 9721 samples/s
+step 13300/31030 loss 1.5838 lr 1.29e-03 9749 samples/s
+[train-n0b] 13,200/30,930 steps  42.7%  23.4 min  ETA 31 min
+step 13400/31030 loss 1.5859 lr 1.28e-03 9923 samples/s
+step 13500/31030 loss 1.5877 lr 1.27e-03 9822 samples/s
+step 13600/31030 loss 1.5751 lr 1.26e-03 9914 samples/s
+step 13700/31030 loss 1.5676 lr 1.26e-03 9861 samples/s
+step 13800/31030 loss 1.5793 lr 1.25e-03 9863 samples/s
+step 13900/31030 loss 1.5682 lr 1.24e-03 9831 samples/s
+[train-n0b] 13,800/30,930 steps  44.6%  24.4 min  ETA 30 min
+step 14000/31030 loss 1.5702 lr 1.23e-03 9315 samples/s
+step 14100/31030 loss 1.5781 lr 1.22e-03 9105 samples/s
+step 14200/31030 loss 1.5751 lr 1.20e-03 9497 samples/s
+step 14300/31030 loss 1.5739 lr 1.19e-03 9621 samples/s
+step 14400/31030 loss 1.5646 lr 1.18e-03 9720 samples/s
+step 14500/31030 loss 1.5714 lr 1.17e-03 9183 samples/s
+[train-n0b] 14,400/30,930 steps  46.6%  25.5 min  ETA 29 min
+step 14600/31030 loss 1.5631 lr 1.16e-03 10127 samples/s
+step 14700/31030 loss 1.5617 lr 1.15e-03 10331 samples/s
+step 14800/31030 loss 1.5607 lr 1.14e-03 9556 samples/s
+step 14900/31030 loss 1.5686 lr 1.13e-03 9737 samples/s
+step 15000/31030 loss 1.5602 lr 1.12e-03 9651 samples/s
+step 15000 val top1 0.5098 top3 0.7504 top5 0.8405 ce 1.6616
+step 15100/31030 loss 1.5619 lr 1.11e-03 8031 samples/s
+[train-n0b] 15,000/30,930 steps  48.5%  26.6 min  ETA 28 min
+step 15200/31030 loss 1.5640 lr 1.10e-03 9800 samples/s
+step 15300/31030 loss 1.5668 lr 1.09e-03 9871 samples/s
+step 15400/31030 loss 1.5573 lr 1.08e-03 9707 samples/s
+step 15500/31030 loss 1.5574 lr 1.07e-03 9765 samples/s
+step 15600/31030 loss 1.5535 lr 1.06e-03 9701 samples/s
+step 15700/31030 loss 1.5541 lr 1.05e-03 9760 samples/s
+[train-n0b] 15,600/30,930 steps  50.4%  27.6 min  ETA 27 min
+step 15800/31030 loss 1.5450 lr 1.04e-03 9714 samples/s
+step 15900/31030 loss 1.5442 lr 1.03e-03 9762 samples/s
+step 16000/31030 loss 1.5472 lr 1.02e-03 9859 samples/s
+step 16100/31030 loss 1.5515 lr 1.01e-03 9349 samples/s
+step 16200/31030 loss 1.5539 lr 1.00e-03 9919 samples/s
+step 16300/31030 loss 1.5547 lr 9.91e-04 9429 samples/s
+[train-n0b] 16,200/30,930 steps  52.4%  28.7 min  ETA 26 min
+step 16400/31030 loss 1.5574 lr 9.81e-04 9193 samples/s
+step 16500/31030 loss 1.5503 lr 9.70e-04 9604 samples/s
+step 16600/31030 loss 1.5505 lr 9.60e-04 8740 samples/s
+step 16700/31030 loss 1.5534 lr 9.50e-04 8903 samples/s
+step 16800/31030 loss 1.5411 lr 9.40e-04 9084 samples/s
+step 16900/31030 loss 1.5503 lr 9.29e-04 9374 samples/s
+[train-n0b] 16,800/30,930 steps  54.3%  29.8 min  ETA 25 min
+step 17000/31030 loss 1.5470 lr 9.19e-04 9729 samples/s
+step 17100/31030 loss 1.5510 lr 9.09e-04 9615 samples/s
+step 17200/31030 loss 1.5399 lr 8.99e-04 9705 samples/s
+step 17300/31030 loss 1.5412 lr 8.89e-04 9707 samples/s
+step 17400/31030 loss 1.5437 lr 8.79e-04 9790 samples/s
+step 17500/31030 loss 1.5409 lr 8.68e-04 9710 samples/s
+[train-n0b] 17,400/30,930 steps  56.3%  30.9 min  ETA 24 min
+step 17600/31030 loss 1.5422 lr 8.58e-04 9694 samples/s
+step 17700/31030 loss 1.5361 lr 8.48e-04 9496 samples/s
+step 17800/31030 loss 1.5387 lr 8.38e-04 9381 samples/s
+step 17900/31030 loss 1.5406 lr 8.28e-04 8927 samples/s
+step 18000/31030 loss 1.5345 lr 8.18e-04 10584 samples/s
+step 18000 val top1 0.5150 top3 0.7543 top5 0.8440 ce 1.6370
+step 18100/31030 loss 1.5330 lr 8.08e-04 8641 samples/s
+[train-n0b] 18,000/30,930 steps  58.2%  31.9 min  ETA 23 min
+step 18200/31030 loss 1.5540 lr 7.98e-04 10450 samples/s
+step 18300/31030 loss 1.5378 lr 7.88e-04 10459 samples/s
+step 18400/31030 loss 1.5398 lr 7.78e-04 10461 samples/s
+step 18500/31030 loss 1.5383 lr 7.68e-04 10380 samples/s
+step 18600/31030 loss 1.5427 lr 7.58e-04 9624 samples/s
+step 18700/31030 loss 1.5331 lr 7.48e-04 10152 samples/s
+step 18800/31030 loss 1.5324 lr 7.38e-04 10061 samples/s
+[train-n0b] 18,700/30,930 steps  60.5%  33.1 min  ETA 22 min
+step 18900/31030 loss 1.5270 lr 7.29e-04 10294 samples/s
+step 19000/31030 loss 1.5312 lr 7.19e-04 10868 samples/s
+step 19100/31030 loss 1.5284 lr 7.09e-04 10635 samples/s
+step 19200/31030 loss 1.5236 lr 6.99e-04 11585 samples/s
+step 19300/31030 loss 1.5263 lr 6.90e-04 11930 samples/s
+step 19400/31030 loss 1.5351 lr 6.80e-04 11929 samples/s
+step 19500/31030 loss 1.5344 lr 6.71e-04 11862 samples/s
+[train-n0b] 19,400/30,930 steps  62.7%  34.2 min  ETA 20 min
+step 19600/31030 loss 1.5238 lr 6.61e-04 12662 samples/s
+step 19700/31030 loss 1.5276 lr 6.51e-04 13061 samples/s
+step 19800/31030 loss 1.5235 lr 6.42e-04 13080 samples/s
+step 19900/31030 loss 1.5245 lr 6.33e-04 13106 samples/s
+step 20000/31030 loss 1.5206 lr 6.23e-04 13058 samples/s
+step 20100/31030 loss 1.5249 lr 6.14e-04 12956 samples/s
+step 20200/31030 loss 1.5232 lr 6.05e-04 12997 samples/s
+step 20300/31030 loss 1.5196 lr 5.95e-04 13018 samples/s
+[train-n0b] 20,200/30,930 steps  65.3%  35.2 min  ETA 19 min
+step 20400/31030 loss 1.5248 lr 5.86e-04 12998 samples/s
+step 20500/31030 loss 1.5194 lr 5.77e-04 13019 samples/s
+step 20600/31030 loss 1.5232 lr 5.68e-04 12864 samples/s
+step 20700/31030 loss 1.5165 lr 5.59e-04 12983 samples/s
+step 20800/31030 loss 1.5199 lr 5.50e-04 12907 samples/s
+step 20900/31030 loss 1.5182 lr 5.41e-04 12978 samples/s
+step 21000/31030 loss 1.5222 lr 5.32e-04 12972 samples/s
+step 21000 val top1 0.5169 top3 0.7551 top5 0.8455 ce 1.6269
+step 21100/31030 loss 1.5180 lr 5.23e-04 10438 samples/s
+[train-n0b] 21,000/30,930 steps  67.9%  36.3 min  ETA 17 min
+step 21200/31030 loss 1.5226 lr 5.14e-04 12714 samples/s
+step 21300/31030 loss 1.5159 lr 5.05e-04 12924 samples/s
+step 21400/31030 loss 1.5191 lr 4.97e-04 12773 samples/s
+step 21500/31030 loss 1.5156 lr 4.88e-04 12121 samples/s
+step 21600/31030 loss 1.5155 lr 4.79e-04 12144 samples/s
+step 21700/31030 loss 1.5106 lr 4.71e-04 12626 samples/s
+step 21800/31030 loss 1.5105 lr 4.62e-04 12076 samples/s
+step 21900/31030 loss 1.5082 lr 4.54e-04 12805 samples/s
+[train-n0b] 21,800/30,930 steps  70.5%  37.4 min  ETA 16 min
+step 22000/31030 loss 1.5122 lr 4.46e-04 13004 samples/s
+step 22100/31030 loss 1.5081 lr 4.37e-04 12874 samples/s
+step 22200/31030 loss 1.5087 lr 4.29e-04 12853 samples/s
+step 22300/31030 loss 1.5143 lr 4.21e-04 12940 samples/s
+step 22400/31030 loss 1.5151 lr 4.13e-04 13027 samples/s
+step 22500/31030 loss 1.5138 lr 4.05e-04 12948 samples/s
+step 22600/31030 loss 1.5064 lr 3.97e-04 12926 samples/s
+step 22700/31030 loss 1.5224 lr 3.89e-04 12997 samples/s
+[train-n0b] 22,600/30,930 steps  73.1%  38.4 min  ETA 14 min
+step 22800/31030 loss 1.5060 lr 3.81e-04 12824 samples/s
+step 22900/31030 loss 1.5036 lr 3.74e-04 13021 samples/s
+step 23000/31030 loss 1.5059 lr 3.66e-04 12935 samples/s
+step 23100/31030 loss 1.5001 lr 3.58e-04 12863 samples/s
+step 23200/31030 loss 1.5054 lr 3.51e-04 12934 samples/s
+step 23300/31030 loss 1.5059 lr 3.43e-04 12899 samples/s
+step 23400/31030 loss 1.5013 lr 3.36e-04 12876 samples/s
+step 23500/31030 loss 1.5090 lr 3.29e-04 12850 samples/s
+[train-n0b] 23,400/30,930 steps  75.7%  39.5 min  ETA 13 min
+step 23600/31030 loss 1.5071 lr 3.21e-04 12970 samples/s
+step 23700/31030 loss 1.5042 lr 3.14e-04 12864 samples/s
+step 23800/31030 loss 1.4993 lr 3.07e-04 12792 samples/s
+step 23900/31030 loss 1.4977 lr 3.00e-04 12939 samples/s
+step 24000/31030 loss 1.5060 lr 2.93e-04 12938 samples/s
+step 24000 val top1 0.5199 top3 0.7583 top5 0.8474 ce 1.6125
+step 24100/31030 loss 1.5033 lr 2.86e-04 10344 samples/s
+step 24200/31030 loss 1.5022 lr 2.80e-04 13059 samples/s
+step 24300/31030 loss 1.5060 lr 2.73e-04 13026 samples/s
+[train-n0b] 24,200/30,930 steps  78.2%  40.6 min  ETA 11 min
+step 24400/31030 loss 1.5007 lr 2.66e-04 13024 samples/s
+step 24500/31030 loss 1.4962 lr 2.60e-04 13068 samples/s
+step 24600/31030 loss 1.5029 lr 2.53e-04 13149 samples/s
+step 24700/31030 loss 1.5060 lr 2.47e-04 13074 samples/s
+step 24800/31030 loss 1.4973 lr 2.41e-04 12954 samples/s
+step 24900/31030 loss 1.5010 lr 2.35e-04 12641 samples/s
+step 25000/31030 loss 1.5073 lr 2.29e-04 12857 samples/s
+step 25100/31030 loss 1.5012 lr 2.23e-04 12768 samples/s
+[train-n0b] 25,000/30,930 steps  80.8%  41.7 min  ETA 10 min
+step 25200/31030 loss 1.5002 lr 2.17e-04 12652 samples/s
+step 25300/31030 loss 1.4921 lr 2.11e-04 12871 samples/s
+step 25400/31030 loss 1.4963 lr 2.05e-04 12774 samples/s
+step 25500/31030 loss 1.4927 lr 1.99e-04 12936 samples/s
+step 25600/31030 loss 1.4989 lr 1.94e-04 12802 samples/s
+step 25700/31030 loss 1.4915 lr 1.88e-04 12330 samples/s
+step 25800/31030 loss 1.4927 lr 1.83e-04 12212 samples/s
+step 25900/31030 loss 1.4927 lr 1.78e-04 12593 samples/s
+[train-n0b] 25,800/30,930 steps  83.4%  42.7 min  ETA 8 min
+step 26000/31030 loss 1.4968 lr 1.73e-04 12585 samples/s
+step 26100/31030 loss 1.4981 lr 1.67e-04 12016 samples/s
+step 26200/31030 loss 1.4934 lr 1.62e-04 12388 samples/s
+step 26300/31030 loss 1.4846 lr 1.58e-04 12328 samples/s
+step 26400/31030 loss 1.4935 lr 1.53e-04 12601 samples/s
+step 26500/31030 loss 1.5013 lr 1.48e-04 12912 samples/s
+step 26600/31030 loss 1.4919 lr 1.43e-04 12937 samples/s
+step 26700/31030 loss 1.4929 lr 1.39e-04 12857 samples/s
+[train-n0b] 26,600/30,930 steps  86.0%  43.8 min  ETA 7 min
+step 26800/31030 loss 1.4905 lr 1.34e-04 12917 samples/s
+step 26900/31030 loss 1.4859 lr 1.30e-04 13094 samples/s
+step 27000/31030 loss 1.4994 lr 1.26e-04 12849 samples/s
+step 27000 val top1 0.5228 top3 0.7603 top5 0.8493 ce 1.6024
+step 27100/31030 loss 1.4856 lr 1.22e-04 10255 samples/s
+step 27200/31030 loss 1.4872 lr 1.18e-04 12833 samples/s
+step 27300/31030 loss 1.4981 lr 1.14e-04 12896 samples/s
+step 27400/31030 loss 1.4902 lr 1.10e-04 12827 samples/s
+step 27500/31030 loss 1.4929 lr 1.06e-04 12916 samples/s
+[train-n0b] 27,400/30,930 steps  88.6%  44.9 min  ETA 6 min
+step 27600/31030 loss 1.4911 lr 1.02e-04 12811 samples/s
+step 27700/31030 loss 1.4855 lr 9.89e-05 12813 samples/s
+step 27800/31030 loss 1.4914 lr 9.54e-05 12685 samples/s
+step 27900/31030 loss 1.4935 lr 9.21e-05 12886 samples/s
+step 28000/31030 loss 1.4887 lr 8.88e-05 13045 samples/s
+step 28100/31030 loss 1.4930 lr 8.57e-05 12955 samples/s
+step 28200/31030 loss 1.4835 lr 8.26e-05 13017 samples/s
+step 28300/31030 loss 1.4880 lr 7.97e-05 12924 samples/s
+[train-n0b] 28,200/30,930 steps  91.2%  46.0 min  ETA 4 min
+step 28400/31030 loss 1.4891 lr 7.69e-05 12869 samples/s
+step 28500/31030 loss 1.4878 lr 7.41e-05 12853 samples/s
+step 28600/31030 loss 1.4854 lr 7.15e-05 12984 samples/s
+step 28700/31030 loss 1.4838 lr 6.90e-05 12925 samples/s
+step 28800/31030 loss 1.4906 lr 6.65e-05 13123 samples/s
+step 28900/31030 loss 1.4965 lr 6.42e-05 13086 samples/s
+step 29000/31030 loss 1.4857 lr 6.20e-05 12913 samples/s
+step 29100/31030 loss 1.4920 lr 5.99e-05 13053 samples/s
+[train-n0b] 29,000/30,930 steps  93.8%  47.0 min  ETA 3 min
+step 29200/31030 loss 1.4885 lr 5.79e-05 12992 samples/s
+step 29300/31030 loss 1.4791 lr 5.60e-05 12869 samples/s
+step 29400/31030 loss 1.4877 lr 5.42e-05 12917 samples/s
+step 29500/31030 loss 1.4860 lr 5.25e-05 13079 samples/s
+step 29600/31030 loss 1.4935 lr 5.09e-05 13108 samples/s
+step 29700/31030 loss 1.4840 lr 4.95e-05 13094 samples/s
+step 29800/31030 loss 1.4841 lr 4.81e-05 13065 samples/s
+step 29900/31030 loss 1.4853 lr 4.68e-05 13072 samples/s
+[train-n0b] 29,800/30,930 steps  96.3%  48.1 min  ETA 2 min
+step 30000/31030 loss 1.4838 lr 4.57e-05 12779 samples/s
+step 30000 val top1 0.5226 top3 0.7611 top5 0.8500 ce 1.5985
+step 30100/31030 loss 1.4840 lr 4.46e-05 10396 samples/s
+step 30200/31030 loss 1.4902 lr 4.37e-05 12851 samples/s
+step 30300/31030 loss 1.4792 lr 4.29e-05 12645 samples/s
+step 30400/31030 loss 1.4854 lr 4.21e-05 12800 samples/s
+step 30500/31030 loss 1.4975 lr 4.15e-05 12701 samples/s
+step 30600/31030 loss 1.4896 lr 4.10e-05 12721 samples/s
+step 30700/31030 loss 1.4848 lr 4.06e-05 12750 samples/s
+[train-n0b] 30,600/30,930 steps  98.9%  49.2 min  ETA 1 min
+step 30800/31030 loss 1.4874 lr 4.03e-05 12890 samples/s
+step 30900/31030 loss 1.4809 lr 4.01e-05 13100 samples/s
+step 31000/31030 loss 1.4942 lr 4.00e-05 12988 samples/s
+step 31030/31030 loss 1.4725 lr 4.00e-05 12940 samples/s
+[train-n0b] 30,930/30,930 steps  100.0%  49.6 min  ETA 0 min
+step 31030 val top1 0.5235 top3 0.7612 top5 0.8498 ce 1.5979
+[train-n0b] 30,930/30,930 steps  100.0%  49.6 min  ETA 0 min
+[bignet-b0] train-n0b TRAINED: val top-1 0.523485 at step 31030
+{"verdict": "TRAINED", "log_name": "train-n0b-sc6QkqtQ.log"}
+__EXIT__ 0
