@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Owner | claude / codex / antigravity |
-| Reviewer | antigravity (code, contract drafts) / claude (other documents) / user |
+| Reviewer | antigravity or codex, the user's pick (code, contract drafts) / claude (other documents) / user |
 | Base branch | e.g. `feat/v9` |
 | Work branch | `agent/<owner>/T-NNN-<slug>` |
 | Status | open / in progress / review / blocked / done |

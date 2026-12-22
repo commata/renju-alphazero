@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Owner | claude |
-| Reviewer | antigravity (code) / user |
+| Reviewer | antigravity or codex, the user's pick (code) / user |
 | Base branch | `feat/v9` |
 | Work branch | `claude/project-thread-hwrls8` (PR to `feat/v9`) |
 | Status | review |
