@@ -272,19 +272,18 @@ def make_gate_agent(stage: str, runtime: str, factor: int, policy_path: str, val
 
 def make_agent(runtime: str, factor: int, policy_path: str, value_path: str, seed: int, device: str, *,
                expected: dict, allowed_models: frozenset, passed: frozenset, g0_passed: bool):
-    """After BIGNET-B2-1 (draft 2.1): fast6 only with this (model, runtime, budget) key in ``passed`` (an R1 pass
-    record's); fast5 only for a model hash in ``allowed_models`` and with the G0 gates passed."""
+    """After BIGNET-B2-1 (draft 2.1): a model hash in ``allowed_models`` and the G0 gates passed on both runtimes;
+    fast6 also only with this (model, runtime, budget) key in ``passed`` (an R1 pass record's)."""
     if factor not in AGENT_FACTORS:
         raise ValueError(f'{NAME}: factor {factor} is not one of {AGENT_FACTORS}')
     if g0_passed is not True:
         raise ValueError(f'{NAME}: the G0 gates have not passed')
     agent = _build(runtime, factor, policy_path, value_path, seed, device, expected)
     info = agent.bignet
-    if runtime == 'fast6':
-        if info['cert_key'] not in frozenset(passed):
-            raise ValueError(f'{NAME}: fast6 {info["model_hash"][:12]}... at factor {factor} is not certified')
-    elif info['model_hash'] not in frozenset(allowed_models):
+    if info['model_hash'] not in frozenset(allowed_models):
         raise ValueError(f'{NAME}: model {info["model_hash"][:12]}... is not an allowed model here')
+    if runtime == 'fast6' and info['cert_key'] not in frozenset(passed):
+        raise ValueError(f'{NAME}: fast6 {info["model_hash"][:12]}... at factor {factor} is not certified')
     info.update(stage='agent', uncertified=False)
     agent.uncertified = False
     return agent

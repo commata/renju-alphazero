@@ -114,7 +114,10 @@ SOURCES = (
     'scripts/h7r_p1.py',
     'src/analysis/canonical.py',
     'src/analysis/tb_v3_net.py',
+    'src/analysis/tb_v3_fast6_evidence.py',
     'src/hybrid/h4_policy.py',
+    'src/hybrid/h7c_targets.py',
+    'src/hybrid/h7r_ledger.py',
     'src/hybrid/progress.py',
 )
 KEYS = {'format', 'contract_id', 'status', 'approved', 'purpose', 'draft', 'basis', 'models', 'gate', 'configs',
@@ -554,6 +557,14 @@ def write_raw(path: Path, rows: list[dict]) -> str:
     return ls.jsonl_gz_write(path, sorted(rows, key=lambda r: (r['bignet_pass'], r['game_index'])))
 
 
+def comparison_reason(results: list[dict]) -> str | None:
+    """The failed comparisons' reasons in one line (a STOP / FAIL record carries it; None when all passed)."""
+    failed = [r for r in results if r['verdict'] != 'PASS']
+    if not failed:
+        return None
+    return '; '.join(str(x) for r in failed for x in (r.get('reasons') or [r.get('failure') or 'FAIL']))
+
+
 def comparison_verdict(results: list[dict]) -> str:
     """PASS for all; an identity failure anywhere is a runtime stop, otherwise an equality failure is FAIL."""
     if any(r['verdict'] != 'PASS' and r['failure'] == 'identity' for r in results):
@@ -590,6 +601,7 @@ def prepare(args, root=ROOT, log=print) -> dict:
         left = sorted(p.relative_to(root).as_posix() for p in rpath.rglob('*')
                       if p.is_file() and p.parent.name != 'logs') if rpath.exists() else []
         require(not left, f'{RUNS} is not empty: {left[:5]}')
+        release_models(device)
         checked['smoke'] = smoke(root, c, eid, device, log)
         rec.update(verdict='PASS', checked=checked)
     except Exception as exc:  # noqa: BLE001 - recorded as the stage verdict
@@ -617,6 +629,20 @@ def check_model_files(root: Path, c: dict, device: str) -> dict:
     return out
 
 
+def release_models(device: str) -> None:
+    """The parent's model checks loaded every pair: free them before the smoke workers load theirs."""
+    from analysis import tb_v3_bignet as bn
+
+    bn._MODELS.clear()
+    bn._TRUNK.clear()
+    if device.startswith('cuda'):
+        import gc
+
+        import torch
+        gc.collect()
+        torch.cuda.empty_cache()
+
+
 def smoke(root: Path, c: dict, eid: str, device: str, log) -> dict:
     """One game of the big network on fast5 and on fast6 (single worker, uncertified): the time estimate only."""
     from hybrid import bignet_b2_seeds as seeds
@@ -628,7 +654,12 @@ def smoke(root: Path, c: dict, eid: str, device: str, log) -> dict:
         idx = seeds.SMOKE.start
         rows, wall = run_pass(rt, tasks_of(ident, side, device, seeds.MEASURE_RUN_SEED, [idx]), f'smoke-{rt}', 1,
                               log)
+        require(len(rows) == 1, f'smoke {rt}: {len(rows)} games')
         r = rows[0]
+        require(r.get('worker_identity') == expected_worker(side, device),
+                f'smoke {rt}: the worker is not on the expected runtime / budget / models')
+        require(not r.get('truncated') and r.get('plies'), f'smoke {rt}: truncated or no engine move')
+        require(all(r.get(k) == v for k, v in ident.items()), f'smoke {rt}: another pass identity')
         secs = [p['seconds'] for p in r['plies']]
         per_move = math.fsum(secs) / len(secs)
         out[rt] = {'game_index': idx, 'moves': len(secs), 'seconds_per_move': per_move,
@@ -640,8 +671,26 @@ def smoke(root: Path, c: dict, eid: str, device: str, log) -> dict:
 
 
 # --- g0 --------------------------------------------------------------------------------------------------------------
-def g0_stage(args, root=ROOT, log=print) -> dict:
+def g0_plan(root: Path, c: dict, eid: str, device: str) -> tuple[dict, dict, dict]:
+    """The four G0 passes from the contract: name -> (runtime, side), and each pass's identity and worker identity
+    (what g0 runs and what verify demands of its record)."""
     from analysis import tb_v3
+    from hybrid import bignet_b2_seeds as seeds
+
+    h6, c5 = c['models']['pairs']['h3h6'], c['models']['pairs']['h3c5']
+    require(h6['identity'] == {k: tb_v3.MODELS[k] for k in MODEL_KEYS}, 'G0-a pair is not tb_v3.MODELS')
+    canon = {'kind': 'canonical', 'policy': str(Path(root) / h6['policy']), 'value': str(Path(root) / h6['value'])}
+    spec = {'g0a-canonical': ('fast5', canon, 1, h6['identity']),
+            'g0a-factory': ('fast5', gate_side(c, 'g0', 'h3h6', 'fast5', 1, root), 1, h6['identity']),
+            'g0b-fast5': ('fast5', gate_side(c, 'g0', 'h3c5', 'fast5', 8, root), 8, c5['identity']),
+            'g0b-fast6': ('fast6', gate_side(c, 'g0', 'h3c5', 'fast6', 8, root), 8, c5['identity'])}
+    plan = {n: (rt, side) for n, (rt, side, _, _) in spec.items()}
+    idents = {n: pass_identity(eid, n, rt, k, m, device, seeds.G2_SEED) for n, (rt, _, k, m) in spec.items()}
+    workers = {n: expected_worker(side, device) for n, (_, side, _, _) in spec.items()}
+    return plan, idents, workers
+
+
+def g0_stage(args, root=ROOT, log=print) -> dict:
     from hybrid import bignet_b2_seeds as seeds
 
     root = Path(root)
@@ -650,19 +699,9 @@ def g0_stage(args, root=ROOT, log=print) -> dict:
     g = guard(root, args, c)
     rec = {'format': record_format('g0'), **log_field(args, 'g0'), 'device': device}
     try:
-        h6 = c['models']['pairs']['h3h6']
-        canon = {'kind': 'canonical', 'policy': str(root / h6['policy']), 'value': str(root / h6['value'])}
-        plan = [('g0a-canonical', 'fast5', canon, 1, h6['identity']),
-                ('g0a-factory', 'fast5', gate_side(c, 'g0', 'h3h6', 'fast5', 1, root), 1, h6['identity']),
-                ('g0b-fast5', 'fast5', gate_side(c, 'g0', 'h3c5', 'fast5', 8, root), 8,
-                 c['models']['pairs']['h3c5']['identity']),
-                ('g0b-fast6', 'fast6', gate_side(c, 'g0', 'h3c5', 'fast6', 8, root), 8,
-                 c['models']['pairs']['h3c5']['identity'])]
-        require(h6['identity'] == {k: tb_v3.MODELS[k] for k in MODEL_KEYS}, 'G0-a pair is not tb_v3.MODELS')
-        passes, idents, workers, walls = {}, {}, {}, {}
-        for name, rt, side, k, models in plan:
-            idents[name] = pass_identity(eid, name, rt, k, models, device, seeds.G2_SEED)
-            workers[name] = expected_worker(side, device)
+        plan, idents, workers = g0_plan(root, c, eid, device)
+        passes, walls = {}, {}
+        for name, (rt, side) in plan.items():
             passes[name], walls[name] = run_pass(
                 rt, tasks_of(idents[name], side, device, seeds.G2_SEED, seeds.G0_INDICES), name, WORKERS, log)
         raw = runs_dir(root, 'g0', 'g0.jsonl.gz')
@@ -694,11 +733,24 @@ def g0_results(root: Path, c: dict, passes: dict, idents: dict, workers: dict, d
                         {f'ls-{rt}': ls_ident[rt], mine: idents[mine]},
                         {f'ls-{rt}': ls.expected_worker(rt, device), mine: workers[mine]}, want)
     v = comparison_verdict([a, b['fast5'], b['fast6']])
-    return {'verdict': {'PASS': 'G0_PASS', 'FAIL': 'G0_FAIL'}.get(v, v), 'g0a': a, 'g0b': b,
-            'identities': idents, 'workers': workers}
+    out = {'verdict': {'PASS': 'G0_PASS', 'FAIL': 'G0_FAIL'}.get(v, v), 'g0a': a, 'g0b': b,
+           'identities': idents, 'workers': workers}
+    reason = comparison_reason([a, b['fast5'], b['fast6']])
+    return {**out, 'reason': reason} if reason else out
 
 
 # --- r1 --------------------------------------------------------------------------------------------------------------
+def r1_plan(root: Path, c: dict, eid: str, device: str) -> tuple[dict, dict, dict]:
+    """The two R1 passes from the contract (the big network at k = 8 on fast5 and fast6)."""
+    from hybrid import bignet_b2_seeds as seeds
+
+    models = c['models']['pairs']['big']['identity']
+    plan = {f'r1-{rt}': (rt, gate_side(c, 'r1', 'big', rt, 8, root)) for rt in ('fast5', 'fast6')}
+    idents = {n: pass_identity(eid, n, rt, 8, models, device, seeds.G2_SEED) for n, (rt, _) in plan.items()}
+    workers = {n: expected_worker(side, device) for n, (_, side) in plan.items()}
+    return plan, idents, workers
+
+
 def r1_stage(args, root=ROOT, log=print) -> dict:
     from hybrid import bignet_b2_seeds as seeds
 
@@ -708,13 +760,9 @@ def r1_stage(args, root=ROOT, log=print) -> dict:
     g = guard(root, args, c)
     rec = {'format': record_format('r1'), **log_field(args, 'r1'), 'device': device}
     try:
-        models = c['models']['pairs']['big']['identity']
-        passes, idents, workers, walls = {}, {}, {}, {}
-        for rt in ('fast5', 'fast6'):
-            name = f'r1-{rt}'
-            side = gate_side(c, 'r1', 'big', rt, 8, root)
-            idents[name] = pass_identity(eid, name, rt, 8, models, device, seeds.G2_SEED)
-            workers[name] = expected_worker(side, device)
+        plan, idents, workers = r1_plan(root, c, eid, device)
+        passes, walls = {}, {}
+        for name, (rt, side) in plan.items():
             passes[name], walls[name] = run_pass(
                 rt, tasks_of(idents[name], side, device, seeds.G2_SEED, seeds.R1_INDICES), name, WORKERS, log)
         raw = runs_dir(root, 'r1', 'r1.jsonl.gz')
@@ -737,11 +785,26 @@ def r1_results(passes: dict, idents: dict, workers: dict) -> dict:
     v = comparison_verdict([result])
     verdict = {'PASS': 'R1_PASS', 'FAIL': 'R1_FAIL'}.get(v, v)
     key = workers['r1-fast6']['cert_key'] if verdict == 'R1_PASS' else None
-    return {'verdict': verdict, 'comparison': result, 'identities': idents, 'workers': workers,
-            'certified_keys': [key] if key else []}
+    out = {'verdict': verdict, 'comparison': result, 'identities': idents, 'workers': workers,
+           'certified_keys': [key] if key else []}
+    reason = comparison_reason([result])
+    return {**out, 'reason': reason} if reason else out
 
 
 # --- measure ---------------------------------------------------------------------------------------------------------
+def certified_keys(c: dict, r1: dict) -> set:
+    """fast6 keys certified for measure: the R1 pass record's and LEARN-SCALE-1 R1's (H3 + C5, fast6, k = 8) on the
+    runtime hash that run recorded (a changed runtime gives another key: uncertified, timing only)."""
+    from analysis import tb_v3_bignet as bn
+
+    ls = c['models']['ls_r1']
+    out = set(r1.get('certified_keys') or [])
+    if ls['verdict'] == 'PASS':
+        out.add(bn.cert_key(c['models']['pairs']['h3c5']['identity'], 'fast6',
+                            ls['identities']['fast6']['runtime_hash'], 8))
+    return out
+
+
 def measure_runtime(r1_verdict: str) -> str:
     require(r1_verdict in PASSED['r1'], f'R1 {r1_verdict}: no measurement')
     return 'fast6' if r1_verdict == 'R1_PASS' else 'fast5'
@@ -780,6 +843,10 @@ def per_game_of(rows: list[dict]) -> list[dict]:
     rows = sorted(rows, key=lambda r: r['game_index'])
     require([r['game_index'] for r in rows] == list(seeds.MEASURED), 'the measured games are not games 0-39')
     require(not any(r.get('truncated') for r in rows), 'a measured game is truncated')
+    for r in rows:
+        require(r.get('plies') and all(finite(p.get('seconds')) and p['seconds'] >= 0 for p in r['plies']),
+                f"game {r['game_index']}: no engine move or a move time that is not a finite number >= 0")
+        require(finite(r.get('game_seconds')) and r['game_seconds'] > 0, f"game {r['game_index']}: game seconds")
     return [{'game_index': r['game_index'], 'seconds': math.fsum(p['seconds'] for p in r['plies']),
              'moves': len(r['plies']), 'game_seconds': r['game_seconds']} for r in rows]
 
@@ -790,6 +857,7 @@ def summary_of(per_game: list[dict]) -> dict:
     require(moves > 0, 'no engine move')
     T = math.fsum(g['seconds'] for g in per_game) / moves
     G = math.fsum(g['game_seconds'] for g in per_game) / len(per_game)
+    require(finite(T) and T > 0 and finite(G) and G > 0, f'T {T!r} / G {G!r}: not finite and positive')
     return {'T': T, 'G': G, 'moves': moves, 'games': len(per_game), 'bootstrap': bootstrap(per_game)}
 
 
@@ -864,17 +932,54 @@ def config_files(root: Path, name: str) -> tuple[Path, Path]:
     return d / f'{name}.jsonl.gz', d / f'{name}.json'
 
 
-def config_result(cfg: dict, rows: list[dict], wall: float, expected: dict, raw_sha: str) -> dict:
-    bad = [r['game_index'] for r in rows if r['worker_identity'] != expected]
+def config_result(cfg: dict, rows: list[dict], wall: float, expected: dict, raw_sha: str, ident: dict) -> dict:
+    """One configuration's result, after every row is checked: its pass identity (experiment, pass, models, runtime,
+    budget), its game and opening seeds (run seed 9211, games 0-39) and its worker identity."""
+    import h7c_selfplay as sp
+    from hybrid import bignet_b2_seeds as seeds
+
+    bad = [r.get('game_index') for r in rows if any(r.get(k) != v for k, v in ident.items())]
+    require(not bad, f"{cfg['name']}: games {bad[:5]} carry another pass identity")
+    bad = [r['game_index'] for r in rows
+           if r.get('game_seed') != sp.game_seed(seeds.MEASURE_RUN_SEED, 1, r['game_index'])
+           or r.get('opening_seed') != sp.opening_seed(seeds.MEASURE_RUN_SEED, 1, r['game_index'])]
+    require(not bad, f"{cfg['name']}: games {bad[:5]} have other seeds")
+    bad = [r['game_index'] for r in rows if r.get('worker_identity') != expected]
     require(not bad, f"{cfg['name']}: games {bad[:5]} ended in a worker not on the expected runtime / budget / models")
+    require(finite(wall) and wall > 0, f"{cfg['name']}: measured wall time {wall!r}")
     per_game = per_game_of(rows)
     return {'config': cfg, 'per_game': per_game, 'summary': summary_of(per_game),
-            'descriptive': descriptive_of(rows, wall), 'expected_worker': expected, 'raw_sha256': raw_sha}
+            'descriptive': descriptive_of(rows, wall), 'expected_worker': expected, 'identity': ident,
+            'raw_sha256': raw_sha}
+
+
+def measure_side(root: Path, c: dict, eid: str, cfg: dict, certified: set, device: str) -> tuple[dict, dict, dict]:
+    """A configuration's side, pass identity and expected worker identity, from the contract."""
+    from hybrid import bignet_b2_seeds as seeds
+
+    side = gate_side(c, 'measure', cfg['pair'], cfg['runtime'], cfg['factor'], root, certified)
+    ident = pass_identity(eid, cfg['name'], cfg['runtime'], cfg['factor'], side['expected'], device,
+                          seeds.MEASURE_RUN_SEED)
+    return side, ident, expected_worker(side, device)
+
+
+def kept_result(cfg: dict, raw: Path, summ: Path, eid: str, device: str, expected: dict, ident: dict):
+    """A finished configuration from an earlier run, or None (missing, unreadable or not this experiment, device,
+    configuration and identity: it is measured again; draft 3.3)."""
+    if not (raw.is_file() and summ.is_file()):
+        return None
+    try:
+        kept = json.loads(summ.read_text(encoding='utf-8'))
+        if not (kept.get('experiment_sha256') == eid and kept.get('device') == device
+                and kept.get('raw_sha256') == file_sha256(raw) and as_json(kept.get('config')) == as_json(cfg)):
+            return None
+        return config_result(cfg, read_jsonl_gz(raw), kept['wall'], expected, kept['raw_sha256'], ident)
+    except (OSError, ValueError, KeyError, TypeError, EOFError):
+        return None
 
 
 def measure_stage(args, root=ROOT, log=print) -> dict:
     import learn_scale as ls
-    from hybrid import bignet_b2_seeds as seeds
 
     root = Path(root)
     c, sha, eid = begin(args, root, 'measure')
@@ -885,28 +990,23 @@ def measure_stage(args, root=ROOT, log=print) -> dict:
            'r1_verdict': r1['verdict']}
     try:
         plan = measure_plan(r1['verdict'])
-        certified = set(r1.get('certified_keys') or [])
+        certified = certified_keys(c, r1)
         results = {}
         for cfg in plan:
-            side = gate_side(c, 'measure', cfg['pair'], cfg['runtime'], cfg['factor'], root, certified)
-            ident = pass_identity(eid, cfg['name'], cfg['runtime'], cfg['factor'], side['expected'], device,
-                                  seeds.MEASURE_RUN_SEED)
-            expected = expected_worker(side, device)
+            side, ident, expected = measure_side(root, c, eid, cfg, certified, device)
             raw, summ = config_files(root, cfg['name'])
-            if raw.is_file() and summ.is_file():
-                kept = json.loads(summ.read_text(encoding='utf-8'))
-                if (kept.get('experiment_sha256') == eid and kept.get('raw_sha256') == file_sha256(raw)
-                        and as_json(kept.get('config')) == as_json(cfg)):
-                    results[cfg['name']] = config_result(cfg, read_jsonl_gz(raw), kept['wall'], expected,
-                                                         kept['raw_sha256'])
-                    log(f"[bignet-b2] {cfg['name']}: kept from an earlier run", flush=True)
-                    continue
+            kept = kept_result(cfg, raw, summ, eid, device, expected, ident)
+            if kept is not None:
+                results[cfg['name']] = kept
+                log(f"[bignet-b2] {cfg['name']}: kept from an earlier run", flush=True)
+                continue
             for p in (raw, summ):
                 p.unlink(missing_ok=True)
             rows, wall = run_measure_config(cfg, side, ident, device, WORKERS, log)
             raw_sha = ls.jsonl_gz_write(raw, sorted(rows, key=lambda r: r['game_index']))
-            results[cfg['name']] = config_result(cfg, rows, wall, expected, raw_sha)
-            p1.publish(summ, {'experiment_sha256': eid, 'config': cfg, 'raw_sha256': raw_sha, 'wall': wall})
+            results[cfg['name']] = config_result(cfg, rows, wall, expected, raw_sha, ident)
+            p1.publish(summ, {'experiment_sha256': eid, 'config': cfg, 'device': device, 'raw_sha256': raw_sha,
+                              'wall': wall})
             s = results[cfg['name']]['summary']
             log(f"[bignet-b2] {cfg['name']}: T {s['T']:.4f} s / move [{s['bootstrap']['lower']:.4f}, "
                 f"{s['bootstrap']['upper']:.4f}], G {s['G']:.1f} s", flush=True)
@@ -959,6 +1059,11 @@ def b3_estimate(G_B: float, G_H: dict, et: dict) -> dict:
             'verdict': 'CPU_POLICY_OK' if Fraction(hours) <= B3_LIMIT_HOURS else 'GPU_POLICY_FIRST'}
 
 
+def json_number(v):
+    """A number for a record (``allow_nan=False``): a finite float as it is, anything else as its repr."""
+    return v if finite(v) else repr(v)
+
+
 def judge_body(g0: dict, r1: dict, measure: dict) -> dict:
     r = measure['runtime']
     cfgs = measure['configs']
@@ -966,11 +1071,14 @@ def judge_body(g0: dict, r1: dict, measure: dict) -> dict:
     T_H = {k: cfgs[f'h3c5-s{50 * k}']['summary']['T'] for k in H_FACTORS}
     G_H = {k: cfgs[f'h3c5-s{50 * k}']['summary']['G'] for k in H_FACTORS}
     et = equal_time(big['T'], T_H)
-    body = {'runtime': r, 'T_B': big['T'], 'G_B': big['G'], 'T_H': {str(k): v for k, v in T_H.items()},
-            'G_H': {str(k): v for k, v in G_H.items()}, 'equal_time': et, 'g0': g0['verdict'], 'r1': r1['verdict'],
-            'certified_keys': r1.get('certified_keys') or []}
+    body = {'runtime': r, 'T_B': json_number(big['T']), 'G_B': json_number(big['G']),
+            'T_H': {str(k): json_number(v) for k, v in T_H.items()},
+            'G_H': {str(k): json_number(v) for k, v in G_H.items()}, 'equal_time': et, 'g0': g0['verdict'],
+            'r1': r1['verdict'], 'certified_keys': r1.get('certified_keys') or []}
     if et['verdict'] == 'STOP_RUNTIME':
-        return {**body, 'verdict': 'STOP_RUNTIME', 'b3': None}
+        return {**body, 'verdict': 'STOP_RUNTIME', 'b3': None, 'reason': f"equal time: {et['reason']}"}
+    if not all(finite(v) and v > 0 for v in [big['G'], *G_H.values()]):
+        return {**body, 'verdict': 'STOP_RUNTIME', 'b3': None, 'reason': 'a game time G is not finite and positive'}
     b3 = b3_estimate(big['G'], G_H, et)
     return {**body, 'verdict': b3['verdict'], 'b3': b3}
 
@@ -1034,35 +1142,40 @@ def raw_passes(root: Path, raw: dict) -> dict:
     return out
 
 
-def verify_g0(root: Path, c: dict, rec: dict, files: bool) -> None:
+def verify_g0(root: Path, c: dict, eid: str, rec: dict, files: bool) -> None:
     require(rec.get('device') in DEVICES, 'g0: device')
-    if check_stop(rec, 'g0'):
+    if check_stop(rec, 'g0') and 'identities' not in rec:
         return
     v = comparison_verdict([rec['g0a'], rec['g0b']['fast5'], rec['g0b']['fast6']])
     require(rec['verdict'] == {'PASS': 'G0_PASS', 'FAIL': 'G0_FAIL'}.get(v, v), 'g0: verdict does not recompute')
-    require(set(rec['identities']) == {'g0a-canonical', 'g0a-factory', 'g0b-fast5', 'g0b-fast6'}, 'g0: passes')
+    _, idents, workers = g0_plan(root, c, eid, rec['device'])
+    require(as_json(rec['identities']) == as_json(idents) and as_json(rec['workers']) == as_json(workers),
+            'g0: the pass and worker identities are not the contract\'s')
     if files:
         passes = raw_passes(root, rec['raw'])
-        got = g0_results(root, c, passes, rec['identities'], rec['workers'], rec['device'])
+        got = g0_results(root, c, passes, idents, workers, rec['device'])
         require(as_json(got) == as_json({k: rec.get(k) for k in got}), 'g0: does not recompute from its raw file')
 
 
-def verify_r1(root: Path, rec: dict, files: bool) -> None:
+def verify_r1(root: Path, c: dict, eid: str, rec: dict, files: bool) -> None:
     require(rec.get('device') in DEVICES, 'r1: device')
-    if check_stop(rec, 'r1'):
+    if check_stop(rec, 'r1') and 'identities' not in rec:
         return
     v = comparison_verdict([rec['comparison']])
     require(rec['verdict'] == {'PASS': 'R1_PASS', 'FAIL': 'R1_FAIL'}.get(v, v), 'r1: verdict does not recompute')
+    _, idents, workers = r1_plan(root, c, eid, rec['device'])
+    require(as_json(rec['identities']) == as_json(idents) and as_json(rec['workers']) == as_json(workers),
+            'r1: the pass and worker identities are not the contract\'s')
     keys = rec.get('certified_keys')
-    require(keys == ([rec['workers']['r1-fast6']['cert_key']] if rec['verdict'] == 'R1_PASS' else []),
+    require(keys == ([workers['r1-fast6']['cert_key']] if rec['verdict'] == 'R1_PASS' else []),
             'r1: certification keys')
     if files:
         passes = raw_passes(root, rec['raw'])
-        got = r1_results(passes, rec['identities'], rec['workers'])
+        got = r1_results(passes, idents, workers)
         require(as_json(got) == as_json({k: rec.get(k) for k in got}), 'r1: does not recompute from its raw file')
 
 
-def verify_measure(root: Path, c: dict, rec: dict, r1: dict, files: bool) -> None:
+def verify_measure(root: Path, c: dict, eid: str, rec: dict, r1: dict, files: bool) -> None:
     from hybrid import bignet_b2_seeds as seeds
 
     require(rec.get('device') in DEVICES and rec.get('r1_verdict') == r1['verdict'], 'measure: device / R1')
@@ -1072,13 +1185,13 @@ def verify_measure(root: Path, c: dict, rec: dict, r1: dict, files: bool) -> Non
     require(as_json(rec['plan']) == as_json(plan) and rec['runtime'] == measure_runtime(r1['verdict']),
             'measure: the configurations are not the plan for this R1 verdict')
     require(list(rec['configs']) == [p['name'] for p in plan], 'measure: configuration set')
-    certified = set(r1.get('certified_keys') or [])
+    certified = certified_keys(c, r1)
     for cfg in plan:
         res = rec['configs'][cfg['name']]
-        side = gate_side(c, 'measure', cfg['pair'], cfg['runtime'], cfg['factor'], root, certified)
+        _, ident, expected = measure_side(root, c, eid, cfg, certified, rec['device'])
         require(as_json(res['config']) == as_json(cfg), f"measure {cfg['name']}: config")
-        require(as_json(res['expected_worker']) == as_json(expected_worker(side, rec['device'])),
-                f"measure {cfg['name']}: expected worker identity")
+        require(as_json(res['expected_worker']) == as_json(expected) and as_json(res['identity']) == as_json(ident),
+                f"measure {cfg['name']}: expected worker or pass identity is not the contract's")
         require([g['game_index'] for g in res['per_game']] == list(seeds.MEASURED), f"measure {cfg['name']}: games")
         require(as_json(summary_of(res['per_game'])) == as_json(res['summary']),
                 f"measure {cfg['name']}: the summary does not recompute from the per-game sums")
@@ -1086,7 +1199,7 @@ def verify_measure(root: Path, c: dict, rec: dict, r1: dict, files: bool) -> Non
             raw, _ = config_files(root, cfg['name'])
             require(raw.is_file() and file_sha256(raw) == res['raw_sha256'], f"measure {cfg['name']}: raw file")
             got = config_result(cfg, read_jsonl_gz(raw), res['descriptive']['measured_wall_seconds'],
-                                res['expected_worker'], res['raw_sha256'])
+                                expected, res['raw_sha256'], ident)
             require(as_json(got) == as_json(res), f"measure {cfg['name']}: does not recompute from its raw file")
 
 
@@ -1105,11 +1218,11 @@ def verify_stage(root: Path, c: dict, eid: str, stage: str, crel: str = CONTRACT
     if stage == 'prepare':
         verify_prepare(c, rec)
     elif stage == 'g0':
-        verify_g0(root, c, rec, files)
+        verify_g0(root, c, eid, rec, files)
     elif stage == 'r1':
-        verify_r1(root, rec, files)
+        verify_r1(root, c, eid, rec, files)
     elif stage == 'measure':
-        verify_measure(root, c, rec, committed_record(root, 'r1', eid), files)
+        verify_measure(root, c, eid, rec, committed_record(root, 'r1', eid), files)
     elif stage == 'judge':
         want = judge_body(*(committed_record(root, s, eid) for s in ('g0', 'r1', 'measure')))
         require(as_json(want) == as_json({k: rec.get(k) for k in want}), 'judge: does not recompute')
@@ -1117,8 +1230,10 @@ def verify_stage(root: Path, c: dict, eid: str, stage: str, crel: str = CONTRACT
 
 
 def verify_prior(root: Path, c: dict, eid: str, stage: str, crel: str = CONTRACT, files: bool = True) -> None:
+    """Every earlier stage's record verifies and recorded a verdict that lets the next stage run."""
     for s in applicable(stage):
-        verify_stage(root, c, eid, s, crel, files=files)
+        rec = verify_stage(root, c, eid, s, crel, files=files)
+        require(rec.get('verdict') in PASSED[s], f'{s} recorded {rec.get("verdict")}: no later stage is valid')
 
 
 def verify(args, root=ROOT) -> dict:

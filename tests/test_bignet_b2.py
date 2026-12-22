@@ -53,7 +53,8 @@ def fake_game(task):
     plies = [{'seconds': round(0.001 + rng.random() * 0.004, 4), 'route': 'tree' if j % 3 else 'tactical'}
              for j in range(5 + task['game_index'] % 4)]
     time.sleep(math.fsum(p['seconds'] for p in plies))
-    return {**task['identity'], 'game_index': task['game_index'], 'plies': plies, 'truncated': False,
+    return {**task['identity'], 'game_index': task['game_index'], 'game_seed': task['game_seed'],
+            'opening_seed': task['opening_seed'], 'plies': plies, 'truncated': False,
             'game_seconds': round(math.fsum(p['seconds'] for p in plies), 2), 'worker_identity': {'w': 1},
             'worker_pid': os.getpid(), 'ended': time.perf_counter(), 'warm': _FAKE['warm'],
             'calls': {'policy': 3, 'value': 5, 'value_cache_hits': 1}, 'peak_vram_bytes': None}
@@ -132,13 +133,123 @@ class VerdictTest(unittest.TestCase):
         diff = {**same, 'r1-fast6': rows('r1-fast6', lambda i: [i + (i == 33)])}
         got = b.r1_results(diff, ident, workers)
         self.assertEqual((got['verdict'], got['certified_keys']), ('R1_FAIL', []))
+        self.assertIn('differ', got['reason'])
+        self.assertFalse(b.check_stop(got, 'r1'))
         short = {**same, 'r1-fast6': same['r1-fast6'][:-1]}
-        self.assertEqual(b.r1_results(short, ident, workers)['verdict'], 'STOP_RUNTIME')
         bad_worker = {**same, 'r1-fast6': [{**r, 'worker_identity': {'cert_key': 'x'}} for r in same['r1-fast6']]}
-        self.assertEqual(b.r1_results(bad_worker, ident, workers)['verdict'], 'STOP_RUNTIME')
+        for passes in (short, bad_worker):
+            got = b.r1_results(passes, ident, workers)
+            self.assertEqual(got['verdict'], 'STOP_RUNTIME')
+            self.assertTrue(b.check_stop(got, 'r1'))       # review M2: an identity stop carries its reason
+            self.assertNotIn('reason', b.r1_results(same, ident, workers))
 
     def test_strip_pass(self):
         self.assertEqual(b.strip_pass([{'pass': 'fast5', 'game_index': 1}]), [{'game_index': 1}])
+
+
+@unittest.skipUnless(HAS_TORCH, 'torch')
+class ContractRebuildTest(unittest.TestCase):
+    """Review M1 / M4: verify rebuilds identities, workers and certification from the contract."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.c = b.contract_body(ROOT)
+        cls.eid = b.p1.experiment_sha256(cls.c)
+
+    def r1_rec(self, verdict='R1_PASS'):
+        _, idents, workers = b.r1_plan(ROOT, self.c, self.eid, 'cuda')
+        comparison = {'verdict': 'PASS' if verdict == 'R1_PASS' else 'FAIL',
+                      'failure': None if verdict == 'R1_PASS' else 'equality', 'reasons': ['x']}
+        return {'device': 'cuda', 'verdict': verdict, 'comparison': comparison, 'identities': idents,
+                'workers': workers, 'certified_keys': [workers['r1-fast6']['cert_key']] if verdict == 'R1_PASS' else [],
+                'reason': None if verdict == 'R1_PASS' else 'x'}
+
+    def test_verify_r1_rebuilds_from_the_contract(self):
+        b.verify_r1(ROOT, self.c, self.eid, self.r1_rec(), files=False)
+        b.verify_r1(ROOT, self.c, self.eid, self.r1_rec('R1_FAIL'), files=False)
+        rec = self.r1_rec()
+        rec['certified_keys'] = ['f' * 64]
+        with self.assertRaisesRegex(ValueError, 'certification keys'):
+            b.verify_r1(ROOT, self.c, self.eid, rec, files=False)
+        for field, value in (('budget_factor', 1), ('run_seed', 9211), ('experiment_sha256', 'e' * 64)):
+            rec = self.r1_rec()
+            rec['identities']['r1-fast6'][field] = value
+            with self.subTest(field), self.assertRaisesRegex(ValueError, "not the contract's"):
+                b.verify_r1(ROOT, self.c, self.eid, rec, files=False)
+        rec = self.r1_rec()
+        rec['workers']['r1-fast6'] = {**rec['workers']['r1-fast6'], 'budget': [50, 100]}
+        with self.assertRaisesRegex(ValueError, "not the contract's"):
+            b.verify_r1(ROOT, self.c, self.eid, rec, files=False)
+        rec = self.r1_rec()
+        rec['identities']['r1-fast6']['models'] = self.c['models']['pairs']['h3c5']['identity']
+        with self.assertRaisesRegex(ValueError, "not the contract's"):
+            b.verify_r1(ROOT, self.c, self.eid, rec, files=False)
+
+    def test_ls_r1_certifies_h3c5_fast6_s400_only(self):
+        keys = b.certified_keys(self.c, {'certified_keys': []})
+        got = {}
+        for cfg in b.measure_plan('R1_PASS'):
+            _, _, expected = b.measure_side(ROOT, self.c, self.eid, cfg, keys, 'cuda')
+            got[cfg['name']] = expected['uncertified']
+        self.assertEqual(got, {'big-fast5': False, 'big-fast6': True, 'h3c5-s400': False, 'h3c5-s600': True,
+                               'h3c5-s800': True, 'h3c5-s1200': True, 'h3b1a-s400': True})
+        keys = b.certified_keys(self.c, self.r1_rec())
+        cfg = next(x for x in b.measure_plan('R1_PASS') if x['name'] == 'big-fast6')
+        self.assertFalse(b.measure_side(ROOT, self.c, self.eid, cfg, keys, 'cuda')[2]['uncertified'])
+
+    def test_config_result_checks_identity_and_seeds(self):
+        import h7c_selfplay as sp
+
+        cfg = b.measure_plan('R1_FAIL')[0]
+        _, ident, expected = b.measure_side(ROOT, self.c, self.eid, cfg, set(), 'cuda')
+        rows = [{**ident, 'game_index': i, 'game_seed': sp.game_seed(seeds.MEASURE_RUN_SEED, 1, i),
+                 'opening_seed': sp.opening_seed(seeds.MEASURE_RUN_SEED, 1, i), 'truncated': False,
+                 'plies': [{'seconds': 0.5, 'route': 'tree'}], 'game_seconds': 0.6, 'worker_identity': expected,
+                 'worker_pid': 1, 'calls': {'policy': 1, 'value': 1, 'value_cache_hits': 0}, 'peak_vram_bytes': 1}
+                for i in seeds.MEASURED]
+        res = b.config_result(cfg, rows, 3.0, expected, 'sha', ident)
+        self.assertEqual(res['identity'], ident)
+        bad = [dict(r) for r in rows]
+        bad[3]['experiment_sha256'] = 'e' * 64
+        with self.assertRaisesRegex(ValueError, 'pass identity'):
+            b.config_result(cfg, bad, 3.0, expected, 'sha', ident)
+        bad = [dict(r) for r in rows]
+        bad[5]['game_seed'] += 1
+        with self.assertRaisesRegex(ValueError, 'other seeds'):
+            b.config_result(cfg, bad, 3.0, expected, 'sha', ident)
+        with self.assertRaisesRegex(ValueError, 'wall'):
+            b.config_result(cfg, rows, float('nan'), expected, 'sha', ident)
+
+    def test_kept_result_falls_back_to_measuring_again(self):
+        import tempfile
+
+        cfg = b.measure_plan('R1_FAIL')[0]
+        with tempfile.TemporaryDirectory() as tmp:
+            raw, summ = Path(tmp) / 'x.jsonl.gz', Path(tmp) / 'x.json'
+            self.assertIsNone(b.kept_result(cfg, raw, summ, self.eid, 'cuda', {}, {}))
+            raw.write_bytes(b'not gzip')
+            summ.write_text('{broken', encoding='utf-8')
+            self.assertIsNone(b.kept_result(cfg, raw, summ, self.eid, 'cuda', {}, {}))
+            summ.write_text(json.dumps({'experiment_sha256': self.eid, 'device': 'cuda', 'config': cfg, 'wall': 1.0,
+                                        'raw_sha256': b.file_sha256(raw)}), encoding='utf-8')
+            self.assertIsNone(b.kept_result(cfg, raw, summ, self.eid, 'cuda', {}, {}))   # unreadable raw file
+            self.assertIsNone(b.kept_result(cfg, raw, summ, self.eid, 'cpu', {}, {}))    # another device
+
+
+class VerifyPriorTest(unittest.TestCase):
+    def test_a_stop_before_ends_every_later_stage(self):
+        from unittest import mock
+
+        recs = {'prepare': {'verdict': 'PASS'}, 'g0': {'verdict': 'G0_FAIL'}, 'r1': {'verdict': 'R1_PASS'},
+                'measure': {'verdict': 'MEASURED'}}
+        with mock.patch.object(b, 'verify_stage', side_effect=lambda root, c, eid, s, crel, files: recs[s]):
+            b.verify_prior(ROOT, {}, 'e', 'g0')
+            for stage in ('r1', 'measure', 'judge'):
+                with self.subTest(stage), self.assertRaisesRegex(ValueError, 'G0_FAIL'):
+                    b.verify_prior(ROOT, {}, 'e', stage)
+            recs['g0'] = {'verdict': 'G0_PASS'}
+            recs['r1'] = {'verdict': 'R1_FAIL'}
+            b.verify_prior(ROOT, {}, 'e', 'judge')
 
 
 class MeasurePlanTest(unittest.TestCase):
@@ -183,6 +294,10 @@ class SummaryTest(unittest.TestCase):
             b.per_game_of(rows[1:])
         with self.assertRaisesRegex(ValueError, 'truncated'):
             b.per_game_of([{**rows[0], 'truncated': True}] + rows[1:])
+        for bad in ({'plies': []}, {'plies': [{'seconds': float('nan')}]}, {'plies': [{'seconds': -0.1}]},
+                    {'game_seconds': 0.0}, {'game_seconds': float('inf')}):
+            with self.subTest(bad), self.assertRaises(ValueError):    # review M3: fail closed
+                b.per_game_of([{**rows[0], **bad}] + rows[1:])
 
 
 class MeasurePoolTest(unittest.TestCase):
@@ -198,12 +313,12 @@ class MeasurePoolTest(unittest.TestCase):
         self.assertEqual(len({r['worker_pid'] for r in rows}), 4)
         self.assertEqual({r['warm'] for r in rows}, set(list(seeds.WARMUP)[:4]))
         self.assertGreater(wall, 0)
-        res = b.config_result(cfg, rows, wall, {'w': 1}, 'sha')
+        res = b.config_result(cfg, rows, wall, {'w': 1}, 'sha', ident)
         self.assertEqual(res['summary'], b.summary_of(res['per_game']))
         self.assertEqual(res['descriptive']['workers_seen'], 4)
         self.assertEqual(set(res['descriptive']['route_moves']), {'tree', 'tactical'})
         with self.assertRaisesRegex(ValueError, 'expected runtime'):
-            b.config_result(cfg, rows, wall, {'w': 2}, 'sha')
+            b.config_result(cfg, rows, wall, {'w': 2}, 'sha', ident)
 
 
 def measure_rec(T_B, G_B, T_H, G_H, runtime='fast6'):
@@ -268,6 +383,15 @@ class JudgeTest(unittest.TestCase):
         body = b.judge_body({'verdict': 'G0_PASS'}, {'verdict': 'R1_FAIL'},
                             measure_rec(float('nan'), 250.0, self.T, G_H, runtime='fast5'))
         self.assertEqual((body['verdict'], body['b3']), ('STOP_RUNTIME', None))
+        json.dumps(body, allow_nan=False)                 # review M3: a stop record still publishes
+        for G_B in (-100.0, 0.0, float('nan'), float('inf')):
+            body = b.judge_body({'verdict': 'G0_PASS'}, {'verdict': 'R1_PASS'}, measure_rec(1.55, G_B, self.T, G_H))
+            self.assertEqual((body['verdict'], body['b3']), ('STOP_RUNTIME', None), G_B)
+            self.assertTrue(body['reason'])
+            json.dumps(body, allow_nan=False)
+        body = b.judge_body({'verdict': 'G0_PASS'}, {'verdict': 'R1_PASS'},
+                            measure_rec(1.55, 250.0, self.T, {**G_H, 24: -1.0}))
+        self.assertEqual(body['verdict'], 'STOP_RUNTIME')
 
 
 class RunnerTest(unittest.TestCase):

@@ -196,6 +196,8 @@ class EntryPointTest(unittest.TestCase):
         kw = dict(expected=IDENT, allowed_models=frozenset(['m']), passed=frozenset(['key']), g0_passed=True)
         with mock.patch.object(bn, '_build', return_value=self.agent('fast6', 8, 'key')):
             self.assertFalse(bn.make_agent('fast6', 8, 'p', 'v', 1, 'cpu', **kw).uncertified)
+            with self.assertRaisesRegex(ValueError, 'allowed model'):    # review m2: fast6 checks the model too
+                bn.make_agent('fast6', 8, 'p', 'v', 1, 'cpu', **{**kw, 'allowed_models': frozenset()})
         with mock.patch.object(bn, '_build', return_value=self.agent('fast6', 12, 'other')):
             with self.assertRaisesRegex(ValueError, 'not certified'):
                 bn.make_agent('fast6', 12, 'p', 'v', 1, 'cpu', **kw)

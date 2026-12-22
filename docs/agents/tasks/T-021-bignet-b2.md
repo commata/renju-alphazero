@@ -81,6 +81,22 @@ written and the user can run B2 on the desktop.
   - A finished measure configuration is kept only if its summary file names this experiment, the raw file SHA-256
     and the same configuration; otherwise both files are removed and it is measured again.
 - Verification: `python -m pytest -q tests/test_tb_v3_bignet.py tests/test_bignet_b2.py` (see the PR); ruff E,F clean.
+- 2026-12-23 claude: review of a1493a3 (BLOCK, 4 major / 3 minor) fixed:
+  - M1: `g0_plan` / `r1_plan` / `measure_side` rebuild every pass identity, worker identity and certification key
+    from the contract; verify demands them of the record and recomputes with them; `config_result` checks each row's
+    pass identity and its game / opening seeds (run seed 9211, games 0-39); `verify_prior` refuses an earlier stage
+    whose verdict ends the experiment.
+  - M2: an identity STOP from `compare_passes` (and a FAIL) carries the comparison reasons as `reason`.
+  - M3: move times finite and >= 0, at least one engine move, game seconds, T, G and the wall time finite and
+    positive (else a measure STOP); judge stops on a non-finite or non-positive G and writes non-finite numbers as
+    strings, so the record publishes with `allow_nan=False`.
+  - M4: `certified_keys` adds the LEARN-SCALE-1 R1 key (H3 + C5, fast6, k = 8, on its recorded runtime hash):
+    h3c5-s400 on fast6 is certified, S600+ and H3 + B1 a are not; an unreadable or mismatched kept configuration
+    (experiment, device, configuration, SHA-256, identities) is measured again instead of stopping.
+  - m1: `tb_v3_fast6_evidence.py`, `h7c_targets.py`, `h7r_ledger.py` added to SOURCES. m2: `make_agent` checks the
+    allowed models on fast6 too. m3: prepare frees the parent's models (and the CUDA cache) before the smoke games;
+    the smoke game's worker identity, pass identity and move count are checked.
+  - Tests: 39 passed (`tests/test_tb_v3_bignet.py tests/test_bignet_b2.py`, 17 subtests); ruff E,F clean.
 
 ## Review
 
