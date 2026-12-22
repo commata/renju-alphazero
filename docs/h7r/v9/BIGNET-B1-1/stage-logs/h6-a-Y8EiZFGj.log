@@ -1,0 +1,88 @@
+/home/tack/renju-h6/.venv/lib/python3.12/site-packages/torch/_subclasses/functional_tensor.py:368: UserWarning: Failed to initialize NumPy: No module named 'numpy' (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:84.)
+  cpu = _conversion_method_template(device=torch.device("cpu"))
+step 100/7860 (1.3%) loss 0.8917 lr 2.02e-04 12196 samples/s elapsed 0.1 min ETA 11 min
+step 200/7860 (2.5%) loss 0.7860 lr 4.02e-04 15093 samples/s elapsed 0.3 min ETA 10 min
+step 300/7860 (3.8%) loss 0.7314 lr 6.02e-04 16273 samples/s elapsed 0.4 min ETA 9 min
+step 400/7860 (5.1%) loss 0.6948 lr 8.02e-04 14468 samples/s elapsed 0.5 min ETA 9 min
+step 500/7860 (6.4%) loss 0.6781 lr 1.00e-03 16883 samples/s elapsed 0.6 min ETA 8 min
+step 600/7860 (7.6%) loss 0.6658 lr 1.00e-03 16809 samples/s elapsed 0.7 min ETA 8 min
+step 700/7860 (8.9%) loss 0.6537 lr 9.98e-04 17142 samples/s elapsed 0.8 min ETA 8 min
+step 800/7860 (10.2%) loss 0.6527 lr 9.96e-04 17293 samples/s elapsed 0.9 min ETA 8 min
+step 900/7860 (11.5%) loss 0.6477 lr 9.93e-04 16465 samples/s elapsed 1.0 min ETA 8 min
+step 1000/7860 (12.7%) loss 0.6351 lr 9.89e-04 16608 samples/s elapsed 1.1 min ETA 7 min
+step 1100/7860 (14.0%) loss 0.6309 lr 9.85e-04 16885 samples/s elapsed 1.2 min ETA 7 min
+step 1200/7860 (15.3%) loss 0.6334 lr 9.79e-04 17477 samples/s elapsed 1.3 min ETA 7 min
+step 1300/7860 (16.5%) loss 0.6359 lr 9.73e-04 17323 samples/s elapsed 1.4 min ETA 7 min
+step 1400/7860 (17.8%) loss 0.6339 lr 9.65e-04 17303 samples/s elapsed 1.5 min ETA 7 min
+step 1500/7860 (19.1%) loss 0.6260 lr 9.57e-04 16082 samples/s elapsed 1.6 min ETA 7 min
+step 1600/7860 (20.4%) loss 0.6349 lr 9.49e-04 14528 samples/s elapsed 1.7 min ETA 7 min
+step 1700/7860 (21.6%) loss 0.6250 lr 9.39e-04 17323 samples/s elapsed 1.8 min ETA 7 min
+step 1800/7860 (22.9%) loss 0.6342 lr 9.29e-04 17534 samples/s elapsed 1.9 min ETA 6 min
+step 1900/7860 (24.2%) loss 0.6206 lr 9.18e-04 17007 samples/s elapsed 2.0 min ETA 6 min
+step 2000/7860 (25.4%) loss 0.6183 lr 9.06e-04 16483 samples/s elapsed 2.1 min ETA 6 min
+step 2000 val wmse 0.5201 | sign acc proof +1 0.959 -1 0.850 outcome +1 0.743 -1 0.598 | outcome mse 0.870 (predicting 0 everywhere: 1.000)
+step 2100/7860 (26.7%) loss 0.6212 lr 8.93e-04 12868 samples/s elapsed 2.2 min ETA 6 min
+step 2200/7860 (28.0%) loss 0.6150 lr 8.80e-04 17113 samples/s elapsed 2.3 min ETA 6 min
+step 2300/7860 (29.3%) loss 0.6142 lr 8.67e-04 17196 samples/s elapsed 2.4 min ETA 6 min
+step 2400/7860 (30.5%) loss 0.6208 lr 8.52e-04 17321 samples/s elapsed 2.5 min ETA 6 min
+step 2500/7860 (31.8%) loss 0.6225 lr 8.37e-04 17143 samples/s elapsed 2.6 min ETA 6 min
+step 2600/7860 (33.1%) loss 0.6275 lr 8.22e-04 17039 samples/s elapsed 2.7 min ETA 6 min
+step 2700/7860 (34.4%) loss 0.6231 lr 8.06e-04 17178 samples/s elapsed 2.8 min ETA 5 min
+step 2800/7860 (35.6%) loss 0.6157 lr 7.89e-04 17175 samples/s elapsed 2.9 min ETA 5 min
+step 2900/7860 (36.9%) loss 0.6114 lr 7.72e-04 17218 samples/s elapsed 3.0 min ETA 5 min
+step 3000/7860 (38.2%) loss 0.6163 lr 7.54e-04 17308 samples/s elapsed 3.1 min ETA 5 min
+step 3100/7860 (39.4%) loss 0.6151 lr 7.36e-04 16534 samples/s elapsed 3.2 min ETA 5 min
+step 3200/7860 (40.7%) loss 0.6160 lr 7.18e-04 17523 samples/s elapsed 3.3 min ETA 5 min
+step 3300/7860 (42.0%) loss 0.6146 lr 6.99e-04 18184 samples/s elapsed 3.4 min ETA 5 min
+step 3400/7860 (43.3%) loss 0.6165 lr 6.80e-04 18185 samples/s elapsed 3.5 min ETA 5 min
+step 3500/7860 (44.5%) loss 0.6124 lr 6.61e-04 18256 samples/s elapsed 3.6 min ETA 4 min
+step 3600/7860 (45.8%) loss 0.6083 lr 6.41e-04 18266 samples/s elapsed 3.7 min ETA 4 min
+step 3700/7860 (47.1%) loss 0.6073 lr 6.22e-04 17862 samples/s elapsed 3.8 min ETA 4 min
+step 3800/7860 (48.3%) loss 0.6119 lr 6.02e-04 18457 samples/s elapsed 3.9 min ETA 4 min
+step 3900/7860 (49.6%) loss 0.6120 lr 5.82e-04 18350 samples/s elapsed 4.0 min ETA 4 min
+step 4000/7860 (50.9%) loss 0.6146 lr 5.61e-04 17792 samples/s elapsed 4.1 min ETA 4 min
+step 4000 val wmse 0.4997 | sign acc proof +1 0.945 -1 0.901 outcome +1 0.718 -1 0.647 | outcome mse 0.841 (predicting 0 everywhere: 1.000)
+step 4100/7860 (52.2%) loss 0.6072 lr 5.41e-04 13796 samples/s elapsed 4.2 min ETA 4 min
+step 4200/7860 (53.4%) loss 0.6027 lr 5.21e-04 18208 samples/s elapsed 4.3 min ETA 4 min
+step 4300/7860 (54.7%) loss 0.6080 lr 5.01e-04 17667 samples/s elapsed 4.4 min ETA 4 min
+step 4400/7860 (56.0%) loss 0.6085 lr 4.80e-04 18132 samples/s elapsed 4.5 min ETA 4 min
+step 4500/7860 (57.3%) loss 0.6068 lr 4.60e-04 18088 samples/s elapsed 4.6 min ETA 3 min
+step 4600/7860 (58.5%) loss 0.6074 lr 4.40e-04 18144 samples/s elapsed 4.7 min ETA 3 min
+step 4700/7860 (59.8%) loss 0.6032 lr 4.20e-04 18326 samples/s elapsed 4.8 min ETA 3 min
+step 4800/7860 (61.1%) loss 0.5990 lr 4.01e-04 18019 samples/s elapsed 4.9 min ETA 3 min
+step 4900/7860 (62.3%) loss 0.6036 lr 3.81e-04 18390 samples/s elapsed 5.0 min ETA 3 min
+step 5000/7860 (63.6%) loss 0.6026 lr 3.62e-04 18267 samples/s elapsed 5.1 min ETA 3 min
+step 5100/7860 (64.9%) loss 0.6018 lr 3.43e-04 18368 samples/s elapsed 5.1 min ETA 3 min
+step 5200/7860 (66.2%) loss 0.6082 lr 3.25e-04 18296 samples/s elapsed 5.2 min ETA 3 min
+step 5300/7860 (67.4%) loss 0.6071 lr 3.06e-04 18139 samples/s elapsed 5.3 min ETA 3 min
+step 5400/7860 (68.7%) loss 0.6009 lr 2.89e-04 18142 samples/s elapsed 5.4 min ETA 2 min
+step 5500/7860 (70.0%) loss 0.6007 lr 2.71e-04 18240 samples/s elapsed 5.5 min ETA 2 min
+step 5600/7860 (71.2%) loss 0.6002 lr 2.54e-04 18341 samples/s elapsed 5.6 min ETA 2 min
+step 5700/7860 (72.5%) loss 0.6046 lr 2.38e-04 18342 samples/s elapsed 5.7 min ETA 2 min
+step 5800/7860 (73.8%) loss 0.6005 lr 2.22e-04 17830 samples/s elapsed 5.8 min ETA 2 min
+step 5900/7860 (75.1%) loss 0.6027 lr 2.07e-04 18301 samples/s elapsed 5.9 min ETA 2 min
+step 6000/7860 (76.3%) loss 0.5961 lr 1.92e-04 18067 samples/s elapsed 6.0 min ETA 2 min
+step 6000 val wmse 0.4950 | sign acc proof +1 0.947 -1 0.893 outcome +1 0.735 -1 0.635 | outcome mse 0.836 (predicting 0 everywhere: 1.000)
+step 6100/7860 (77.6%) loss 0.5971 lr 1.78e-04 13888 samples/s elapsed 6.1 min ETA 2 min
+step 6200/7860 (78.9%) loss 0.5967 lr 1.64e-04 18452 samples/s elapsed 6.2 min ETA 2 min
+step 6300/7860 (80.2%) loss 0.6036 lr 1.51e-04 18558 samples/s elapsed 6.3 min ETA 2 min
+step 6400/7860 (81.4%) loss 0.6013 lr 1.39e-04 18476 samples/s elapsed 6.4 min ETA 1 min
+step 6500/7860 (82.7%) loss 0.5980 lr 1.28e-04 17993 samples/s elapsed 6.5 min ETA 1 min
+step 6600/7860 (84.0%) loss 0.5937 lr 1.17e-04 18334 samples/s elapsed 6.6 min ETA 1 min
+step 6700/7860 (85.2%) loss 0.5956 lr 1.07e-04 18428 samples/s elapsed 6.7 min ETA 1 min
+step 6800/7860 (86.5%) loss 0.5975 lr 9.78e-05 18121 samples/s elapsed 6.8 min ETA 1 min
+step 6900/7860 (87.8%) loss 0.5975 lr 8.93e-05 17529 samples/s elapsed 6.9 min ETA 1 min
+step 7000/7860 (89.1%) loss 0.5902 lr 8.16e-05 17129 samples/s elapsed 7.0 min ETA 1 min
+step 7100/7860 (90.3%) loss 0.5986 lr 7.48e-05 16878 samples/s elapsed 7.1 min ETA 1 min
+step 7200/7860 (91.6%) loss 0.5965 lr 6.87e-05 16994 samples/s elapsed 7.2 min ETA 1 min
+step 7300/7860 (92.9%) loss 0.5966 lr 6.35e-05 17873 samples/s elapsed 7.3 min ETA 1 min
+step 7400/7860 (94.1%) loss 0.5963 lr 5.91e-05 18255 samples/s elapsed 7.4 min ETA 0 min
+step 7500/7860 (95.4%) loss 0.5956 lr 5.56e-05 18043 samples/s elapsed 7.4 min ETA 0 min
+step 7600/7860 (96.7%) loss 0.5968 lr 5.29e-05 18012 samples/s elapsed 7.5 min ETA 0 min
+step 7700/7860 (98.0%) loss 0.6027 lr 5.11e-05 18190 samples/s elapsed 7.6 min ETA 0 min
+step 7800/7860 (99.2%) loss 0.5902 lr 5.02e-05 18146 samples/s elapsed 7.7 min ETA 0 min
+step 7860/7860 (100.0%) loss 0.6059 lr 5.00e-05 18366 samples/s elapsed 7.8 min ETA 0 min
+step 7860 val wmse 0.4910 | sign acc proof +1 0.948 -1 0.905 outcome +1 0.727 -1 0.645 | outcome mse 0.832 (predicting 0 everywhere: 1.000)
+[bignet-b1] h6-a TRAINED: H6 val wmse 0.49098 at step 7860
+{"verdict": "TRAINED", "log_name": "h6-a-Y8EiZFGj.log"}
+__EXIT__ 0
