@@ -1,0 +1,15 @@
+/home/tack/renju-h6/.venv/lib/python3.12/site-packages/torch/_subclasses/functional_tensor.py:368: UserWarning: Failed to initialize NumPy: No module named 'numpy' (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:84.)
+  cpu = _conversion_method_template(device=torch.device("cpu"))
+[h7c-value] step 219/2190 objective 0.37259 (cycle 0.2443411499261856, H6 0.50084)
+[h7c-value] step 438/2190 objective 0.36828 (cycle 0.23810744285583496, H6 0.49845)
+[h7c-value] step 657/2190 objective 0.36749 (cycle 0.23705536127090454, H6 0.49792)
+[h7c-value] step 876/2190 objective 0.36590 (cycle 0.23405982553958893, H6 0.49774)
+[h7c-value] step 1095/2190 objective 0.36557 (cycle 0.234691321849823, H6 0.49646)
+[h7c-value] step 1314/2190 objective 0.36460 (cycle 0.23095090687274933, H6 0.49825)
+[h7c-value] step 1533/2190 objective 0.36480 (cycle 0.23143567144870758, H6 0.49816)
+[h7c-value] step 1752/2190 objective 0.36410 (cycle 0.2301291972398758, H6 0.49806)
+[h7c-value] step 1971/2190 objective 0.36371 (cycle 0.229178324341774, H6 0.49824)
+[h7c-value] step 2190/2190 objective 0.36323 (cycle 0.2287735790014267, H6 0.49770)
+[bignet-b1] sp-a CANDIDATE
+{"verdict": "CANDIDATE", "log_name": "sp-a-AbwvXeSH.log"}
+__EXIT__ 0
