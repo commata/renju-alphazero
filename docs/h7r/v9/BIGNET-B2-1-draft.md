@@ -1,6 +1,7 @@
 # BIGNET-B2-1 계약 초안: 큰 망(N3 + B1 value)의 런타임 측정
 
-- 상태: **초안 v3 (미승인).** v1 독립 설계 리뷰(Antigravity)와 v2 Codex 설계 리뷰(BLOCK: Major 3, Minor 2)를 반영했다(§10). 계약 JSON은 도구가 Codex 리뷰를 통과한 뒤에 쓴다(실행 승인은 별도).
+- 상태: **초안 v3, 설계 승인 (2026-12-23 00:11 KST, 사용자 결정 카드: §9 일곱 항목 모두 권고대로, 병합 후 구현).** 계약 JSON과
+  단계 실행 승인은 아직 없다. v1 독립 설계 리뷰(Antigravity)와 v2 Codex 설계 리뷰(BLOCK: Major 3, Minor 2)를 반영했다(§10). 계약 JSON은 도구가 Codex 리뷰를 통과한 뒤에 쓴다(실행 승인은 별도).
 - 계획: `docs/h7r/v9/V9-BIGNET-PLAN.md` §3 B2, §4 (런타임과 인증), §5 (B3 판정 기준)
 - 앞 단계:
   - BIGNET-B0-1 `GO` (N3 128×10 policy, `docs/h7r/v9/BIGNET-B0-1-result.md`)
