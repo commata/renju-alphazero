@@ -1,0 +1,5 @@
+/home/tack/renju-h6/.venv/lib/python3.12/site-packages/torch/_subclasses/functional_tensor.py:368: UserWarning: Failed to initialize NumPy: No module named 'numpy' (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:84.)
+  cpu = _conversion_method_template(device=torch.device("cpu"))
+[bignet-b2] judge: CPU_POLICY_OK; equal time OUT_OF_GRID_HIGH ; B3 27.318614583333332 h; runtime fast6
+{"verdict": "CPU_POLICY_OK", "log_name": "judge-BrVpcL9k.log"}
+__EXIT__ 0

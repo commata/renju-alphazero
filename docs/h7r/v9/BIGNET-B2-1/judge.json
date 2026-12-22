@@ -1,0 +1,50 @@
+{
+ "format": "v9-bignet-b2-judge-v1",
+ "log_name": "judge-BrVpcL9k.log",
+ "contract_id": "BIGNET-B2-1",
+ "experiment_sha256": "5800c72932fed7ec4fdac6132c5145e5d57397d79e5edb87db0335e72a1e96f3",
+ "contract_file_sha256": "f8024f6d6c055211b11df4b6ea30ed4fc3fbfbff1ed105d1da53cbce99a515d7",
+ "git": {
+  "commit": "c8f12264cf2c78d11ba3d8628136fe1f07c75499",
+  "dirty": false
+ },
+ "runtime": "fast6",
+ "T_B": 3.4097970915312232,
+ "G_B": 199.575,
+ "T_H": {
+  "8": 1.2468698185816383,
+  "12": 1.4714449598021027,
+  "16": 2.053097778806108,
+  "24": 2.7857490767735666
+ },
+ "G_H": {
+  "8": 56.921749999999996,
+  "12": 59.70925,
+  "16": 111.14325,
+  "24": 143.56125
+ },
+ "equal_time": {
+  "d": {
+   "8": 0.6343272678370103,
+   "12": 0.5684655361292108,
+   "16": 0.3978827115826613,
+   "24": 0.18301617310530874
+  },
+  "monotonic": true,
+  "k": null,
+  "between": null,
+  "warnings": [],
+  "verdict": "OUT_OF_GRID_HIGH"
+ },
+ "g0": "G0_PASS",
+ "r1": "R1_PASS",
+ "certified_keys": [
+  "2df2af66b88570707b1c09be75fa1af4c5828fb5b4825c2b0461532ad70d186c"
+ ],
+ "verdict": "CPU_POLICY_OK",
+ "b3": {
+  "G_eq": 199.575,
+  "hours": 27.318614583333332,
+  "verdict": "CPU_POLICY_OK"
+ }
+}
