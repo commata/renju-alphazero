@@ -1,0 +1,32 @@
+/home/tack/renju-h6/.venv/lib/python3.12/site-packages/torch/_subclasses/functional_tensor.py:368: UserWarning: Failed to initialize NumPy: No module named 'numpy' (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:84.)
+  cpu = _conversion_method_template(device=torch.device("cpu"))
+[g0a-canonical] 17/20 games  85.0%  1.1 min  ETA 0 min  17/20 games
+[g0a-canonical] 19/20 games  95.0%  2.2 min  ETA 0 min  19/20 games, 1 pending
+[g0a-canonical] 19/20 games  95.0%  3.2 min  ETA 0 min  19/20 games, 1 pending
+[g0a-canonical] 20/20 games  100.0%  3.6 min  ETA 0 min  20/20 games
+[g0a-factory] 17/20 games  85.0%  1.0 min  ETA 0 min  17/20 games
+[g0a-factory] 19/20 games  95.0%  2.1 min  ETA 0 min  19/20 games, 1 pending
+[g0a-factory] 19/20 games  95.0%  3.1 min  ETA 0 min  19/20 games, 1 pending
+[g0a-factory] 20/20 games  100.0%  3.6 min  ETA 0 min  20/20 games
+[g0b-fast5] 4/20 games  20.0%  1.1 min  ETA 5 min  4/20 games
+[g0b-fast5] 11/20 games  55.0%  2.3 min  ETA 2 min  11/20 games
+[g0b-fast5] 14/20 games  70.0%  3.3 min  ETA 1 min  14/20 games
+[g0b-fast5] 16/20 games  80.0%  4.6 min  ETA 1 min  16/20 games, 4 pending
+[g0b-fast5] 19/20 games  95.0%  5.7 min  ETA 0 min  19/20 games
+[g0b-fast5] 19/20 games  95.0%  6.7 min  ETA 0 min  19/20 games, 1 pending
+[g0b-fast5] 19/20 games  95.0%  7.7 min  ETA 0 min  19/20 games, 1 pending
+[g0b-fast5] 19/20 games  95.0%  8.7 min  ETA 0 min  19/20 games, 1 pending
+[g0b-fast5] 19/20 games  95.0%  9.7 min  ETA 1 min  19/20 games, 1 pending
+[g0b-fast5] 19/20 games  95.0%  10.7 min  ETA 1 min  19/20 games, 1 pending
+[g0b-fast5] 19/20 games  95.0%  11.7 min  ETA 1 min  19/20 games, 1 pending
+[g0b-fast5] 19/20 games  95.0%  12.7 min  ETA 1 min  19/20 games, 1 pending
+[g0b-fast5] 19/20 games  95.0%  13.7 min  ETA 1 min  19/20 games, 1 pending
+[g0b-fast5] 20/20 games  100.0%  14.6 min  ETA 0 min  20/20 games
+[g0b-fast6] 12/20 games  60.0%  1.1 min  ETA 1 min  12/20 games
+[g0b-fast6] 19/20 games  95.0%  3.1 min  ETA 0 min  19/20 games, 1 pending
+[g0b-fast6] 19/20 games  95.0%  4.1 min  ETA 0 min  19/20 games, 1 pending
+[g0b-fast6] 19/20 games  95.0%  5.1 min  ETA 0 min  19/20 games, 1 pending
+[g0b-fast6] 20/20 games  100.0%  5.3 min  ETA 0 min  20/20 games
+[bignet-b2] g0 G0_PASS
+{"verdict": "G0_PASS", "log_name": "g0-aMUOBdNj.log"}
+__EXIT__ 0
