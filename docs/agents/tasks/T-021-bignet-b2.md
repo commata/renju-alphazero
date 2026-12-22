@@ -6,7 +6,7 @@
 | Reviewer | antigravity or codex, the user's pick (code) / user |
 | Base branch | `feat/v9` |
 | Work branch | `claude/project-thread-hwrls8` (PR to `feat/v9`) |
-| Status | review |
+| Status | done (code review PASS at 714d2bc; contract written, approvals false) |
 | Created | 2026-12-23 by claude (the user approved the seven draft decisions and "merge, then implement") |
 
 ## Goal
@@ -100,3 +100,8 @@ written and the user can run B2 on the desktop.
 
 ## Review
 
+- 2026-12-23 reviewer (pasted by the user; Antigravity-format review): BLOCK at a1493a3, 4 major / 3 minor (verify
+  trusted the record instead of the contract; identity stops without a reason; non-finite timing values; LEARN-SCALE-1
+  R1 key and kept-configuration recovery; sources, fast6 allowed models, smoke checks). Fixed in 714d2bc.
+- 2026-12-23 reviewer: PASS at 714d2bc (re-review of 78685ac..714d2bc; all seven findings confirmed with their
+  regression tests; a corrupted gzip kept file returns None and is measured again).

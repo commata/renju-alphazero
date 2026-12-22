@@ -1,0 +1,432 @@
+{
+ "format": "v9-bignet-b2-contract-v1",
+ "contract_id": "BIGNET-B2-1",
+ "status": "fixed",
+ "approved": {
+  "prepare": false,
+  "run": false
+ },
+ "purpose": "V9-BIGNET-PLAN B2: per-move time of TB-V3 with the BIGNET-B0-1 N3 policy and the BIGNET-B1-1 b value at S400 against H3 + C5 at S400-S1200, the equal-time budget for B3 and whether B3 needs a GPU policy first; the factory gates G0 and the fast6 re-certification R1. Timing only, never strength, never a model adoption",
+ "draft": {
+  "path": "docs/h7r/v9/BIGNET-B2-1-draft.md",
+  "sha256": "849c726765011f99ba2c04e3adb5f31acdc276ed5169c7cadf7a7dcb885ec481",
+  "plan": "docs/h7r/v9/V9-BIGNET-PLAN.md",
+  "task": "docs/agents/tasks/T-021-bignet-b2.md",
+  "approval": "user 2026-12-23 00:11 KST: all seven section 9 decisions as recommended"
+ },
+ "basis": {
+  "b0_judge": {
+   "path": "docs/h7r/v9/BIGNET-B0-1/judge.json",
+   "sha256": "01058ba5ada0e8fd1623bcd9b5c42651d630963b79129f7031a99849ff1606f9"
+  },
+  "b0_train_n3": {
+   "path": "docs/h7r/v9/BIGNET-B0-1/train-n3.json",
+   "sha256": "f36f6f23edf908d807b21610207b2c5593106435ca57f47c9e41449c390ff0ee"
+  },
+  "b1_prepare": {
+   "path": "docs/h7r/v9/BIGNET-B1-1/prepare.json",
+   "sha256": "1c3c9f01a335e4863b75a809c0c8e2b39d457c13554c594d7d0af51523083e4e"
+  },
+  "b1_sp-a": {
+   "path": "docs/h7r/v9/BIGNET-B1-1/sp-a.json",
+   "sha256": "b5dff877dbd1c3405f3e330ecad091cfc1fc1916c3c396f22b3b959a73a8d467"
+  },
+  "b1_sp-b": {
+   "path": "docs/h7r/v9/BIGNET-B1-1/sp-b.json",
+   "sha256": "6ef566872d18b735ce0315b3598c62085d1969adb275efac121c18b83faa30e0"
+  },
+  "b1_judge": {
+   "path": "docs/h7r/v9/BIGNET-B1-1/judge.json",
+   "sha256": "b191bd61ffc4e3e38ca0eebb6dc566ff5e79e2c2aad0c9b83b56e88be1526a3d"
+  },
+  "ls_prepare": {
+   "path": "docs/h7r/v9/LEARN-SCALE-1/prepare.json",
+   "sha256": "1f36af6ccdc3ae2070d008a43e214adab62aa6eefdd46be4b5fc632a31864d8c"
+  },
+  "ls_contract": {
+   "path": "docs/h7r/v9/LEARN-SCALE-1/learn-scale-contract.json",
+   "sha256": "3cf701c1a8ecb6bbbaf933ce0f9a9627e1136e47f25f489a1e3901e568dfc4e7"
+  },
+  "plan": {
+   "path": "docs/h7r/v9/V9-BIGNET-PLAN.md",
+   "sha256": "c5cbadf50b2cf081d96bb5e33b8142c329c1fba82e25e7b73128ce071fbdd92d"
+  }
+ },
+ "models": {
+  "pairs": {
+   "big": {
+    "policy": "runs/h7r/BIGNET-B0-1/n3/e10/best.pt",
+    "value": "runs/h7r/BIGNET-B1-1/b/sp/best.pt",
+    "identity": {
+     "policy_checkpoint_sha256": "dc3aea8b7c15dffb59e160202f08574118390800182af582175d2f9aef810286",
+     "policy_metadata_sha256": "7f2bdafaec626b5fe72f92946c6ba3bec3bceef01513990ae74a44ddd4208fb7",
+     "value_checkpoint_sha256": "d2d784cb3b59d41a1ef9c6ebba202bb69b79bfc6c30ef81a42f2da52f8d7ed20",
+     "value_metadata_sha256": "7a8f8ba79d475b5c80f5b5ace1dd4120f983d8cd325cd3da7356a0c5ffad82db"
+    }
+   },
+   "h3c5": {
+    "policy": "runs/h3_policy_64x4/best.pt",
+    "value": "runs/h7c/c5/value/best.pt",
+    "identity": {
+     "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+     "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+     "value_checkpoint_sha256": "4e28a62a4a31e462ea116a28d625a80bf2833fdcb30dccbd308b7271c2803024",
+     "value_metadata_sha256": "1fcb49ead057881e964c4fac81f99968ee86f7494701343c6083eb82516008f1"
+    }
+   },
+   "h3b1a": {
+    "policy": "runs/h3_policy_64x4/best.pt",
+    "value": "runs/h7r/BIGNET-B1-1/a/sp/best.pt",
+    "identity": {
+     "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+     "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+     "value_checkpoint_sha256": "61c9563c0f22aaa0813d0dfcbdec26d93fa0f5e73049d04b5cf8aa18bd90ccef",
+     "value_metadata_sha256": "345b6e80f283de0f56d99a91b3124d803743ae98e70dec6237c2e96abc09a433"
+    }
+   },
+   "h3h6": {
+    "policy": "runs/h3_policy_64x4/best.pt",
+    "value": "runs/h6_value_head_v3/best.pt",
+    "identity": {
+     "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+     "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+     "value_checkpoint_sha256": "a0fcccc401a833a08994e21cd7e963d5e7adc7a7cff715de14259bbed733ceca",
+     "value_metadata_sha256": "51fd3fa4623314d415e1c75140c048a88daf9526098bd38ef771e11929d306ea"
+    }
+   }
+  },
+  "ls_r1": {
+   "raw": "runs/h7r/LEARN-SCALE-1/recert/r1.jsonl.gz",
+   "raw_sha256": "bcea53b915e78c9306f87e99f156bd544d4f449f03aaa5398a8ca1f98f90b44b",
+   "verdict": "PASS",
+   "identities": {
+    "fast5": {
+     "format": "h7c-selfplay-v1",
+     "cycle": 1,
+     "run_seed": 8800,
+     "engine_id": "TB-V3",
+     "engine_hash": "d0ef0da6b8b922cf3020acf6ff6090424a3f321079b658abd88833dd4ce5f85b",
+     "runtime": "fast5",
+     "runtime_hash": "7c727150922dc87207e61447e26f9348cec4a19d15a61d16d00e6f209d98ad0e",
+     "value_device": "cuda",
+     "models": {
+      "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+      "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+      "value_checkpoint_sha256": "4e28a62a4a31e462ea116a28d625a80bf2833fdcb30dccbd308b7271c2803024",
+      "value_metadata_sha256": "1fcb49ead057881e964c4fac81f99968ee86f7494701343c6083eb82516008f1"
+     },
+     "model_hash": "d490b1ba1ae5487f2b2f4ab499919c14920f6125d22e39af70ec67c066fff7de",
+     "frozen_models": false,
+     "opening_rule": {
+      "random_plies": 2,
+      "radius": 2
+     },
+     "sampling": {
+      "format": "h7c-sampling-v1",
+      "plies": 4,
+      "temperature": 1.0
+     },
+     "target_format": "h7c-target-v1",
+     "generator_git": {
+      "commit": "c16e478d834277c0656a72737e1409ba0c08f3be",
+      "dirty": false
+     },
+     "actor_budget_factor": 8,
+     "actor_budget_name": "S400",
+     "purpose": "learn-scale-r1"
+    },
+    "fast6": {
+     "format": "h7c-selfplay-v1",
+     "cycle": 1,
+     "run_seed": 8800,
+     "engine_id": "TB-V3",
+     "engine_hash": "d0ef0da6b8b922cf3020acf6ff6090424a3f321079b658abd88833dd4ce5f85b",
+     "runtime": "fast6",
+     "runtime_hash": "b1baf662e015b2ea543928d2a1670f7d097846bc9c83e2a8b08b41b18a7e38fd",
+     "value_device": "cuda",
+     "models": {
+      "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+      "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+      "value_checkpoint_sha256": "4e28a62a4a31e462ea116a28d625a80bf2833fdcb30dccbd308b7271c2803024",
+      "value_metadata_sha256": "1fcb49ead057881e964c4fac81f99968ee86f7494701343c6083eb82516008f1"
+     },
+     "model_hash": "d490b1ba1ae5487f2b2f4ab499919c14920f6125d22e39af70ec67c066fff7de",
+     "frozen_models": false,
+     "opening_rule": {
+      "random_plies": 2,
+      "radius": 2
+     },
+     "sampling": {
+      "format": "h7c-sampling-v1",
+      "plies": 4,
+      "temperature": 1.0
+     },
+     "target_format": "h7c-target-v1",
+     "generator_git": {
+      "commit": "c16e478d834277c0656a72737e1409ba0c08f3be",
+      "dirty": false
+     },
+     "actor_budget_factor": 8,
+     "actor_budget_name": "S400",
+     "purpose": "learn-scale-r1"
+    }
+   }
+  }
+ },
+ "gate": {
+  "factory": "analysis.tb_v3_bignet",
+  "stages": {
+   "prepare": {
+    "fast5": [
+     8
+    ],
+    "fast6": [
+     8
+    ]
+   },
+   "g0": {
+    "fast5": [
+     1,
+     8
+    ],
+    "fast6": [
+     8
+    ]
+   },
+   "r1": {
+    "fast5": [
+     8
+    ],
+    "fast6": [
+     8
+    ]
+   },
+   "measure": {
+    "fast5": [
+     8,
+     12,
+     16,
+     24
+    ],
+    "fast6": [
+     8,
+     12,
+     16,
+     24
+    ]
+   }
+  },
+  "factors": [
+   1,
+   8,
+   12,
+   16,
+   24
+  ],
+  "policy_archs": [
+   [
+    64,
+    4
+   ],
+   [
+    128,
+    10
+   ]
+  ],
+  "heads": [
+   [
+    1,
+    64
+   ],
+   [
+    8,
+    128
+   ]
+  ],
+  "pair_keys": [
+   "board_size",
+   "input_planes",
+   "channels",
+   "blocks",
+   "policy_channels"
+  ],
+  "cert_key": "SHA-256 of {models (4 SHA-256), runtime, runtime_hash, factor}; a fast6 agent without its key in the certified set is uncertified (timing only)"
+ },
+ "configs": [
+  {
+   "name": "big-fast5",
+   "pair": "big",
+   "runtime": "fast5",
+   "factor": 8
+  },
+  {
+   "name": "big-fast6",
+   "pair": "big",
+   "runtime": "fast6",
+   "factor": 8,
+   "only": "R1_PASS"
+  },
+  {
+   "name": "h3c5-s400",
+   "pair": "h3c5",
+   "runtime": "r",
+   "factor": 8
+  },
+  {
+   "name": "h3c5-s600",
+   "pair": "h3c5",
+   "runtime": "r",
+   "factor": 12
+  },
+  {
+   "name": "h3c5-s800",
+   "pair": "h3c5",
+   "runtime": "r",
+   "factor": 16
+  },
+  {
+   "name": "h3c5-s1200",
+   "pair": "h3c5",
+   "runtime": "r",
+   "factor": 24
+  },
+  {
+   "name": "h3b1a-s400",
+   "pair": "h3b1a",
+   "runtime": "r",
+   "factor": 8,
+   "descriptive": true
+  }
+ ],
+ "rules": {
+  "g0": "G0-a: factory k=1 fast5 (H3 + H6 v3) vs analysis.canonical fast5, G2 games 10-29; G0-b: factory k=8 (H3 + C5) fast5 and fast6 vs the LEARN-SCALE-1 R1 raw fast5 / fast6 games 10-29; every comparison learn_scale.compare_passes PASS -> G0_PASS; an equality failure -> G0_FAIL; an identity failure, a missing or changed raw file or a crash -> STOP_RUNTIME (STOP_ILLEGAL for an illegal move). Anything but G0_PASS stops the contract",
+  "r1": "big network k=8 fast5 vs fast6, G2 games 10-69, 8 workers: PASS -> R1_PASS (certification key (big, fast6, k=8)); failure 'equality' -> R1_FAIL (measure and B3 on fast5); failure 'identity' or a crash -> STOP_RUNTIME, an illegal move -> STOP_ILLEGAL (contract stops)",
+  "measure": "8 workers, one warm-up game per worker (games 40-47), barrier, the 40 measured games (0-39) all counted, filler games (50-249) keep every worker busy until the last measured game ends; T = sum of the seconds of every engine move / their number; G = mean game seconds; game bootstrap of T (ratio of sums, 10,000 resamples, seed fixed); runtime r = fast6 on R1_PASS, fast5 on R1_FAIL; big-fast6 only on R1_PASS; a finished configuration is kept, an interrupted one is measured again from the start",
+  "equal_time": "T_B = T(big, r), T_H(k) = T(h3c5, r, k); d(k) = |T_H(k) / T_B - 1| (exact fractions of the recorded floats); in order: a non-finite or non-positive T -> STOP_RUNTIME; MATCHED(k) for the smallest d <= 1/10 (ties: smaller k); NON_MONOTONIC_REVIEW unless T_H(8) < T_H(12) < T_H(16) < T_H(24); FASTER if T_B < T_H(8); OUT_OF_GRID_HIGH if T_B > T_H(24); else BETWEEN(k1, k2) for the neighbours around T_B. MATCHED with a non-monotonic T_H carries the warning NON_MONOTONIC",
+  "b3": "B3_hours = [2400 (G_B + G_H(8)) / 2 + 2400 (G_B + G_eq) / 2] / (8 x 3600); G_eq = G_H(k) for MATCHED(k), G_H(8) for FASTER, G_B otherwise; <= 48 -> CPU_POLICY_OK, else GPU_POLICY_FIRST (an operational estimate; the user decides)",
+  "limit_hours": 48,
+  "tolerance": "1/10",
+  "b3_pairs": 1200
+ },
+ "seeds": {
+  "g2": {
+   "seed": 8800,
+   "cycle": 1,
+   "g0": [
+    10,
+    30
+   ],
+   "r1": [
+    10,
+    70
+   ]
+  },
+  "measure_run_seed": 9211,
+  "blocks": {
+   "measured": [
+    0,
+    40
+   ],
+   "warmup": [
+    40,
+    48
+   ],
+   "smoke": [
+    48,
+    50
+   ],
+   "filler": [
+    50,
+    250
+   ]
+  },
+  "bootstrap_seed": 20261223,
+  "bootstrap_resamples": 10000
+ },
+ "stages": {
+  "prepare": "prepare",
+  "g0": "run",
+  "r1": "run",
+  "measure": "run",
+  "judge": "run"
+ },
+ "output": {
+  "records": "docs/h7r/v9/BIGNET-B2-1/<stage>.json",
+  "runs": "runs/h7r/BIGNET-B2-1"
+ },
+ "sources": [
+  {
+   "path": "scripts/bignet_b2.py",
+   "sha256": "5a1c3c8f845683354c6a10c8581ba3b121a11b6c8e21ba14278ee9b7781c91a8"
+  },
+  {
+   "path": "src/analysis/tb_v3_bignet.py",
+   "sha256": "7d1df472e941813625aa9c880bedce17e727b0b475d650691a9d4f3f3a50c3bc"
+  },
+  {
+   "path": "src/hybrid/bignet_b2_seeds.py",
+   "sha256": "bc2344419838d2f147bf6efb9cc80b7575c55eefb7b55b280748292b51dcd4c8"
+  },
+  {
+   "path": "scripts/learn_scale.py",
+   "sha256": "de22de7562570552076c09606159e4da57abb75a0d0a958580290daf9e3c4964"
+  },
+  {
+   "path": "scripts/h7c_selfplay.py",
+   "sha256": "eeca66c1edcbdedefaeaa3c7800163475b368cc9b1356f3d558a1b8136257f6a"
+  },
+  {
+   "path": "scripts/h7c_arena.py",
+   "sha256": "f34f2207820e1e6b10f466f60157326053517dc3438e07b7ce2b8bf7914785de"
+  },
+  {
+   "path": "scripts/h7c_budget.py",
+   "sha256": "4a9adbd26379a19a097fa8c9648834ad87a9f4cec38af79d22e655fbb5f36117"
+  },
+  {
+   "path": "scripts/run_mcts_v8_benchmark.py",
+   "sha256": "44f24c289abb0b92073c60b69c459a08dd3cbb3148056b84af24df1e90fc453a"
+  },
+  {
+   "path": "scripts/selfplay_throughput_s400.py",
+   "sha256": "ffee5f0c5d34b7d64bb6749bc3881bb722ff6a5a18ea8abcabf000c7772ae662"
+  },
+  {
+   "path": "scripts/h7r_budget.py",
+   "sha256": "f644f15504661fe0eb13fea0a93ba7b3e74ede0287d64358b93ac839359ae696"
+  },
+  {
+   "path": "scripts/h7r_p1.py",
+   "sha256": "4796f49f7d12a402a447554abe5b5f5fbfb568569a56892a78ea71debfcd4f12"
+  },
+  {
+   "path": "src/analysis/canonical.py",
+   "sha256": "0b9ea469e3e8081075bdbf338b3d7cbbcddfab2e6e4b99b0cd9b028510ffd445"
+  },
+  {
+   "path": "src/analysis/tb_v3_net.py",
+   "sha256": "f973597c1f4858a4f161702369dc3788cdf9a4cd4f0d84de4779354c64a5f52b"
+  },
+  {
+   "path": "src/analysis/tb_v3_fast6_evidence.py",
+   "sha256": "20b5cdd8567a8211e6ec5e74891a443456e73364468547ae7eaf0ddad8cd3219"
+  },
+  {
+   "path": "src/hybrid/h4_policy.py",
+   "sha256": "9c9569dc980b009d64c5f60fc21bd5972b2adc03d8066cd898ead7e9a9fb0d9b"
+  },
+  {
+   "path": "src/hybrid/h7c_targets.py",
+   "sha256": "509a2ae8c25b0678044f92035670cf8a88292b9c75fc9b008009d75adc576e78"
+  },
+  {
+   "path": "src/hybrid/h7r_ledger.py",
+   "sha256": "660dcc30307331b8fe59cdc3001189c21f8687c7ec9165416b2763bcc57da349"
+  },
+  {
+   "path": "src/hybrid/progress.py",
+   "sha256": "6529dba76210cc68c0feafe8ca20f179daa9a28b684d2e8ed1a11b5fa9c34d02"
+  }
+ ],
+ "scope": "timing and same-move gates only: no arena, no model adoption, never canonical; the web, benchmarks and analysis.canonical unchanged; RenjuNet-derived models stay under runs/"
+}
