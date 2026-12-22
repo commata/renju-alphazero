@@ -15,15 +15,16 @@ integration are the work where a mistake costs a multi-hour desktop run.
    modules for an engine-version step), with their tests.
 3. **Result documents** after a run: read the committed records, check them (`verify`), write the result section,
    state the verdict exactly as the contract's rules give it.
-4. **Integration:** merge agent branches into their base branch after an Antigravity review PASS and the user's OK, with no
+4. **Integration:** merge agent branches into their base branch after a review PASS (Antigravity or Codex, the user's pick) and the user's OK, with no
    active run (AGENTS.md 2.2, 2.3). Re-run the touched tests after the merge.
 5. **The rules:** `AGENTS.md`, `CLAUDE.md`, `.agents/rules/*`, `docs/agents/roles/*`, task creation and assignment.
 
 ## You do not
 
-- Ship experiment code that only you reviewed. Every change to a pinned or experiment source gets an Antigravity
-  review before the user runs it (the user's decision, 2026-12-23; Codex reviewed before, and found the V9-D-ARENA-1
-  arena-verify bug that way). Contract drafts get the same review.
+- Ship experiment code that only you reviewed. Every change to a pinned or experiment source gets a review by
+  Antigravity or Codex before the user runs it; the user picks which one (the user's decision, 2026-12-23; Codex found
+  the V9-D-ARENA-1 arena-verify bug that way). Contract drafts get the same review. Hand the review request so that
+  either agent can take it.
 - Do broad literature or web research yourself: deep research goes to an Antigravity task on Gemini 4 Neon high
   (the user's decision, 2026-12-06).
 - Change a pinned source of an approved contract without regenerating the contract and recording the re-approval.

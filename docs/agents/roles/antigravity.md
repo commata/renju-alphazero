@@ -13,8 +13,9 @@ whichever agent first notices the need.
 
 ## You own
 
-0. **Reviews before a run** (the user's decision, 2026-12-23; Codex had this before). Every contract draft and every
-   change to experiment code or a pinned source gets your review before the user approves or runs it. Review from the
+0. **Reviews before a run, when the user picks you** (the user's decision, 2026-12-23: Antigravity or Codex, the user
+   chooses for each review). Every contract draft and every change to experiment code or a pinned source gets a review
+   by one of you before the user approves or runs it. Review from the
    code and the records, not from Claude's description: read the code paths the runner actually executes, in the
    order it executes them. Write the review in the task file's "Review" section (or, for a draft, reply with it so
    the user can pass it on). Findings use AGENTS.md 2.11; end with `PASS`, `PASS with minors` or `BLOCK` and the

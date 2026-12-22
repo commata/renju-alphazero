@@ -9,10 +9,11 @@ change them here (Claude only, with the user's approval, section 2.12).
 | Agent | Role | Role file |
 |---|---|---|
 | Claude Code | lead: contracts, experiment tools, integration | `docs/agents/roles/claude.md` |
-| OpenAI Codex | tests, tooling (reviews only when a task names it) | `docs/agents/roles/codex.md` |
-| Google Antigravity | independent reviewer, research, result analysis, Korean documents | `docs/agents/roles/antigravity.md` |
+| OpenAI Codex | reviewer (when the user picks Codex), tests, tooling | `docs/agents/roles/codex.md` |
+| Google Antigravity | reviewer (when the user picks Antigravity), research, result analysis, Korean documents | `docs/agents/roles/antigravity.md` |
 
-Reviews of code and contract drafts are Antigravity's since 2026-12-23 (the user's decision); Codex reviewed before.
+Reviews of code and contract drafts go to Antigravity or Codex: the user picks the reviewer for each review (the user's
+decision, 2026-12-23). Both use the same review checklist and findings format; the task file records who reviewed.
 
 Before any work: read this file, your role file, `docs/agents/README.md` section 4 (the protocol in short) and the
 task file you were given (`docs/agents/tasks/T-*.md`). No task file, or you cannot tell which agent you are:
@@ -88,6 +89,10 @@ stop and ask the user.
   `analysis.tb_v3_head_net` (`VALUE-HEAD-1`: heads 8 x 128 and 16 x 128 on the frozen H3 trunk, fast5 or fast6, R1 / R3
   re-certified in the contract). Only `value_head` tools (`scripts/value_head.py`, and `scripts/value_head_confirm.py`
   for `VALUE-HEAD-CONFIRM-1`) may use it; it is never canonical.
+- Big-network pairs (BIGNET-B0-1 N3 128 x 10 policy with its own value head, or H3 with an 8 x 128 head) run only
+  through `analysis.tb_v3_bignet` (`BIGNET-B2-1`: the frozen TB-V3 engine at S50-S1200, fast5 or fast6, the value trunk
+  bit-equal to its paired policy; fast6 only with its (models, runtime, budget) key from an R1 pass). Only `bignet_*`
+  tools may use it; it is never canonical, and the web, benchmarks and `analysis.canonical` are unchanged.
 - fast6g (`V9-LITEV-1`: fast6 plus a CUDA Graph of the frozen value leaf, `rt30.value_graph.GraphValueLeaf`) is an
   exact speed-up of TB-V3 with its own runtime identity (`src/analysis/tb_v3_fast6g.py`). Its runtime hash locks
   `FAST6G_SOURCES` (`src/rt30/value_graph.py`), `tb_v3_fast6g.py` and the fast6 runtime: never edit them outside a new
@@ -138,7 +143,7 @@ no GPU, and keep CPU use light (one test file at a time). Wait, or work on files
 - Each task names a **base branch**. Work on `agent/<claude|codex|antigravity>/<task-id>-<slug>` created from it,
   and push only that branch.
 - Never push to `feat/v9`, `feat/h7-c1`, `feat/h6-value` or `feat/Web_SER5*`. Only Claude merges an agent branch
-  into its base, after a review PASS by the task's reviewer (Antigravity unless the task names another) and the
+  into its base, after a review PASS by the reviewer the user picked (Antigravity or Codex) and the
   user's OK, and never while a run is active (2.2).
 - Never merge the web line (`feat/Web_SER5*`) with `feat/v9`, either way (section 1).
 
