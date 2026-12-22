@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "measure-1iWY66EY.log",
+ "logs": [
+  {
+   "original": "runs/h7r/BIGNET-B2-1/logs/measure-1iWY66EY.log",
+   "copy": "docs/h7r/v9/BIGNET-B2-1/stage-logs/measure-1iWY66EY.log",
+   "bytes": 11654,
+   "sha256": "fe5ae0fe41a4a4a616dd864f73d6b9f9b39855440136b2c78416accc5cd9dc3d"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}
