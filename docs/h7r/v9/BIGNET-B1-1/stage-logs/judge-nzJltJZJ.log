@@ -1,0 +1,5 @@
+/home/tack/renju-h6/.venv/lib/python3.12/site-packages/torch/_subclasses/functional_tensor.py:368: UserWarning: Failed to initialize NumPy: No module named 'numpy' (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:84.)
+  cpu = _conversion_method_template(device=torch.device("cpu"))
+[bignet-b1] judge: PASS; ratio {'cycle_val': 0.8802662848020238, 'replay_val': 0.9277127141033349}; next B2 contract draft
+{"verdict": "PASS", "log_name": "judge-nzJltJZJ.log"}
+__EXIT__ 0
