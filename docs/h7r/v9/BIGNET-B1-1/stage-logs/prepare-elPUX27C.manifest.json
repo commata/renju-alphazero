@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "prepare-elPUX27C.log",
+ "logs": [
+  {
+   "original": "runs/h7r/BIGNET-B1-1/logs/prepare-elPUX27C.log",
+   "copy": "docs/h7r/v9/BIGNET-B1-1/stage-logs/prepare-elPUX27C.log",
+   "bytes": 405,
+   "sha256": "c217ccebcfab7503c867c642302a5aa53e267812eb4eb9dddf83d3c82cbf26c4"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}

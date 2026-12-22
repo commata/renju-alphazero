@@ -1,0 +1,91 @@
+{
+ "format": "v9-bignet-b1-prepare-v1",
+ "log_name": "prepare-elPUX27C.log",
+ "contract_id": "BIGNET-B1-1",
+ "experiment_sha256": "c1aa9fbdde794564e12ad4583d26eeaa1f6403ab883e4dd03e113fe698047a2e",
+ "contract_file_sha256": "9bb7c8b39a743ac4124e35b397d840cb5452a1880043249f2f001e6c5a40e382",
+ "git": {
+  "commit": "483bd17501c41a3eba37d08efd9978f977bfe957",
+  "dirty": false
+ },
+ "verdict": "PASS",
+ "reason": null,
+ "device": "cuda",
+ "environment": {
+  "torch": "2.14.0+cu130",
+  "cuda": "13.0",
+  "cudnn": 92400,
+  "threads": 4,
+  "gpu": "NVIDIA GeForce RTX 5070"
+ },
+ "checked": {
+  "arms": {
+   "a": {
+    "trunk": "h3",
+    "checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+    "metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+    "frozen_state_sha256": "c2fbaac3597185a6ab751f08819ddc9e44644e873f68361036f7cbdb22e1b41d",
+    "head": {
+     "common": "9e838bb1cbf69bfe5d9007687a392c391a727d72a49e8b2884c80a963df2a1ee",
+     "conv": "027949bad5d556ac4e2fdcb305b4a72fc5b9e148a4b11ed5ef5fbfa6b7f11aca",
+     "params": 231185
+    }
+   },
+   "b": {
+    "trunk": "n3",
+    "checkpoint_sha256": "dc3aea8b7c15dffb59e160202f08574118390800182af582175d2f9aef810286",
+    "metadata_sha256": "7f2bdafaec626b5fe72f92946c6ba3bec3bceef01513990ae74a44ddd4208fb7",
+    "frozen_state_sha256": "c029a7fe855f24cdf5144421bb10ddfc0dca21ad1ef7f3f18a7152f1b48ccd7b",
+    "head": {
+     "common": "9e838bb1cbf69bfe5d9007687a392c391a727d72a49e8b2884c80a963df2a1ee",
+     "conv": "8a56159e464d45bd8a6d1248a3292da58512edb9f4108116176c481033b4b00b",
+     "params": 231697
+    }
+   }
+  },
+  "h6_splits": {
+   "train": 2683098,
+   "val": 106274
+  },
+  "h6_total_steps": 7860,
+  "sets": {
+   "cycle_train": {
+    "states": 373284,
+    "sha256": "265f773d448ebc348d785f883520b32b78583af836741c208839fcf6aebaba39"
+   },
+   "cycle_val": {
+    "states": 8491,
+    "sha256": "529a9247a35676d98aebfc22b60a929ab2bd1ec23795d93620a518eb7d4e456c"
+   },
+   "replay_val": {
+    "states": 106059,
+    "sha256": "fe30a492f96a57d3096dd49a2562263d35821be3bb432c72f00c3af72240fa7a"
+   }
+  },
+  "cross_eval": {
+   "status": "SKIPPED",
+   "reason": "data/tactical/h6/value_cache_v2 is absent",
+   "val_games_sha256": {
+    "v3": "921595bf096b147c1aa08325a152a15c72f7dd257dc711d2ec7d0fb8361e784a"
+   }
+  },
+  "references": {
+   "H6v3": {
+    "checkpoint_sha256": "a0fcccc401a833a08994e21cd7e963d5e7adc7a7cff715de14259bbed733ceca",
+    "metadata_sha256": "51fd3fa4623314d415e1c75140c048a88daf9526098bd38ef771e11929d306ea"
+   },
+   "C5": {
+    "checkpoint_sha256": "4e28a62a4a31e462ea116a28d625a80bf2833fdcb30dccbd308b7271c2803024",
+    "metadata_sha256": "1fcb49ead057881e964c4fac81f99968ee86f7494701343c6083eb82516008f1"
+   },
+   "LS10000": {
+    "checkpoint_sha256": "849ec47c2dd3e0e83b1b85d16fdd14188ef30620b572d92e926a8d2bc1d8774f",
+    "metadata_sha256": "a49fbb8e062afdaa0808464b55c48978c854888d142e141361bc46eabcfabb86"
+   },
+   "h8x128": {
+    "checkpoint_sha256": "ae31c4b3958c0635efa2e6312b7380986f48132c431b5b5743bc7ddad82460c1",
+    "metadata_sha256": "fc669f81bfd8975dbc5a665f30c48a697087664e25b7e40139d28c248a03bfe1"
+   }
+  }
+ }
+}
