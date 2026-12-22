@@ -116,7 +116,7 @@ N3 policy와 B1 value를 TB-V3 엔진에 얹는 새 factory를 만든다. 엔진
   | R1 결과 | 조건 | 큰 망 측정 | H3 쪽 측정 | B3 런타임 |
   |---|---|---|---|---|
   | `R1_PASS` | 신원, 완료, 합법 수 확인 뒤 60판 모두 같음 | fast5, fast6 | fast6 | fast6 |
-  | `R1_FAIL` | 신원, 완료, 합법 수 확인은 통과했지만 수가 하나 이상 다름 | fast5 | **fast5** | fast5 |
+  | `R1_FAIL` | 신원, 완료, 합법 수 확인은 통과했지만 시간과 신원 필드를 뺀 게임 기록(수, 루트 방문 분포, value, 학습 목표 등)이 한 판 이상 다름 (`compare_passes`의 `failure='equality'`) | fast5 | **fast5** | fast5 |
   | `STOP_RUNTIME` / `STOP_ILLEGAL` | 신원 불일치, 끝나지 않은 게임, 기록 누락, 불법 수, 실행 오류 | 하지 않음 | 하지 않음 | 진행 금지 |
 
   - `R1_FAIL`이면 B3의 두 agent가 같은 런타임(fast5)으로 돌아야 하므로, H3 쪽 시간도 fast5로 잰다. 그래야 같은 시간 예산과
@@ -278,3 +278,5 @@ B2는 강도를 판정하지 않는다. 다음 세 가지를 기록으로 정한
     agent는 같은 런타임). 런타임별 별도 프로세스 명시(§2.1, §3.2, §3.3, §4.1, §4.2, §6).
   - M3 비단조: 맞는 예산이 없고 T_H가 비단조이면 `NON_MONOTONIC_REVIEW`(같은 시간 예산 보류, G_eq = G_B)(§4.1, §4.2).
   - m1 prepare 1판 시험 행 추가(별도 프로세스, 인증 / 측정 제외). m2 `parent_h3_checkpoint_sha256` 필수, 예외 삭제(§2.1).
+- v3 `7da436b` Codex 재검토 (2026-12-22): **PASS with minors**. Minor 1건(`R1_FAIL` 조건을 `compare_passes`의
+  `failure='equality'`와 같게 표현)을 반영했다. §9 일곱 항목 모두 권고안에 동의.
