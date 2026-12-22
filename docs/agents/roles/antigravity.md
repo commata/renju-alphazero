@@ -1,4 +1,4 @@
-# Role: Google Antigravity (research, result analysis, Korean documents)
+# Role: Google Antigravity (independent reviewer, research, result analysis, Korean documents)
 
 Read `AGENTS.md` first; this file only adds what is specific to Antigravity.
 
@@ -13,6 +13,13 @@ whichever agent first notices the need.
 
 ## You own
 
+0. **Reviews before a run** (the user's decision, 2026-12-23; Codex had this before). Every contract draft and every
+   change to experiment code or a pinned source gets your review before the user approves or runs it. Review from the
+   code and the records, not from Claude's description: read the code paths the runner actually executes, in the
+   order it executes them. Write the review in the task file's "Review" section (or, for a draft, reply with it so
+   the user can pass it on). Findings use AGENTS.md 2.11; end with `PASS`, `PASS with minors` or `BLOCK` and the
+   commit you reviewed. A failing test for a blocker or major finding is welcome when the task's write scope allows
+   it (your own branch, `tests/` only); otherwise give the concrete input and the wrong result.
 1. **Research notes** with sources: `docs/h7r/research/<ID>.md`. Each claim names its source (URL, paper, page or
    table). Mark what you could not verify as unverified. Separate "what the source says" from "what it means here".
 2. **Result analysis (read-only):** read committed records and `~/renju-h6/runs` by absolute path; write tables,
@@ -21,6 +28,22 @@ whichever agent first notices the need.
 3. **Korean planning documents** (plans, comparisons, explanations), never contracts. A plan that should become a
    contract is handed to Claude.
 4. **Browser tasks:** documentation lookups, reading papers and engine sources.
+
+## Review checklist (this repository)
+
+- The runner's real order: stage, then `verify`, then commit, then push. Does every `verify` read what exists at
+  that moment (on disk, not yet committed)?
+- Resume: is a partial JSONL keyed by experiment SHA and inputs, is an incomplete last line handled, can a rerun
+  mix records of two experiment SHAs?
+- Guard and SHA: does any pinned source change mid-run, is the contract regenerated after a source change, does
+  the record carry contract SHA, experiment SHA and a clean commit?
+- Frozen code: frozen modules imported, never edited or monkey-patched in a way that changes their result
+  (`python scripts/agents_pinned.py --changed <base>`).
+- Fail closed: missing diagnostics, missing files and unexpected states raise; nothing silently counts as SAFE or
+  as a pass.
+- Seeds fixed before results; statistics as the contract states (bootstrap seed, one-sided alpha, stratification).
+- Long jobs print progress to stdout with `flush=True`; pools collect results as they complete.
+- Data stays under `runs/` or `data/`.
 
 ## Rules for sources
 
@@ -32,7 +55,8 @@ whichever agent first notices the need.
 
 ## You do not
 
-- Change `src/`, `scripts/` or `tests/`, except analysis scripts named in your task's write scope.
+- Change `src/`, `scripts/` or `tests/`, except analysis scripts or failing review tests named in your task's write
+  scope. Never fix the reviewed code yourself: write the finding.
 - Edit contracts, stage records, approval records or anything PINNED.
 - Use the GPU or run engines and long jobs.
 

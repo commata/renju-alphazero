@@ -9,8 +9,10 @@ change them here (Claude only, with the user's approval, section 2.12).
 | Agent | Role | Role file |
 |---|---|---|
 | Claude Code | lead: contracts, experiment tools, integration | `docs/agents/roles/claude.md` |
-| OpenAI Codex | independent reviewer, tests, tooling | `docs/agents/roles/codex.md` |
-| Google Antigravity | research, result analysis, Korean documents | `docs/agents/roles/antigravity.md` |
+| OpenAI Codex | tests, tooling (reviews only when a task names it) | `docs/agents/roles/codex.md` |
+| Google Antigravity | independent reviewer, research, result analysis, Korean documents | `docs/agents/roles/antigravity.md` |
+
+Reviews of code and contract drafts are Antigravity's since 2026-12-23 (the user's decision); Codex reviewed before.
 
 Before any work: read this file, your role file, `docs/agents/README.md` section 4 (the protocol in short) and the
 task file you were given (`docs/agents/tasks/T-*.md`). No task file, or you cannot tell which agent you are:
@@ -136,7 +138,8 @@ no GPU, and keep CPU use light (one test file at a time). Wait, or work on files
 - Each task names a **base branch**. Work on `agent/<claude|codex|antigravity>/<task-id>-<slug>` created from it,
   and push only that branch.
 - Never push to `feat/v9`, `feat/h7-c1`, `feat/h6-value` or `feat/Web_SER5*`. Only Claude merges an agent branch
-  into its base, after a Codex review PASS and the user's OK, and never while a run is active (2.2).
+  into its base, after a review PASS by the task's reviewer (Antigravity unless the task names another) and the
+  user's OK, and never while a run is active (2.2).
 - Never merge the web line (`feat/Web_SER5*`) with `feat/v9`, either way (section 1).
 
 ### 2.4 Tasks
