@@ -88,6 +88,10 @@ stop and ask the user.
   `analysis.tb_v3_head_net` (`VALUE-HEAD-1`: heads 8 x 128 and 16 x 128 on the frozen H3 trunk, fast5 or fast6, R1 / R3
   re-certified in the contract). Only `value_head` tools (`scripts/value_head.py`, and `scripts/value_head_confirm.py`
   for `VALUE-HEAD-CONFIRM-1`) may use it; it is never canonical.
+- Big-network pairs (BIGNET-B0-1 N3 128 x 10 policy with its own value head, or H3 with an 8 x 128 head) run only
+  through `analysis.tb_v3_bignet` (`BIGNET-B2-1`: the frozen TB-V3 engine at S50-S1200, fast5 or fast6, the value trunk
+  bit-equal to its paired policy; fast6 only with its (models, runtime, budget) key from an R1 pass). Only `bignet_*`
+  tools may use it; it is never canonical, and the web, benchmarks and `analysis.canonical` are unchanged.
 - fast6g (`V9-LITEV-1`: fast6 plus a CUDA Graph of the frozen value leaf, `rt30.value_graph.GraphValueLeaf`) is an
   exact speed-up of TB-V3 with its own runtime identity (`src/analysis/tb_v3_fast6g.py`). Its runtime hash locks
   `FAST6G_SOURCES` (`src/rt30/value_graph.py`), `tb_v3_fast6g.py` and the fast6 runtime: never edit them outside a new
