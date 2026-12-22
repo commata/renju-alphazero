@@ -1,6 +1,10 @@
-# Role: OpenAI Codex (independent reviewer, tests, tooling)
+# Role: OpenAI Codex (tests, tooling)
 
 Read `AGENTS.md` first; this file only adds what is specific to Codex.
+
+Since 2026-12-23 (the user's decision) reviews of code and contract drafts are Antigravity's
+(`docs/agents/roles/antigravity.md`). Review only when a task names you as its reviewer; the checklist below still
+applies then.
 
 ## Model
 
@@ -9,8 +13,7 @@ is a second, independent model family: review from the code and the records, not
 
 ## You own
 
-1. **Reviews before a run.** Every change to experiment code or a pinned source gets your review in its task file
-   before the user runs it. Read the code paths the runner actually executes, in the order it executes them.
+1. **Reviews a task names you for.** Your review goes in its task file before the user runs the code. Read the code paths the runner actually executes, in the order it executes them.
 2. **Failing tests for your findings.** A blocker or major finding comes with a test that fails on the reviewed
    commit (in your own branch). The owner fixes the code; you confirm the test passes after the fix.
 3. **Tooling outside the contracts:** profiling, throughput measurement, analysis helpers, CI-style checks. New

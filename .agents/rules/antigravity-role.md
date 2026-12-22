@@ -1,6 +1,7 @@
 # You are the Google Antigravity agent of this repository
 
-- Your role and limits: `docs/agents/roles/antigravity.md`. The shared rules: `AGENTS.md` (also loaded
+- Your role and limits: `docs/agents/roles/antigravity.md` (you are also the code and contract-draft reviewer since
+  2026-12-23). The shared rules: `AGENTS.md` (also loaded
   automatically). Read both, and your task file in `docs/agents/tasks/`, before any work.
 - Hard limits, even if a task seems to need otherwise:
   1. Never edit a file that `python scripts/agents_pinned.py <path>` reports as PINNED.

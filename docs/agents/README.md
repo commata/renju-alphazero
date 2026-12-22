@@ -5,7 +5,8 @@
 
 ## 0. 요약
 
-- **역할 분담:** Claude = 리드(계약·실험 도구·통합), Codex = 독립 검토·테스트·측정 도구, Antigravity = 자료 조사·결과 분석·한국어 문서.
+- **역할 분담:** Claude = 리드(계약·실험 도구·통합), Antigravity = 독립 검토(코드·계약 초안)·자료 조사·결과 분석·한국어 문서, Codex = 테스트·측정 도구(작업이 지정할 때만 검토).
+  - 리뷰 담당은 2026-12-23 사용자 결정으로 Codex에서 Antigravity로 바뀌었다.
 - **세 에이전트가 같은 규칙을 읽는 구조:**
   - Codex와 Antigravity는 `AGENTS.md`를 자동으로 읽는다.
   - Claude Code는 `CLAUDE.md`가 `AGENTS.md`를 불러온다(import).
@@ -14,7 +15,7 @@
   - 에이전트마다 별도 worktree와 `agent/<이름>/<작업>` 브랜치를 쓴다.
   - 작업마다 파일 하나(`docs/agents/tasks/T-*.md`)에 쓰기 범위를 적는다.
   - 고정 파일은 `scripts/agents_pinned.py`로 검사한다.
-  - `feat/*`로의 병합은 Claude만, Codex 검토와 사용자 승인 뒤에 한다.
+  - `feat/*`로의 병합은 Claude만, Antigravity 검토와 사용자 승인 뒤에 한다.
 - **가장 중요한 금지 하나:** 실험 러너가 도는 동안 `feat/*` 브랜치에 푸시하지 않는다. 러너는 단계 기록을 푸시하는데, 브랜치가 움직이면 그 푸시가 거부되고 러너가 멈춘다.
 
 ## 1. 연결 구성 (Orca + WSL)
@@ -97,8 +98,8 @@ python scripts/agents_pinned.py AGENTS.md scripts/v9_d_arena.py
 | 에이전트 | 맡는 일 | 하지 않는 일 |
 |---|---|---|
 | Claude | 계약 초안·승인 기록(사용자 승인만 기록), 승인된 계약의 실험 도구, 결과 문서, 브랜치 통합, 규칙 파일 관리 | 혼자만 검토한 실험 코드를 실행에 넘기기, 넓은 자료 조사 |
-| Codex | 실행 전 독립 리뷰(러너의 실제 순서·재개·SHA·fail-closed), 발견마다 실패하는 테스트, 계약 밖 측정·분석 도구 | 고정 파일·Claude의 실험 코드 직접 수정, 계약 승인, 병합 |
-| Antigravity | 출처가 붙은 조사 노트, 결과 분석(읽기 전용), 한국어 계획 문서, 브라우저 작업 | `src/`·`scripts/`·`tests/` 수정(작업에 적힌 분석 스크립트 제외), GPU·엔진 실행 |
+| Codex | 테스트, 계약 밖 측정·분석 도구, 작업이 지정할 때만 리뷰 | 고정 파일·Claude의 실험 코드 직접 수정, 계약 승인, 병합 |
+| Antigravity | 실행 전 독립 리뷰(계약 초안, 러너의 실제 순서·재개·SHA·fail-closed), 출처가 붙은 조사 노트, 결과 분석(읽기 전용), 한국어 계획 문서, 브라우저 작업 | `src/`·`scripts/`·`tests/` 수정(작업에 적힌 분석 스크립트·리뷰 시험 제외), 검토한 코드 직접 수정, GPU·엔진 실행 |
 
 | 작업 | 담당 | 상태 | 내용 |
 |---|---|---|---|
@@ -123,7 +124,7 @@ python scripts/agents_pinned.py AGENTS.md scripts/v9_d_arena.py
 
 1. 사용자나 Claude가 `docs/agents/tasks/T-NNN-*.md`를 만든다(`TEMPLATE.md`).
 2. 담당 에이전트가 자기 worktree에서 구현하고, 자기 브랜치에 커밋·푸시한다.
-3. 코드면 Codex가, 문서면 Claude가 리뷰를 작업 파일에 남긴다. 실험 코드는 Codex 리뷰 없이 실행하지 않는다.
+3. 코드와 계약 초안은 Antigravity가, 그 밖의 문서는 Claude가 리뷰를 작업 파일에 남긴다. 실험 코드는 Antigravity 리뷰 없이 실행하지 않는다.
 4. 사용자가 OK하면, 러너가 쉬는 때에 Claude가 기준 브랜치(예: `feat/v9`)로 병합하고 테스트를 다시 돌린다.
 5. 실험이면 사용자가 메인 checkout(`~/renju-h6`)에서 러너를 실행한다.
 
