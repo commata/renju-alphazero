@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "prepare-NDOOXxwX.log",
+ "logs": [
+  {
+   "original": "runs/h7r/BIGNET-B2-1/logs/prepare-NDOOXxwX.log",
+   "copy": "docs/h7r/v9/BIGNET-B2-1/stage-logs/prepare-NDOOXxwX.log",
+   "bytes": 1024,
+   "sha256": "59fda87ceec77791e4cc17f6266f6a725fd1711adbd2c93fa6f6a638f14e2ecb"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}

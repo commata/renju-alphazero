@@ -1,0 +1,81 @@
+{
+ "format": "v9-bignet-b2-prepare-v1",
+ "log_name": "prepare-NDOOXxwX.log",
+ "device": "cuda",
+ "verdict": "PASS",
+ "checked": {
+  "models": {
+   "big": {
+    "model_hash": "4ae324d82c774991900955738c3f3db531945b9c24e9288828f5e794f85b1ca5",
+    "policy_arch": [
+     128,
+     10
+    ],
+    "value_head": [
+     8,
+     128
+    ]
+   },
+   "h3c5": {
+    "model_hash": "d490b1ba1ae5487f2b2f4ab499919c14920f6125d22e39af70ec67c066fff7de",
+    "policy_arch": [
+     64,
+     4
+    ],
+    "value_head": [
+     1,
+     64
+    ]
+   },
+   "h3b1a": {
+    "model_hash": "0c67c41a304bfbc7dcc3c8206001fab4705848a38c9decfe36c4e7e686a4bec2",
+    "policy_arch": [
+     64,
+     4
+    ],
+    "value_head": [
+     8,
+     128
+    ]
+   },
+   "h3h6": {
+    "model_hash": "e0d88f7544c37c50d891fe77204b5193747891a9bff5913ad0ebffe89dd51422",
+    "policy_arch": [
+     64,
+     4
+    ],
+    "value_head": [
+     1,
+     64
+    ]
+   }
+  },
+  "ls_r1_raw_sha256": "bcea53b915e78c9306f87e99f156bd544d4f449f03aaa5398a8ca1f98f90b44b",
+  "fast6_evidence": "PASS",
+  "smoke": {
+   "fast5": {
+    "game_index": 48,
+    "moves": 48,
+    "seconds_per_move": 4.086327083333333,
+    "game_seconds": 197.68,
+    "wall_seconds": 198.3,
+    "estimate_r1_hours": 0.4118333333333334
+   },
+   "fast6": {
+    "game_index": 48,
+    "moves": 48,
+    "seconds_per_move": 1.4818270833333334,
+    "game_seconds": 72.63,
+    "wall_seconds": 73.1,
+    "estimate_r1_hours": 0.15131249999999996
+   }
+  }
+ },
+ "contract_id": "BIGNET-B2-1",
+ "experiment_sha256": "5800c72932fed7ec4fdac6132c5145e5d57397d79e5edb87db0335e72a1e96f3",
+ "contract_file_sha256": "f8024f6d6c055211b11df4b6ea30ed4fc3fbfbff1ed105d1da53cbce99a515d7",
+ "git": {
+  "commit": "41346ab93ffa0d0e190f2645e8b6e2bc8270534e",
+  "dirty": false
+ }
+}

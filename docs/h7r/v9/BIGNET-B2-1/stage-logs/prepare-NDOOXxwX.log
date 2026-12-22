@@ -1,0 +1,13 @@
+/home/tack/renju-h6/.venv/lib/python3.12/site-packages/torch/_subclasses/functional_tensor.py:368: UserWarning: Failed to initialize NumPy: No module named 'numpy' (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:84.)
+  cpu = _conversion_method_template(device=torch.device("cpu"))
+[smoke-fast5] 0/1 games  0.0%  1.0 min  ETA nan min  0/1 games, 1 pending
+[smoke-fast5] 0/1 games  0.0%  2.0 min  ETA nan min  0/1 games, 1 pending
+[smoke-fast5] 0/1 games  0.0%  3.0 min  ETA nan min  0/1 games, 1 pending
+[smoke-fast5] 1/1 games  100.0%  3.3 min  ETA 0 min  1/1 games
+[bignet-b2] smoke fast5: 4.086 s / move, game 198 s, R1 pass about 0.41 h (single-worker estimate)
+[smoke-fast6] 0/1 games  0.0%  1.0 min  ETA nan min  0/1 games, 1 pending
+[smoke-fast6] 1/1 games  100.0%  1.2 min  ETA 0 min  1/1 games
+[bignet-b2] smoke fast6: 1.482 s / move, game 73 s, R1 pass about 0.15 h (single-worker estimate)
+[bignet-b2] prepare PASS
+{"verdict": "PASS", "log_name": "prepare-NDOOXxwX.log"}
+__EXIT__ 0
