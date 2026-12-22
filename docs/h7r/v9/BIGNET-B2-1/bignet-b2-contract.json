@@ -3,8 +3,8 @@
  "contract_id": "BIGNET-B2-1",
  "status": "fixed",
  "approved": {
-  "prepare": false,
-  "run": false
+  "prepare": true,
+  "run": true
  },
  "purpose": "V9-BIGNET-PLAN B2: per-move time of TB-V3 with the BIGNET-B0-1 N3 policy and the BIGNET-B1-1 b value at S400 against H3 + C5 at S400-S1200, the equal-time budget for B3 and whether B3 needs a GPU policy first; the factory gates G0 and the fast6 re-certification R1. Timing only, never strength, never a model adoption",
  "draft": {
