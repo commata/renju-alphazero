@@ -1,6 +1,6 @@
 # BIGNET-B3-1 계약 초안: 큰 망 아레나 (같은 시뮬레이션, 같은 시간)
 
-- 상태: **초안 v2 (미승인).** v1 Codex 설계 리뷰(BLOCK: Major 3, Minor 3)를 반영했다(§10). 계약 JSON과 단계 실행 승인은 아직
+- 상태: **초안 v2.1 (미승인).** v1 Codex 설계 리뷰(BLOCK: Major 3, Minor 3)와 v2 재검토(PASS with minors 2)를 반영했다(§10). 계약 JSON과 단계 실행 승인은 아직
   없다.
 - 계획: `docs/h7r/v9/V9-BIGNET-PLAN.md` §3 B3, §4 (런타임과 인증), §5 (판정 기준)
 - 앞 단계:
@@ -146,6 +146,10 @@ prepare → g0 → suites → arena-s → judge-s ─┬─ S 미통과 또는 S
   - 0.10 < d(k_eq) ≤ 0.20 → `APPROX`. 아레나 T는 그 k로 둔다. 최고 판정은 `BIGNET_APPROX_STRONGER`다(§5).
   - d(k_eq) > 0.20 → `NOT_MATCHED`. R1과 아레나 T를 두지 않는다. 최고 판정은 `NET_BETTER_SLOW`(사유 `T_NOT_MATCHED`)다.
   - T_H가 k에 단조가 아니면 `NON_MONOTONIC` 경고를 붙이되 규칙은 그대로 적용한다.
+  - **계산 방식:** d와 경계 비교는 부동소수점이 아니라 정확한 분수(`Fraction`)로 한다(B2 judge와 같음). 정확히 10%는
+    `MATCHED`, 정확히 20%는 `APPROX`다. 측정값(T_B, T_H)이 NaN, 무한대, 0 이하이면 calibrate는 `STOP_RUNTIME`이다.
+  - **calibrate 실패:** calibrate가 `STOP_RUNTIME` 또는 `STOP_ILLEGAL`이면 실행을 멈춘다. 아레나 S 판정은 기록에 남아 있다.
+    정상적인 `NOT_MATCHED`와 구분한다. 다시 두지 않고 끝내면 판정은 `NET_BETTER_SLOW`, 사유 `T_STOPPED`다.
 - **R1 (`MATCHED` 또는 `APPROX`일 때):** H3 + C5 S(k_eq)를 G2 60판으로 fast5와 fast6에서 둔다. 비교는 시간과 신원 필드를 뺀
   대국 기록 전체의 동일성이다. 결과는 B2 R1과 같은 방식으로 나눈다(`bignet_b2.py`의 신원 오류와 동치 실패 구분).
 
@@ -204,14 +208,14 @@ prepare → g0 → suites → arena-s → judge-s ─┬─ S 미통과 또는 S
 |---|---|---|
 | G0 STOP, 아레나 S STOP | 그 STOP (판정 없음) | `NOT_TESTED` |
 | S 미통과 | `NOT_STRONGER` | `NOT_TESTED` (아레나 T를 두지 않음) |
-| S 통과, R1 또는 아레나 T가 STOP | `NET_BETTER_SLOW`, 사유 `T_STOPPED` (STOP 원인 함께 기록) | `NOT_AVAILABLE` |
+| S 통과, calibrate, R1 또는 아레나 T가 STOP | `NET_BETTER_SLOW`, 사유 `T_STOPPED` (STOP 원인 함께 기록) | `NOT_AVAILABLE` |
 | S 통과, calibrate `NOT_MATCHED` | `NET_BETTER_SLOW`, 사유 `T_NOT_MATCHED` | `NOT_AVAILABLE` |
 | S 통과, R1 `R1_FAIL` | `NET_BETTER_SLOW`, 사유 `T_R1_FAILED` | `NOT_AVAILABLE` |
 | S 통과, T 미통과 | `NET_BETTER_SLOW`, 사유 `T_NOT_SIGNIFICANT` | T 수치 |
 | S 통과, T 통과, `APPROX` | `BIGNET_APPROX_STRONGER` | T 수치, d(k_eq) |
 | S 통과, T 통과, `MATCHED` | `BIGNET_STRONGER` | T 수치, d(k_eq) |
 
-- 계산 오류(CUDA 오류 등)로 R1이나 아레나 T가 `STOP_RUNTIME`이면 러너가 멈춘다. 사용자가 원인을 확인한 뒤 같은 계약으로 그 단계를
+- 계산 오류(CUDA 오류 등)로 calibrate, R1이나 아레나 T가 `STOP_RUNTIME`이면 러너가 멈춘다. 사용자가 원인을 확인한 뒤 같은 계약으로 그 단계를
   다시 두거나(기록을 지우고 재실행하는 것은 사용자의 결정), 위 표의 `T_STOPPED` 행으로 끝낸다.
 - S 미통과 가운데 상한(97.5 백분위수) < −0.02이면 서술용으로 `WEAKER` 표시를 붙인다. 아레나 T도 같다.
 - **오류율:** 확증 주장은 "S에서 강하다"와 "S와 T 모두에서 강하다" 둘뿐이다. T는 S를 기각해야 검정하는 고정 순서라서, 두 주장의
@@ -273,3 +277,8 @@ prepare → g0 → suites → arena-s → judge-s ─┬─ S 미통과 또는 S
   - m2: B2 R1 원본 SHA(`55f86171…`)와 LEARN-SCALE-1 원본 SHA 대조, 대국 누락·중복 거부(§2.4).
   - m3: 판정표를 우선순위 순서로 바꾸고 `NET_BETTER_SLOW` 사유 네 가지를 기록(§5).
   - 제안: 아레나 S를 먼저 두고 S 통과일 때만 calibrate, R1, 아레나 T를 두는 순서를 계약에 고정(§4.0, §9 결정 6).
+- 2026-12-23 Codex 재검토 (`740b048..d971c05`, 사용자가 전달): PASS with minors. 이전 6건 모두 해소, 실행 순서 변경 PASS, §9 여덟
+  항목 모두 권고안에 동의. 반영 (v2.1):
+  - m1: d와 경계 비교를 정확한 분수로 하고, 경계값과 비정상 측정값 규칙을 명시(§4.3). 구현 회귀 시험: 정확히 10% → `MATCHED`,
+    정확히 20% → `APPROX`, 같은 d → 큰 k, NaN·무한대·0 이하 → `STOP_RUNTIME`.
+  - m2: calibrate 자체의 STOP 처리를 명시(§4.3, §5 표).
