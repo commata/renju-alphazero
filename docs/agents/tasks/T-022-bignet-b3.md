@@ -6,7 +6,7 @@
 | Reviewer | antigravity or codex, the user's pick (code) / user |
 | Base branch | `feat/v9` |
 | Work branch | `claude/project-thread-hwrls8` (PR to `feat/v9`) |
-| Status | review (tools written; contract not yet written) |
+| Status | done (code review PASS at 141b249; contract written, approvals false) |
 | Created | 2026-12-23 by claude (the user approved the eight draft decisions and "merge, then implement") |
 
 ## Goal
@@ -63,7 +63,7 @@ JSON can be written and the user can run B3 on the desktop.
       T_NOT_MATCHED / T_R1_FAILED / T_STOPPED, NOT_STRONGER, the arena-s STOP).
 - [x] Runner: the B2 runner with these stages; suites commits its two files; a chain stop ends the run; a later
       STOP_* pauses it and `finish` records the rest.
-- [ ] Code review PASS (Antigravity or Codex), then `write-contract`.
+- [x] Code review PASS (Codex, 141b249), then `write-contract` (approvals false).
 
 ## Log
 
@@ -94,3 +94,4 @@ JSON can be written and the user can run B3 on the desktop.
     Regression cases: loss/loss scored 1, win/loss scored 0.75, a wrong split, a foreign or reordered opening, a
     wrong class, an unknown result, a foreign set-aside pair. `pytest -q tests/test_tb_v3_bignet_b3.py
     tests/test_bignet_b3.py` 48 passed; ruff E,F clean.
+- 2026-12-24 codex (final re-review of 85c042f..141b249, pasted by the user): PASS, no further findings.
