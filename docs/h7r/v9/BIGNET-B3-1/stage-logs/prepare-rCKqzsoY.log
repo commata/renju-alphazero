@@ -1,0 +1,7 @@
+[smoke] 0/1 games  0.0%  1.0 min  ETA nan min  0/1 games, 1 pending
+[smoke] 0/1 games  0.0%  2.0 min  ETA nan min  0/1 games, 1 pending
+[smoke] 1/1 games  100.0%  2.2 min  ETA 0 min  1/1 games
+[bignet-b3] smoke: 2.225 s / move, game 131 s (single worker)
+[bignet-b3] prepare PASS
+{"verdict": "PASS", "log_name": "prepare-rCKqzsoY.log"}
+__EXIT__ 0

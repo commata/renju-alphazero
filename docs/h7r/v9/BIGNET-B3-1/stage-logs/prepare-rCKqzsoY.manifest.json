@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "prepare-rCKqzsoY.log",
+ "logs": [
+  {
+   "original": "runs/h7r/BIGNET-B3-1/logs/prepare-rCKqzsoY.log",
+   "copy": "docs/h7r/v9/BIGNET-B3-1/stage-logs/prepare-rCKqzsoY.log",
+   "bytes": 347,
+   "sha256": "0e47964f62829c7793482f364275b955d28f1c7cf7804e4c73d2c35331ce55c7"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}

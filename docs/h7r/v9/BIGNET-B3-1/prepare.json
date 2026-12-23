@@ -1,0 +1,59 @@
+{
+ "format": "v9-bignet-b3-prepare-v1",
+ "log_name": "prepare-rCKqzsoY.log",
+ "device": "cuda",
+ "verdict": "PASS",
+ "checked": {
+  "models": {
+   "big": {
+    "model_hash": "4ae324d82c774991900955738c3f3db531945b9c24e9288828f5e794f85b1ca5",
+    "policy_arch": [
+     128,
+     10
+    ],
+    "value_head": [
+     8,
+     128
+    ]
+   },
+   "h3c5": {
+    "model_hash": "d490b1ba1ae5487f2b2f4ab499919c14920f6125d22e39af70ec67c066fff7de",
+    "policy_arch": [
+     64,
+     4
+    ],
+    "value_head": [
+     1,
+     64
+    ]
+   }
+  },
+  "b2": {
+   "b2_judge": "CPU_POLICY_OK",
+   "keys": {
+    "big": "2df2af66b88570707b1c09be75fa1af4c5828fb5b4825c2b0461532ad70d186c",
+    "h3c5": "ea8ddd0bd8854defa7658b1bc09d2de56d9389460e7fae3ab2ea211701d50a37"
+   },
+   "fast6_runtime_hash": "b1baf662e015b2ea543928d2a1670f7d097846bc9c83e2a8b08b41b18a7e38fd"
+  },
+  "raw_sha256": {
+   "b2_r1": "55f861715147f96981322629408e6cca7fd03bf6eb27a85685f7df95cde681ce",
+   "ls_r1": "bcea53b915e78c9306f87e99f156bd544d4f449f03aaa5398a8ca1f98f90b44b"
+  },
+  "fast6_evidence": "PASS",
+  "smoke": {
+   "game_index": 48,
+   "moves": 58,
+   "seconds_per_move": 2.2251620689655174,
+   "game_seconds": 130.76,
+   "wall_seconds": 131.4
+  }
+ },
+ "contract_id": "BIGNET-B3-1",
+ "experiment_sha256": "2ffc4b95495d0b5610016840d4f53f614f1b106fcb34c909851ce716a98d150c",
+ "contract_file_sha256": "f1070cd54d2ebf88f584b3001735239947afdd43011a4842b5e1cb32d7df333a",
+ "git": {
+  "commit": "ea16f2b4299345e367efaf1e7b161323004db439",
+  "dirty": false
+ }
+}
