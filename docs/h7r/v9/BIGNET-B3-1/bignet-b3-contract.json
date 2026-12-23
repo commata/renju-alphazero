@@ -3,8 +3,8 @@
  "contract_id": "BIGNET-B3-1",
  "status": "fixed",
  "approved": {
-  "prepare": false,
-  "run": false
+  "prepare": true,
+  "run": true
  },
  "purpose": "V9-BIGNET-PLAN B3: TB-V3 with the BIGNET-B0-1 N3 policy and the BIGNET-B1-1 b value (S400) against H3 + C5 at equal simulations (S400) and, only after that passes, at the equal-time budget measured here (fixed sequence). Never a promotion",
  "draft": {
