@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "g0-PHdSdMh6.log",
+ "logs": [
+  {
+   "original": "runs/h7r/BIGNET-B3-1/logs/g0-PHdSdMh6.log",
+   "copy": "docs/h7r/v9/BIGNET-B3-1/stage-logs/g0-PHdSdMh6.log",
+   "bytes": 1476,
+   "sha256": "edbf39073f851c0fee09a812c984bb5111f48f7c411b8733be663b5c24f0507c"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}
