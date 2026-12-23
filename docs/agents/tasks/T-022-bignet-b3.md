@@ -68,3 +68,22 @@ JSON can be written and the user can run B3 on the desktop.
 ## Log
 
 - 2026-12-23 claude: tools written. Verification below.
+- 2026-12-23 claude: verification at f3f0f51: `pytest -q tests/test_tb_v3_bignet_b3.py tests/test_bignet_b3.py` 41
+  passed; `tests/test_agents.py tests/test_agents_pinned.py tests/test_tb_v3_bignet.py` 24 passed; ruff E,F clean;
+  `bignet_b2.py verify --stage judge --records-only` still passes.
+
+## Review
+
+- 2026-12-23 codex (code review of 9163b06..f3f0f51, pasted by the user): BLOCK, 3 major + 1 minor.
+  - M1 R1 passed with wrong derived seeds on both passes -> `seed_problems` recomputes every game's seeds (g0 both
+    references and passes, r1, smoke) live and from the raw file; wrong seeds give STOP_RUNTIME; g0 / r1 refuse a pass
+    set other than the planned one.
+  - M2 records-only accepted a PASS without its evidence (empty R3, `comparison_verdict([])`) -> `check_comparison`
+    (exact passes, game counts, completion, equal counts against the verdict) for g0, r1 and R3; arena records now
+    carry their pair tables, checked by `check_tables` (two suites, 600 pairs each, valid scores) and the bootstrap
+    block is recomputed from them in both verify modes (raw mode also rebuilds the tables).
+  - M3 `finish` could start a full run -> the runner's `finish_ready` needs a committed STOP_* of arena-s, calibrate,
+    r1 or arena-t, and every stage gets `--finish`, with which the tool refuses to play or measure.
+  - m1 a filler error after the last measured game -> checked again after the pool shut down.
+  - Kept as reviewed: G0 reference identities from the recorded runs; calibrate errors become STOP (no retry).
+  - After the fixes: `pytest -q tests/test_tb_v3_bignet_b3.py tests/test_bignet_b3.py` 48 passed; ruff E,F clean.

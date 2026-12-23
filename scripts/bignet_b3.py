@@ -431,6 +431,12 @@ def guard(root: Path, args, c: dict, extra=()) -> Guard:
     return Guard(root, contract_path(getattr(args, 'contract', None), root), c, files)
 
 
+def no_play_in_finish(args, stage: str) -> None:
+    """``--finish`` (the runner's finish mode) only records stages that do not play (code review M3)."""
+    require(not getattr(args, 'finish', False), f'{stage} would play games or measure: the finish mode only records '
+                                                'the stages an earlier STOP leaves without a run')
+
+
 def skipped(args, root: Path, stage: str, c: dict, sha: str, eid: str, reason: str, log, **extra) -> dict:
     g = guard(root, args, c)
     rec = {'format': record_format(stage), **log_field(args, stage), **stamp(sha, eid, g.check()),
@@ -653,6 +659,41 @@ def compare(passes: dict, identities: dict, workers: dict, want: list) -> dict:
     return ls.compare_passes(passes, identities, workers, 'game_index', want)
 
 
+def seed_problems(passes: dict, run_seed: int) -> list[str]:
+    """Every game's derived seeds recomputed from the run seed and its index (code review M1): two passes that agree
+    on a wrong seed are not a certification."""
+    import h7c_selfplay as sp
+
+    out = []
+    for name, rows in passes.items():
+        bad = sorted(r.get('game_index') for r in rows
+                     if not isinstance(r.get('game_index'), int)
+                     or r.get('game_seed') != sp.game_seed(run_seed, 1, r['game_index'])
+                     or r.get('opening_seed') != sp.opening_seed(run_seed, 1, r['game_index']))
+        if bad:
+            out.append(f'{name}: games {bad[:5]} do not carry the seeds of run seed {run_seed}')
+    return out
+
+
+def check_comparison(comp: dict, names: list, games: int, what: str) -> None:
+    """A recorded comparison (records-only, code review M2): exactly the planned passes, each with its game count
+    complete, and the verdict the one its failure gives."""
+    require(isinstance(comp, dict) and list(comp.get('passes') or {}) == list(names),
+            f'{what}: the comparison is not of the passes {names}')
+    v, failure = comp.get('verdict'), comp.get('failure')
+    require((v, failure) in (('PASS', None), ('FAIL', 'identity'), ('FAIL', 'equality')), f'{what}: verdict')
+    if failure != 'identity':
+        for n in names:
+            x = comp['passes'][n]
+            require(x.get('games') == games and x.get('complete') is True and not x.get('identity_mismatch')
+                    and not x.get('worker_mismatch'), f'{what}: pass {n} is not {games} complete games')
+        for n in names[1:]:
+            same = comp['passes'][n].get('same')
+            require(isinstance(same, int) and (same == games) == (v == 'PASS'), f'{what}: pass {n} equal count')
+    else:
+        require(comp.get('reasons'), f'{what}: an identity failure without its reasons')
+
+
 def raw_rows(root: Path, path: str, sha: str, what: str) -> list[dict]:
     f = Path(root) / path
     require(f.is_file(), f'{path}: the {what} raw file is missing')
@@ -740,6 +781,7 @@ def smoke(root: Path, c: dict, eid: str, device: str, log) -> dict:
                                                                        'models')
     require(not r.get('truncated') and r.get('plies'), 'smoke: truncated or no engine move')
     require(all(r.get(k) == v for k, v in ident.items()), 'smoke: another pass identity')
+    require(not seed_problems({'smoke': rows}, seeds.CALIBRATE_RUN_SEED), 'smoke: not the game seeds')
     secs = [p['seconds'] for p in r['plies']]
     per_move = math.fsum(secs) / len(secs)
     out = {'game_index': idx, 'moves': len(secs), 'seconds_per_move': per_move, 'game_seconds': r['game_seconds'],
@@ -793,7 +835,12 @@ def g0_plan(root: Path, c: dict, eid: str, device: str) -> tuple[dict, dict, dic
     return plan, idents, workers
 
 
+G0_PASSES = [f'g0-{p}' for p in PAIRS_USED]
+R1_PASSES = ['r1-fast5', 'r1-fast6']
+
+
 def g0_results(root: Path, c: dict, passes: dict, idents: dict, workers: dict, device: str) -> dict:
+    require(sorted(passes) == sorted(G0_PASSES), f'g0: the passes are {sorted(passes)}, not {G0_PASSES}')
     want = list(seeds.G0_INDICES)
     m = c['models']
     ref = {'big': ('b2', m['b2_r1']['identity'], m['b2_r1']['worker']),
@@ -805,9 +852,11 @@ def g0_results(root: Path, c: dict, passes: dict, idents: dict, workers: dict, d
                             {f'{which}-r1-fast6': ident, mine: idents[mine]},
                             {f'{which}-r1-fast6': worker, mine: workers[mine]}, want)
     v = comparison_verdict(list(out.values()))
-    body = {'verdict': 'G0_PASS' if v == 'PASS' else 'STOP_RUNTIME', 'comparisons': out, 'identities': idents,
-            'workers': workers}
-    reason = comparison_reason(list(out.values()))
+    seeds_bad = seed_problems({**passes, 'b2-r1-fast6': reference_rows(root, c, 'b2', want),
+                               'ls-r1-fast6': reference_rows(root, c, 'ls', want)}, seeds.G2_SEED)
+    body = {'verdict': 'G0_PASS' if v == 'PASS' and not seeds_bad else 'STOP_RUNTIME', 'comparisons': out,
+            'seed_problems': seeds_bad, 'identities': idents, 'workers': workers}
+    reason = '; '.join(x for x in (comparison_reason(list(out.values())), *seeds_bad) if x)
     return {**body, 'reason': reason} if reason else body
 
 
@@ -1000,6 +1049,7 @@ def arena_stage(args, root=ROOT, log=print, *, arena: str) -> dict:
     plan = arena_plan(root, c, eid, arena)
     if isinstance(plan, str):
         return skipped(args, root, stage, c, sha, eid, plan, log)
+    no_play_in_finish(args, stage)
     device = check_device(args)
     suites_rec = committed_record(root, 'suites', eid)
     deps = [record_path(s) for s in STAGES[:STAGES.index(stage)]]
@@ -1056,8 +1106,8 @@ def arena_stage(args, root=ROOT, log=print, *, arena: str) -> dict:
     r3_ok = all(r['verdict'] == 'PASS' for r in r3.values())
     block = arena_block(tables)
     rec = {'format': record_format(stage), **log_field(args, stage), **stamp(sha, eid, g.check()), 'device': device,
-           'factor': factor, 'certified': certified, 'arms': arms, 'r3': r3, 'r3_ok': r3_ok, 'block': block,
-           'verdict': arena_verdict(block, r3_ok)}
+           'factor': factor, 'certified': certified, 'arms': arms, 'r3': r3, 'r3_ok': r3_ok, 'tables': tables,
+           'block': block, 'verdict': arena_verdict(block, r3_ok)}
     if rec['verdict'] != 'PLAYED':
         rec['reason'] = 'R3: a fast5 replay differs or an identity fails' if not r3_ok else 'an illegal move'
     p1.publish(root / record_path(stage), rec)
@@ -1101,7 +1151,21 @@ def recompute_arena(root: Path, c: dict, rec: dict, arena: str) -> dict:
         r3[label] = r3_compare([games[k] for k in keys if k in games], replay, keys, sides6, sides5, device)
     r3_ok = all(r['verdict'] == 'PASS' for r in r3.values())
     block = arena_block(tables)
-    return {'block': block, 'r3': r3, 'r3_ok': r3_ok, 'verdict': arena_verdict(block, r3_ok)}
+    return {'tables': tables, 'block': block, 'r3': r3, 'r3_ok': r3_ok, 'verdict': arena_verdict(block, r3_ok)}
+
+
+def check_tables(tables, labels, what: str) -> None:
+    """The recorded pair tables (records-only, code review M2): the two suites, each with every one of its pairs once
+    (scored or set aside for an opponent's illegal move), each score one a pair can have."""
+    require(isinstance(tables, dict) and sorted(tables) == sorted(labels), f'{what}: not the tables of {labels}')
+    for label, t in tables.items():
+        pairs, invalid = t.get('pairs'), t.get('opponent_illegal_pairs')
+        require(isinstance(pairs, list) and isinstance(invalid, list), f'{what} {label}: table fields')
+        ids = [p.get('opening_id') for p in pairs] + list(invalid)
+        require(len(ids) == ARENA_PAIRS and len(set(ids)) == ARENA_PAIRS, f'{what} {label}: not {ARENA_PAIRS} pairs')
+        require(all(p.get('pair_score') in (0.0, 0.25, 0.5, 0.75, 1.0) for p in pairs), f'{what} {label}: scores')
+        require(t.get('valid') is (not invalid) and isinstance(t.get('tested_illegal'), int)
+                and t['tested_illegal'] >= 0, f'{what} {label}: validity fields')
 
 
 def verify_arena(root: Path, c: dict, eid: str, rec: dict, arena: str, files: bool) -> None:
@@ -1124,16 +1188,23 @@ def verify_arena(root: Path, c: dict, eid: str, rec: dict, arena: str, files: bo
         want = arena_identity(eid, arena, label, meta, seed, c, rec['factor'], rec['device'], rec['git'])
         require(as_json(arm['identity']) == as_json(want), f'{stage} {label}: the identity does not recompute')
         require(arm['name'] == arm_name(arena, label, rec['factor']), f'{stage} {label}: not the planned arm')
+    labels = list(seeds.ARENA_GAME_SEEDS[arena])
+    require(sorted(rec.get('r3') or {}) == sorted(labels), f'{stage}: R3 is not of the two suites')
+    for label in labels:
+        check_comparison(rec['r3'][label], ['fast5', 'fast6'], 2 * R3_PAIRS, f'{stage} R3 {label}')
+    check_tables(rec.get('tables'), labels, stage)
+    require(as_json(arena_block(rec['tables'])) == as_json(rec['block']), f'{stage}: the block does not recompute '
+                                                                          'from its pair tables')
+    require(rec['r3_ok'] == all(rec['r3'][lb]['verdict'] == 'PASS' for lb in labels)
+            and rec['verdict'] == arena_verdict(rec['block'], rec['r3_ok']), f'{stage}: the verdict')
     if files:
         again = recompute_arena(root, c, rec, arena)
         for label, r in again['r3'].items():
             for k in ('verdict', 'failure', 'reasons', 'passes'):
                 require(as_json(r[k]) == as_json(rec['r3'][label][k]), f'{stage} R3 {label}: {k} does not recompute')
+        require(as_json(again['tables']) == as_json(rec['tables']), f'{stage}: the pair tables do not recompute')
         require(again['r3_ok'] == rec['r3_ok'] and as_json(again['block']) == as_json(rec['block'])
                 and again['verdict'] == rec['verdict'], f'{stage}: R3, the block or the verdict does not recompute')
-    else:
-        require(rec['r3_ok'] == all(r['verdict'] == 'PASS' for r in rec['r3'].values())
-                and rec['verdict'] == arena_verdict(rec['block'], rec['r3_ok']), f'{stage}: the verdict')
 
 
 # --- judge-s ---------------------------------------------------------------------------------------------------------
@@ -1236,6 +1307,10 @@ def run_measure_config(cfg: dict, side: dict, ident: dict, device: str, workers:
                 start.set()
                 pool.shutdown(cancel_futures=True)
                 raise
+        # the pool has shut down: a filler that failed after the last measured game is a run error too (review m1)
+        for f in fill:
+            if not f.cancelled() and f.exception() is not None:
+                raise f.exception()
     finally:
         ready.close()
         ready.join_thread()
@@ -1322,6 +1397,7 @@ def calibrate_stage(args, root=ROOT, log=print) -> dict:
     js = committed_record(root, 'judge-s', eid)
     if js['verdict'] != 'S_PASS':
         return skipped(args, root, 'calibrate', c, sha, eid, f"judge-s recorded {js['verdict']}", log)
+    no_play_in_finish(args, 'calibrate')
     device = check_device(args)
     g = guard(root, args, c)
     rec = {'format': record_format('calibrate'), **log_field(args, 'calibrate'), 'device': device}
@@ -1396,14 +1472,22 @@ def r1_plan(root: Path, c: dict, eid: str, k: int, device: str) -> tuple[dict, d
     return plan, idents, workers
 
 
-def r1_results(passes: dict, idents: dict, workers: dict) -> dict:
-    result = compare({k: passes[k] for k in ('r1-fast5', 'r1-fast6')}, idents, workers, list(seeds.R1_INDICES))
+def r1_verdict(result: dict, seeds_bad: list) -> str:
+    if seeds_bad:
+        return 'STOP_RUNTIME'
     v = comparison_verdict([result])
-    verdict = {'PASS': 'R1_PASS', 'FAIL': 'R1_FAIL'}.get(v, v)
+    return {'PASS': 'R1_PASS', 'FAIL': 'R1_FAIL'}.get(v, v)
+
+
+def r1_results(passes: dict, idents: dict, workers: dict) -> dict:
+    require(sorted(passes) == sorted(R1_PASSES), f'r1: the passes are {sorted(passes)}, not {R1_PASSES}')
+    result = compare({k: passes[k] for k in R1_PASSES}, idents, workers, list(seeds.R1_INDICES))
+    seeds_bad = seed_problems(passes, seeds.G2_SEED)
+    verdict = r1_verdict(result, seeds_bad)
     key = workers['r1-fast6']['cert_key'] if verdict == 'R1_PASS' else None
-    out = {'verdict': verdict, 'comparison': result, 'identities': idents, 'workers': workers,
-           'certified_keys': [key] if key else []}
-    reason = comparison_reason([result])
+    out = {'verdict': verdict, 'comparison': result, 'seed_problems': seeds_bad, 'identities': idents,
+           'workers': workers, 'certified_keys': [key] if key else []}
+    reason = '; '.join(x for x in (comparison_reason([result]), *seeds_bad) if x)
     return {**out, 'reason': reason} if reason else out
 
 
@@ -1418,6 +1502,7 @@ def r1_stage(args, root=ROOT, log=print) -> dict:
     why = r1_skip_reason(root, eid)
     if why is not None:
         return skipped(args, root, 'r1', c, sha, eid, why, log)
+    no_play_in_finish(args, 'r1')
     k = committed_record(root, 'calibrate', eid)['k_eq']
     device = check_device(args)
     g = guard(root, args, c)
@@ -1453,8 +1538,9 @@ def verify_r1(root: Path, c: dict, eid: str, rec: dict, files: bool) -> None:
         require(isinstance(rec.get('reason'), str) and rec['reason'] and rec.get('certified_keys') == [],
                 'r1: a stop without a reason')
         return
-    v = comparison_verdict([rec['comparison']])
-    require(rec['verdict'] == {'PASS': 'R1_PASS', 'FAIL': 'R1_FAIL'}.get(v, v), 'r1: verdict does not recompute')
+    check_comparison(rec['comparison'], R1_PASSES, len(seeds.R1_INDICES), 'r1')
+    require(isinstance(rec.get('seed_problems'), list), 'r1: seed problems')
+    require(rec['verdict'] == r1_verdict(rec['comparison'], rec['seed_problems']), 'r1: verdict does not recompute')
     _, idents, workers = r1_plan(root, c, eid, k, rec['device'])
     require(as_json(rec['identities']) == as_json(idents) and as_json(rec['workers']) == as_json(workers),
             'r1: the pass and worker identities are not the contract\'s')
@@ -1563,8 +1649,16 @@ def verify_g0(root: Path, c: dict, eid: str, rec: dict, files: bool) -> None:
     require(rec.get('device') in DEVICES, 'g0: device')
     if check_stop(rec, 'g0') and 'identities' not in rec:
         return
+    m = c['models']
+    require(list(rec['comparisons']) == list(PAIRS_USED), 'g0: not the two pairs')
+    refs = {'big': 'b2-r1-fast6', 'h3c5': 'ls-r1-fast6'}
+    for pair in PAIRS_USED:
+        check_comparison(rec['comparisons'][pair], [refs[pair], f'g0-{pair}'], len(seeds.G0_INDICES), f'g0 {pair}')
+    require(m['b2_r1']['raw_sha256'] and m['ls_r1']['raw_sha256'], 'g0: reference raw files')
+    require(isinstance(rec.get('seed_problems'), list), 'g0: seed problems')
     v = comparison_verdict(list(rec['comparisons'].values()))
-    require(rec['verdict'] == ('G0_PASS' if v == 'PASS' else 'STOP_RUNTIME'), 'g0: verdict does not recompute')
+    require(rec['verdict'] == ('G0_PASS' if v == 'PASS' and not rec['seed_problems'] else 'STOP_RUNTIME'),
+            'g0: verdict does not recompute')
     _, idents, workers = g0_plan(root, c, eid, rec['device'])
     require(as_json(rec['identities']) == as_json(idents) and as_json(rec['workers']) == as_json(workers),
             'g0: the pass and worker identities are not the contract\'s')
@@ -1645,6 +1739,7 @@ def main(argv=None) -> None:
         p.add_argument('--contract', default=None)
         p.add_argument('--log-name', default=None)
         p.add_argument('--device', default=DEVICE)
+        p.add_argument('--finish', action='store_true', help='refuse to play or measure (the runner\'s finish mode)')
     pv = sub.add_parser('verify')
     pv.add_argument('--contract', default=None)
     pv.add_argument('--stage', choices=STAGES, required=True)

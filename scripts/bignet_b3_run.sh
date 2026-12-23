@@ -225,11 +225,26 @@ run_and_check() {
   fi
 }
 
+# finish_ready: the finish mode needs a committed STOP_* record of arena-s, calibrate, r1 or arena-t (code review
+# M3); without one it refuses, so `finish` never starts a fresh run. In the finish mode every stage gets --finish:
+# the tool refuses to play or measure, so only the SKIPPED records and the judge are written.
+LATE_STOPS="arena-s calibrate r1 arena-t"
+finish_ready() {
+  local s v
+  for s in $LATE_STOPS; do
+    tracked "$DOCS/$s.json" || continue
+    v="$(git show "HEAD:$DOCS/$s.json" | python -c "import json,sys; print(json.load(sys.stdin).get('verdict') or '')")"
+    case "$v" in STOP_*) say "finish: $s recorded $v, recording the remaining stages"; return 0 ;; esac
+  done
+  stop "finish needs a committed STOP record of one of: $LATE_STOPS (none found; run without finish)"
+}
+
 # run_all LAST: every stage in order, stopping after LAST
 run_all() {
   local last=$1 stage
+  if [ "$FINISH" = 1 ]; then finish_ready; fi
   for stage in "${STAGES[@]}"; do
-    run_and_check "$stage"
+    if [ "$FINISH" = 1 ]; then run_and_check "$stage" -- --finish; else run_and_check "$stage"; fi
     if [ "$stage" = "$last" ]; then
       [ "$stage" = judge ] && say "done" || say "stopped after $stage as asked (rerun to continue)"
       return 0

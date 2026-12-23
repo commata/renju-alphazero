@@ -65,6 +65,17 @@ def fake_game(task):
             'calls': {'policy': 3, 'value': 5, 'value_cache_hits': 1}, 'peak_vram_bytes': None}
 
 
+def fake_game_late_filler_error(task):
+    """A filler that fails after the last measured game ended (review m1)."""
+    if task.get('filler'):
+        for _ in range(400):
+            if _FAKE['stop'].is_set():
+                raise RuntimeError('CUDA error in a filler game')
+            time.sleep(0.01)
+        return {'filler': True, 'stopped': False, 'game_index': task['game_index']}
+    return fake_game(task)
+
+
 def contract():
     """The pieces of a contract the plan and side functions read."""
     return {'models': {'pairs': {'big': {'policy': 'p/big.pt', 'value': 'v/big.pt', 'identity': IDENT},
@@ -266,6 +277,22 @@ class ArenaBlockTest(unittest.TestCase):
                           'move_split': True, 'score_split': s != 0.5})
         return {'pairs': pairs, 'opponent_illegal_pairs': [], 'valid': True, 'tested_illegal': 0}
 
+    def test_recorded_tables(self):                               # code review M2 (records-only)
+        res = ('win', 'draw', 'loss')
+        rng = random.Random(2)
+        full = {lb: self.table([(rng.choice(res), rng.choice(res)) for _ in range(b.ARENA_PAIRS)])
+                for lb in b.BOOT['labels']}
+        b.check_tables(full, b.BOOT['labels'], 'arena-s')
+        with self.assertRaisesRegex(ValueError, 'tables of'):
+            b.check_tables({}, b.BOOT['labels'], 'arena-s')
+        short = {**full, 'b3-a': {**full['b3-a'], 'pairs': full['b3-a']['pairs'][:-1]}}
+        with self.assertRaisesRegex(ValueError, 'pairs'):
+            b.check_tables(short, b.BOOT['labels'], 'arena-s')
+        odd = json.loads(json.dumps(full))
+        odd['b3-b']['pairs'][0]['pair_score'] = 0.9
+        with self.assertRaisesRegex(ValueError, 'scores'):
+            b.check_tables(odd, b.BOOT['labels'], 'arena-s')
+
     def test_block(self):
         rng = random.Random(1)
         res = ('win', 'win', 'draw', 'loss')
@@ -338,9 +365,39 @@ class R1Test(unittest.TestCase):
         self.idents = {n: {'run_seed': 8800, 'bignet_b3_pass': n} for n in ('r1-fast5', 'r1-fast6')}
         self.workers = {'r1-fast5': {'cert_key': 'k5'}, 'r1-fast6': {'cert_key': 'k6'}}
 
-    def rows(self, name, moves=lambda i: [i]):
+    def rows(self, name, moves=lambda i: [i], seed=None):
+        import h7c_selfplay as sp
+
         return [{**self.idents[name], 'game_index': i, 'moves': moves(i), 'truncated': False, 'game_seconds': 1.0,
+                 'game_seed': sp.game_seed(seeds.G2_SEED, 1, i) if seed is None else seed,
+                 'opening_seed': sp.opening_seed(seeds.G2_SEED, 1, i) if seed is None else seed,
                  'worker_identity': self.workers[name]} for i in seeds.R1_INDICES]
+
+    def test_wrong_seeds_on_both_sides_stop(self):                 # code review M1
+        bad = {n: self.rows(n, seed=-1) for n in self.idents}
+        got = b.r1_results(bad, self.idents, self.workers)
+        self.assertEqual((got['verdict'], got['certified_keys']), ('STOP_RUNTIME', []))
+        self.assertIn('seeds', got['reason'])
+        self.assertTrue(b.check_stop(got, 'r1'))
+        self.assertEqual(b.r1_verdict(got['comparison'], got['seed_problems']), 'STOP_RUNTIME')
+        with self.assertRaisesRegex(ValueError, 'passes'):
+            b.r1_results({**bad, 'r1-fast6-extra': bad['r1-fast6']}, self.idents, self.workers)
+        with self.assertRaisesRegex(ValueError, 'passes'):
+            b.g0_results(ROOT, {}, {'g0-big': []}, {}, {}, 'cpu')
+
+    def test_recorded_comparison_shape(self):                     # code review M2 (records-only)
+        ok = {n: self.rows(n) for n in self.idents}
+        comp = b.r1_results(ok, self.idents, self.workers)['comparison']
+        b.check_comparison(comp, b.R1_PASSES, 60, 'r1')
+        with self.assertRaisesRegex(ValueError, 'passes'):
+            b.check_comparison({**comp, 'passes': {}}, b.R1_PASSES, 60, 'r1')
+        with self.assertRaisesRegex(ValueError, '61 complete'):
+            b.check_comparison(comp, b.R1_PASSES, 61, 'r1')
+        forged = json.loads(json.dumps(comp))
+        forged['passes']['r1-fast6']['same'] = 59
+        with self.assertRaisesRegex(ValueError, 'equal count'):
+            b.check_comparison(forged, b.R1_PASSES, 60, 'r1')
+        self.assertEqual(b.comparison_verdict([]), 'PASS')       # why the pass set is checked first
 
     def test_outcomes(self):
         ok = {n: self.rows(n) for n in self.idents}
@@ -403,6 +460,26 @@ class CalibratePoolTest(unittest.TestCase):
         self.assertGreater(wall, 0)
         self.assertTrue(all(r['bignet_b3_pass'] == cfg['name'] for r in rows))
 
+    def test_a_late_filler_error_is_not_lost(self):               # review m1
+        cfg = b.CAL_CONFIGS[0]
+        ident = {'bignet_b3_pass': cfg['name'], 'run_seed': seeds.CALIBRATE_RUN_SEED}
+        with self.assertRaisesRegex(RuntimeError, 'CUDA error'):
+            b.run_measure_config(cfg, {'runtime': 'fast6'}, ident, 'cpu', 3, log=lambda *a, **k: None,
+                                 init=fake_init, game=fake_game_late_filler_error)
+
+
+class FinishToolTest(unittest.TestCase):
+    def test_playing_stages_refuse_in_finish(self):
+        import argparse
+        import inspect
+
+        with self.assertRaisesRegex(ValueError, 'finish'):
+            b.no_play_in_finish(argparse.Namespace(finish=True), 'calibrate')
+        b.no_play_in_finish(argparse.Namespace(finish=False), 'calibrate')
+        for fn in (b.arena_stage, b.calibrate_stage, b.r1_stage):
+            src = inspect.getsource(fn)
+            self.assertLess(src.index('no_play_in_finish'), src.index('check_device(args)'), fn.__name__)
+
 
 class VerifyStopTest(unittest.TestCase):
     def test_stop_records_need_a_reason(self):
@@ -424,6 +501,7 @@ class RunnerTest(unittest.TestCase):
     STUBS = '''
 run_stage() { echo "RUN $1"; }
 report() { :; }
+finish_ready() { :; }
 '''
 
     def drive(self, last, verdicts, finish=False):
@@ -465,6 +543,34 @@ report() { :; }
         self.assertIn('STAGES=(' + ' '.join(b.STAGES) + ')', text)
         self.assertIn('check_track_b_frozen.py', text)
         self.assertIn(' '.join(b.suite_path(lb) for lb, _ in seeds.SUITE_ORDER), text)
+
+    def finish_check(self, body):
+        script = f'BIGNET_B3_SOURCE_ONLY=1 source scripts/bignet_b3_run.sh\n{body}\nfinish_ready\necho READY\n'
+        return subprocess.run(['bash', '-c', script], cwd=ROOT, capture_output=True, text=True, check=False)
+
+    def test_finish_needs_a_committed_late_stop(self):          # code review M3
+        if shutil.which('bash') is None:
+            self.skipTest('requires bash')
+        r = self.finish_check('tracked() { return 1; }')
+        self.assertNotEqual(r.returncode, 0)
+        self.assertNotIn('READY', r.stdout)
+        ok = 'tracked() { [ "$1" = "$DOCS/calibrate.json" ]; }\ngit() { echo \'{"verdict": "%s"}\'; }'
+        self.assertNotIn('READY', self.finish_check(ok % 'MATCHED').stdout)
+        r = self.finish_check(ok % 'STOP_RUNTIME')
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn('READY', r.stdout)
+        early = 'tracked() { [ "$1" = "$DOCS/g0.json" ]; }\ngit() { echo \'{"verdict": "STOP_RUNTIME"}\'; }'
+        r = self.finish_check(early)
+        self.assertNotIn('READY', r.stdout)                       # an early stop is not finished, it ended the run
+
+    def test_finish_passes_the_no_play_flag(self):
+        cases = ' '.join(f'{s}) echo {v} ;;' for s, v in self.GOOD.items())
+        script = ('BIGNET_B3_SOURCE_ONLY=1 source scripts/bignet_b3_run.sh\n'
+                  'run_stage() { echo "RUN $*"; }\nreport() { :; }\nfinish_ready() { :; }\n'
+                  f'field() {{ s=$(basename "$1" .json); case "$s" in {cases} esac ; }}\nFINISH=1\nrun_all judge\n')
+        r = subprocess.run(['bash', '-c', script], cwd=ROOT, capture_output=True, text=True, check=False)
+        runs = [x[4:] for x in r.stdout.split('\n') if x.startswith('RUN ')]
+        self.assertEqual(runs, [f'{s} -- --finish' for s in b.STAGES])
 
     def test_runner_chain_passes_are_the_tools(self):
         text = (ROOT / 'scripts/bignet_b3_run.sh').read_text(encoding='utf-8')
