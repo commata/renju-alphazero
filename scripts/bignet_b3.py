@@ -1154,16 +1154,34 @@ def recompute_arena(root: Path, c: dict, rec: dict, arena: str) -> dict:
     return {'tables': tables, 'block': block, 'r3': r3, 'r3_ok': r3_ok, 'verdict': arena_verdict(block, r3_ok)}
 
 
-def check_tables(tables, labels, what: str) -> None:
-    """The recorded pair tables (records-only, code review M2): the two suites, each with every one of its pairs once
-    (scored or set aside for an opponent's illegal move), each score one a pair can have."""
+def check_tables(tables, openings: dict, what: str) -> None:
+    """The recorded pair tables (records-only, code review M2 and its re-review): the two suites, each pair the picked
+    opening of its suite in pick order with that opening's class (set aside only for an opponent's illegal move),
+    both results known, and the pair score and split the ones the two results give (``h7r_eval.pair_table``)."""
+    from hybrid import h7r_eval as ev
+
+    labels = list(openings)
     require(isinstance(tables, dict) and sorted(tables) == sorted(labels), f'{what}: not the tables of {labels}')
     for label, t in tables.items():
         pairs, invalid = t.get('pairs'), t.get('opponent_illegal_pairs')
         require(isinstance(pairs, list) and isinstance(invalid, list), f'{what} {label}: table fields')
-        ids = [p.get('opening_id') for p in pairs] + list(invalid)
-        require(len(ids) == ARENA_PAIRS and len(set(ids)) == ARENA_PAIRS, f'{what} {label}: not {ARENA_PAIRS} pairs')
-        require(all(p.get('pair_score') in (0.0, 0.25, 0.5, 0.75, 1.0) for p in pairs), f'{what} {label}: scores')
+        picked = openings[label]
+        require(len(picked) == ARENA_PAIRS, f'{what} {label}: not {ARENA_PAIRS} picked openings')
+        order = [o['history_id'] for o in picked]
+        require(set(invalid) <= set(order) and len(set(invalid)) == len(invalid),
+                f'{what} {label}: a set-aside pair is not an opening of the suite')
+        want = [o for o in picked if o['history_id'] not in set(invalid)]
+        require([p.get('opening_id') for p in pairs] == [o['history_id'] for o in want],
+                f'{what} {label}: the pairs are not the picked openings in order ({ARENA_PAIRS} in all)')
+        for p, o in zip(pairs, want):
+            require(p.get('class_id') == o['class_id'], f"{what} {label}: pair {o['history_id'][:12]} class")
+            require(p.get('black') in ev.SCORE and p.get('white') in ev.SCORE,
+                    f"{what} {label}: pair {o['history_id'][:12]} results")
+            score = (ev.SCORE[p['black']] + ev.SCORE[p['white']]) / 2
+            require(p.get('pair_score') == score, f"{what} {label}: pair {o['history_id'][:12]} score differs from "
+                                                   'its two game results')
+            require(p.get('score_split') is (score != 0.5) and isinstance(p.get('move_split'), bool),
+                    f"{what} {label}: pair {o['history_id'][:12]} split fields")
         require(t.get('valid') is (not invalid) and isinstance(t.get('tested_illegal'), int)
                 and t['tested_illegal'] >= 0, f'{what} {label}: validity fields')
 
@@ -1192,7 +1210,13 @@ def verify_arena(root: Path, c: dict, eid: str, rec: dict, arena: str, files: bo
     require(sorted(rec.get('r3') or {}) == sorted(labels), f'{stage}: R3 is not of the two suites')
     for label in labels:
         check_comparison(rec['r3'][label], ['fast5', 'fast6'], 2 * R3_PAIRS, f'{stage} R3 {label}')
-    check_tables(rec.get('tables'), labels, stage)
+    from hybrid import h7r_openings as op
+
+    picked = {}
+    for label in labels:
+        _, body = ls.suite_openings(root, suites_rec, label)
+        picked[label] = op.pick(body, ARENA_PAIRS, rec['arms'][label]['seed'])
+    check_tables(rec.get('tables'), picked, stage)
     require(as_json(arena_block(rec['tables'])) == as_json(rec['block']), f'{stage}: the block does not recompute '
                                                                           'from its pair tables')
     require(rec['r3_ok'] == all(rec['r3'][lb]['verdict'] == 'PASS' for lb in labels)

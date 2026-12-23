@@ -267,31 +267,60 @@ class ArenaRowsTest(unittest.TestCase):
 
 
 class ArenaBlockTest(unittest.TestCase):
-    def table(self, results):
+    def openings(self, label, n=b.ARENA_PAIRS):
+        return [{'history_id': f'{label}-h{i:04d}', 'class_id': f'{label}-c{i:04d}'} for i in range(n)]
+
+    def table(self, results, openings=None):
         from hybrid import h7r_eval as ev
 
+        openings = openings or self.openings('x', len(results))
         pairs = []
-        for i, (bl, wh) in enumerate(results):
+        for o, (bl, wh) in zip(openings, results):
             s = (ev.SCORE[bl] + ev.SCORE[wh]) / 2
-            pairs.append({'opening_id': str(i), 'class_id': str(i), 'black': bl, 'white': wh, 'pair_score': s,
-                          'move_split': True, 'score_split': s != 0.5})
+            pairs.append({'opening_id': o['history_id'], 'class_id': o['class_id'], 'black': bl, 'white': wh,
+                          'pair_score': s, 'move_split': True, 'score_split': s != 0.5})
         return {'pairs': pairs, 'opponent_illegal_pairs': [], 'valid': True, 'tested_illegal': 0}
 
-    def test_recorded_tables(self):                               # code review M2 (records-only)
+    def full(self):
         res = ('win', 'draw', 'loss')
         rng = random.Random(2)
-        full = {lb: self.table([(rng.choice(res), rng.choice(res)) for _ in range(b.ARENA_PAIRS)])
-                for lb in b.BOOT['labels']}
-        b.check_tables(full, b.BOOT['labels'], 'arena-s')
+        picked = {lb: self.openings(lb) for lb in b.BOOT['labels']}
+        tables = {lb: self.table([(rng.choice(res), rng.choice(res)) for _ in range(b.ARENA_PAIRS)], picked[lb])
+                  for lb in b.BOOT['labels']}
+        return tables, picked
+
+    def test_recorded_tables(self):                               # code review M2 and its re-review
+        full, picked = self.full()
+        b.check_tables(full, picked, 'arena-s')
         with self.assertRaisesRegex(ValueError, 'tables of'):
-            b.check_tables({}, b.BOOT['labels'], 'arena-s')
-        short = {**full, 'b3-a': {**full['b3-a'], 'pairs': full['b3-a']['pairs'][:-1]}}
-        with self.assertRaisesRegex(ValueError, 'pairs'):
-            b.check_tables(short, b.BOOT['labels'], 'arena-s')
-        odd = json.loads(json.dumps(full))
-        odd['b3-b']['pairs'][0]['pair_score'] = 0.9
-        with self.assertRaisesRegex(ValueError, 'scores'):
-            b.check_tables(odd, b.BOOT['labels'], 'arena-s')
+            b.check_tables({}, picked, 'arena-s')
+
+        def broken(edit):
+            t = json.loads(json.dumps(full))
+            edit(t['b3-a'])
+            return t
+        cases = (
+            ('short', lambda t: t['pairs'].pop(), 'picked openings'),
+            ('loss-loss scored 1', lambda t: t['pairs'][0].update(black='loss', white='loss', pair_score=1.0,
+                                                                  score_split=True), 'two game results'),
+            ('win-loss scored 0.75', lambda t: t['pairs'][1].update(black='win', white='loss', pair_score=0.75,
+                                                                    score_split=True), 'two game results'),
+            ('split', lambda t: t['pairs'][2].update(black='win', white='loss', pair_score=0.5, score_split=True),
+             'split'),
+            ('unknown opening', lambda t: t['pairs'][3].update(opening_id='other'), 'picked openings'),
+            ('class', lambda t: t['pairs'][4].update(class_id='other'), 'class'),
+            ('order', lambda t: t['pairs'].insert(0, t['pairs'].pop(5)), 'picked openings'),
+            ('result', lambda t: t['pairs'][6].update(black='truncated'), 'results'),
+            ('foreign set-aside', lambda t: t.update(opponent_illegal_pairs=['other'], valid=False), 'set-aside'),
+        )
+        for name, edit, msg in cases:
+            with self.subTest(name), self.assertRaisesRegex(ValueError, msg):
+                b.check_tables(broken(edit), picked, 'arena-s')
+
+        def set_aside(t):
+            first = t['pairs'].pop(0)
+            t.update(opponent_illegal_pairs=[first['opening_id']], valid=False)
+        b.check_tables(broken(set_aside), picked, 'arena-s')    # an opponent's illegal move sets one pair aside
 
     def test_block(self):
         rng = random.Random(1)

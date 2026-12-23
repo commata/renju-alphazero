@@ -87,3 +87,10 @@ JSON can be written and the user can run B3 on the desktop.
   - m1 a filler error after the last measured game -> checked again after the pool shut down.
   - Kept as reviewed: G0 reference identities from the recorded runs; calibrate errors become STOP (no retry).
   - After the fixes: `pytest -q tests/test_tb_v3_bignet_b3.py tests/test_bignet_b3.py` 48 passed; ruff E,F clean.
+- 2026-12-24 codex (re-review of f3f0f51..85c042f, pasted by the user): BLOCK, 1 major left (M1, M3, m1 PASS).
+  - M2 remainder: `check_tables` did not tie the pair score to the two results -> each pair must be the picked opening
+    of its suite in pick order with its class, both results known, `pair_score` = the mean of their scores and
+    `score_split` = score != 0.5 (`h7r_eval.pair_table`'s rule); a set-aside pair must be an opening of the suite.
+    Regression cases: loss/loss scored 1, win/loss scored 0.75, a wrong split, a foreign or reordered opening, a
+    wrong class, an unknown result, a foreign set-aside pair. `pytest -q tests/test_tb_v3_bignet_b3.py
+    tests/test_bignet_b3.py` 48 passed; ruff E,F clean.
