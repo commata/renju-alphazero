@@ -1,0 +1,3 @@
+[bignet-b3] suites: ['b3-a', 'b3-b']
+{"verdict": "PASS", "log_name": "suites-KVokduEI.log"}
+__EXIT__ 0

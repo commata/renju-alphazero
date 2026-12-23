@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "suites-KVokduEI.log",
+ "logs": [
+  {
+   "original": "runs/h7r/BIGNET-B3-1/logs/suites-KVokduEI.log",
+   "copy": "docs/h7r/v9/BIGNET-B3-1/stage-logs/suites-KVokduEI.log",
+   "bytes": 103,
+   "sha256": "595ac55d1ae597aa722ba92913c2867c9822eec4af638757bc1f1def31cf386c"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}
