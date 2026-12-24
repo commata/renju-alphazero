@@ -1,0 +1,39 @@
+[r1-fast5] 0/60 games  0.0%  1.0 min  ETA nan min  0/60 games, 60 pending
+[r1-fast5] 3/60 games  5.0%  2.0 min  ETA 38 min  3/60 games
+[r1-fast5] 7/60 games  11.7%  3.9 min  ETA 29 min  7/60 games, 53 pending
+[r1-fast5] 10/60 games  16.7%  5.0 min  ETA 25 min  10/60 games
+[r1-fast5] 12/60 games  20.0%  6.3 min  ETA 25 min  12/60 games
+[r1-fast5] 14/60 games  23.3%  7.8 min  ETA 26 min  14/60 games, 46 pending
+[r1-fast5] 16/60 games  26.7%  9.1 min  ETA 25 min  16/60 games
+[r1-fast5] 18/60 games  30.0%  10.7 min  ETA 25 min  18/60 games, 42 pending
+[r1-fast5] 21/60 games  35.0%  11.7 min  ETA 22 min  21/60 games
+[r1-fast5] 23/60 games  38.3%  12.8 min  ETA 21 min  23/60 games
+[r1-fast5] 28/60 games  46.7%  13.9 min  ETA 16 min  28/60 games
+[r1-fast5] 28/60 games  46.7%  14.9 min  ETA 17 min  28/60 games, 32 pending
+[r1-fast5] 32/60 games  53.3%  16.5 min  ETA 14 min  32/60 games
+[r1-fast5] 34/60 games  56.7%  17.6 min  ETA 13 min  34/60 games
+[r1-fast5] 37/60 games  61.7%  18.6 min  ETA 12 min  37/60 games
+[r1-fast5] 37/60 games  61.7%  19.6 min  ETA 12 min  37/60 games, 23 pending
+[r1-fast5] 42/60 games  70.0%  21.6 min  ETA 9 min  42/60 games, 18 pending
+[r1-fast5] 44/60 games  73.3%  22.6 min  ETA 8 min  44/60 games
+[r1-fast5] 48/60 games  80.0%  23.8 min  ETA 6 min  48/60 games
+[r1-fast5] 49/60 games  81.7%  25.7 min  ETA 6 min  49/60 games, 11 pending
+[r1-fast5] 51/60 games  85.0%  27.1 min  ETA 5 min  51/60 games
+[r1-fast5] 51/60 games  85.0%  28.1 min  ETA 5 min  51/60 games, 9 pending
+[r1-fast5] 56/60 games  93.3%  29.7 min  ETA 2 min  56/60 games, 4 pending
+[r1-fast5] 59/60 games  98.3%  31.4 min  ETA 1 min  59/60 games, 1 pending
+[r1-fast5] 59/60 games  98.3%  32.4 min  ETA 1 min  59/60 games, 1 pending
+[r1-fast5] 59/60 games  98.3%  33.4 min  ETA 1 min  59/60 games, 1 pending
+[r1-fast5] 60/60 games  100.0%  33.5 min  ETA 0 min  60/60 games
+[r1-fast6] 8/60 games  13.3%  1.3 min  ETA 9 min  8/60 games
+[r1-fast6] 15/60 games  25.0%  2.6 min  ETA 8 min  15/60 games
+[r1-fast6] 22/60 games  36.7%  3.8 min  ETA 7 min  22/60 games
+[r1-fast6] 29/60 games  48.3%  4.8 min  ETA 5 min  29/60 games
+[r1-fast6] 37/60 games  61.7%  5.9 min  ETA 4 min  37/60 games
+[r1-fast6] 43/60 games  71.7%  6.9 min  ETA 3 min  43/60 games
+[r1-fast6] 50/60 games  83.3%  8.3 min  ETA 2 min  50/60 games
+[r1-fast6] 58/60 games  96.7%  9.3 min  ETA 0 min  58/60 games
+[r1-fast6] 60/60 games  100.0%  10.2 min  ETA 0 min  60/60 games
+[bignet-b3] r1 R1_PASS
+{"verdict": "R1_PASS", "log_name": "r1-t1OKo06O.log"}
+__EXIT__ 0
