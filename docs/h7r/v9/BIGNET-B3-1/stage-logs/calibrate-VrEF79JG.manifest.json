@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "calibrate-VrEF79JG.log",
+ "logs": [
+  {
+   "original": "runs/h7r/BIGNET-B3-1/logs/calibrate-VrEF79JG.log",
+   "copy": "docs/h7r/v9/BIGNET-B3-1/stage-logs/calibrate-VrEF79JG.log",
+   "bytes": 4751,
+   "sha256": "fd1e3c410c3bbd6418472df92696d7c0ab2d373c5d3084dbddd4397bef027189"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}

@@ -1,0 +1,88 @@
+[big-s400-warmup] 5/8 workers  62.5%  1.0 min  ETA 1 min
+[big-s400-warmup] 7/8 workers  87.5%  2.0 min  ETA 0 min
+[big-s400-warmup] 7/8 workers  87.5%  3.0 min  ETA 0 min
+[big-s400-warmup] 7/8 workers  87.5%  4.0 min  ETA 1 min
+[big-s400-warmup] 7/8 workers  87.5%  5.0 min  ETA 1 min
+[big-s400-warmup] 7/8 workers  87.5%  6.0 min  ETA 1 min
+[big-s400-warmup] 7/8 workers  87.5%  7.0 min  ETA 1 min
+[big-s400-warmup] 7/8 workers  87.5%  8.0 min  ETA 1 min
+[big-s400-warmup] 7/8 workers  87.5%  9.0 min  ETA 1 min
+[big-s400-warmup] 7/8 workers  87.5%  10.0 min  ETA 1 min
+[big-s400-warmup] 8/8 workers  100.0%  10.3 min  ETA 0 min
+[big-s400] 7/40 games  17.5%  1.0 min  ETA 5 min
+[big-s400] 18/40 games  45.0%  2.3 min  ETA 3 min
+[big-s400] 26/40 games  65.0%  3.4 min  ETA 2 min
+[big-s400] 35/40 games  87.5%  4.6 min  ETA 1 min
+[big-s400] 39/40 games  97.5%  5.9 min  ETA 0 min
+[big-s400] 39/40 games  97.5%  6.9 min  ETA 0 min
+[big-s400] 39/40 games  97.5%  7.9 min  ETA 0 min
+[big-s400] 39/40 games  97.5%  8.9 min  ETA 0 min
+[big-s400] 39/40 games  97.5%  9.9 min  ETA 0 min
+[big-s400] 39/40 games  97.5%  10.9 min  ETA 0 min
+[big-s400] 39/40 games  97.5%  11.9 min  ETA 0 min
+[big-s400] 39/40 games  97.5%  12.9 min  ETA 0 min
+[big-s400] 39/40 games  97.5%  13.9 min  ETA 0 min
+[big-s400] 39/40 games  97.5%  14.9 min  ETA 0 min
+[big-s400] 40/40 games  100.0%  15.0 min  ETA 0 min
+[bignet-b3] big-s400: T 2.2244 s / move [1.7179, 2.7340], G 73.2 s
+[h3c5-s1200-warmup] 7/8 workers  87.5%  1.0 min  ETA 0 min
+[h3c5-s1200-warmup] 8/8 workers  100.0%  1.9 min  ETA 0 min
+[h3c5-s1200] 6/40 games  15.0%  1.3 min  ETA 8 min
+[h3c5-s1200] 13/40 games  32.5%  2.4 min  ETA 5 min
+[h3c5-s1200] 24/40 games  60.0%  3.7 min  ETA 2 min
+[h3c5-s1200] 34/40 games  85.0%  4.7 min  ETA 1 min
+[h3c5-s1200] 40/40 games  100.0%  5.5 min  ETA 0 min
+[bignet-b3] h3c5-s1200: T 1.9668 s / move [1.7744, 2.1566], G 60.5 s
+[h3c5-s1400-warmup] 5/8 workers  62.5%  1.0 min  ETA 1 min
+[h3c5-s1400-warmup] 7/8 workers  87.5%  2.0 min  ETA 0 min
+[h3c5-s1400-warmup] 8/8 workers  100.0%  2.3 min  ETA 0 min
+[h3c5-s1400] 5/40 games  12.5%  1.4 min  ETA 10 min
+[h3c5-s1400] 13/40 games  32.5%  2.4 min  ETA 5 min
+[h3c5-s1400] 23/40 games  57.5%  3.7 min  ETA 3 min
+[h3c5-s1400] 33/40 games  82.5%  4.7 min  ETA 1 min
+[h3c5-s1400] 39/40 games  97.5%  6.7 min  ETA 0 min
+[h3c5-s1400] 39/40 games  97.5%  7.7 min  ETA 0 min
+[h3c5-s1400] 39/40 games  97.5%  8.7 min  ETA 0 min
+[h3c5-s1400] 39/40 games  97.5%  9.7 min  ETA 0 min
+[h3c5-s1400] 39/40 games  97.5%  10.7 min  ETA 0 min
+[h3c5-s1400] 39/40 games  97.5%  11.7 min  ETA 0 min
+[h3c5-s1400] 39/40 games  97.5%  12.7 min  ETA 0 min
+[h3c5-s1400] 40/40 games  100.0%  13.1 min  ETA 0 min
+[bignet-b3] h3c5-s1400: T 2.2499 s / move [2.0001, 2.4938], G 74.6 s
+[h3c5-s1600-warmup] 5/8 workers  62.5%  1.0 min  ETA 1 min
+[h3c5-s1600-warmup] 7/8 workers  87.5%  2.0 min  ETA 0 min
+[h3c5-s1600-warmup] 8/8 workers  100.0%  2.5 min  ETA 0 min
+[h3c5-s1600] 3/40 games  7.5%  1.1 min  ETA 14 min
+[h3c5-s1600] 9/40 games  22.5%  2.1 min  ETA 7 min
+[h3c5-s1600] 14/40 games  35.0%  3.3 min  ETA 6 min
+[h3c5-s1600] 21/40 games  52.5%  4.7 min  ETA 4 min
+[h3c5-s1600] 27/40 games  67.5%  6.1 min  ETA 3 min
+[h3c5-s1600] 32/40 games  80.0%  7.5 min  ETA 2 min
+[h3c5-s1600] 37/40 games  92.5%  9.1 min  ETA 1 min
+[h3c5-s1600] 37/40 games  92.5%  10.1 min  ETA 1 min
+[h3c5-s1600] 37/40 games  92.5%  11.1 min  ETA 1 min
+[h3c5-s1600] 37/40 games  92.5%  12.1 min  ETA 1 min
+[h3c5-s1600] 38/40 games  95.0%  14.0 min  ETA 1 min
+[h3c5-s1600] 38/40 games  95.0%  15.0 min  ETA 1 min
+[h3c5-s1600] 38/40 games  95.0%  16.0 min  ETA 1 min
+[h3c5-s1600] 38/40 games  95.0%  17.0 min  ETA 1 min
+[h3c5-s1600] 38/40 games  95.0%  18.0 min  ETA 1 min
+[h3c5-s1600] 39/40 games  97.5%  19.5 min  ETA 0 min
+[h3c5-s1600] 39/40 games  97.5%  20.5 min  ETA 1 min
+[h3c5-s1600] 40/40 games  100.0%  20.6 min  ETA 0 min
+[bignet-b3] h3c5-s1600: T 3.2169 s / move [2.3940, 3.8548], G 139.2 s
+[h3c5-s1800-warmup] 5/8 workers  62.5%  1.0 min  ETA 1 min
+[h3c5-s1800-warmup] 7/8 workers  87.5%  2.0 min  ETA 0 min
+[h3c5-s1800-warmup] 7/8 workers  87.5%  3.0 min  ETA 0 min
+[h3c5-s1800-warmup] 8/8 workers  100.0%  3.1 min  ETA 0 min
+[h3c5-s1800] 2/40 games  5.0%  1.0 min  ETA 20 min
+[h3c5-s1800] 12/40 games  30.0%  2.5 min  ETA 6 min
+[h3c5-s1800] 19/40 games  47.5%  3.6 min  ETA 4 min
+[h3c5-s1800] 27/40 games  67.5%  4.9 min  ETA 2 min
+[h3c5-s1800] 31/40 games  77.5%  6.1 min  ETA 2 min
+[h3c5-s1800] 37/40 games  92.5%  8.1 min  ETA 1 min
+[h3c5-s1800] 40/40 games  100.0%  8.3 min  ETA 0 min
+[bignet-b3] h3c5-s1800: T 2.7509 s / move [2.5201, 3.0034], G 87.1 s
+[bignet-b3] calibrate MATCHED k_eq 28
+{"verdict": "MATCHED", "log_name": "calibrate-VrEF79JG.log"}
+__EXIT__ 0
