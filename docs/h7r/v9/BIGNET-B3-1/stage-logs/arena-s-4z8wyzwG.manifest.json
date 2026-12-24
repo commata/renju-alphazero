@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "arena-s-4z8wyzwG.log",
+ "logs": [
+  {
+   "original": "runs/h7r/BIGNET-B3-1/logs/arena-s-4z8wyzwG.log",
+   "copy": "docs/h7r/v9/BIGNET-B3-1/stage-logs/arena-s-4z8wyzwG.log",
+   "bytes": 5118,
+   "sha256": "416c495b29d232a0d887032817122ef64a5c4cab98aa474e7e1ef46f6556963b"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}
