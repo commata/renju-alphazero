@@ -1,0 +1,42 @@
+{
+ "format": "v9-bignet-b3-judge-v1",
+ "log_name": "judge-qcJKJXe0.log",
+ "contract_id": "BIGNET-B3-1",
+ "experiment_sha256": "2ffc4b95495d0b5610016840d4f53f614f1b106fcb34c909851ce716a98d150c",
+ "contract_file_sha256": "f1070cd54d2ebf88f584b3001735239947afdd43011a4842b5e1cb32d7df333a",
+ "git": {
+  "commit": "5c32dc39c3604e2bc2f9c309111502a576941819",
+  "dirty": false
+ },
+ "S": {
+  "estimate": 0.070417,
+  "lower_one_sided": 0.05542,
+  "upper_one_sided": 0.08542,
+  "at_or_below_zero": 0,
+  "samples": 20000,
+  "p_value": 4.999750012499375e-05,
+  "units": {
+   "b3-a": 600,
+   "b3-b": 600
+  }
+ },
+ "S_marks": [],
+ "T": {
+  "estimate": 0.05,
+  "lower_one_sided": 0.03417,
+  "upper_one_sided": 0.06583,
+  "at_or_below_zero": 0,
+  "samples": 20000,
+  "p_value": 4.999750012499375e-05,
+  "units": {
+   "b3-a": 600,
+   "b3-b": 600
+  }
+ },
+ "T_marks": [],
+ "k_eq": 28,
+ "match": "MATCHED",
+ "arena_t": "TESTED",
+ "reason": null,
+ "verdict": "BIGNET_STRONGER"
+}
