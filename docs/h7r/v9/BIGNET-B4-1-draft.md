@@ -142,7 +142,7 @@ failure가 반복; PC RAM 32 GB). 데스크톱 `.wslconfig`가 WSL을 memory 8 G
 2. 진행 줄에 worker별 RSS, MemAvailable, 스왑 사용량을 남긴다(약 1분마다).
 3. 시작 전 메모리 점검: prepare와 대국 단계마다 `/proc/meminfo`의 MemTotal과 MemAvailable을 기록하고, MemTotal이 18 GB 미만이면
    대국을 시작하지 않고 멈춘다(`STOP_MEMORY`). 8 worker의 예상 최대치는 시작 약 6 GB + 캐시 약 8.5 GB = 약 14.5 GB이다(CUDA의
-   호스트 메모리 몫은 재지 않음). 사용자는 실행 전에 `.wslconfig`를 memory = 20 GB로 올린다.
+   호스트 메모리 몫은 재지 않음). 데스크톱 WSL 한도는 2026-12-25에 20 GB로 올렸다(free -m: total 20001, available 19043, swap 8192).
 4. 정해진 시간(§9 결정 9, 권고 30분) 동안 끝난 판이 없으면 풀을 멈추고 기록 없이 종료한다. 끝난 판은 남으므로 같은 커밋에서 다시 돌려
    이어 간다.
 
@@ -158,7 +158,7 @@ failure가 반복; PC RAM 32 GB). 데스크톱 `.wslconfig`가 WSL을 memory 8 G
 5. **R1_FAIL 후보의 처리.** 권고: fast5로 아레나를 둔다(시간이 늘지만 결과는 유효). 대안은 그 후보를 `NOT_AVAILABLE`로 두는 것이다.
 6. **판정 규칙.** 권고: Holm 단측 α 0.05, 세대 판정은 `STRONGER` 하나 이상이면 다음 세대.
 7. **worker 수와 메모리.** 권고: worker 8 유지, WSL 한도 20 GB(PC RAM 32 GB), MemTotal 18 GB 미만이면 `STOP_MEMORY`. 한도를 올린 뒤의
-   장시간 실행은 아직 검증하지 않았으므로 selfplay 첫 몇 시간의 메모리 기록을 확인한다.
+   장시간 실행은 아직 검증하지 않았으므로, 첫 실행에서 한 풀이 750판을 넘길 때의 메모리 기록(B3에서 멈춘 구간)을 확인한다.
 8. **AGENTS.md §1에 한 줄 추가.** `tb_v3_bignet_b4`는 `bignet_b4` 도구만 쓰고, canonical이 아니며 웹, 벤치마크, `analysis.canonical`은
    그대로라는 줄이다.
 9. **멈춤 감시 시간.** 권고: 30분. 큰 망 한 판은 길어야 수 분이므로 8 worker가 30분 동안 한 판도 못 끝내면 비정상이다.
