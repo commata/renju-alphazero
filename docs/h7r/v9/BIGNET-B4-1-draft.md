@@ -131,16 +131,18 @@ S400 1,200쌍씩 붙여 Holm 보정으로 판정한다. 어느 하나라도 `STR
 ### 8.1 장시간 실행 안정성
 
 B3 아레나는 세 번 멈췄다(arena-s b3-a 769판에서 약 7.5시간 멈춘 뒤 `BrokenProcessPool`, b3-b 740판에서 약 50분, arena-t b3-b
-710판에서 약 7시간). 원인 조사 스레드는 메모리 부족으로 거의 확정했다. 데스크톱 `.wslconfig`가 WSL을 memory 8 GB, swap 8 GB로
+710판에서 약 7시간). 원인 조사 스레드는 WSL 메모리 부족으로 결론 냈다(세 번째 멈춤 직전 커널 기록에 python과 cuda-EvtHandlr의 page allocation
+failure가 반복; PC RAM 32 GB). 데스크톱 `.wslconfig`가 WSL을 memory 8 GB, swap 8 GB로
 제한하고, worker 8개는 시작할 때 이미 개당 약 0.75 GB(CPU 측정, CUDA 몫 제외)를 쓴다. 여기에 `ValueLeaf._cache`가 worker가 살아
 있는 동안 leaf당 최대 20만 개(약 533 MB)까지 쌓이고, 아레나 worker는 leaf가 둘이라 8 worker면 최대 약 8.5 GB가 는다. 그래서 캐시를 비워도 8 GB에서는 여유가 거의 없고, B4
 도구는 다음을 둔다(고정 파일 `h6_value_leaf.py`, B2 / B3가 SHA를 고정한 `progress.py`, `learn_scale.py`는 고치지 않고 새 파일에서):
 
 1. worker가 판을 마칠 때마다 leaf의 캐시를 비운다. 캐시는 같은 국면의 평가를 기억할 뿐이므로 수는 바뀌지 않아야 한다. 이것은 G0(새
    factory가 B2 / B3 원본 게임과 같은 수를 두는지)와 R1, R3로 확인된다.
-2. 진행 줄에 worker별 RSS와 시스템의 남은 메모리를 남긴다(약 1분마다).
-3. 시작 전 메모리 점검: `/proc/meminfo`의 MemTotal과 MemAvailable을 기록하고, 계약에 고정한 worker 수에 필요한 양(§9 결정 7)보다
-   적으면 대국을 시작하지 않고 멈춘다(`STOP_MEMORY`).
+2. 진행 줄에 worker별 RSS, MemAvailable, 스왑 사용량을 남긴다(약 1분마다).
+3. 시작 전 메모리 점검: prepare와 대국 단계마다 `/proc/meminfo`의 MemTotal과 MemAvailable을 기록하고, MemTotal이 18 GB 미만이면
+   대국을 시작하지 않고 멈춘다(`STOP_MEMORY`). 8 worker의 예상 최대치는 시작 약 6 GB + 캐시 약 8.5 GB = 약 14.5 GB이다(CUDA의
+   호스트 메모리 몫은 재지 않음). 사용자는 실행 전에 `.wslconfig`를 memory = 20 GB로 올린다.
 4. 정해진 시간(§9 결정 9, 권고 30분) 동안 끝난 판이 없으면 풀을 멈추고 기록 없이 종료한다. 끝난 판은 남으므로 같은 커밋에서 다시 돌려
    이어 간다.
 
@@ -155,8 +157,8 @@ B3 아레나는 세 번 멈췄다(arena-s b3-a 769판에서 약 7.5시간 멈춘
    (KL을 키우거나 replay를 늘림)는 이번 결과를 본 뒤 정한다.
 5. **R1_FAIL 후보의 처리.** 권고: fast5로 아레나를 둔다(시간이 늘지만 결과는 유효). 대안은 그 후보를 `NOT_AVAILABLE`로 두는 것이다.
 6. **판정 규칙.** 권고: Holm 단측 α 0.05, 세대 판정은 `STRONGER` 하나 이상이면 다음 세대.
-7. **worker 수와 WSL 메모리 한도.** 원인은 메모리 부족(WSL 8 GB 한도)으로 거의 확정이다. PC 전체 RAM을 확인한 뒤 멈춤 조사 스레드가
-   권고하는 숫자(WSL 한도를 올릴지, worker를 줄일지)로 계약에 고정한다. worker를 6으로 줄이면 시간은 약 1.3배이다.
+7. **worker 수와 메모리.** 권고: worker 8 유지, WSL 한도 20 GB(PC RAM 32 GB), MemTotal 18 GB 미만이면 `STOP_MEMORY`. 한도를 올린 뒤의
+   장시간 실행은 아직 검증하지 않았으므로 selfplay 첫 몇 시간의 메모리 기록을 확인한다.
 8. **AGENTS.md §1에 한 줄 추가.** `tb_v3_bignet_b4`는 `bignet_b4` 도구만 쓰고, canonical이 아니며 웹, 벤치마크, `analysis.canonical`은
    그대로라는 줄이다.
 9. **멈춤 감시 시간.** 권고: 30분. 큰 망 한 판은 길어야 수 분이므로 8 worker가 30분 동안 한 판도 못 끝내면 비정상이다.
@@ -178,5 +180,6 @@ B3 아레나는 세 번 멈췄다(arena-s b3-a 769판에서 약 7.5시간 멈춘
 ## 12. 검토 기록
 
 - v1 `78225b8`.
-- v1.2 (이 문서): §8.1 원인 갱신(WSL 8 GB 한도, 멈춤 세 번), 시작 전 메모리 점검, 결정 7 갱신.
+- v1.3 (이 문서): 멈춤 조사 결론 반영(worker 8, WSL 20 GB, MemTotal 18 GB 문턱, 스왑 기록).
+- v1.2: §8.1 원인 갱신(WSL 8 GB 한도, 멈춤 세 번), 시작 전 메모리 점검, 결정 7 갱신.
 - v1.1: §8.1 실행 안정성(판 사이 캐시 비우기, RSS 기록, 멈춤 감시), §9 결정 9. 멈춤 원인 조사 스레드의 중간 결과 반영.
