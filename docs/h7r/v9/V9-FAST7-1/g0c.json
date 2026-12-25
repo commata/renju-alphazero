@@ -1,0 +1,1201 @@
+{
+ "format": "v9-fast7-g0c-v1",
+ "git_commit": "6712d9508ba63e3a13a88106d8b09909f1c252fb",
+ "git_dirty": false,
+ "tool_sha256": "33e4f08fe5c7417b9895e95259914de261a7a6bb6b057a36630227f51aa2e2e1",
+ "engine_hash": "d0ef0da6b8b922cf3020acf6ff6090424a3f321079b658abd88833dd4ce5f85b",
+ "runtime_hashes": {
+  "fast6": "b1baf662e015b2ea543928d2a1670f7d097846bc9c83e2a8b08b41b18a7e38fd",
+  "fast6g": "a15d07089df6bfb34f9a14917cfc6c9f6a454c924689b746dcfd0e0dc3989eea",
+  "fast7": "336149c343263b1c9fab2305ee74c2633a55fce04b515ffbc184a01e5bb4afa1",
+  "fast7_shadow": "bd352ec7095950b0b73a85393584b5a08cbe71c064c3b80e6a1c8869fb1b9c57",
+  "fast7g": "f09a8fdf7e00381832498b0597efc3e6a7921af622af55f42cc368b7b778e6e0",
+  "fast7g_shadow": "f7597a9eef9a13dae27f2e8056e176ba51c9f83331636fce5b43769e849f116e"
+ },
+ "fast7_sources": {
+  "src/rt30/fast7.py": "b882e35b104178fe2925df9b8e24e92da5d0d49164c8886a005b07b9f42f2b03",
+  "src/rt30/solvercore/solver_core.c": "a2e323ec22f4916e1cb2cfe6e353adafb5dc752518f6300fa25abe75955b0d66",
+  "src/rt30/solvercore/build.py": "1242d96c4ec957dbd5734eace180fd03d17509afd1f3cbc90efdc0a7b45a49c2",
+  "src/rt30/solvercore/__init__.py": "9561b1e377e151b9af6fac4d49be46444d2d69271ee51dba9cf5bb43a15f4b5b",
+  "src/rt30/native/forbidden.c": "211fd89d65db9963b8d1c31f09c4d235f927ad6744010672b0ae6c70d3435822"
+ },
+ "fast7g_sources": {
+  "src/rt30/value_graph.py": "353518135b1ccd61ba3cacf867d77db714bef108d213fb93018ff68e3f96b206"
+ },
+ "solver_core_build": {
+  "sources": {
+   "solver_core.c": "a2e323ec22f4916e1cb2cfe6e353adafb5dc752518f6300fa25abe75955b0d66",
+   "forbidden.c": "211fd89d65db9963b8d1c31f09c4d235f927ad6744010672b0ae6c70d3435822"
+  },
+  "modules": {
+   "_solver_core.cpython-312-x86_64-linux-gnu.so": "6bbeec1f67b53169fd8684ad326f6a0be0311f8bdcf50e66ae9995c9e7c9bd6c"
+  },
+  "loaded": "6bbeec1f67b53169fd8684ad326f6a0be0311f8bdcf50e66ae9995c9e7c9bd6c",
+  "python": "3.12.3",
+  "compiler": "x86_64-linux-gnu-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0"
+ },
+ "tree_core_build": {
+  "sources": {
+   "tree_core.c": "0f19528a410012c64f12e436db9963ee24b43bdf6fe46d43ed0cc7f40f48ecdf",
+   "forbidden.c": "211fd89d65db9963b8d1c31f09c4d235f927ad6744010672b0ae6c70d3435822"
+  },
+  "modules": {
+   "_tree_core.cpython-312-x86_64-linux-gnu.so": "4e1d602a505724f2393add24fdf8fe0731d2a25bab6ea3c35cbf0f560c31c841"
+  },
+  "loaded": "4e1d602a505724f2393add24fdf8fe0731d2a25bab6ea3c35cbf0f560c31c841"
+ },
+ "worker_code": {
+  "sources": {
+   "src/analysis/puct_value_lazy.py": "d53411f4d3f32dcdb39f04474b3ccea60d746b29bc74fadf14bb340063622934",
+   "src/analysis/tb_v3_fast5.py": "42a378ef3b182e6c932223606a394b0b6e653c6280d2dbbd1c33bf173bddd08e",
+   "src/analysis/tb_v3_fast6.py": "8d74eaab526006a6033eaf2e7ed559997b60c1662c4f15ad2617d55597416d3d",
+   "src/rt30/fast5.py": "891f3edb9ea2dff561da5412b78aa2f901733a877a3f3125ec557bcc44ea9289",
+   "src/rt30/fast6.py": "a24b65bfeef551b6a42db7517a8ff1deb40bcc7df1a730ae083ef54ac7a356d4",
+   "src/rt30/native/forbidden.c": "211fd89d65db9963b8d1c31f09c4d235f927ad6744010672b0ae6c70d3435822",
+   "src/rt30/treecore/__init__.py": "e3e9b14ffaf8c0c78d47f974b9241d3751d539a7cfc505a5a025b495a8b4ed32",
+   "src/rt30/treecore/build.py": "105e88f121318147403adbdae9fce9259249f4aef43e8787cdea375f26575f80",
+   "src/rt30/treecore/tree_core.c": "0f19528a410012c64f12e436db9963ee24b43bdf6fe46d43ed0cc7f40f48ecdf",
+   "src/rt30/vcfcore/__init__.py": "cf781caf4f2579ec9e770836128c807f451a1ed4b1040b396c7e80d7c1ba13a7",
+   "src/rt30/vcfcore/build.py": "ffafbc5da1dc62c90cbbaa23fb00baa34e7679ecc233ad9d967f0cf128d07572",
+   "src/rt30/vcfcore/vcf_core.c": "c9fcfec0751b6f3b8286d694f925a854b6c5e307e2ab47d4ea1149ac46d474d5"
+  },
+  "vcf_core_file": "6c65fa7044f975185996bba3f4d1cfe1c2ad9d958be53c433e4f157b44ce68d3"
+ },
+ "prior": {
+  "g0": {
+   "file": "runs/agents/claude/fast7/g0.json",
+   "sha256": "c763070501467a7d4eeed3e4ed640e256aac1e610643d4805307c63cc05e1a10"
+  }
+ },
+ "games": {
+  "seed": 8800,
+  "cycle": 1,
+  "indices": [
+   110,
+   119
+  ]
+ },
+ "workers": 8,
+ "worker_environments": [
+  {
+   "compute_capability": [
+    12,
+    0
+   ],
+   "cuda": "13.0",
+   "cudnn": 92400,
+   "cudnn.allow_tf32": true,
+   "cudnn.benchmark": false,
+   "cudnn.deterministic": false,
+   "deterministic_algorithms": false,
+   "device": "cuda",
+   "driver": "621.24",
+   "env": {
+    "CUBLAS_WORKSPACE_CONFIG": null,
+    "NVIDIA_TF32_OVERRIDE": null
+   },
+   "float32_matmul_precision": "highest",
+   "gpu_name": "NVIDIA GeForce RTX 5070",
+   "matmul.allow_tf32": false,
+   "torch": "2.14.0+cu130"
+  }
+ ],
+ "identities": {
+  "fast6": {
+   "format": "h7c-selfplay-v1",
+   "cycle": 1,
+   "run_seed": 8800,
+   "engine_id": "TB-V3",
+   "engine_hash": "d0ef0da6b8b922cf3020acf6ff6090424a3f321079b658abd88833dd4ce5f85b",
+   "runtime": "fast6",
+   "runtime_hash": "b1baf662e015b2ea543928d2a1670f7d097846bc9c83e2a8b08b41b18a7e38fd",
+   "value_device": "cuda",
+   "models": {
+    "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+    "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+    "value_checkpoint_sha256": "a0fcccc401a833a08994e21cd7e963d5e7adc7a7cff715de14259bbed733ceca",
+    "value_metadata_sha256": "51fd3fa4623314d415e1c75140c048a88daf9526098bd38ef771e11929d306ea"
+   },
+   "model_hash": "e0d88f7544c37c50d891fe77204b5193747891a9bff5913ad0ebffe89dd51422",
+   "frozen_models": true,
+   "opening_rule": {
+    "random_plies": 2,
+    "radius": 2
+   },
+   "sampling": {
+    "format": "h7c-sampling-v1",
+    "plies": 4,
+    "temperature": 1.0
+   },
+   "target_format": "h7c-target-v1",
+   "purpose": "measurement",
+   "generator_git": {
+    "git_commit": "6712d9508ba63e3a13a88106d8b09909f1c252fb",
+    "git_dirty": false
+   },
+   "actor_budget_factor": 8,
+   "actor_budget_name": "S400",
+   "budget": {
+    "simulations": 400,
+    "tactical_simulations": 800
+   },
+   "fast7_gate": "g0c"
+  },
+  "fast7": {
+   "format": "h7c-selfplay-v1",
+   "cycle": 1,
+   "run_seed": 8800,
+   "engine_id": "TB-V3",
+   "engine_hash": "d0ef0da6b8b922cf3020acf6ff6090424a3f321079b658abd88833dd4ce5f85b",
+   "runtime": "fast7",
+   "runtime_hash": "336149c343263b1c9fab2305ee74c2633a55fce04b515ffbc184a01e5bb4afa1",
+   "value_device": "cuda",
+   "models": {
+    "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+    "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+    "value_checkpoint_sha256": "a0fcccc401a833a08994e21cd7e963d5e7adc7a7cff715de14259bbed733ceca",
+    "value_metadata_sha256": "51fd3fa4623314d415e1c75140c048a88daf9526098bd38ef771e11929d306ea"
+   },
+   "model_hash": "e0d88f7544c37c50d891fe77204b5193747891a9bff5913ad0ebffe89dd51422",
+   "frozen_models": true,
+   "opening_rule": {
+    "random_plies": 2,
+    "radius": 2
+   },
+   "sampling": {
+    "format": "h7c-sampling-v1",
+    "plies": 4,
+    "temperature": 1.0
+   },
+   "target_format": "h7c-target-v1",
+   "purpose": "measurement",
+   "generator_git": {
+    "git_commit": "6712d9508ba63e3a13a88106d8b09909f1c252fb",
+    "git_dirty": false
+   },
+   "actor_budget_factor": 8,
+   "actor_budget_name": "S400",
+   "budget": {
+    "simulations": 400,
+    "tactical_simulations": 800
+   },
+   "fast7_gate": "g0c"
+  }
+ },
+ "worker_identities": {
+  "fast6": {
+   "runtime_hash": "b1baf662e015b2ea543928d2a1670f7d097846bc9c83e2a8b08b41b18a7e38fd",
+   "loaded": "4e1d602a505724f2393add24fdf8fe0731d2a25bab6ea3c35cbf0f560c31c841",
+   "code": {
+    "sources": {
+     "src/analysis/puct_value_lazy.py": "d53411f4d3f32dcdb39f04474b3ccea60d746b29bc74fadf14bb340063622934",
+     "src/analysis/tb_v3_fast5.py": "42a378ef3b182e6c932223606a394b0b6e653c6280d2dbbd1c33bf173bddd08e",
+     "src/analysis/tb_v3_fast6.py": "8d74eaab526006a6033eaf2e7ed559997b60c1662c4f15ad2617d55597416d3d",
+     "src/rt30/fast5.py": "891f3edb9ea2dff561da5412b78aa2f901733a877a3f3125ec557bcc44ea9289",
+     "src/rt30/fast6.py": "a24b65bfeef551b6a42db7517a8ff1deb40bcc7df1a730ae083ef54ac7a356d4",
+     "src/rt30/native/forbidden.c": "211fd89d65db9963b8d1c31f09c4d235f927ad6744010672b0ae6c70d3435822",
+     "src/rt30/treecore/__init__.py": "e3e9b14ffaf8c0c78d47f974b9241d3751d539a7cfc505a5a025b495a8b4ed32",
+     "src/rt30/treecore/build.py": "105e88f121318147403adbdae9fce9259249f4aef43e8787cdea375f26575f80",
+     "src/rt30/treecore/tree_core.c": "0f19528a410012c64f12e436db9963ee24b43bdf6fe46d43ed0cc7f40f48ecdf",
+     "src/rt30/vcfcore/__init__.py": "cf781caf4f2579ec9e770836128c807f451a1ed4b1040b396c7e80d7c1ba13a7",
+     "src/rt30/vcfcore/build.py": "ffafbc5da1dc62c90cbbaa23fb00baa34e7679ecc233ad9d967f0cf128d07572",
+     "src/rt30/vcfcore/vcf_core.c": "c9fcfec0751b6f3b8286d694f925a854b6c5e307e2ab47d4ea1149ac46d474d5"
+    },
+    "vcf_core_file": "6c65fa7044f975185996bba3f4d1cfe1c2ad9d958be53c433e4f157b44ce68d3"
+   },
+   "tool_sha256": "8dc8ad828e55b329b88f3745ea78d1d8d9957cc954139408df287a52abcd3e1d",
+   "models": {
+    "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+    "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+    "value_checkpoint_sha256": "a0fcccc401a833a08994e21cd7e963d5e7adc7a7cff715de14259bbed733ceca",
+    "value_metadata_sha256": "51fd3fa4623314d415e1c75140c048a88daf9526098bd38ef771e11929d306ea"
+   },
+   "pass": "fast6",
+   "fast7_mode": null,
+   "shadow_leaf": false,
+   "runtime_hashes": {
+    "fast6": "b1baf662e015b2ea543928d2a1670f7d097846bc9c83e2a8b08b41b18a7e38fd",
+    "fast6g": "a15d07089df6bfb34f9a14917cfc6c9f6a454c924689b746dcfd0e0dc3989eea",
+    "fast7": "336149c343263b1c9fab2305ee74c2633a55fce04b515ffbc184a01e5bb4afa1",
+    "fast7_shadow": "bd352ec7095950b0b73a85393584b5a08cbe71c064c3b80e6a1c8869fb1b9c57",
+    "fast7g": "f09a8fdf7e00381832498b0597efc3e6a7921af622af55f42cc368b7b778e6e0",
+    "fast7g_shadow": "f7597a9eef9a13dae27f2e8056e176ba51c9f83331636fce5b43769e849f116e"
+   },
+   "solver_core_loaded": null,
+   "gate_tool_sha256": "33e4f08fe5c7417b9895e95259914de261a7a6bb6b057a36630227f51aa2e2e1",
+   "environment": {
+    "device": "cuda",
+    "gpu_name": "NVIDIA GeForce RTX 5070",
+    "compute_capability": [
+     12,
+     0
+    ],
+    "driver": "621.24",
+    "torch": "2.14.0+cu130",
+    "cuda": "13.0",
+    "cudnn": 92400,
+    "cudnn.allow_tf32": true,
+    "matmul.allow_tf32": false,
+    "float32_matmul_precision": "highest",
+    "cudnn.benchmark": false,
+    "cudnn.deterministic": false,
+    "deterministic_algorithms": false,
+    "env": {
+     "CUBLAS_WORKSPACE_CONFIG": null,
+     "NVIDIA_TF32_OVERRIDE": null
+    }
+   }
+  },
+  "fast7": {
+   "runtime_hash": "b1baf662e015b2ea543928d2a1670f7d097846bc9c83e2a8b08b41b18a7e38fd",
+   "loaded": "4e1d602a505724f2393add24fdf8fe0731d2a25bab6ea3c35cbf0f560c31c841",
+   "code": {
+    "sources": {
+     "src/analysis/puct_value_lazy.py": "d53411f4d3f32dcdb39f04474b3ccea60d746b29bc74fadf14bb340063622934",
+     "src/analysis/tb_v3_fast5.py": "42a378ef3b182e6c932223606a394b0b6e653c6280d2dbbd1c33bf173bddd08e",
+     "src/analysis/tb_v3_fast6.py": "8d74eaab526006a6033eaf2e7ed559997b60c1662c4f15ad2617d55597416d3d",
+     "src/rt30/fast5.py": "891f3edb9ea2dff561da5412b78aa2f901733a877a3f3125ec557bcc44ea9289",
+     "src/rt30/fast6.py": "a24b65bfeef551b6a42db7517a8ff1deb40bcc7df1a730ae083ef54ac7a356d4",
+     "src/rt30/native/forbidden.c": "211fd89d65db9963b8d1c31f09c4d235f927ad6744010672b0ae6c70d3435822",
+     "src/rt30/treecore/__init__.py": "e3e9b14ffaf8c0c78d47f974b9241d3751d539a7cfc505a5a025b495a8b4ed32",
+     "src/rt30/treecore/build.py": "105e88f121318147403adbdae9fce9259249f4aef43e8787cdea375f26575f80",
+     "src/rt30/treecore/tree_core.c": "0f19528a410012c64f12e436db9963ee24b43bdf6fe46d43ed0cc7f40f48ecdf",
+     "src/rt30/vcfcore/__init__.py": "cf781caf4f2579ec9e770836128c807f451a1ed4b1040b396c7e80d7c1ba13a7",
+     "src/rt30/vcfcore/build.py": "ffafbc5da1dc62c90cbbaa23fb00baa34e7679ecc233ad9d967f0cf128d07572",
+     "src/rt30/vcfcore/vcf_core.c": "c9fcfec0751b6f3b8286d694f925a854b6c5e307e2ab47d4ea1149ac46d474d5"
+    },
+    "vcf_core_file": "6c65fa7044f975185996bba3f4d1cfe1c2ad9d958be53c433e4f157b44ce68d3"
+   },
+   "tool_sha256": "8dc8ad828e55b329b88f3745ea78d1d8d9957cc954139408df287a52abcd3e1d",
+   "models": {
+    "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+    "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+    "value_checkpoint_sha256": "a0fcccc401a833a08994e21cd7e963d5e7adc7a7cff715de14259bbed733ceca",
+    "value_metadata_sha256": "51fd3fa4623314d415e1c75140c048a88daf9526098bd38ef771e11929d306ea"
+   },
+   "pass": "fast7",
+   "fast7_mode": "native",
+   "shadow_leaf": false,
+   "runtime_hashes": {
+    "fast6": "b1baf662e015b2ea543928d2a1670f7d097846bc9c83e2a8b08b41b18a7e38fd",
+    "fast6g": "a15d07089df6bfb34f9a14917cfc6c9f6a454c924689b746dcfd0e0dc3989eea",
+    "fast7": "336149c343263b1c9fab2305ee74c2633a55fce04b515ffbc184a01e5bb4afa1",
+    "fast7_shadow": "bd352ec7095950b0b73a85393584b5a08cbe71c064c3b80e6a1c8869fb1b9c57",
+    "fast7g": "f09a8fdf7e00381832498b0597efc3e6a7921af622af55f42cc368b7b778e6e0",
+    "fast7g_shadow": "f7597a9eef9a13dae27f2e8056e176ba51c9f83331636fce5b43769e849f116e"
+   },
+   "solver_core_loaded": "6bbeec1f67b53169fd8684ad326f6a0be0311f8bdcf50e66ae9995c9e7c9bd6c",
+   "gate_tool_sha256": "33e4f08fe5c7417b9895e95259914de261a7a6bb6b057a36630227f51aa2e2e1",
+   "environment": {
+    "device": "cuda",
+    "gpu_name": "NVIDIA GeForce RTX 5070",
+    "compute_capability": [
+     12,
+     0
+    ],
+    "driver": "621.24",
+    "torch": "2.14.0+cu130",
+    "cuda": "13.0",
+    "cudnn": 92400,
+    "cudnn.allow_tf32": true,
+    "matmul.allow_tf32": false,
+    "float32_matmul_precision": "highest",
+    "cudnn.benchmark": false,
+    "cudnn.deterministic": false,
+    "deterministic_algorithms": false,
+    "env": {
+     "CUBLAS_WORKSPACE_CONFIG": null,
+     "NVIDIA_TF32_OVERRIDE": null
+    }
+   }
+  }
+ },
+ "passes": {
+  "fast6": {
+   "identity_mismatch_games": [],
+   "worker_mismatch_games": [],
+   "seed_mismatch_games": [],
+   "complete": true,
+   "differences": {},
+   "counter_differences": {},
+   "same_as_fast6": 10,
+   "games": [
+    {
+     "game_index": 110,
+     "game_seed": 7244285323085954629,
+     "opening_seed": 17775799043113948709,
+     "plies": 19,
+     "truncated": false,
+     "identity_sha256": "98d46f2c3137d5b063ae1ddd2c23216136b0421cdf0bfee642e678315a2e67be",
+     "content_sha256": "3238d5f148a584e3d5ef355bc06534e76fb14a08d1ebcf1f21f0cc5cf52efc5f",
+     "counters_sha256": "678fa691d0d3d8eeb9befb42025d11036de851766da9b317c846bab1012ef5c5",
+     "counters_valid": true,
+     "pid": "6941",
+     "worker_sha256": "d274b44e0eb1c56490de900177d8d7037e5da756155a99feb5547847311ea114",
+     "fast7_counts": {
+      "order": {
+       "native": 0,
+       "handled": 0
+      },
+      "patterns": {
+       "native": 0,
+       "handled": 0
+      },
+      "winning_points": {
+       "native": 0,
+       "handled": 0
+      },
+      "board_key": {
+       "native": 0,
+       "handled": 0
+      },
+      "legal_black": {
+       "native": 0,
+       "handled": 0
+      },
+      "mask": {
+       "native": 0,
+       "handled": 0
+      }
+     },
+     "graph_replays": 0
+    },
+    {
+     "game_index": 111,
+     "game_seed": 1569702865353157858,
+     "opening_seed": 8531811760253130663,
+     "plies": 30,
+     "truncated": false,
+     "identity_sha256": "98d46f2c3137d5b063ae1ddd2c23216136b0421cdf0bfee642e678315a2e67be",
+     "content_sha256": "3b7ef81e0b4142889f916af057a7f2b8c79b0f9139ad466ca1f283c95f661da0",
+     "counters_sha256": "a829caf1be4a2a26b0d41d22669a466dbb008d2ea82f3f54b4acd27621244bb2",
+     "counters_valid": true,
+     "pid": "6942",
+     "worker_sha256": "d274b44e0eb1c56490de900177d8d7037e5da756155a99feb5547847311ea114",
+     "fast7_counts": {
+      "order": {
+       "native": 0,
+       "handled": 0
+      },
+      "patterns": {
+       "native": 0,
+       "handled": 0
+      },
+      "winning_points": {
+       "native": 0,
+       "handled": 0
+      },
+      "board_key": {
+       "native": 0,
+       "handled": 0
+      },
+      "legal_black": {
+       "native": 0,
+       "handled": 0
+      },
+      "mask": {
+       "native": 0,
+       "handled": 0
+      }
+     },
+     "graph_replays": 0
+    },
+    {
+     "game_index": 112,
+     "game_seed": 6373904029452425270,
+     "opening_seed": 16671202781392254139,
+     "plies": 31,
+     "truncated": false,
+     "identity_sha256": "98d46f2c3137d5b063ae1ddd2c23216136b0421cdf0bfee642e678315a2e67be",
+     "content_sha256": "f52a5617975f05ccbbe219d4cd39fd1b8dfacd4364e41dcce01f6ac88a341214",
+     "counters_sha256": "f1b3942a81d27ab1216de8f5893db64e9d293bb11d34e7b8d8579a71d807fa63",
+     "counters_valid": true,
+     "pid": "6940",
+     "worker_sha256": "d274b44e0eb1c56490de900177d8d7037e5da756155a99feb5547847311ea114",
+     "fast7_counts": {
+      "order": {
+       "native": 0,
+       "handled": 0
+      },
+      "patterns": {
+       "native": 0,
+       "handled": 0
+      },
+      "winning_points": {
+       "native": 0,
+       "handled": 0
+      },
+      "board_key": {
+       "native": 0,
+       "handled": 0
+      },
+      "legal_black": {
+       "native": 0,
+       "handled": 0
+      },
+      "mask": {
+       "native": 0,
+       "handled": 0
+      }
+     },
+     "graph_replays": 0
+    },
+    {
+     "game_index": 113,
+     "game_seed": 9360153495460383720,
+     "opening_seed": 9770988315892831066,
+     "plies": 36,
+     "truncated": false,
+     "identity_sha256": "98d46f2c3137d5b063ae1ddd2c23216136b0421cdf0bfee642e678315a2e67be",
+     "content_sha256": "1fbb5dcc52ea3e7bda597f46a3f1eab4004ca3a0b606542f2a45fd8b814a5330",
+     "counters_sha256": "da06ef23aa4f4d4e5bbdfed488f939136683eab248d3ba4e9c3be457aab4a09e",
+     "counters_valid": true,
+     "pid": "6943",
+     "worker_sha256": "d274b44e0eb1c56490de900177d8d7037e5da756155a99feb5547847311ea114",
+     "fast7_counts": {
+      "order": {
+       "native": 0,
+       "handled": 0
+      },
+      "patterns": {
+       "native": 0,
+       "handled": 0
+      },
+      "winning_points": {
+       "native": 0,
+       "handled": 0
+      },
+      "board_key": {
+       "native": 0,
+       "handled": 0
+      },
+      "legal_black": {
+       "native": 0,
+       "handled": 0
+      },
+      "mask": {
+       "native": 0,
+       "handled": 0
+      }
+     },
+     "graph_replays": 0
+    },
+    {
+     "game_index": 114,
+     "game_seed": 4345567294099590809,
+     "opening_seed": 3574303926006062121,
+     "plies": 28,
+     "truncated": false,
+     "identity_sha256": "98d46f2c3137d5b063ae1ddd2c23216136b0421cdf0bfee642e678315a2e67be",
+     "content_sha256": "f71a75c1fd4b3d9409b239c689c4070fa06358785fe54e5ca3d9c46ea73bf1c0",
+     "counters_sha256": "af75eda1c3a5875aede643ed204275071cb7d1849796628d5a41c821db8afc89",
+     "counters_valid": true,
+     "pid": "6945",
+     "worker_sha256": "d274b44e0eb1c56490de900177d8d7037e5da756155a99feb5547847311ea114",
+     "fast7_counts": {
+      "order": {
+       "native": 0,
+       "handled": 0
+      },
+      "patterns": {
+       "native": 0,
+       "handled": 0
+      },
+      "winning_points": {
+       "native": 0,
+       "handled": 0
+      },
+      "board_key": {
+       "native": 0,
+       "handled": 0
+      },
+      "legal_black": {
+       "native": 0,
+       "handled": 0
+      },
+      "mask": {
+       "native": 0,
+       "handled": 0
+      }
+     },
+     "graph_replays": 0
+    },
+    {
+     "game_index": 115,
+     "game_seed": 3470235930595821139,
+     "opening_seed": 14447081112405199324,
+     "plies": 24,
+     "truncated": false,
+     "identity_sha256": "98d46f2c3137d5b063ae1ddd2c23216136b0421cdf0bfee642e678315a2e67be",
+     "content_sha256": "00e0f630aae505eadcbdc73a58cf246f4c186e8e96be3120686c7be4f8093edd",
+     "counters_sha256": "4c3b8750d4ed83cfd282b74d4bdee16224ad595c9c01fa49519f42bb7cce04be",
+     "counters_valid": true,
+     "pid": "6944",
+     "worker_sha256": "d274b44e0eb1c56490de900177d8d7037e5da756155a99feb5547847311ea114",
+     "fast7_counts": {
+      "order": {
+       "native": 0,
+       "handled": 0
+      },
+      "patterns": {
+       "native": 0,
+       "handled": 0
+      },
+      "winning_points": {
+       "native": 0,
+       "handled": 0
+      },
+      "board_key": {
+       "native": 0,
+       "handled": 0
+      },
+      "legal_black": {
+       "native": 0,
+       "handled": 0
+      },
+      "mask": {
+       "native": 0,
+       "handled": 0
+      }
+     },
+     "graph_replays": 0
+    },
+    {
+     "game_index": 116,
+     "game_seed": 13361393685868561302,
+     "opening_seed": 13575658404213373012,
+     "plies": 71,
+     "truncated": false,
+     "identity_sha256": "98d46f2c3137d5b063ae1ddd2c23216136b0421cdf0bfee642e678315a2e67be",
+     "content_sha256": "956e7e11557fa3103a795ab97a86b4cb848f66ccaf17e54444c43f27c8fd65d3",
+     "counters_sha256": "00f6ac4642cc4e4628b9d0079c3de16077d46d93c8d519f5be7dc1a66a4c0e96",
+     "counters_valid": true,
+     "pid": "6946",
+     "worker_sha256": "d274b44e0eb1c56490de900177d8d7037e5da756155a99feb5547847311ea114",
+     "fast7_counts": {
+      "order": {
+       "native": 0,
+       "handled": 0
+      },
+      "patterns": {
+       "native": 0,
+       "handled": 0
+      },
+      "winning_points": {
+       "native": 0,
+       "handled": 0
+      },
+      "board_key": {
+       "native": 0,
+       "handled": 0
+      },
+      "legal_black": {
+       "native": 0,
+       "handled": 0
+      },
+      "mask": {
+       "native": 0,
+       "handled": 0
+      }
+     },
+     "graph_replays": 0
+    },
+    {
+     "game_index": 117,
+     "game_seed": 17449052712885788731,
+     "opening_seed": 8187107805251228995,
+     "plies": 42,
+     "truncated": false,
+     "identity_sha256": "98d46f2c3137d5b063ae1ddd2c23216136b0421cdf0bfee642e678315a2e67be",
+     "content_sha256": "55f09f07dfebb7b545343485cd636b74d3c266492af6238c5074e886beb5a50f",
+     "counters_sha256": "defdf84b272523e834335cdb69f6c8aa1b576708c5fd2fb50f2e9d7c702dd75f",
+     "counters_valid": true,
+     "pid": "6937",
+     "worker_sha256": "d274b44e0eb1c56490de900177d8d7037e5da756155a99feb5547847311ea114",
+     "fast7_counts": {
+      "order": {
+       "native": 0,
+       "handled": 0
+      },
+      "patterns": {
+       "native": 0,
+       "handled": 0
+      },
+      "winning_points": {
+       "native": 0,
+       "handled": 0
+      },
+      "board_key": {
+       "native": 0,
+       "handled": 0
+      },
+      "legal_black": {
+       "native": 0,
+       "handled": 0
+      },
+      "mask": {
+       "native": 0,
+       "handled": 0
+      }
+     },
+     "graph_replays": 0
+    },
+    {
+     "game_index": 118,
+     "game_seed": 773383788757854977,
+     "opening_seed": 14247664680811678999,
+     "plies": 21,
+     "truncated": false,
+     "identity_sha256": "98d46f2c3137d5b063ae1ddd2c23216136b0421cdf0bfee642e678315a2e67be",
+     "content_sha256": "d438ce04ecb224c6ade4fdfde0ac3a807977e2efb25cbbefae32d03d0fd5df5b",
+     "counters_sha256": "c95f9a4a6be0d6cd79dcbaa5e11933f02faee2e2696961ce3dbdda42e50381c7",
+     "counters_valid": true,
+     "pid": "6941",
+     "worker_sha256": "d274b44e0eb1c56490de900177d8d7037e5da756155a99feb5547847311ea114",
+     "fast7_counts": {
+      "order": {
+       "native": 0,
+       "handled": 0
+      },
+      "patterns": {
+       "native": 0,
+       "handled": 0
+      },
+      "winning_points": {
+       "native": 0,
+       "handled": 0
+      },
+      "board_key": {
+       "native": 0,
+       "handled": 0
+      },
+      "legal_black": {
+       "native": 0,
+       "handled": 0
+      },
+      "mask": {
+       "native": 0,
+       "handled": 0
+      }
+     },
+     "graph_replays": 0
+    },
+    {
+     "game_index": 119,
+     "game_seed": 3020218739169561084,
+     "opening_seed": 11725948218699374350,
+     "plies": 24,
+     "truncated": false,
+     "identity_sha256": "98d46f2c3137d5b063ae1ddd2c23216136b0421cdf0bfee642e678315a2e67be",
+     "content_sha256": "61c5a2566f0cd58d5982d0531d700b3dca3eca77e67aaf451ecccbd514c30243",
+     "counters_sha256": "7ef09776ef84268ec41559adfc8e7de5883b7a4159aad18a9c3a2463c8b1a7c7",
+     "counters_valid": true,
+     "pid": "6944",
+     "worker_sha256": "d274b44e0eb1c56490de900177d8d7037e5da756155a99feb5547847311ea114",
+     "fast7_counts": {
+      "order": {
+       "native": 0,
+       "handled": 0
+      },
+      "patterns": {
+       "native": 0,
+       "handled": 0
+      },
+      "winning_points": {
+       "native": 0,
+       "handled": 0
+      },
+      "board_key": {
+       "native": 0,
+       "handled": 0
+      },
+      "legal_black": {
+       "native": 0,
+       "handled": 0
+      },
+      "mask": {
+       "native": 0,
+       "handled": 0
+      }
+     },
+     "graph_replays": 0
+    }
+   ]
+  },
+  "fast7": {
+   "identity_mismatch_games": [],
+   "worker_mismatch_games": [],
+   "seed_mismatch_games": [],
+   "complete": true,
+   "differences": {},
+   "counter_differences": {},
+   "same_as_fast6": 10,
+   "games": [
+    {
+     "game_index": 110,
+     "game_seed": 7244285323085954629,
+     "opening_seed": 17775799043113948709,
+     "plies": 19,
+     "truncated": false,
+     "identity_sha256": "d0a1eaee8bb98b40fb25de2cba8dbd0202d057cb4fae36adc49bc1dc61e2d430",
+     "content_sha256": "3238d5f148a584e3d5ef355bc06534e76fb14a08d1ebcf1f21f0cc5cf52efc5f",
+     "counters_sha256": "678fa691d0d3d8eeb9befb42025d11036de851766da9b317c846bab1012ef5c5",
+     "counters_valid": true,
+     "pid": "7084",
+     "worker_sha256": "d11aedf252ef565b62fb75e3fa3a3fa4c3c7c5924ca72ca1be554223b0f6e14e",
+     "fast7_counts": {
+      "order": {
+       "native": 2911,
+       "handled": 0
+      },
+      "patterns": {
+       "native": 21049,
+       "handled": 6
+      },
+      "winning_points": {
+       "native": 7519,
+       "handled": 0
+      },
+      "board_key": {
+       "native": 16231,
+       "handled": 0
+      },
+      "legal_black": {
+       "native": 3509,
+       "handled": 0
+      },
+      "mask": {
+       "native": 3707,
+       "handled": 0
+      }
+     },
+     "graph_replays": 0
+    },
+    {
+     "game_index": 111,
+     "game_seed": 1569702865353157858,
+     "opening_seed": 8531811760253130663,
+     "plies": 30,
+     "truncated": false,
+     "identity_sha256": "d0a1eaee8bb98b40fb25de2cba8dbd0202d057cb4fae36adc49bc1dc61e2d430",
+     "content_sha256": "3b7ef81e0b4142889f916af057a7f2b8c79b0f9139ad466ca1f283c95f661da0",
+     "counters_sha256": "a829caf1be4a2a26b0d41d22669a466dbb008d2ea82f3f54b4acd27621244bb2",
+     "counters_valid": true,
+     "pid": "7092",
+     "worker_sha256": "d11aedf252ef565b62fb75e3fa3a3fa4c3c7c5924ca72ca1be554223b0f6e14e",
+     "fast7_counts": {
+      "order": {
+       "native": 4844,
+       "handled": 0
+      },
+      "patterns": {
+       "native": 48516,
+       "handled": 14
+      },
+      "winning_points": {
+       "native": 6609,
+       "handled": 0
+      },
+      "board_key": {
+       "native": 58415,
+       "handled": 0
+      },
+      "legal_black": {
+       "native": 4596,
+       "handled": 0
+      },
+      "mask": {
+       "native": 3499,
+       "handled": 0
+      }
+     },
+     "graph_replays": 0
+    },
+    {
+     "game_index": 112,
+     "game_seed": 6373904029452425270,
+     "opening_seed": 16671202781392254139,
+     "plies": 31,
+     "truncated": false,
+     "identity_sha256": "d0a1eaee8bb98b40fb25de2cba8dbd0202d057cb4fae36adc49bc1dc61e2d430",
+     "content_sha256": "f52a5617975f05ccbbe219d4cd39fd1b8dfacd4364e41dcce01f6ac88a341214",
+     "counters_sha256": "f1b3942a81d27ab1216de8f5893db64e9d293bb11d34e7b8d8579a71d807fa63",
+     "counters_valid": true,
+     "pid": "7088",
+     "worker_sha256": "d11aedf252ef565b62fb75e3fa3a3fa4c3c7c5924ca72ca1be554223b0f6e14e",
+     "fast7_counts": {
+      "order": {
+       "native": 5170,
+       "handled": 0
+      },
+      "patterns": {
+       "native": 45741,
+       "handled": 2
+      },
+      "winning_points": {
+       "native": 8071,
+       "handled": 0
+      },
+      "board_key": {
+       "native": 42352,
+       "handled": 0
+      },
+      "legal_black": {
+       "native": 4504,
+       "handled": 0
+      },
+      "mask": {
+       "native": 3988,
+       "handled": 0
+      }
+     },
+     "graph_replays": 0
+    },
+    {
+     "game_index": 113,
+     "game_seed": 9360153495460383720,
+     "opening_seed": 9770988315892831066,
+     "plies": 36,
+     "truncated": false,
+     "identity_sha256": "d0a1eaee8bb98b40fb25de2cba8dbd0202d057cb4fae36adc49bc1dc61e2d430",
+     "content_sha256": "1fbb5dcc52ea3e7bda597f46a3f1eab4004ca3a0b606542f2a45fd8b814a5330",
+     "counters_sha256": "da06ef23aa4f4d4e5bbdfed488f939136683eab248d3ba4e9c3be457aab4a09e",
+     "counters_valid": true,
+     "pid": "7087",
+     "worker_sha256": "d11aedf252ef565b62fb75e3fa3a3fa4c3c7c5924ca72ca1be554223b0f6e14e",
+     "fast7_counts": {
+      "order": {
+       "native": 7055,
+       "handled": 0
+      },
+      "patterns": {
+       "native": 60223,
+       "handled": 0
+      },
+      "winning_points": {
+       "native": 11825,
+       "handled": 0
+      },
+      "board_key": {
+       "native": 82937,
+       "handled": 0
+      },
+      "legal_black": {
+       "native": 7538,
+       "handled": 0
+      },
+      "mask": {
+       "native": 5570,
+       "handled": 0
+      }
+     },
+     "graph_replays": 0
+    },
+    {
+     "game_index": 114,
+     "game_seed": 4345567294099590809,
+     "opening_seed": 3574303926006062121,
+     "plies": 28,
+     "truncated": false,
+     "identity_sha256": "d0a1eaee8bb98b40fb25de2cba8dbd0202d057cb4fae36adc49bc1dc61e2d430",
+     "content_sha256": "f71a75c1fd4b3d9409b239c689c4070fa06358785fe54e5ca3d9c46ea73bf1c0",
+     "counters_sha256": "af75eda1c3a5875aede643ed204275071cb7d1849796628d5a41c821db8afc89",
+     "counters_valid": true,
+     "pid": "7093",
+     "worker_sha256": "d11aedf252ef565b62fb75e3fa3a3fa4c3c7c5924ca72ca1be554223b0f6e14e",
+     "fast7_counts": {
+      "order": {
+       "native": 4681,
+       "handled": 0
+      },
+      "patterns": {
+       "native": 33393,
+       "handled": 0
+      },
+      "winning_points": {
+       "native": 8830,
+       "handled": 0
+      },
+      "board_key": {
+       "native": 40704,
+       "handled": 0
+      },
+      "legal_black": {
+       "native": 4977,
+       "handled": 0
+      },
+      "mask": {
+       "native": 4699,
+       "handled": 0
+      }
+     },
+     "graph_replays": 0
+    },
+    {
+     "game_index": 115,
+     "game_seed": 3470235930595821139,
+     "opening_seed": 14447081112405199324,
+     "plies": 24,
+     "truncated": false,
+     "identity_sha256": "d0a1eaee8bb98b40fb25de2cba8dbd0202d057cb4fae36adc49bc1dc61e2d430",
+     "content_sha256": "00e0f630aae505eadcbdc73a58cf246f4c186e8e96be3120686c7be4f8093edd",
+     "counters_sha256": "4c3b8750d4ed83cfd282b74d4bdee16224ad595c9c01fa49519f42bb7cce04be",
+     "counters_valid": true,
+     "pid": "7090",
+     "worker_sha256": "d11aedf252ef565b62fb75e3fa3a3fa4c3c7c5924ca72ca1be554223b0f6e14e",
+     "fast7_counts": {
+      "order": {
+       "native": 3394,
+       "handled": 0
+      },
+      "patterns": {
+       "native": 24390,
+       "handled": 10
+      },
+      "winning_points": {
+       "native": 8432,
+       "handled": 0
+      },
+      "board_key": {
+       "native": 24995,
+       "handled": 0
+      },
+      "legal_black": {
+       "native": 3837,
+       "handled": 0
+      },
+      "mask": {
+       "native": 3508,
+       "handled": 0
+      }
+     },
+     "graph_replays": 0
+    },
+    {
+     "game_index": 116,
+     "game_seed": 13361393685868561302,
+     "opening_seed": 13575658404213373012,
+     "plies": 71,
+     "truncated": false,
+     "identity_sha256": "d0a1eaee8bb98b40fb25de2cba8dbd0202d057cb4fae36adc49bc1dc61e2d430",
+     "content_sha256": "956e7e11557fa3103a795ab97a86b4cb848f66ccaf17e54444c43f27c8fd65d3",
+     "counters_sha256": "00f6ac4642cc4e4628b9d0079c3de16077d46d93c8d519f5be7dc1a66a4c0e96",
+     "counters_valid": true,
+     "pid": "7089",
+     "worker_sha256": "d11aedf252ef565b62fb75e3fa3a3fa4c3c7c5924ca72ca1be554223b0f6e14e",
+     "fast7_counts": {
+      "order": {
+       "native": 11823,
+       "handled": 0
+      },
+      "patterns": {
+       "native": 94488,
+       "handled": 0
+      },
+      "winning_points": {
+       "native": 30021,
+       "handled": 0
+      },
+      "board_key": {
+       "native": 64151,
+       "handled": 0
+      },
+      "legal_black": {
+       "native": 13471,
+       "handled": 0
+      },
+      "mask": {
+       "native": 12208,
+       "handled": 0
+      }
+     },
+     "graph_replays": 0
+    },
+    {
+     "game_index": 117,
+     "game_seed": 17449052712885788731,
+     "opening_seed": 8187107805251228995,
+     "plies": 42,
+     "truncated": false,
+     "identity_sha256": "d0a1eaee8bb98b40fb25de2cba8dbd0202d057cb4fae36adc49bc1dc61e2d430",
+     "content_sha256": "55f09f07dfebb7b545343485cd636b74d3c266492af6238c5074e886beb5a50f",
+     "counters_sha256": "defdf84b272523e834335cdb69f6c8aa1b576708c5fd2fb50f2e9d7c702dd75f",
+     "counters_valid": true,
+     "pid": "7091",
+     "worker_sha256": "d11aedf252ef565b62fb75e3fa3a3fa4c3c7c5924ca72ca1be554223b0f6e14e",
+     "fast7_counts": {
+      "order": {
+       "native": 8860,
+       "handled": 0
+      },
+      "patterns": {
+       "native": 63962,
+       "handled": 0
+      },
+      "winning_points": {
+       "native": 13305,
+       "handled": 0
+      },
+      "board_key": {
+       "native": 183454,
+       "handled": 0
+      },
+      "legal_black": {
+       "native": 7973,
+       "handled": 0
+      },
+      "mask": {
+       "native": 5885,
+       "handled": 0
+      }
+     },
+     "graph_replays": 0
+    },
+    {
+     "game_index": 118,
+     "game_seed": 773383788757854977,
+     "opening_seed": 14247664680811678999,
+     "plies": 21,
+     "truncated": false,
+     "identity_sha256": "d0a1eaee8bb98b40fb25de2cba8dbd0202d057cb4fae36adc49bc1dc61e2d430",
+     "content_sha256": "d438ce04ecb224c6ade4fdfde0ac3a807977e2efb25cbbefae32d03d0fd5df5b",
+     "counters_sha256": "c95f9a4a6be0d6cd79dcbaa5e11933f02faee2e2696961ce3dbdda42e50381c7",
+     "counters_valid": true,
+     "pid": "7090",
+     "worker_sha256": "d11aedf252ef565b62fb75e3fa3a3fa4c3c7c5924ca72ca1be554223b0f6e14e",
+     "fast7_counts": {
+      "order": {
+       "native": 3090,
+       "handled": 0
+      },
+      "patterns": {
+       "native": 16082,
+       "handled": 0
+      },
+      "winning_points": {
+       "native": 7113,
+       "handled": 0
+      },
+      "board_key": {
+       "native": 35036,
+       "handled": 0
+      },
+      "legal_black": {
+       "native": 2710,
+       "handled": 0
+      },
+      "mask": {
+       "native": 2861,
+       "handled": 0
+      }
+     },
+     "graph_replays": 0
+    },
+    {
+     "game_index": 119,
+     "game_seed": 3020218739169561084,
+     "opening_seed": 11725948218699374350,
+     "plies": 24,
+     "truncated": false,
+     "identity_sha256": "d0a1eaee8bb98b40fb25de2cba8dbd0202d057cb4fae36adc49bc1dc61e2d430",
+     "content_sha256": "61c5a2566f0cd58d5982d0531d700b3dca3eca77e67aaf451ecccbd514c30243",
+     "counters_sha256": "7ef09776ef84268ec41559adfc8e7de5883b7a4159aad18a9c3a2463c8b1a7c7",
+     "counters_valid": true,
+     "pid": "7084",
+     "worker_sha256": "d11aedf252ef565b62fb75e3fa3a3fa4c3c7c5924ca72ca1be554223b0f6e14e",
+     "fast7_counts": {
+      "order": {
+       "native": 3718,
+       "handled": 0
+      },
+      "patterns": {
+       "native": 25974,
+       "handled": 0
+      },
+      "winning_points": {
+       "native": 8590,
+       "handled": 0
+      },
+      "board_key": {
+       "native": 79626,
+       "handled": 0
+      },
+      "legal_black": {
+       "native": 3950,
+       "handled": 0
+      },
+      "mask": {
+       "native": 4300,
+       "handled": 0
+      }
+     },
+     "graph_replays": 0
+    }
+   ]
+  }
+ },
+ "fast7_counts": {
+  "order": {
+   "native": 55546,
+   "handled": 0
+  },
+  "patterns": {
+   "native": 433818,
+   "handled": 32
+  },
+  "winning_points": {
+   "native": 110315,
+   "handled": 0
+  },
+  "board_key": {
+   "native": 627901,
+   "handled": 0
+  },
+  "legal_black": {
+   "native": 57065,
+   "handled": 0
+  },
+  "mask": {
+   "native": 50225,
+   "handled": 0
+  }
+ },
+ "raw": {
+  "file": "runs/agents/claude/fast7/g0c_games.jsonl.gz",
+  "sha256": "0ebf28b5d34f3d1c4cba36c769339dcaf8d5ad663f808c951e3f52c9f95016d9"
+ },
+ "verdict": "G0C_PASS",
+ "reasons": [
+  "fast7 (native) equal to fast6 in every record and counter of 10 games"
+ ],
+ "practice": [],
+ "models": {
+  "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+  "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609",
+  "value_checkpoint_sha256": "a0fcccc401a833a08994e21cd7e963d5e7adc7a7cff715de14259bbed733ceca",
+  "value_metadata_sha256": "51fd3fa4623314d415e1c75140c048a88daf9526098bd38ef771e11929d306ea"
+ },
+ "device": "cuda",
+ "environment": {
+  "device": "cuda",
+  "gpu_name": "NVIDIA GeForce RTX 5070",
+  "compute_capability": [
+   12,
+   0
+  ],
+  "driver": "621.24",
+  "torch": "2.14.0+cu130",
+  "cuda": "13.0",
+  "cudnn": 92400,
+  "cudnn.allow_tf32": true,
+  "matmul.allow_tf32": false,
+  "float32_matmul_precision": "highest",
+  "cudnn.benchmark": false,
+  "cudnn.deterministic": false,
+  "deterministic_algorithms": false,
+  "env": {
+   "CUBLAS_WORKSPACE_CONFIG": null,
+   "NVIDIA_TF32_OVERRIDE": null
+  }
+ }
+}

@@ -45,3 +45,6 @@ src/rt30/vcfcore/build_info.json
 src/rt30/treecore/*.so
 src/rt30/treecore/*.pyd
 src/rt30/treecore/build_info.json
+src/rt30/solvercore/*.so
+src/rt30/solvercore/*.pyd
+src/rt30/solvercore/build_info.json
