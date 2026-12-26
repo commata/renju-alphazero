@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "g0-OGMNs2so.log",
+ "logs": [
+  {
+   "original": "runs/h7r/BIGNET-B4-1/logs/g0-OGMNs2so.log",
+   "copy": "docs/h7r/v9/BIGNET-B4-1/stage-logs/g0-OGMNs2so.log",
+   "bytes": 2037,
+   "sha256": "ad366af0a5e363165c126c76c0f1501432919249d38994d98cb1215c6ec38b54"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}

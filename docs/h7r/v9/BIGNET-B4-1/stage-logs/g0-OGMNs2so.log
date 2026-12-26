@@ -1,0 +1,16 @@
+[g0-fast6] 4/20 games  20.0%  1.9 min  ETA 8 min  4/20 games, 16 pending, rss MiB [1235,1222,1239,1237,1246,1229,1258,1228] avail 11899 MiB swap 0 MiB
+[g0-fast6] 11/20 games  55.0%  3.0 min  ETA 2 min  11/20 games, rss MiB [1242,1246,1238,1239,1247,1229,1248,1239] avail 11880 MiB swap 0 MiB
+[g0-fast6] 14/20 games  70.0%  4.0 min  ETA 2 min  14/20 games, rss MiB [1245,1254,1252,1238,1246,1261,1246,1235] avail 11785 MiB swap 0 MiB
+[g0-fast6] 17/20 games  85.0%  5.7 min  ETA 1 min  17/20 games, 3 pending, rss MiB [1251,1265,1252,1238,1246,1258,1246,1249] avail 11803 MiB swap 0 MiB
+[g0-fast6] 18/20 games  90.0%  7.1 min  ETA 1 min  18/20 games, 2 pending, rss MiB [1251,1264,1252,1238,1253,1258,1246,1255] avail 11788 MiB swap 0 MiB
+[g0-fast6] 18/20 games  90.0%  8.1 min  ETA 1 min  18/20 games, 2 pending, rss MiB [1251,1264,1252,1238,1261,1258,1246,1255] avail 11780 MiB swap 0 MiB
+[g0-fast6] 18/20 games  90.0%  9.1 min  ETA 1 min  18/20 games, 2 pending, rss MiB [1251,1264,1252,1238,1267,1258,1246,1255] avail 11774 MiB swap 0 MiB
+[g0-fast6] 18/20 games  90.0%  10.1 min  ETA 1 min  18/20 games, 2 pending, rss MiB [1251,1264,1252,1238,1273,1258,1246,1255] avail 11769 MiB swap 0 MiB
+[g0-fast6] 18/20 games  90.0%  11.1 min  ETA 1 min  18/20 games, 2 pending, rss MiB [1251,1268,1252,1238,1279,1258,1246,1255] avail 11764 MiB swap 0 MiB
+[g0-fast6] 18/20 games  90.0%  12.1 min  ETA 1 min  18/20 games, 2 pending, rss MiB [1251,1275,1252,1238,1287,1258,1246,1255] avail 11748 MiB swap 0 MiB
+[g0-fast6] 18/20 games  90.0%  13.1 min  ETA 1 min  18/20 games, 2 pending, rss MiB [1251,1280,1252,1238,1292,1258,1246,1255] avail 11739 MiB swap 0 MiB
+[g0-fast6] 19/20 games  95.0%  14.9 min  ETA 1 min  19/20 games, 1 pending, rss MiB [1251,1292,1252,1238,1289,1258,1246,1255] avail 11727 MiB swap 0 MiB
+[g0-fast6] 20/20 games  100.0%  15.1 min  ETA 0 min  20/20 games, rss MiB [1251,1292,1252,1238,1289,1258,1246,1255] avail 11725 MiB swap 0 MiB
+[bignet-b4] g0 G0_PASS
+{"verdict": "G0_PASS", "log_name": "g0-OGMNs2so.log"}
+__EXIT__ 0
