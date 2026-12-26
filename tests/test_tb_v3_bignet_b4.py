@@ -138,7 +138,7 @@ class RoleTableTest(unittest.TestCase):
                                                   value_hidden=value_head[1]))
         policy.meta = policy_meta or {}
         meta = {'trunk_frozen': True, 'policy_head_frozen': True, 'parent_h3_checkpoint_sha256': N3}
-        if role == 'v':
+        if role in ('v', 'pv'):
             meta['parent_value_checkpoint_sha256'] = B1B
         leaf.meta = {**meta, **(value_meta or {})}
         return policy, leaf
@@ -175,6 +175,12 @@ class RoleTableTest(unittest.TestCase):
         self.assertEqual(trunk.call_args[0][0], 'n3-model')               # the value trunk is N3's, not PV's
         with self.assertRaisesRegex(ValueError, 'parent and teacher N3'):
             self.check('pv', *self.models('pv', policy_meta={**good, 'teacher_checkpoint_sha256': PV}), ident)
+        with self.assertRaisesRegex(ValueError, 'PV value is neither B1 b'):
+            self.check('pv', *self.models('pv', policy_meta=good, value_meta={'parent_value_checkpoint_sha256': V}),
+                       ident)
+        no_parent = self.models('pv', policy_meta=good)
+        no_parent[1].meta.pop('parent_value_checkpoint_sha256')
+        self.check('pv', *no_parent, {**ident, 'value_checkpoint_sha256': B1B})   # V absent: PV keeps B1 b
 
     def test_every_role_needs_the_shapes_and_the_n3_trunk_parent(self):
         for role in b4f.ROLES:

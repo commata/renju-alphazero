@@ -181,6 +181,9 @@ def check_models(role: str, policy, leaf, policy_path: str, value_path: str, lin
         raise ValueError(f'{NAME}: the champion value is not B1 b')
     if role == 'v' and meta.get('parent_value_checkpoint_sha256') != lineage['b1b_value_checkpoint_sha256']:
         raise ValueError(f'{value_path}: the V value was not warm-started from B1 b')
+    if role == 'pv' and lineage['b1b_value_checkpoint_sha256'] not in (
+            identity['value_checkpoint_sha256'], meta.get('parent_value_checkpoint_sha256')):
+        raise ValueError(f'{value_path}: the PV value is neither B1 b nor warm-started from it')
     bn.check_trunk(trunk_model, leaf.model, (str(lineage['n3_policy']), identity['value_checkpoint_sha256']))
     return {**identity, 'policy_arch': arch, 'value_head': head}
 

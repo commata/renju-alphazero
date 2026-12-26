@@ -100,7 +100,6 @@ VALUE_VAL_FLAG = 'bignet_b4_common_val'
 POLICY_TRAIN_FLAG = 'bignet_b4_train_duplicate'
 POLICY_RENJUNET_FLAG = 'bignet_b4_renjunet_train'
 POLICY_KINDS = {'visits', 'proof_one_hot'}
-POLICY_VAL_FLAG = 'bignet_b4_common_val'
 ARENA_PAIRS = 600
 R3_PAIRS = 10
 ALPHA = 0.025
@@ -414,9 +413,9 @@ def run_pool(runtime: str, workers: int, chunk_fn, tasks: list[dict], label: str
     except BaseException as exc:
         for f in pending:
             f.cancel()
-        if isinstance(exc, WorkerStall) and not threads_for_tests:
+        if not threads_for_tests:   # any exit leaves no worker behind (a CUDA error, a check, Ctrl-C, a stall)
             pids = kill_workers(pool)
-            log(f'[bignet-b4] {label}: workers {pids} terminated / killed', flush=True)
+            log(f'[bignet-b4] {label}: {type(exc).__name__}; workers {pids} terminated / killed', flush=True)
         pool.shutdown(wait=False, cancel_futures=True)
         raise
     pool.shutdown(wait=True)
@@ -1014,6 +1013,22 @@ def check_seed_plan() -> None:
         sp.check_seeds(run_seed, CYCLE, range(games))
 
 
+def release_b4_models(device: str) -> None:
+    """The champion checks loaded N3 and B1 b in this process: free them (and their CUDA memory) before the smoke
+    worker loads its own copies."""
+    from analysis import tb_v3_bignet_b4 as b4f
+
+    b4f.clear_value_caches()
+    b4f._MODELS.clear()
+    b4f._N3.clear()
+    if device.startswith('cuda'):
+        import gc
+
+        import torch
+        gc.collect()
+        torch.cuda.empty_cache()
+
+
 def smoke(root: Path, c: dict, eid: str, device: str, log, args) -> dict:
     """One game of champion B on fast6 (single worker): never a certification, training or arena sample."""
     side = champion_side(root, c, 'prepare', 'fast6', [champion_key_fast6(c)])
@@ -1061,7 +1076,7 @@ def prepare(args, root=ROOT, log=print) -> dict:
                       if p.is_file() and p.parent.name != 'logs') if rpath.exists() else []
         require(not left, f'{RUNS} is not empty: {left[:5]}')
         b2.release_models(device)
-        b4f.clear_value_caches()
+        release_b4_models(device)
         checked['smoke'] = smoke(root, c, eid, device, log, args)
         rec.update(verdict='PASS', checked=checked)
     except Exception as exc:  # noqa: BLE001 - recorded as the stage verdict
@@ -1107,7 +1122,9 @@ def gate_results(root: Path, c: dict, stage: str, name: str, rows: list[dict], i
     if stage == 'g7':
         out['certified_keys'] = [worker['cert_key']] if verdict == 'G7_PASS' else []
         secs = sorted(r.get('game_seconds') for r in rows if isinstance(r.get('game_seconds'), (int, float)))
-        out['descriptive'] = {'games': len(secs), 'game_seconds_median': secs[len(secs) // 2] if secs else None}
+        base = sorted(r.get('game_seconds') for r in ref if isinstance(r.get('game_seconds'), (int, float)))
+        out['descriptive'] = {'games': len(secs), 'game_seconds_median': secs[len(secs) // 2] if secs else None,
+                              'b2_fast6_game_seconds_median': base[len(base) // 2] if base else None}
     reason = '; '.join(x for x in (comparison_reason([comparison]), *seeds_bad) if x)
     return {**out, 'reason': reason} if reason else out
 
@@ -1526,10 +1543,12 @@ def fresh_out(out: Path, log) -> None:
     out.mkdir(parents=True, exist_ok=True)
 
 
-def candidate_entry(out: Path) -> dict:
+def candidate_entry(root: Path, out: Path) -> dict:
+    """The candidate files: the path relative to the checkout, the hashes read from the absolute path."""
     from hybrid import h7c_train as tr
 
-    return {'checkpoint': f'{out.as_posix()}/best.pt', 'checkpoint_sha256': tr.file_sha256(out / 'best.pt'),
+    out = Path(out) if Path(out).is_absolute() else Path(root) / out
+    return {'checkpoint': f'{rel_of(root, out)}/best.pt', 'checkpoint_sha256': tr.file_sha256(out / 'best.pt'),
             'metadata_sha256': tr.file_sha256(out / 'best.json')}
 
 
@@ -1611,7 +1630,7 @@ def train_v_stage(args, root=ROOT, log=print) -> dict:
             (out / 'best.json.tmp').write_text(json.dumps(meta, indent=1) + '\n', encoding='utf-8')
             (out / 'best.pt.tmp').replace(out / 'best.pt')
             (out / 'best.json.tmp').replace(out / 'best.json')
-            rec['candidate'] = candidate_entry(Path(rel_of(root, out)))
+            rec['candidate'] = candidate_entry(root, out)
             require(rec['candidate']['checkpoint'] == c['models']['candidates']['v']['value'],
                     'the V checkpoint is not at the contract path')
     except Exception as exc:  # noqa: BLE001 - recorded as the stage verdict
@@ -1681,7 +1700,7 @@ def train_pv_stage(args, root=ROOT, log=print) -> dict:
         ge = lambda m, d: evaluate(m, d, h3_cfg, torch.device(device))  # noqa: E731
         result = pt.train_policy(cfg, parent, teacher, train, val, cache['val'], ge, replay=replay,
                                  replay_data=cache['train'], diag=cache['val'], log=log)
-        rec.update(result=result['record'], verdict=result['record']['verdict'])
+        rec.update(result=result['record'], verdict=result['record']['verdict'], p1=result['p1'])
         if result['state'] is not None:
             parent.load_state_dict(result['state'])
             save_checkpoint(out / 'best.pt.tmp', parent)
@@ -1700,7 +1719,7 @@ def train_pv_stage(args, root=ROOT, log=print) -> dict:
             (out / 'best.json.tmp').write_text(json.dumps(meta, indent=1) + '\n', encoding='utf-8')
             (out / 'best.pt.tmp').replace(out / 'best.pt')
             (out / 'best.json.tmp').replace(out / 'best.json')
-            rec['candidate'] = {**candidate_entry(Path(rel_of(root, out))), 'value': value}
+            rec['candidate'] = {**candidate_entry(root, out), 'value': value}
             require(rec['candidate']['checkpoint'] == c['models']['candidates']['pv']['policy'],
                     'the PV checkpoint is not at the contract path')
     except Exception as exc:  # noqa: BLE001 - recorded as the stage verdict
@@ -1710,7 +1729,6 @@ def train_pv_stage(args, root=ROOT, log=print) -> dict:
 
 
 # --- candidates and their sides --------------------------------------------------------------------------------------
-CANDIDATES = ('v', 'pv')
 
 
 def candidates(root: Path, c: dict, eid: str) -> dict:
@@ -2083,6 +2101,7 @@ def check_memory(rec: dict, stage: str) -> None:
     require(isinstance(m, dict) and set(m) == {'MemTotal', 'MemAvailable', 'SwapTotal', 'SwapFree', 'floor_kib'}
             and all(type(v) is int and v >= 0 for v in m.values()) and m['MemTotal'] >= m['floor_kib'],
             f'{stage}: the memory snapshot')
+    require(m['floor_kib'] == MEM_MIN_KIB or rec.get('device') != DEVICE, f'{stage}: the memory floor')
 
 
 def verify_prepare(root: Path, c: dict, rec: dict) -> None:
@@ -2090,7 +2109,6 @@ def verify_prepare(root: Path, c: dict, rec: dict) -> None:
 
     require(rec.get('device') in DEVICES, 'prepare: device')
     check_memory(rec, 'prepare')
-    require(rec['memory']['floor_kib'] == MEM_MIN_KIB or rec['device'] != DEVICE, 'prepare: the memory floor')
     if check_stop(rec, 'prepare'):
         return
     x = rec['checked']
@@ -2218,12 +2236,33 @@ def check_candidate_meta(root: Path, c: dict, stage: str, cand: dict) -> None:
                 'train-pv: the PV metadata (parent and teacher N3, policy only, 128 x 10)')
 
 
+def check_train_inputs(root: Path, c: dict, eid: str, rec: dict, stage: str) -> None:
+    """The trainer read the split stage's outputs and the contract's settings (records-only: hashes and settings)."""
+    from hybrid import h7c_train as tr
+
+    split = committed_record(root, 'split', eid)
+    x = rec['inputs']
+    if stage == 'train-v':
+        require(x['cycle_labels_sha256'] == split['cache']['labels_sha256']
+                and x['replay_val_keep_sha256'] == split['replay']['keep']['sha256']
+                and x['replay_labels_sha256'] == REPLAY_ANCHOR_SHA, 'train-v: the inputs are not the split stage\'s')
+        want = tr.ValueConfig.from_dict({**read_json(root, VALUE_CONFIG), 'device': rec['device']})
+    else:
+        require(x['policy_rows_sha256'] == split['policy']['rows_sha256'],
+                'train-pv: the inputs are not the split stage\'s')
+        require(x['renjunet'] == {s: c['data']['renjunet_cache']['expected'][s]['tensor_sha256']
+                                  for s in ('train', 'val')}, 'train-pv: the RenjuNet cache')
+        want = tr.PolicyConfig.from_dict({**read_json(root, POLICY_CONFIG), 'device': rec['device']})
+    require(as_json(rec['config']) == as_json(tr.config_dict(want)), f'{stage}: the trainer settings')
+
+
 def verify_train(root: Path, c: dict, eid: str, rec: dict, stage: str, files: bool) -> None:
     require(rec.get('device') in DEVICES, f'{stage}: device')
     if check_stop(rec, stage):
         require('candidate' not in rec, f'{stage}: a stop with a candidate')
         return
     require(rec['verdict'] == rec['result']['verdict'], f'{stage}: the verdict is not the trainer\'s')
+    check_train_inputs(root, c, eid, rec, stage)
     champ = c['models']['champion']['identity']
     if stage == 'train-v':
         require(all(v == 0 for v in rec['result']['union_masking'].values()), 'train-v: union masking dropped rows')

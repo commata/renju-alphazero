@@ -79,3 +79,17 @@ JSON can be written and the user can run B4 on the desktop.
   - train-pv does not use POLICY-LOOP's `deterministic()` context (the draft does not ask for bit-exact retraining).
 
 ## Review
+
+- 2026-12-27 (code review of f6a0018..c259add, pasted by the user; reviewer not named in the paste): BLOCK, 2 major +
+  3 minor + nit. Fixed in the next commit:
+  - M1 `run_pool` killed the workers only on a stall -> every exit path (a worker error, a failed check, Ctrl-C)
+    terminates / kills the workers before the pool is dropped; test `test_any_error_kills_the_workers`.
+  - M2 `candidate_entry` hashed a checkout-relative path -> takes `root`, hashes the absolute path, records the
+    relative one; test from another working directory.
+  - m1 train-pv records the trainer's `p1` diagnostics (RenjuNet val KL path).
+  - m2 prepare frees the B4 factory's loaded models and CUDA memory before the smoke worker (`release_b4_models`).
+  - m3 the 18 GiB floor is checked in every record's memory snapshot (`check_memory`); `verify_train` checks the
+    trainer inputs against the split record and the trainer settings against the config files
+    (`check_train_inputs`); the factory checks the PV value lineage (B1 b itself or warm-started from it).
+  - Nit: the unused `POLICY_VAL_FLAG` and the second `CANDIDATES` removed; g7 also records the B2 fast6 raw's median
+    game time.

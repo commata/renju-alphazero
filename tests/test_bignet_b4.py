@@ -5,6 +5,7 @@ the desktop."""
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -46,6 +47,13 @@ def quick_chunk(tasks):
 
 
 def sleepy_chunk(tasks):
+    time.sleep(tasks[0].get('sleep', 0))
+    return [{'game_index': tasks[0]['i']}]
+
+
+def failing_chunk(tasks):
+    if tasks[0]['i'] == 0:
+        raise KeyError('a check in the worker')      # an ordinary error: the other workers must not outlive it
     time.sleep(tasks[0].get('sleep', 0))
     return [{'game_index': tasks[0]['i']}]
 
@@ -151,7 +159,10 @@ class MemoryTest(unittest.TestCase):
 
     def test_record_snapshot_check(self):
         snap = b.memory_preflight(path=self.meminfo(20 * 1024 * 1024))
-        b.check_memory({'memory': snap}, 'g7')
+        b.check_memory({'memory': snap, 'device': b.DEVICE}, 'g7')
+        with self.assertRaisesRegex(ValueError, 'memory floor'):  # review m3: every playing stage
+            low = b.memory_preflight(floor_kib=1024, path=self.meminfo(20 * 1024 * 1024))
+            b.check_memory({'memory': low, 'device': b.DEVICE}, 'arena-v')
         with self.assertRaisesRegex(ValueError, 'memory'):
             b.check_memory({'memory': {**snap, 'MemTotal': 1}}, 'g7')
         with self.assertRaisesRegex(ValueError, 'memory'):
@@ -191,6 +202,16 @@ class PoolTest(unittest.TestCase):
                        on_result=kept.extend, log=lambda *a, **k: None, stall_seconds=120, every_seconds=0.5,
                        initializer=no_init)
 
+    def test_any_error_kills_the_workers(self):
+        """Review M1: an ordinary worker error (a CUDA error, a failed check) leaves no busy worker behind."""
+        t0 = time.monotonic()
+        with mock.patch.object(b, 'kill_workers', wraps=b.kill_workers) as kill:
+            with self.assertRaises(KeyError):
+                b.run_pool('fast5', 2, failing_chunk, [{'i': 0, 'sleep': 2}, {'i': 1, 'sleep': 120}], 'test',
+                           log=lambda *a, **k: None, stall_seconds=300, every_seconds=0.5, initializer=no_init)
+        self.assertEqual(kill.call_count, 1)
+        self.assertLess(time.monotonic() - t0, 60)
+
     def test_kill_workers_terminates_stuck_processes(self):
         from concurrent.futures import ProcessPoolExecutor
         from multiprocessing import get_context
@@ -206,6 +227,24 @@ class PoolTest(unittest.TestCase):
         for f in futs:
             f.cancel()
         pool.shutdown(wait=False, cancel_futures=True)
+
+
+class CandidateEntryTest(unittest.TestCase):
+    def test_paths_from_another_directory(self):
+        """Review M2: the tool run from outside the checkout still hashes the files it just wrote."""
+        with tempfile.TemporaryDirectory() as root, tempfile.TemporaryDirectory() as elsewhere:
+            out = Path(root) / b.RUNS / 'train-v'
+            out.mkdir(parents=True)
+            (out / 'best.pt').write_bytes(b'pt')
+            (out / 'best.json').write_bytes(b'{}')
+            cwd = os.getcwd()
+            os.chdir(elsewhere)
+            try:
+                got = b.candidate_entry(Path(root), out)
+            finally:
+                os.chdir(cwd)
+        self.assertEqual(got['checkpoint'], f'{b.RUNS}/train-v/best.pt')
+        self.assertEqual(got['checkpoint_sha256'], hashlib.sha256(b'pt').hexdigest())
 
 
 class MainExitTest(unittest.TestCase):
