@@ -3,8 +3,8 @@
  "contract_id": "BIGNET-B4-1",
  "status": "fixed",
  "approved": {
-  "prepare": false,
-  "run": false
+  "prepare": true,
+  "run": true
  },
  "purpose": "V9-BIGNET-PLAN B4, first generation: champion B (BIGNET-B0-1 N3 policy + BIGNET-B1-1 b value) plays 3,000 + 300 S400 self-play games; V (value head) and PV (policy fine-tune + V value) are trained on them and each meets champion B in a 1,200-pair arena, Holm over the two. Never a promotion",
  "draft": {
