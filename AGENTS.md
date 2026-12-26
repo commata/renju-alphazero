@@ -97,6 +97,11 @@ stop and ask the user.
   B2 factory's checks and key with budgets S400-S1800; an arena side on fast6 only with its key from the B2 /
   LEARN-SCALE-1 R1 records or the contract's own R1). Only `bignet_b3` tools may use it; it is never canonical, and
   the web, benchmarks and `analysis.canonical` are unchanged.
+- The BIGNET-B4-1 self-play generation runs champion B (N3 + B1 b) and its candidates V (new value) and PV (new
+  policy + V's value) only through `analysis.tb_v3_bignet_b4` (S400 on fast5, fast6 or fast7g; the role table checks
+  every model's lineage; fast6 only with the B2 key or the contract's R1, fast7g only after the contract's g7 / R1).
+  Only `bignet_b4` tools may use it; it is never canonical, and the web, benchmarks and `analysis.canonical` are
+  unchanged.
 - fast6g (`V9-LITEV-1`: fast6 plus a CUDA Graph of the frozen value leaf, `rt30.value_graph.GraphValueLeaf`) is an
   exact speed-up of TB-V3 with its own runtime identity (`src/analysis/tb_v3_fast6g.py`). Its runtime hash locks
   `FAST6G_SOURCES` (`src/rt30/value_graph.py`), `tb_v3_fast6g.py` and the fast6 runtime: never edit them outside a new
