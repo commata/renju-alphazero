@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "g7-E0c1CyWo.log",
+ "logs": [
+  {
+   "original": "runs/h7r/BIGNET-B4-1/logs/g7-E0c1CyWo.log",
+   "copy": "docs/h7r/v9/BIGNET-B4-1/stage-logs/g7-E0c1CyWo.log",
+   "bytes": 2247,
+   "sha256": "3a3e0c3e59434cf57c2f1604c7353a36d7b1a08f71f47e145f68277d8f20f9ba"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}

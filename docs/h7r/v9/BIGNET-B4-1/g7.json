@@ -1,0 +1,112 @@
+{
+ "format": "v9-bignet-b4-g7-v1",
+ "log_name": "g7-E0c1CyWo.log",
+ "device": "cuda",
+ "memory": {
+  "MemTotal": 20481904,
+  "MemAvailable": 19243112,
+  "SwapTotal": 8388608,
+  "SwapFree": 8388608,
+  "floor_kib": 18874368
+ },
+ "verdict": "G7_PASS",
+ "comparison": {
+  "passes": {
+   "b2-r1-fast6": {
+    "games": 60,
+    "identity_mismatch": [],
+    "worker_mismatch": [],
+    "complete": true
+   },
+   "g7-fast7g": {
+    "games": 60,
+    "identity_mismatch": [],
+    "worker_mismatch": [],
+    "complete": true,
+    "same": 60,
+    "differences": {}
+   }
+  },
+  "verdict": "PASS",
+  "failure": null,
+  "reasons": [
+   "every game of ['g7-fast7g'] equal to b2-r1-fast6 after the identity checks"
+  ]
+ },
+ "seed_problems": [],
+ "identity": {
+  "format": "h7c-selfplay-v1",
+  "cycle": 1,
+  "run_seed": 8800,
+  "engine_id": "TB-V3",
+  "engine_hash": "d0ef0da6b8b922cf3020acf6ff6090424a3f321079b658abd88833dd4ce5f85b",
+  "runtime": "fast7g",
+  "runtime_hash": "f09a8fdf7e00381832498b0597efc3e6a7921af622af55f42cc368b7b778e6e0",
+  "value_device": "cuda",
+  "models": {
+   "policy_checkpoint_sha256": "dc3aea8b7c15dffb59e160202f08574118390800182af582175d2f9aef810286",
+   "policy_metadata_sha256": "7f2bdafaec626b5fe72f92946c6ba3bec3bceef01513990ae74a44ddd4208fb7",
+   "value_checkpoint_sha256": "d2d784cb3b59d41a1ef9c6ebba202bb69b79bfc6c30ef81a42f2da52f8d7ed20",
+   "value_metadata_sha256": "7a8f8ba79d475b5c80f5b5ace1dd4120f983d8cd325cd3da7356a0c5ffad82db"
+  },
+  "model_hash": "4ae324d82c774991900955738c3f3db531945b9c24e9288828f5e794f85b1ca5",
+  "frozen_models": false,
+  "opening_rule": {
+   "random_plies": 2,
+   "radius": 2
+  },
+  "sampling": {
+   "format": "h7c-sampling-v1",
+   "plies": 4,
+   "temperature": 1.0
+  },
+  "target_format": "h7c-target-v1",
+  "experiment_sha256": "85e0504c699e73e664483e81a52e13d2edf8dcdc624d19ce99c729bfa2263588",
+  "bignet_b4_pass": "g7-fast7g",
+  "budget_factor": 8
+ },
+ "worker": {
+  "runtime": "fast7g",
+  "fast5_installed": true,
+  "fast6_parts": [
+   "lazy",
+   "candidates"
+  ],
+  "fast7_parts": [
+   "order",
+   "patterns",
+   "winning_points",
+   "board_key",
+   "legal_black",
+   "mask"
+  ],
+  "runtime_hash": "f09a8fdf7e00381832498b0597efc3e6a7921af622af55f42cc368b7b778e6e0",
+  "budget": [
+   400,
+   800
+  ],
+  "model_hash": "4ae324d82c774991900955738c3f3db531945b9c24e9288828f5e794f85b1ca5",
+  "cert_key": "663f63d48c3c6f42f0029e501a88b918cd1e43ef1127da27b3b5d212652dc435",
+  "uncertified": true
+ },
+ "certified_keys": [
+  "663f63d48c3c6f42f0029e501a88b918cd1e43ef1127da27b3b5d212652dc435"
+ ],
+ "descriptive": {
+  "games": 60,
+  "game_seconds_median": 45.25,
+  "b2_fast6_game_seconds_median": 65.82
+ },
+ "wall_seconds": 1069.8,
+ "raw": {
+  "path": "runs/h7r/BIGNET-B4-1/g7/g7.jsonl.gz",
+  "sha256": "2c3cacf386c5a30a484ef6ed2b3b6445559529aa08feae83207070df01ca9d15"
+ },
+ "contract_id": "BIGNET-B4-1",
+ "experiment_sha256": "85e0504c699e73e664483e81a52e13d2edf8dcdc624d19ce99c729bfa2263588",
+ "contract_file_sha256": "df20eeff2d08e3282099abee67a8553e0146bc6e0dc56204b462939a9bc25961",
+ "git": {
+  "commit": "27709d64c12b14e6f2dd39f314b84ffbe709429b",
+  "dirty": false
+ }
+}
