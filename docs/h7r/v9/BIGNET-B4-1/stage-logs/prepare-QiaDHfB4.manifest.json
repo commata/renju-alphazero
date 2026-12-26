@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "prepare-QiaDHfB4.log",
+ "logs": [
+  {
+   "original": "runs/h7r/BIGNET-B4-1/logs/prepare-QiaDHfB4.log",
+   "copy": "docs/h7r/v9/BIGNET-B4-1/stage-logs/prepare-QiaDHfB4.log",
+   "bytes": 348,
+   "sha256": "1829661443baa217088d2cc0d47221a6176c7b76302cd2d3c27428a400706b59"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}

@@ -1,0 +1,6 @@
+[smoke] 0/1 games  0.0%  1.0 min  ETA nan min  0/1 games, 1 pending, rss MiB [1263] avail 17782 MiB swap 0 MiB
+[smoke] 1/1 games  100.0%  1.1 min  ETA 0 min  1/1 games, rss MiB [1250] avail 17793 MiB swap 0 MiB
+[bignet-b4] smoke: 2.217 s / move, game 66 s
+[bignet-b4] prepare PASS
+{"verdict": "PASS", "log_name": "prepare-QiaDHfB4.log"}
+__EXIT__ 0
