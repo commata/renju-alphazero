@@ -1,12 +1,12 @@
 # BIGNET-B4-1: 큰 망 자가대국 학습 한 세대 (계약 초안)
 
-- 상태: **초안 v2 (미승인).** 계획서 `docs/h7r/v9/V9-BIGNET-PLAN.md` §3의 B4 첫 세대이다.
+- 상태: **초안 v2.1 (미승인).** 계획서 `docs/h7r/v9/V9-BIGNET-PLAN.md` §3의 B4 첫 세대이다.
 - 근거: BIGNET-B3-1 `BIGNET_STRONGER` (`docs/h7r/v9/BIGNET-B3-1-result.md`).
 - 이미 정한 것(사용자 결정, 설계 방향이며 계약 승인은 아님):
   - 2026-12-25 프로젝트 대화: B4 설계 시작, "한 세대만 돌려 보고 강해질 때만 계속".
   - 2026-12-25 17:48 KST 결정 카드 "fast7g 포함 (계약 안 인증)": PR 36(V9-FAST7-1)을 먼저 병합하고, 이 계약 안에서 큰 망의 fast7g
     같은 수 인증을 거쳐 자가대국과 아레나를 fast7g로 둔다. 인증이 정상적으로 실패하면 fast6로 진행한다.
-- 도구: T-023(예정). 이 초안이 승인된 뒤 구현한다. PR 36 병합이 선행 조건이다.
+- 도구: T-023(예정). 이 초안이 승인된 뒤 구현한다. PR 36(fast7 / fast7g)은 feat/v9 `287bcb5`로 병합되었다.
 
 ## 0. 한 줄 요약
 
@@ -115,12 +115,20 @@ B3의 큰 망(N3 128×10 policy + B1 b 8×128 value, 이하 **champion B**)으�
   (한 프로세스에는 한 런타임만, 기존 규칙). fast7g leaf는 `rt30.value_graph.GraphValueLeaf`(고치지 않음)에 해당 value의 SHA를
   `expected_sha256`으로 넘기고, fast7g의 고정 환경(`value_graph.PINNED_ENVIRONMENT`)을 확인한다. 엔진은 `tb_v3_fast7.build_s400_agent`로
   만든다.
+- fast7g 경로의 검사(T-023이 빠짐없이 넣는다):
+  1. 인증 키의 런타임 해시는 `tb_v3_fast7g.runtime_hash('cuda')`이다(`value_graph.py`와 `tb_v3_fast7g.py`의 해시 포함;
+     `tb_v3_fast7.runtime_hash`가 아님).
+  2. `tb_v3_fast7_evidence.check_fast7g_evidence()`와 `check_fast7g_adoption()`, `tb_v3_fast7.check_sources()`와
+     `check_bound('native')`, `tb_v3_fast7g.check_sources()`와 `check_leaf(leaf, shadow_allowed=False)`를 부른다.
+  3. fast5와 fast6 프로세스에서는 `rt30.fast6.frozen_bindings()`와 함께 `rt30.fast7.frozen_bindings()`도 확인해 fast7 바인딩이
+     섞이지 않게 한다.
+  4. 러너는 시작할 때 `python -m rt30.solvercore.build --if-stale`(in `src/`)를 돌린다(미빌드로 g7이 `STOP_RUNTIME`이 되지 않게).
 - **역할별 모델 규칙:**
 
 | 역할 | policy | value | 검사 |
 |---|---|---|---|
-| champion B | N3 (`dc3aea8b…`) | B1 b | B2 factory와 같다: value의 parent = N3, 두 trunk와 policy head 비트 같음 |
-| V | N3 | train-v 기록의 SHA | value의 parent = B1 b, value trunk = N3 trunk 비트 같음 |
+| champion B | N3 (`dc3aea8b…`) | B1 b | B2 factory와 같다: `parent_h3_checkpoint_sha256` = N3, 두 trunk와 policy head 비트 같음 |
+| V | N3 | train-v 기록의 SHA | `parent_h3_checkpoint_sha256` = N3(동결 trunk), `parent_value_checkpoint_sha256` = B1 b(warm start), value trunk = N3 trunk 비트 같음 |
 | PV | train-pv 기록의 SHA, `(128, 10)`, `policy_trained = true`, `value_trained = false`, parent = N3 | V의 SHA (V가 없으면 B1 b) | value trunk = **N3** trunk 비트 같음. policy trunk는 N3와 달라도 된다(엔진은 policy와 value를 따로 부른다) |
 
 - **GATE 표 (단계 × 역할 × 런타임, 모두 S400):**
@@ -184,7 +192,7 @@ B3의 큰 망(N3 128×10 policy + B1 b 8×128 value, 이하 **champion B**)으�
 | g7 | champion B fast7g 60판 대 B2 원본 | 약 20–60분 |
 | suites | suite 둘 | 수 분 |
 | selfplay | 검증 300판 + 학습 3,000판, 같은 생성 커밋, 실행판 R | fast6 약 9–24시간, fast7g는 더 짧음 |
-| labels / split / cache | 라벨, run 분할, 마스크, 캐시, policy 행 | 약 0.5시간 |
+| labels, split | labels: 라벨(value 행과 policy 행). split: run 분할, 마스크, replay val 유지 목록, value 캐시, policy 텐서 | 약 0.5시간 |
 | train-v | V 학습 | 약 20분 (B1 stage 2 기준) |
 | train-pv | PV policy 학습 (128×10, 약 18만 행 × 2 epoch + replay) | 약 1시간 (추정, 첫 실행에서 잰다) |
 | r1 | 후보 둘 (각 fast5 약 57분 + R 약 10–23분) | 약 2.5시간 |
@@ -238,18 +246,18 @@ available 19043, swap 8192). B4 도구는 다음을 둔다(고정 파일 `h6_val
 
 ## 10. 도구와 파일 (T-023, 예정)
 
-- 선행: PR 36(V9-FAST7-1, fast7 / fast7g, Codex PASS)을 feat/v9에 병합한다.
+- 선행(완료): PR 36(V9-FAST7-1, fast7 / fast7g)은 feat/v9 `287bcb5`로 병합되었다.
 - 새 파일: `src/analysis/tb_v3_bignet_b4.py`, `src/hybrid/bignet_b4_seeds.py`, `scripts/bignet_b4.py`(prepare, g0, g7, suites, selfplay,
   labels, split, train-v, train-pv, r1, arena-v, arena-pv, judge, verify, write-contract), `scripts/bignet_b4_run.sh`, 시험 두 파일.
 - import만 하는 고정 파일: `h7c_selfplay.py`, `h7c_labels.py`, `h7c_train.py`, `h7r_p1_train.py`, `build_h6_value_cache.py`,
-  `learn_scale.py`, `tb_v3_fast7.py`, `rt30/value_graph.py`, 그리고 `bignet_b3.py`의 아레나와 통계 함수(필요하면 B4 파일에 옮겨 고정).
+  `learn_scale.py`, `tb_v3_fast7.py`, `tb_v3_fast7g.py`, `tb_v3_fast7_evidence.py`, `rt30/fast7.py`, `rt30/value_graph.py`, 그리고 `bignet_b3.py`의 아레나와 통계 함수(필요하면 B4 파일에 옮겨 고정).
   이들은 고치지 않는다.
 - 자가대국 행, 캐시, 모델은 `runs/h7r/BIGNET-B4-1/`에만 둔다(RenjuNet에서 학습한 모델에서 나온 자료). 커밋은 집계만 한다.
 
 ## 11. 리뷰와 순서
 
 1. 이 초안의 설계 리뷰(Antigravity 또는 Codex, 사용자 선택).
-2. §9 결정 승인 → PR 36 병합 → 도구 구현(T-023) → 코드 리뷰 → write-contract → 병합과 단계 승인.
+2. §9 결정 승인 → 도구 구현(T-023) → 코드 리뷰 → write-contract → 병합과 단계 승인.
 3. 실행은 사용자가 데스크톱 main checkout에서 한다.
 
 ## 12. 검토 기록
@@ -262,4 +270,7 @@ available 19043, swap 8192). B4 도구는 다음을 둔다(고정 파일 `h6_val
   - M4 g0 단계 추가, factory 역할별 모델 규칙과 GATE 표, R1_FAIL 아레나는 양쪽 fast5 + R3 `SKIPPED` (§6)
   - M5 `STOP_MEMORY`는 기록 없는 pre-flight, 18 GB 문턱의 근거 정리, 멈춤 감시 때 worker 강제 종료와 러너 중단 (§8.1)
   - m1 자가대국 시간 근거 정정(73.2초 / 199.6초 범위), m2 run seed 범위와 PV `best.json` 계약, m3 V가 없을 때 PV value, m4 문구
-- v2 (이 문서): 위 반영 + 사용자 결정에 따른 fast7g 계약 안 인증(g7, §6.2).
+- v2 `a1db7f3`: 위 반영 + 사용자 결정에 따른 fast7g 계약 안 인증(g7, §6.2).
+- v2 재리뷰 (2026-12-26, 사용자가 붙여 넣음): **PASS with minors** (Minor 3). v2.1(이 문서)에서 반영: m1 fast7g 검사 네 가지(§6.1),
+  m2 parent 필드 이름 구분(§6.1 표), m3 단계 이름과 PR 36 병합 완료 문구. 구현 팁(policy val 대 H3 cache 중복은 val 쪽을 D4로
+  펼쳐 대조)은 T-023에서 쓴다.
