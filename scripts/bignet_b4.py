@@ -1545,11 +1545,9 @@ def fresh_out(out: Path, log) -> None:
 
 def candidate_entry(root: Path, out: Path) -> dict:
     """The candidate files: the path relative to the checkout, the hashes read from the absolute path."""
-    from hybrid import h7c_train as tr
-
     out = Path(out) if Path(out).is_absolute() else Path(root) / out
-    return {'checkpoint': f'{rel_of(root, out)}/best.pt', 'checkpoint_sha256': tr.file_sha256(out / 'best.pt'),
-            'metadata_sha256': tr.file_sha256(out / 'best.json')}
+    return {'checkpoint': f'{rel_of(root, out)}/best.pt', 'checkpoint_sha256': file_sha256(out / 'best.pt'),
+            'metadata_sha256': file_sha256(out / 'best.json')}
 
 
 def stop_of(exc: Exception) -> str:

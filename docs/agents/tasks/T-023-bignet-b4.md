@@ -6,7 +6,7 @@
 | Reviewer | antigravity or codex, the user's pick (code) / user |
 | Base branch | `feat/v9` |
 | Work branch | `claude/project-thread-hwrls8` (PR to `feat/v9`) |
-| Status | review |
+| Status | done (code review PASS at c133ddd; contract written, approvals false) |
 | Created | 2026-12-26 by claude (the user approved the nine draft decisions and "merge, then implement", 16:16 KST) |
 
 ## Goal
@@ -62,7 +62,7 @@ JSON can be written and the user can run B4 on the desktop.
       broken pool kills the workers and exits 3 with no record; progress lines show RSS, MemAvailable and swap.
 - [x] Runner: the B3 runner shape with these stages; exit 2 / 3 stop messages; a chain stop ends the run; an arena
       STOP pauses it and `finish` records the rest; the solver core is built.
-- [ ] Code review PASS, then `write-contract` (approvals false).
+- [x] Code review PASS (Antigravity, c133ddd), then `write-contract` (approvals false).
 
 ## Log
 
@@ -80,7 +80,7 @@ JSON can be written and the user can run B4 on the desktop.
 
 ## Review
 
-- 2026-12-27 (code review of f6a0018..c259add, pasted by the user; reviewer not named in the paste): BLOCK, 2 major +
+- 2026-12-27 antigravity (code review of f6a0018..c259add, pasted by the user): BLOCK, 2 major +
   3 minor + nit. Fixed in the next commit:
   - M1 `run_pool` killed the workers only on a stall -> every exit path (a worker error, a failed check, Ctrl-C)
     terminates / kills the workers before the pool is dropped; test `test_any_error_kills_the_workers`.
@@ -93,3 +93,5 @@ JSON can be written and the user can run B4 on the desktop.
     (`check_train_inputs`); the factory checks the PV value lineage (B1 b itself or warm-started from it).
   - Nit: the unused `POLICY_VAL_FLAG` and the second `CANDIDATES` removed; g7 also records the B2 fast6 raw's median
     game time.
+- 2026-12-27 antigravity (re-review of c259add..c133ddd): PASS. Nit: `candidate_entry` imported `h7c_train` (torch)
+  only for a file hash -> uses the module's `file_sha256`, so its test runs without torch.
