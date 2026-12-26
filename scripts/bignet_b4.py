@@ -1389,13 +1389,17 @@ def d4_keys(moves: list) -> list[bytes]:
 
 def renjunet_train_keys(data: dict) -> set:
     """Every position of the RenjuNet H3 cache train split as a key of ``d4_keys``' form."""
-    import numpy as np
+    import ctypes
 
-    black = data['black'].numpy().astype(np.uint8)
-    white = data['white'].numpy().astype(np.uint8)
-    ply = data['ply'].numpy().astype('<u2').view(np.uint8).reshape(-1, 2)
-    buf = np.ascontiguousarray(np.concatenate([black, white, ply], axis=1)).tobytes()
-    w = black.shape[1] + white.shape[1] + 2
+    import torch
+
+    black = data['black'].to(torch.uint8)
+    white = data['white'].to(torch.uint8)
+    ply = data['ply'].to(torch.int32)
+    ply = torch.stack([ply & 0xFF, (ply >> 8) & 0xFF], dim=1).to(torch.uint8)   # 2 bytes, little-endian
+    rows = torch.cat([black, white, ply], dim=1).contiguous().cpu()
+    buf = ctypes.string_at(rows.data_ptr(), rows.numel())                     # no numpy (CI has none)
+    w = rows.shape[1]
     return {buf[i * w:(i + 1) * w] for i in range(black.shape[0])}
 
 
