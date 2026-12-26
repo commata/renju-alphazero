@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "suites-nleoD8sW.log",
+ "logs": [
+  {
+   "original": "runs/h7r/BIGNET-B4-1/logs/suites-nleoD8sW.log",
+   "copy": "docs/h7r/v9/BIGNET-B4-1/stage-logs/suites-nleoD8sW.log",
+   "bytes": 90,
+   "sha256": "8fc0a3a58877e499372820a5fc5d9a83f4485e90ab3bef0b6370e0f6d22bd595"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}
