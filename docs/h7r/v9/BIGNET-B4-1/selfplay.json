@@ -1,0 +1,144 @@
+{
+ "format": "v9-bignet-b4-selfplay-v1",
+ "log_name": "selfplay-6wWFi2Zy.log",
+ "contract_id": "BIGNET-B4-1",
+ "experiment_sha256": "85e0504c699e73e664483e81a52e13d2edf8dcdc624d19ce99c729bfa2263588",
+ "contract_file_sha256": "df20eeff2d08e3282099abee67a8553e0146bc6e0dc56204b462939a9bc25961",
+ "git": {
+  "commit": "c4760dcd228a28c70b2df60d97862cf71373ed6b",
+  "dirty": false
+ },
+ "device": "cuda",
+ "memory": {
+  "MemTotal": 20481904,
+  "MemAvailable": 19246388,
+  "SwapTotal": 8388608,
+  "SwapFree": 8388608,
+  "floor_kib": 18874368
+ },
+ "generator_git": {
+  "commit": "c4760dcd228a28c70b2df60d97862cf71373ed6b",
+  "dirty": false
+ },
+ "generator_file": {
+  "commit": "c4760dcd228a28c70b2df60d97862cf71373ed6b",
+  "dirty": false
+ },
+ "runtime": "fast7g",
+ "certified_key": "663f63d48c3c6f42f0029e501a88b918cd1e43ef1127da27b3b5d212652dc435",
+ "models": {
+  "policy_checkpoint_sha256": "dc3aea8b7c15dffb59e160202f08574118390800182af582175d2f9aef810286",
+  "policy_metadata_sha256": "7f2bdafaec626b5fe72f92946c6ba3bec3bceef01513990ae74a44ddd4208fb7",
+  "value_checkpoint_sha256": "d2d784cb3b59d41a1ef9c6ebba202bb69b79bfc6c30ef81a42f2da52f8d7ed20",
+  "value_metadata_sha256": "7a8f8ba79d475b5c80f5b5ace1dd4120f983d8cd325cd3da7356a0c5ffad82db"
+ },
+ "side_info": {
+  "role": "champion",
+  "models": {
+   "policy_checkpoint_sha256": "dc3aea8b7c15dffb59e160202f08574118390800182af582175d2f9aef810286",
+   "policy_metadata_sha256": "7f2bdafaec626b5fe72f92946c6ba3bec3bceef01513990ae74a44ddd4208fb7",
+   "value_checkpoint_sha256": "d2d784cb3b59d41a1ef9c6ebba202bb69b79bfc6c30ef81a42f2da52f8d7ed20",
+   "value_metadata_sha256": "7a8f8ba79d475b5c80f5b5ace1dd4120f983d8cd325cd3da7356a0c5ffad82db"
+  },
+  "budget": [
+   400,
+   800
+  ],
+  "runtime": "fast7g",
+  "runtime_hash": "f09a8fdf7e00381832498b0597efc3e6a7921af622af55f42cc368b7b778e6e0",
+  "factor": 8,
+  "cert_key": "663f63d48c3c6f42f0029e501a88b918cd1e43ef1127da27b3b5d212652dc435",
+  "model_hash": "4ae324d82c774991900955738c3f3db531945b9c24e9288828f5e794f85b1ca5"
+ },
+ "verdict": "PLAYED",
+ "runs": {
+  "validation": {
+   "run_seed": 8842,
+   "games": 300,
+   "jsonl": "runs/h7r/BIGNET-B4-1/selfplay/validation.jsonl",
+   "jsonl_sha256": "66c7a8d68d1634ee71fb0fe603eff09b2ce17b1fa90d2d83491ee65f27e72d33",
+   "wall_seconds": 3259.7,
+   "summary": {
+    "games": 300,
+    "results": {
+     "draw": 17,
+     "black": 174,
+     "white": 109
+    },
+    "moves": 12721,
+    "routes": {
+     "tree": 6438,
+     "stage4": 2109,
+     "stage2": 2233,
+     "stage5": 274,
+     "own_vct2": 134,
+     "own_vct": 236,
+     "own_vcf": 736,
+     "stage3": 278,
+     "stage1": 283
+    },
+    "events": {
+     "sampled": 1138,
+     "engine": 11521,
+     "no_distribution": 62
+    },
+    "target_kinds": {
+     "visits": 6406,
+     "none": 4648,
+     "proof_one_hot": 1667
+    },
+    "length_mean": 45.4,
+    "move_seconds": {
+     "mean": 1.8837,
+     "p99": 7.8869,
+     "max": 12.5694
+    },
+    "game_minutes": 402.5
+   }
+  },
+  "train": {
+   "run_seed": 8841,
+   "games": 3000,
+   "jsonl": "runs/h7r/BIGNET-B4-1/selfplay/train.jsonl",
+   "jsonl_sha256": "83df36e4fc264fea13e0ea4a3fe77d9f3bf95ade668d77d3c760ffc5ced822b2",
+   "wall_seconds": 26725.7,
+   "summary": {
+    "games": 3000,
+    "results": {
+     "black": 1827,
+     "draw": 120,
+     "white": 1053
+    },
+    "moves": 122545,
+    "routes": {
+     "tree": 59852,
+     "stage4": 21099,
+     "stage2": 21625,
+     "stage5": 2814,
+     "own_vcf": 7563,
+     "stage3": 2836,
+     "stage1": 2880,
+     "own_vct2": 1419,
+     "own_vct": 2457
+    },
+    "events": {
+     "sampled": 11434,
+     "engine": 110545,
+     "no_distribution": 566
+    },
+    "target_kinds": {
+     "visits": 59473,
+     "none": 45917,
+     "proof_one_hot": 17155
+    },
+    "length_mean": 43.85,
+    "move_seconds": {
+     "mean": 1.7251,
+     "p99": 7.2899,
+     "max": 11.2928
+    },
+    "game_minutes": 3547.3
+   }
+  }
+ }
+}
