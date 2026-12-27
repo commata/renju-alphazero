@@ -3,8 +3,8 @@
  "contract_id": "BIGNET-DIAG-1",
  "status": "fixed",
  "approved": {
-  "prepare": false,
-  "run": false
+  "prepare": true,
+  "run": true
  },
  "purpose": "Offline diagnosis of the BIGNET-B4-1 self-play training on its validation run: are the S400 / S1200 targets better moves (Rapfi branches), does the move metric see the known cases, and do value recipes with one change each (VW, VG, VL, VQ) or a visits-only policy (PT) come closer to independent results. Measurement only: no self-play, no arena, no champion change",
  "draft": {
