@@ -1,0 +1,63 @@
+{
+ "format": "v9-bignet-b4-judge-v1",
+ "log_name": "judge-UqopkQYK.log",
+ "contract_id": "BIGNET-B4-1",
+ "experiment_sha256": "85e0504c699e73e664483e81a52e13d2edf8dcdc624d19ce99c729bfa2263588",
+ "contract_file_sha256": "df20eeff2d08e3282099abee67a8553e0146bc6e0dc56204b462939a9bc25961",
+ "git": {
+  "commit": "1ccb51a635685f263bed40e8183b188375f8c2b2",
+  "dirty": false
+ },
+ "candidates": {
+  "v": {
+   "class": "NOT_ESTABLISHED",
+   "p_value": 0.5863206839658017,
+   "P": {
+    "estimate": -0.001042,
+    "lower_one_sided": -0.01167,
+    "upper_one_sided": 0.00938,
+    "at_or_below_zero": 11726,
+    "samples": 20000,
+    "p_value": 0.5863206839658017,
+    "units": {
+     "b4-a": 600,
+     "b4-b": 600
+    }
+   }
+  },
+  "pv": {
+   "class": "WEAKER",
+   "p_value": 0.9962501874906254,
+   "P": {
+    "estimate": -0.018333,
+    "lower_one_sided": -0.03167,
+    "upper_one_sided": -0.00479,
+    "at_or_below_zero": 19925,
+    "samples": 20000,
+    "p_value": 0.9962501874906254,
+    "units": {
+     "b4-a": 600,
+     "b4-b": 600
+    }
+   }
+  }
+ },
+ "holm": {
+  "levels": [
+   0.0125,
+   0.025
+  ],
+  "order": [
+   "v",
+   "pv"
+  ],
+  "passed": {
+   "v": false,
+   "pv": false
+  }
+ },
+ "reason": null,
+ "verdict": "GEN_NOT_STRONGER",
+ "next_actor": null,
+ "marks": []
+}

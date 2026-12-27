@@ -1,0 +1,3 @@
+[bignet-b4] judge: GEN_NOT_STRONGER {'v': 'NOT_ESTABLISHED', 'pv': 'WEAKER'} next actor None []
+{"verdict": "GEN_NOT_STRONGER", "log_name": "judge-UqopkQYK.log"}
+__EXIT__ 0
