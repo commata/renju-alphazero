@@ -1,0 +1,13 @@
+[h7c-value] step 67/669 objective 0.32579 (cycle 0.18830901384353638, H6 0.46327)
+[h7c-value] step 134/669 objective 0.32563 (cycle 0.18627093732357025, H6 0.46499)
+[h7c-value] step 201/669 objective 0.32621 (cycle 0.18816576898097992, H6 0.46425)
+[h7c-value] step 268/669 objective 0.32462 (cycle 0.18634790182113647, H6 0.46290)
+[h7c-value] step 334/669 objective 0.32336 (cycle 0.18435749411582947, H6 0.46236)
+[h7c-value] step 401/669 objective 0.32346 (cycle 0.1844692975282669, H6 0.46246)
+[h7c-value] step 468/669 objective 0.32261 (cycle 0.1831727921962738, H6 0.46204)
+[h7c-value] step 535/669 objective 0.32266 (cycle 0.18301647901535034, H6 0.46229)
+[h7c-value] step 602/669 objective 0.32248 (cycle 0.18334278464317322, H6 0.46162)
+[h7c-value] step 669/669 objective 0.32254 (cycle 0.18344290554523468, H6 0.46163)
+[bignet-b4] train-v CANDIDATE
+{"verdict": "CANDIDATE", "log_name": "train-v-Avlxp5YT.log"}
+__EXIT__ 0
