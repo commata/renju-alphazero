@@ -6,7 +6,7 @@
 | Reviewer | antigravity or codex, the user's pick (code) / user |
 | Base branch | `feat/v9` |
 | Work branch | `claude/project-thread-hwrls8` (PR to `feat/v9`) |
-| Status | in review (tools written; contract not yet written) |
+| Status | done (code review PASS at 1e93c1f; contract written, approvals false) |
 | Created | 2026-12-28 by claude (the user approved the seven draft decisions and "merge, then implement", 04:25 KST) |
 
 ## Goal
@@ -71,7 +71,7 @@ No new factory and no AGENTS.md change (draft section 9 decision 1: S1200 runs t
       or a broken pool kills the workers and exits 3 with no record.
 - [x] Runner: the B4 runner shape with these stages, `RAPFI_DIR` (default `/mnt/c/engines/rapfi`) passed to prepare
       and rapfi; any verdict other than PASS / DONE ends the run.
-- [ ] Code review PASS (Antigravity or Codex), then `write-contract` (approvals false).
+- [x] Code review PASS (Antigravity, 1e93c1f), then `write-contract` (approvals false).
 
 ## Log
 
@@ -118,3 +118,4 @@ No new factory and no AGENTS.md change (draft section 9 decision 1: S1200 runs t
     emptied) after use in judge; smoke branch counts.
   - Nit: `RAPFI_DIR` with spaces stays one argument (`STAGE_ARGS` array); the smoke docstring says it writes no file.
   Tests 48 pass.
+- 2026-12-28 antigravity (re-review of 0f7138e..1e93c1f, pasted by the user): PASS, no new findings.

@@ -1,0 +1,475 @@
+{
+ "format": "v9-bignet-diag-contract-v1",
+ "contract_id": "BIGNET-DIAG-1",
+ "status": "fixed",
+ "approved": {
+  "prepare": false,
+  "run": false
+ },
+ "purpose": "Offline diagnosis of the BIGNET-B4-1 self-play training on its validation run: are the S400 / S1200 targets better moves (Rapfi branches), does the move metric see the known cases, and do value recipes with one change each (VW, VG, VL, VQ) or a visits-only policy (PT) come closer to independent results. Measurement only: no self-play, no arena, no champion change",
+ "draft": {
+  "path": "docs/h7r/v9/BIGNET-DIAG-1-draft.md",
+  "sha256": "74ef198dc9288db2ceca82a7e16128843d9d810a1f8014181b3e5f6ab8d5f24d",
+  "task": "docs/agents/tasks/T-024-bignet-diag.md",
+  "approval": "user 2026-12-28 04:25 KST: all seven section 9 decisions as recommended (P12 sample)"
+ },
+ "basis": {
+  "b4_selfplay": {
+   "path": "docs/h7r/v9/BIGNET-B4-1/selfplay.json",
+   "sha256": "ea032d35519fe504d81356f38b5ad4688c2849db9de63e5c7da4b70a12b554c3"
+  },
+  "b4_labels": {
+   "path": "docs/h7r/v9/BIGNET-B4-1/labels.json",
+   "sha256": "3e31faab208ea95e45b95b3ab57aef4efc4245d6cda562b9c0afd791432fafec"
+  },
+  "b4_split": {
+   "path": "docs/h7r/v9/BIGNET-B4-1/split.json",
+   "sha256": "db391286d97d76ecc1a617c77edc07f660f76d4ba9a36a22eb22cdac1d832a0a"
+  },
+  "b4_train-v": {
+   "path": "docs/h7r/v9/BIGNET-B4-1/train-v.json",
+   "sha256": "e26e8d07a8c315e3ffa09fc2f8d1f61ebe20e5f29ce2242eaff36c7341890044"
+  },
+  "b4_train-pv": {
+   "path": "docs/h7r/v9/BIGNET-B4-1/train-pv.json",
+   "sha256": "c2b21e4e347d06c63ee7b047c585e029d7990611ca75dd9b242b655fddc9e4a5"
+  },
+  "b4_judge": {
+   "path": "docs/h7r/v9/BIGNET-B4-1/judge.json",
+   "sha256": "4b4fc67f4d518fbf8010670ab3b8f845b66a69e45d6055b39a878f60053440e9"
+  },
+  "b4_contract": {
+   "path": "docs/h7r/v9/BIGNET-B4-1/bignet-b4-contract.json",
+   "sha256": "df20eeff2d08e3282099abee67a8553e0146bc6e0dc56204b462939a9bc25961"
+  },
+  "b4_draft": {
+   "path": "docs/h7r/v9/BIGNET-B4-1-draft.md",
+   "sha256": "ad4767aec0edb69298ba4c1b6993003ba76fe8525957d54a785e64a8f43b1a10"
+  },
+  "b4_result": {
+   "path": "docs/h7r/v9/BIGNET-B4-1-result.md",
+   "sha256": "cf8356ab007df4c29a1d32c74f028d607d0b033b2151b4d5955243bd737e082c"
+  },
+  "b2_g0": {
+   "path": "docs/h7r/v9/BIGNET-B2-1/g0.json",
+   "sha256": "b2d28c30622810514d68b399616410cfcba0f0fd6e3145df169035f06963a833"
+  },
+  "b2_contract": {
+   "path": "docs/h7r/v9/BIGNET-B2-1/bignet-b2-contract.json",
+   "sha256": "f8024f6d6c055211b11df4b6ea30ed4fc3fbfbff1ed105d1da53cbce99a515d7"
+  },
+  "vt_contract": {
+   "path": "docs/h7r/r2/R2-S400-VT-MEASURE-1/vt-measure-contract.json",
+   "sha256": "cc47036f5bbfa879dc3afa6c773a0949e38acd74f37a20008b359dff00885ccb"
+  },
+  "h6_report": {
+   "path": "docs/h6/h6_1_report_v3.json",
+   "sha256": "fc81b8ff88351889ac65d7ccfa740242d451e6e44a83fea8ebf79a436b5bb37e"
+  },
+  "value_config": {
+   "path": "configs/h7c/c1_value.json",
+   "sha256": "d151bc73923549e1e68787a98b676483a21dbda6f89258f01c9768609311aaa0"
+  },
+  "policy_config": {
+   "path": "configs/h7c/c1_policy.json",
+   "sha256": "a2a3becf1e51234f3f38bba6135f6e98131e6911142c07bc88b8baf573cce54b"
+  }
+ },
+ "models": {
+  "champion": {
+   "policy": "runs/h7r/BIGNET-B0-1/n3/e10/best.pt",
+   "value": "runs/h7r/BIGNET-B1-1/b/sp/best.pt",
+   "identity": {
+    "policy_checkpoint_sha256": "dc3aea8b7c15dffb59e160202f08574118390800182af582175d2f9aef810286",
+    "policy_metadata_sha256": "7f2bdafaec626b5fe72f92946c6ba3bec3bceef01513990ae74a44ddd4208fb7",
+    "value_checkpoint_sha256": "d2d784cb3b59d41a1ef9c6ebba202bb69b79bfc6c30ef81a42f2da52f8d7ed20",
+    "value_metadata_sha256": "7a8f8ba79d475b5c80f5b5ace1dd4120f983d8cd325cd3da7356a0c5ffad82db"
+   }
+  },
+  "h3": {
+   "policy": "runs/h3_policy_64x4/best.pt",
+   "identity": {
+    "policy_checkpoint_sha256": "efee483284dfdd87eb6caa59d0ea3fd015c9dd5862e5e26925b9a23095d0ce61",
+    "policy_metadata_sha256": "5648b7fbe71dfa4ab92f6c9bc505ee9ec0af68414f86b97ea22744c9fc022609"
+   }
+  },
+  "pv": {
+   "policy": "runs/h7r/BIGNET-B4-1/train-pv/best.pt",
+   "identity": {
+    "policy_checkpoint_sha256": "9c5ee15f19b99e3c40f1b3f5ccfad88b2b22fd127e3e330e90b732790d6706d8",
+    "policy_metadata_sha256": "b09480e34f275cbafa1653abf4becaf11f9fff6ab613396abc98774913b2b8cb"
+   }
+  },
+  "v": {
+   "value": "runs/h7r/BIGNET-B4-1/train-v/best.pt",
+   "identity": {
+    "value_checkpoint_sha256": "e961a38472c9e60ab350e1b77760aef80caee69dcf9fba121241b06d38a32966",
+    "value_metadata_sha256": "1639bd22f650550f15ac094f11320aea0cfd8e86f869058f556429b4398b6c8d"
+   }
+  }
+ },
+ "sets": {
+  "source": "BIGNET-B4-1 validation run 8842 (300 games): the split stage outputs and the journal",
+  "P": {
+   "rows": 3167,
+   "rule": "policy rows, split val, unmasked, kind visits"
+  },
+  "E": {
+   "rows": 5781,
+   "proof_rows": 1095,
+   "val_games": 213,
+   "rule": "value rows, split val, unmasked, label_kind outcome; the outcome and proof rows together cover the split record's 213 val games (E's own game count recorded)"
+  },
+  "P12": {
+   "seed": 20262813,
+   "min_positions": 1600,
+   "rule": "the games of P sorted by game index, random.Random(seed).shuffle, whole games added until at least min_positions P positions"
+  }
+ },
+ "candidates": {
+  "common_value": "h7c_train.train_value, configs/h7c/c1_value.json (B1 b warm start, trunk frozen, 669 steps, D4, replay H6 v3 50:50 with the B4 keep list, guard 1.05); selection val = the B4 cycle val and replay val unchanged; union_masking must drop 0 rows (STOP_SPLIT)",
+  "vw": {
+   "w_proof": 0.3,
+   "w_outcome": "(W_B4 - w_proof * N_proof) / N_outcome over the B4 cycle train"
+  },
+  "vg": {
+   "rule": "each outcome row of game g: (W_out / G_out) / n_g (G_out: games with an outcome row); proof weights unchanged"
+  },
+  "vl": {
+   "last_n": 12,
+   "rule": "the B4 training games relabelled with build_h6_labels._proofs_chunk (prove_losses, last_n 12, LOSS_BUDGET) and h6_labels.game_rows; the B4 probe masks carried over; val rows unchanged"
+  },
+  "vq": {
+   "lambda": 0.25,
+   "rule": "tree outcome rows of the cycle train: (1 - lambda) z + lambda Q_root, Q_root = sum N Q / sum N in [-1, 1]; set in memory"
+  },
+  "pt": {
+   "steps": 294,
+   "rule": "h7r_p1_train.train_policy, configs/h7c/c1_policy.json, train-pv settings; train and selection val visits rows only; epochs = steps / ceil(train rows / batch)"
+  }
+ },
+ "search": {
+  "factory": "analysis.tb_v3_bignet.make_agent",
+  "runtime": "fast5",
+  "factor": 24,
+  "budget": {
+   "simulations": 1200,
+   "tactical_simulations": 2400
+  },
+  "workers": 8,
+  "device": "cuda",
+  "agent": "one fresh agent per position (E4-v2 cooldown empty), seed derive_seed(game_seed, colour)",
+  "g0_passed": "the BIGNET-B2-1 g0 record (G0_PASS)",
+  "reproduce": 20,
+  "exclusions": "a position whose S1200 route is not tree, or whose visit distribution is empty, leaves the target denominators and is counted"
+ },
+ "rapfi": {
+  "program": "docs/h7c/b2_program.json",
+  "identity": {
+   "registered": {
+    "executable_sha256": "1e02497433fb765626f954c895b0b92e057ac12a76c76318abe74d4050914e8e",
+    "files": {
+     "config.toml": "32b9180c91247541d399ceef62906d5ffeb48e34eb5f261612987633820d5d3c",
+     "model210901.bin": "2fa08cb15cf240d9533548c3e011b03d46809f6858362e97ee873d0632aa2015",
+     "mix9svqfreestyle_bsmix.bin.lz4": "6bc0d1b0ff8e1d857f7f412923cd458f38f1a435087c91ae71fec3676c23ef62",
+     "mix9svqstandard_bs15.bin.lz4": "84334f5db96f45b3e36ebdde06d2259d878ae1eb347b7cf74574ac908b8d9e7d",
+     "mix9svqrenju_bs15_black.bin.lz4": "7ab8c974c30da07717ce6a504616a62ac8c981500503f0ced0fadefd3f46c5ec",
+     "mix9svqrenju_bs15_white.bin.lz4": "a31f318518d3b5630489054d9eb013fd5353c553999640c2bcfd8d95e6fe4e4e"
+    },
+    "info": [
+     "max_node=300",
+     "thread_num=1",
+     "timeout_turn=600000",
+     "timeout_match=1000000000"
+    ]
+   },
+   "actual": {
+    "executable_sha256": "1e02497433fb765626f954c895b0b92e057ac12a76c76318abe74d4050914e8e",
+    "files": {
+     "config.toml": "32b9180c91247541d399ceef62906d5ffeb48e34eb5f261612987633820d5d3c",
+     "model210901.bin": "2fa08cb15cf240d9533548c3e011b03d46809f6858362e97ee873d0632aa2015",
+     "mix9svqfreestyle_bsmix.bin.lz4": "6bc0d1b0ff8e1d857f7f412923cd458f38f1a435087c91ae71fec3676c23ef62",
+     "mix9svqstandard_bs15.bin.lz4": "84334f5db96f45b3e36ebdde06d2259d878ae1eb347b7cf74574ac908b8d9e7d",
+     "mix9svqrenju_bs15_black.bin.lz4": "7ab8c974c30da07717ce6a504616a62ac8c981500503f0ced0fadefd3f46c5ec",
+     "mix9svqrenju_bs15_white.bin.lz4": "a31f318518d3b5630489054d9eb013fd5353c553999640c2bcfd8d95e6fe4e4e"
+    },
+    "info": [
+     "max_node=300",
+     "thread_num=1",
+     "timeout_turn=600000",
+     "timeout_match=1000000000"
+    ]
+   },
+   "rule": 4,
+   "arguments": [],
+   "move_timeout": 600.0,
+   "registered_engine": true
+  },
+  "invalid_policy": {
+   "version": "h7r-invalid-v1",
+   "structural_abnormal_end": "evaluation_draw",
+   "unresolved": "worst_case",
+   "unresolved_reasons": [
+    "timeout",
+    "engine_error",
+    "engine_illegal",
+    "forbid_mismatch"
+   ],
+   "max_invalid_share": 0.05,
+   "denominator": "disagreement_observations"
+  },
+  "source": "docs/h7r/r2/R2-S400-VT-MEASURE-1/vt-measure-contract.json",
+  "workers": 8,
+  "move_branch": "position and fixed move; scored for the side of the fixed move",
+  "position_branch": "each E position without a fixed move (h7r_vt_measure.play_position); r for the side to move",
+  "choices": [
+   "h3_prior",
+   "n3_prior",
+   "pv_prior",
+   "pt_prior",
+   "s400_target",
+   "s400_final",
+   "s1200_target",
+   "s1200_final"
+  ],
+  "comparisons": {
+   "P1": [
+    "s400_target",
+    "n3_prior",
+    "P"
+   ],
+   "P2": [
+    "s1200_target",
+    "s400_target",
+    "P12"
+   ],
+   "P2_final": [
+    "s1200_final",
+    "s400_final",
+    "P12"
+   ],
+   "P2_s1200_n3": [
+    "s1200_target",
+    "n3_prior",
+    "P12"
+   ],
+   "P3_n3_h3": [
+    "n3_prior",
+    "h3_prior",
+    "P"
+   ],
+   "P3_pv_n3": [
+    "pv_prior",
+    "n3_prior",
+    "P"
+   ],
+   "P4_pt_n3": [
+    "pt_prior",
+    "n3_prior",
+    "P"
+   ],
+   "P4_pt_pv": [
+    "pt_prior",
+    "pv_prior",
+    "P"
+   ]
+  }
+ },
+ "stats": {
+  "samples": 20000,
+  "seed": 20262812,
+  "level": 0.95,
+  "min_observations": 100,
+  "min_games": 30,
+  "max_unresolved_share": "1/20",
+  "method": "percentile (2.5 / 97.5)",
+  "unit": "source game (B4 validation run)",
+  "games": "the games with a row in the reading's denominator"
+ },
+ "rules": {
+  "move": "per comparison: selection_stats over the positions where the two moves differ (unresolved branches at both bounds); BETTER when the lower bound's 2.5 percentile > 0, WORSE when the upper bound's 97.5 percentile < 0, else UNCLEAR; fewer than 100 differing positions or 30 games TOO_FEW; more than 5 % unresolved UNRESOLVED",
+  "P1": "VISITS_BETTER / VISITS_WORSE / VISITS_UNCLEAR",
+  "P2": "DEEPER_BETTER / DEEPER_WORSE / DEEPER_UNCLEAR (S1200 target - S400 target)",
+  "P3": "METRIC_VALID when N3 - H3 is BETTER and the PV - N3 point estimate < 0 (both readable), else METRIC_UNPROVEN",
+  "P4": "read only after METRIC_VALID: PT_PROMISING when PT - N3 and PT - PV point estimates are both > 0 (both readable), else PT_NOT_PROMISING",
+  "value": "d = (v_B1b - r)^2 - (v_X - r)^2 on the score scale; unresolved r at both bounds (0 and 1)",
+  "V1": "per candidate CLOSER / FARTHER / UNCLEAR (TOO_FEW, UNRESOLVED); VALUE_PROMISING when CLOSER and its E MSE against z is not above B1 b's",
+  "V1_check": "V CLOSER: the Rapfi value metric over-predicts strength; a promising candidate needs a development arena first",
+  "V2": "informational: S400 Q, S1200 Q, z and the z / Q mixes against B1 b",
+  "stops": "STOP_RUNTIME (inputs, identity, reproduction, CUDA), STOP_ILLEGAL; a stop ends the contract"
+ },
+ "seeds": {
+  "p12": 20262813,
+  "bootstrap": 20262812,
+  "samples": 20000,
+  "policy": "bignet-diag-seeds-v1",
+  "training": "the B4 config seeds (20261025 value, 20261024 policy)"
+ },
+ "stability": {
+  "memory_floor_kib": 18874368,
+  "stall_seconds": 1800,
+  "exit_codes": {
+   "memory": 2,
+   "stall_or_broken_pool": 3
+  },
+  "cache_clear": "the value leaf caches after every searched position"
+ },
+ "stages": {
+  "prepare": "prepare",
+  "train": "run",
+  "search": "run",
+  "rapfi": "run",
+  "judge": "run"
+ },
+ "output": {
+  "records": "docs/h7r/v9/BIGNET-DIAG-1/<stage>.json",
+  "runs": "runs/h7r/BIGNET-DIAG-1"
+ },
+ "sources": [
+  {
+   "path": "scripts/bignet_diag.py",
+   "sha256": "3c53b0dc1ade2f9cc1ec377a2b7a17bfadbe0c2866da856811b2763a2687ed52"
+  },
+  {
+   "path": "src/hybrid/bignet_diag_seeds.py",
+   "sha256": "6713222983087f9f58ff265e832fc618d30daa770709fd0f5710a6062feffc77"
+  },
+  {
+   "path": "scripts/bignet_b4.py",
+   "sha256": "b0dde3e18a352410038d974177ed5db97e1e8f3c799293f06814dcb545313034"
+  },
+  {
+   "path": "src/analysis/tb_v3_bignet_b4.py",
+   "sha256": "18e64319d2f5c832ef6d84ba7b936d53680144830f066b5ddcd19097d0fb2be3"
+  },
+  {
+   "path": "src/hybrid/bignet_b4_seeds.py",
+   "sha256": "5748c0b8c3cca1c2bfa9fc04ba0ddcae3fef6929f6754ea7ea7713dee71e0728"
+  },
+  {
+   "path": "scripts/bignet_b2.py",
+   "sha256": "5a1c3c8f845683354c6a10c8581ba3b121a11b6c8e21ba14278ee9b7781c91a8"
+  },
+  {
+   "path": "src/analysis/tb_v3_bignet.py",
+   "sha256": "7d1df472e941813625aa9c880bedce17e727b0b475d650691a9d4f3f3a50c3bc"
+  },
+  {
+   "path": "scripts/learn_scale.py",
+   "sha256": "de22de7562570552076c09606159e4da57abb75a0d0a958580290daf9e3c4964"
+  },
+  {
+   "path": "scripts/h7c_selfplay.py",
+   "sha256": "eeca66c1edcbdedefaeaa3c7800163475b368cc9b1356f3d558a1b8136257f6a"
+  },
+  {
+   "path": "scripts/h7c_labels.py",
+   "sha256": "f90a3eb364c53e97eb61563359df6cd516e079046df1d5165d778217b979c996"
+  },
+  {
+   "path": "scripts/build_h6_labels.py",
+   "sha256": "c4b705e624545b44cc80e0e1b4e3b88be5511c23bd76c87f4faa530c529fd7ed"
+  },
+  {
+   "path": "scripts/h7c_train_value.py",
+   "sha256": "00c572ef5b6c6017026a1adede5206cb701ae481f7c802db56caa68be6dbc09e"
+  },
+  {
+   "path": "scripts/h7c_train_policy.py",
+   "sha256": "ae76b4ed3119b775413688a6f0e371d1496b28acc49dd1942a8cd7ed7dbd4b89"
+  },
+  {
+   "path": "scripts/h7c_retarget.py",
+   "sha256": "64c962ac43764f92d41560b834d82d786bdeef788389a4025ae3a7687a8879b5"
+  },
+  {
+   "path": "scripts/h7c_adjudicate.py",
+   "sha256": "3951a0d638b403f440b48ad070b86db2cb22ff767a447c49023b3b1bba26c304"
+  },
+  {
+   "path": "scripts/h7r_vt_measure.py",
+   "sha256": "ec0897fc04f7f64aeae1b96eae096b280c87f02fb698952173ec595c05db17af"
+  },
+  {
+   "path": "scripts/h7r_d4.py",
+   "sha256": "db1cc9486122c1cc9bfdac8c9b1f03d5a940bf1af31402401ccccd22b13086e2"
+  },
+  {
+   "path": "scripts/h7r_p1.py",
+   "sha256": "4796f49f7d12a402a447554abe5b5f5fbfb568569a56892a78ea71debfcd4f12"
+  },
+  {
+   "path": "scripts/run_mcts_v8_benchmark.py",
+   "sha256": "44f24c289abb0b92073c60b69c459a08dd3cbb3148056b84af24df1e90fc453a"
+  },
+  {
+   "path": "src/analysis/tb_v3_net.py",
+   "sha256": "f973597c1f4858a4f161702369dc3788cdf9a4cd4f0d84de4779354c64a5f52b"
+  },
+  {
+   "path": "src/hybrid/h3_train.py",
+   "sha256": "0110271d4191d1722c9d091b97d7c5a8f331cee9af7b38e9e3a0b9c0fa4e1a79"
+  },
+  {
+   "path": "src/hybrid/h4_policy.py",
+   "sha256": "9c9569dc980b009d64c5f60fc21bd5972b2adc03d8066cd898ead7e9a9fb0d9b"
+  },
+  {
+   "path": "src/hybrid/h6_labels.py",
+   "sha256": "971e89cf422410ffb632802d4496b49cbf140a9fa878e5a9232520938c775d63"
+  },
+  {
+   "path": "src/hybrid/h6_value_cache.py",
+   "sha256": "45ace308f7bf9509123f69f18d24177b899872f42f998bb01e6540d322b9cbcd"
+  },
+  {
+   "path": "src/hybrid/h6_value_leaf.py",
+   "sha256": "31c3f8c19b3e06df024963e65d025cc96a2a253c1ed6d12c65d3a142f0cfcfbb"
+  },
+  {
+   "path": "src/hybrid/h6_value_train.py",
+   "sha256": "5d0094504abe4d7dbc0f964bd879344b8e3159951cce6b1dc8b37772d7f77770"
+  },
+  {
+   "path": "src/hybrid/h7c_targets.py",
+   "sha256": "509a2ae8c25b0678044f92035670cf8a88292b9c75fc9b008009d75adc576e78"
+  },
+  {
+   "path": "src/hybrid/h7c_train.py",
+   "sha256": "ceaea83320ef2fad92e85f0072a9a4c440e34c1b0d607255d26f3a5388c5c488"
+  },
+  {
+   "path": "src/hybrid/h7r_p1_train.py",
+   "sha256": "3b4b74d4fb49277df89caf6005173386884870d89adea08c2663dfb4f80e852c"
+  },
+  {
+   "path": "src/hybrid/h7r_d4.py",
+   "sha256": "2d739b4e3872807b03834bf3ea95a766f4bec27b10e267eb9cf39a212e587b2f"
+  },
+  {
+   "path": "src/hybrid/h7r_r2.py",
+   "sha256": "43f7291c4b25f8e85e6fd51e89cff5bb074689830d2429eb7e16064654d988f6"
+  },
+  {
+   "path": "src/hybrid/h7r_evidence.py",
+   "sha256": "b95551a9a3927c8cb4cbd7e3163758bfd8c823953bfe30ce26006e3114bb233a"
+  },
+  {
+   "path": "src/hybrid/h7r_eval.py",
+   "sha256": "6b7b197babdff170a27948d697c60728693681429627127d258f5d002ff27d1e"
+  },
+  {
+   "path": "src/hybrid/progress.py",
+   "sha256": "6529dba76210cc68c0feafe8ca20f179daa9a28b684d2e8ed1a11b5fa9c34d02"
+  },
+  {
+   "path": "src/model/network.py",
+   "sha256": "fc832003f3e1e89c7afb7d7d7773477ddefcc9ea724331446048a098302f01ee"
+  },
+  {
+   "path": "src/model/symmetry.py",
+   "sha256": "7bb3691e325cb763af7171a957219b482033142928d3764f322aa587bf9c862a"
+  }
+ ],
+ "scope": "development measurement only: never canonical, no champion change, no promotion; the web, benchmarks and analysis.canonical unchanged; RenjuNet-derived data and models stay under data/ and runs/"
+}
