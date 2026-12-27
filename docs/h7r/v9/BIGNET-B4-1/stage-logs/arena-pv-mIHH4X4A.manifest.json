@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "arena-pv-mIHH4X4A.log",
+ "logs": [
+  {
+   "original": "runs/h7r/BIGNET-B4-1/logs/arena-pv-mIHH4X4A.log",
+   "copy": "docs/h7r/v9/BIGNET-B4-1/stage-logs/arena-pv-mIHH4X4A.log",
+   "bytes": 53547,
+   "sha256": "de7f4664c37236bc3e891e6661963f5bdce8a1c4c91af3e6fdbc28eef3779713"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}
