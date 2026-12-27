@@ -135,9 +135,13 @@ class SetTest(unittest.TestCase):
         self.assertEqual((e[0]['z'], e[0]['side'], e[0]['weight']), (-1, 'black', 0.1))
 
     def test_counts_must_be_the_split_record(self):
-        good = {'P': d.SET_P_ROWS, 'E': d.SET_E_ROWS, 'E_games': d.SET_E_GAMES, 'P12': d.P12_MIN}
+        good = {'P': d.SET_P_ROWS, 'E': d.SET_E_ROWS, 'proof': d.SET_PROOF_ROWS, 'val_games': d.SET_VAL_GAMES,
+                'E_games': d.SET_VAL_GAMES, 'P12': d.P12_MIN}
         d.check_set_counts(good)
-        for k, v in (('P', d.SET_P_ROWS - 1), ('E', d.SET_E_ROWS + 1), ('E_games', 1), ('P12', d.P12_MIN - 1)):
+        d.check_set_counts({**good, 'E_games': d.SET_VAL_GAMES - 3})        # games with proof rows only (review B1)
+        for k, v in (('P', d.SET_P_ROWS - 1), ('E', d.SET_E_ROWS + 1), ('proof', d.SET_PROOF_ROWS - 1),
+                     ('val_games', d.SET_VAL_GAMES - 1), ('E_games', 0), ('E_games', d.SET_VAL_GAMES + 1),
+                     ('P12', d.P12_MIN - 1)):
             with self.assertRaises(ValueError):
                 d.check_set_counts({**good, k: v})
 
@@ -487,6 +491,79 @@ class RecordTest(unittest.TestCase):
         self.assertEqual(s['routes'], {'tree': 2, 'vcf': 1})
 
 
+class ReviewFixTest(unittest.TestCase):
+    """The fixes of the first code review (Antigravity, 6cb8602..0f7138e)."""
+
+    def test_e_games_count_with_the_proof_rows(self):
+        sets = {'P': [], 'E': [{'game_index': 1, 'key': '1:5'}], 'proof': [{'game_index': 2, 'key': '2:9'}],
+                'P12': [], 'P12_games': []}
+        c = d.set_counts(sets)
+        self.assertEqual((c['E_games'], c['val_games'], c['proof']), (1, 2, 1))
+
+    def test_smoke_needs_every_branch_resolved(self):
+        ok = [{'kind': 'resolved'}, {'kind': 'structural'}]
+        d.smoke_branches_ok(ok, ok)
+        with self.assertRaises(ValueError):
+            d.smoke_branches_ok([{'kind': 'resolved'}, {'kind': 'unresolved'}], ok)
+        with self.assertRaises(ValueError):
+            d.smoke_branches_ok(ok[:1], ok)
+
+    def test_relabelling_runs_before_cuda(self):
+        order = []
+        args = argparse.Namespace(contract=None, log_name=None, device='cuda')
+        guard = mock.Mock(start={'git': {}}, check=mock.Mock(return_value={'dirty': False}))
+        stop = RuntimeError('stop here')
+
+        def mark(name, exc=None):
+            def f(*a, **k):
+                order.append(name)
+                if exc:
+                    raise exc
+                return {}
+            return f
+        with mock.patch.object(d, 'begin', return_value=({}, 's', 'e')), \
+                mock.patch.object(d, 'guard', return_value=guard), \
+                mock.patch.object(d, 'check_b4_files', side_effect=mark('files')), \
+                mock.patch.object(d, 'relabel_vl', side_effect=mark('relabel')), \
+                mock.patch.object(d, 'check_device', side_effect=mark('cuda', stop)), \
+                mock.patch.object(d, 'publish', side_effect=lambda root, stage, rec, log: rec):
+            rec = d.train_stage(args, root=ROOT, log=lambda *a, **k: None)
+        self.assertEqual(order, ['files', 'relabel', 'cuda'])
+        self.assertEqual(rec['verdict'], 'STOP_RUNTIME')
+
+    def test_relabel_pool_is_spawn(self):
+        text = (ROOT / 'scripts/bignet_diag.py').read_text(encoding='utf-8')
+        body = text[text.index('def relabel_vl('):text.index('def train_value_candidate(')]
+        self.assertIn("mp_context=get_context('spawn')", body)
+
+    def test_journal_keys_once(self):
+        self.assertEqual(set(d.keyed([{'key': 'a'}, {'key': 'b'}], 'x')), {'a', 'b'})
+        with self.assertRaises(ValueError):
+            d.keyed([{'key': 'a'}, {'key': 'a'}], 'x')
+
+    def test_choices_belong_to_the_experiment(self):
+        sets = {'P': [{'key': '1:4'}]}
+        body = {'experiment_sha256': 'e', 'records': {'train': 't'}, 'choices': {'1:4': {}}}
+        d.check_choices(body, 'e', {'train': 't'}, sets)
+        for bad in ({'experiment_sha256': 'x'}, {'records': {'train': 'u'}}, {'choices': {}}):
+            with self.assertRaises(ValueError):
+                d.check_choices({**body, **bad}, 'e', {'train': 't'}, sets)
+
+    def test_search_identity_records_only(self):
+        champ = {'policy_checkpoint_sha256': 'p'}
+        c = {'models': {'champion': {'identity': champ}}}
+        ident = {'experiment_sha256': 'e', 'runtime': 'fast5', 'factor': 24, 'models': champ, 'device': 'cuda'}
+        mem = {'MemTotal': d.MEM_MIN_KIB, 'MemAvailable': 1, 'SwapTotal': 0, 'SwapFree': 0, 'floor_kib': d.MEM_MIN_KIB}
+        rec = {'identity': ident, 'identity_sha256': d.digest(d.as_json(ident)), 'device': 'cuda', 'memory': mem,
+               'reproduce': {'differ': [], 'positions': ['k'] * d.REPRODUCE}}
+        d.verify_search(ROOT, c, 'e', rec, files=False)
+        for bad in ({'identity': {**ident, 'factor': 8}}, {'identity_sha256': 'x'},
+                    {'memory': {**mem, 'MemTotal': d.MEM_MIN_KIB - 1}}, {'reproduce': {'differ': ['k'],
+                                                                                     'positions': ['k'] * 20}}):
+            with self.assertRaises(ValueError):
+                d.verify_search(ROOT, c, 'e', {**rec, **bad}, files=False)
+
+
 class MainExitTest(unittest.TestCase):
     def test_exit_codes(self):
         for exc, code in ((d.MemoryShort('m'), d.EXIT_MEMORY), (d.WorkerStall('s'), d.EXIT_STALL),
@@ -556,11 +633,12 @@ report() { :; }
 
     def test_rapfi_dir_goes_to_prepare_and_rapfi(self):
         script = ('BIGNET_DIAG_SOURCE_ONLY=1 source scripts/bignet_diag_run.sh\n'
-                  'for s in prepare train search rapfi judge; do echo "$s:$(stage_args $s)"; done\n')
+                  'for s in prepare train search rapfi judge; do stage_args $s; '
+                  'echo "$s:${#STAGE_ARGS[@]}:${STAGE_ARGS[*]-}"; done\n')
         r = subprocess.run(['bash', '-c', script], cwd=ROOT, capture_output=True, text=True, check=False,
-                           env={'PATH': '/usr/bin:/bin', 'RAPFI_DIR': '/e/r'})
-        self.assertEqual(r.stdout.split(), ['prepare:--rapfi-dir', '/e/r', 'train:', 'search:', 'rapfi:--rapfi-dir',
-                                            '/e/r', 'judge:'])
+                           env={'PATH': '/usr/bin:/bin', 'RAPFI_DIR': '/e/my rapfi'})
+        self.assertEqual(r.stdout.splitlines(), ['prepare:2:--rapfi-dir /e/my rapfi', 'train:0:', 'search:0:',
+                                                 'rapfi:2:--rapfi-dir /e/my rapfi', 'judge:0:'])
 
     def test_exit_codes_stop_the_run(self):
         script = ('BIGNET_DIAG_SOURCE_ONLY=1 source scripts/bignet_diag_run.sh\n'

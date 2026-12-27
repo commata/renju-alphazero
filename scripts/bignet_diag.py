@@ -78,7 +78,8 @@ VALUE_CONFIG = b4.VALUE_CONFIG
 POLICY_CONFIG = b4.POLICY_CONFIG
 SET_P_ROWS = 3167
 SET_E_ROWS = 5781
-SET_E_GAMES = 213
+SET_PROOF_ROWS = 1095
+SET_VAL_GAMES = 213                       # the value val games of the split record (outcome and proof rows together)
 P12_MIN = 1600
 RUNTIME = 'fast5'
 FACTOR = 24
@@ -240,6 +241,15 @@ def read_jsonl(path: Path) -> list[dict]:
         return [json.loads(line) for line in fh if line.strip()]
 
 
+def keyed(rows: list[dict], what: str, field: str = 'key') -> dict:
+    """``field`` -> row; a key twice is refused (a journal row is never silently replaced)."""
+    out: dict = {}
+    for r in rows:
+        require(r[field] not in out, f'{what}: {r[field]} twice')
+        out[r[field]] = r
+    return out
+
+
 # --- move choices, Q, distributions (draft 3.2, 4.2) -----------------------------------------------------------------
 def _mv(m) -> tuple[int, int]:
     return int(m[0]), int(m[1])
@@ -338,8 +348,9 @@ def contract_body(root=ROOT) -> dict:
         'models': model_entries(root),
         'sets': {'source': 'BIGNET-B4-1 validation run 8842 (300 games): the split stage outputs and the journal',
                  'P': {'rows': SET_P_ROWS, 'rule': 'policy rows, split val, unmasked, kind visits'},
-                 'E': {'rows': SET_E_ROWS, 'games': SET_E_GAMES,
-                       'rule': 'value rows, split val, unmasked, label_kind outcome'},
+                 'E': {'rows': SET_E_ROWS, 'proof_rows': SET_PROOF_ROWS, 'val_games': SET_VAL_GAMES,
+                       'rule': 'value rows, split val, unmasked, label_kind outcome; the outcome and proof rows '
+                               'together cover the split record\'s 213 val games (E\'s own game count recorded)'},
                  'P12': {'seed': seeds.P12_SEED, 'min_positions': P12_MIN,
                          'rule': 'the games of P sorted by game index, random.Random(seed).shuffle, whole games '
                                  'added until at least min_positions P positions'}},
@@ -637,6 +648,7 @@ def build_sets(root: Path, files: dict | None = None) -> dict:
 
 def set_counts(sets: dict) -> dict:
     return {'P': len(sets['P']), 'E': len(sets['E']), 'E_games': len({r['game_index'] for r in sets['E']}),
+            'val_games': len({r['game_index'] for r in sets['E'] + sets['proof']}),
             'proof': len(sets['proof']), 'P12': len(sets['P12']), 'P12_games': len(sets['P12_games']),
             'P12_games_order_sha256': digest(sets['P12_games']),
             'P_sha256': digest([r['key'] for r in sets['P']]), 'E_sha256': digest([r['key'] for r in sets['E']])}
@@ -644,8 +656,12 @@ def set_counts(sets: dict) -> dict:
 
 def check_set_counts(counts: dict) -> None:
     require(counts['P'] == SET_P_ROWS, f"set P has {counts['P']} rows, the split record {SET_P_ROWS}")
-    require(counts['E'] == SET_E_ROWS and counts['E_games'] == SET_E_GAMES,
-            f"set E has {counts['E']} rows / {counts['E_games']} games, the split record {SET_E_ROWS} / {SET_E_GAMES}")
+    require(counts['E'] == SET_E_ROWS and counts['proof'] == SET_PROOF_ROWS,
+            f"set E has {counts['E']} outcome / {counts['proof']} proof rows, the split record {SET_E_ROWS} / "
+            f"{SET_PROOF_ROWS}")
+    require(counts['val_games'] == SET_VAL_GAMES and 0 < counts['E_games'] <= SET_VAL_GAMES,
+            f"the value val rows cover {counts['val_games']} games (E {counts['E_games']}), the split record "
+            f"{SET_VAL_GAMES}")
     require(counts['P12'] >= P12_MIN, f"P12 has {counts['P12']} positions")
 
 
@@ -1226,7 +1242,8 @@ def empty_runs(root: Path) -> None:
 
 def smoke(root: Path, c: dict, sets: dict, device: str, spec: dict, args, log) -> dict:
     """S1200 on the first P12 positions (8 workers), 2 Rapfi move branches (S400 target of the first P rows), 2
-    position branches (the first E rows); never data (outputs under runs/.../smoke)."""
+    position branches (the first E rows); in memory only, never data. Every Rapfi branch must end resolved or
+    structural: an unresolved one (timeout, engine error, ...) means Rapfi does not run here, and prepare stops."""
     import h7r_vt_measure as vt
 
     rows = sets['P12'][:SMOKE['positions']]
@@ -1250,10 +1267,13 @@ def smoke(root: Path, c: dict, sets: dict, device: str, spec: dict, args, log) -
         mtable[key] = {'key': key, 'moves': r['moves'], 'move': move}
     mt = branch_tasks(mtable, ident, spec)
     pt = branch_tasks(position_branches(sets['E'][:SMOKE['position_branches']]), ident, spec)
+    require(len(recs) == SMOKE['positions'] and len(mt) == SMOKE['move_branches']
+            and len(pt) == SMOKE['position_branches'], 'smoke: fewer positions or branches than planned')
     policy = c['rapfi']['invalid_policy']
     started_r = perf_counter()
     m_out = [vt.validate_move(r, t, policy) for r, t in zip(vt.move_chunk(mt), mt)]
     p_out = [vt.validate_position(r, t, policy) for r, t in zip(vt.position_chunk(pt), pt)]
+    smoke_branches_ok(m_out, p_out)
     secs = [float(r['seconds']) for r in recs]
     out = {'positions': len(recs), 'wall_seconds': round(wall, 1), 'seconds_mean': sum(secs) / len(secs),
            'projected_search_hours': round(len(sets['P12']) * (sum(secs) / len(secs)) / WORKERS / 3600, 2),
@@ -1262,6 +1282,14 @@ def smoke(root: Path, c: dict, sets: dict, device: str, spec: dict, args, log) -
     log(f"[bignet-diag] smoke: S1200 {out['seconds_mean']:.1f} s / position, P12 projected "
         f"{out['projected_search_hours']} h", flush=True)
     return out
+
+
+def smoke_branches_ok(m_out: list[dict], p_out: list[dict]) -> None:
+    kinds = [o['kind'] for o in m_out + p_out]
+    require(len(m_out) == SMOKE['move_branches'] and len(p_out) == SMOKE['position_branches'],
+            'smoke: a branch result is missing')
+    require(all(k in ('resolved', 'structural') for k in kinds),
+            f'smoke: Rapfi branches {kinds} (an unresolved branch: Rapfi does not run here; see its reason)')
 
 
 def prepare(args, root=ROOT, log=print) -> dict:
@@ -1363,7 +1391,8 @@ def relabel_vl(root: Path, files: dict, out: Path, log) -> dict:
     previous = h6_fast.installed_mode()
     expected = h6_fast.install(s['fast'])['active']
     try:
-        with ProcessPoolExecutor(max_workers=s['workers'], initializer=h6_fast.install, initargs=(s['fast'],)) as pool:
+        with ProcessPoolExecutor(max_workers=s['workers'], mp_context=get_context('spawn'), initializer=h6_fast.install,
+                                 initargs=(s['fast'],)) as pool:
             parts = run_chunks(pool, h6b._proofs_chunk, chunks, progress, positions)
     finally:
         h6_fast.install(previous)
@@ -1382,7 +1411,7 @@ def relabel_vl(root: Path, files: dict, out: Path, log) -> dict:
                and r['canonical_hash'] in val_hashes)
     require(leak == 0, f'STOP_SPLIT: VL unmasks {leak} training positions that are in the unmasked val rows')
     ordered = new_train + sorted(val, key=lambda r: (game_index_of(r['game_id']), r['ply']))
-    out.mkdir(parents=True, exist_ok=True)
+    fresh_out(out, log)
     vpath = out / 'value_rows.jsonl.gz'
     vsha = jsonl_gz_write(vpath, ordered)
     log('[bignet-diag] VL: building the value cache', flush=True)
@@ -1512,12 +1541,17 @@ def train_stage(args, root=ROOT, log=print) -> dict:
 
     root = Path(root)
     c, sha, eid = begin(args, root, 'train')
-    device = check_device(args)
+    device = getattr(args, 'device', DEVICE)
+    require(device in DEVICES, f'{device}: the stages run on {DEVICE}')
     g = guard(root, args, c, [record_path('prepare')])
     git = g.start['git']
     rec = {'format': record_format('train'), **log_field(args, 'train'), 'device': device, 'candidates': {}}
     try:
         files = check_b4_files(root)
+        # VL's relabelling and its value cache use process pools (the cache builder's is a fork pool): both run
+        # before this process touches CUDA, so no worker is forked from a CUDA process.
+        vl = relabel_vl(root, files, runs_dir(root, 'train', 'vl-labels'), log)
+        check_device(args)
         champ = c['models']['champion']
         parent_path = root / champ['value']
         parent_meta = json.loads(parent_path.with_name('best.json').read_text(encoding='utf-8'))
@@ -1549,8 +1583,7 @@ def train_stage(args, root=ROOT, log=print) -> dict:
             elif name == 'vq':
                 train['value'], change = vq_targets(cycle['train'], games, qmap)
             else:
-                vl = relabel_vl(root, files, runs_dir(root, 'train', 'vl-labels'), log)
-                train, change = vl['train'], vl['record']
+                train, change = vl['train'], dict(vl['record'])
             change['train'] = kind_counts(train)
             rec['candidates'][name] = train_value_candidate(
                 name, cfg, parent, parent_meta, parent_shas, {'train': train, 'val': cycle['val']},
@@ -1644,7 +1677,7 @@ def search_stage(args, root=ROOT, log=print) -> dict:
 def read_search(root: Path, rec: dict, sets: dict) -> dict:
     path = Path(root) / rec['journal']
     require(file_sha256(path) == rec['journal_sha256'], 'the search journal changed')
-    rows = {r['key']: r for r in read_jsonl(path)}
+    rows = keyed(read_jsonl(path), 'the search journal')
     require(set(rows) == {r['key'] for r in sets['P12']}, 'the search journal is not P12')
     return rows
 
@@ -1657,6 +1690,14 @@ def prior_tops(root: Path, c: dict, train: dict, rows: list[dict]) -> tuple[dict
         probs = policy_priors(path, rows)
         tops[name] = {r['key']: prior_top(p) for r, p in zip(rows, probs)}
     return tops, paths
+
+
+def check_choices(body: dict, eid: str, records: dict, sets: dict) -> None:
+    """A choices file (also one an earlier run left) belongs to this experiment and these prepare / train / search
+    records, and covers set P."""
+    require(body.get('experiment_sha256') == eid and body.get('records') == records,
+            'choices: made for another experiment or other earlier records (move the rapfi folder aside)')
+    require(set(body['choices']) == {r['key'] for r in sets['P']}, 'choices: not set P')
 
 
 def rapfi_identity(eid: str, sha: str, git: dict, spec: dict, records: dict, choices_sha: str) -> dict:
@@ -1680,16 +1721,17 @@ def rapfi_stage(args, root=ROOT, log=print) -> dict:
     folder = runs_dir(root, 'rapfi')
     folder.mkdir(parents=True, exist_ok=True)
     cpath = folder / 'choices.json'
+    records = {s: file_sha256(root / record_path(s)) for s in ('prepare', 'train', 'search')}
     if not cpath.exists():
         log('[bignet-diag] rapfi: prior top-1 moves (CPU, one thread)', flush=True)
         tops, paths = prior_tops(root, c, train, sets['P'])
-        write_json_atomic(cpath, {'paths': {k: rel_of(root, Path(v)) for k, v in paths.items()},
+        write_json_atomic(cpath, {'experiment_sha256': eid, 'records': records,
+                                  'paths': {k: rel_of(root, Path(v)) for k, v in paths.items()},
                                   'choices': choices_of(sets, tops, search)})
     body = json.loads(cpath.read_text(encoding='utf-8'))
+    check_choices(body, eid, records, sets)
     choices = body['choices']
-    require(set(choices) == {r['key'] for r in sets['P']}, 'choices: not set P')
     csha = file_sha256(cpath)
-    records = {s: file_sha256(root / record_path(s)) for s in ('prepare', 'train', 'search')}
     isha = journal(folder, rapfi_identity(eid, sha, g.start['git'], spec, records, csha))
     obs = {name: observations(sets, choices, name) for name in COMPARISONS}
     mtable, ptable = move_branches(obs), position_branches(sets['E'])
@@ -1706,17 +1748,20 @@ def rapfi_stage(args, root=ROOT, log=print) -> dict:
         pdone = vt.base.execute(pool, vt.position_chunk, pt, paths['position'],
                                 lambda r: vt.validate_position(r, pby[r['key']], policy), pdone, 'key',
                                 'diag-position-branches', lambda _: 1)
-    kinds = lambda done, by, fn: {k: sum(fn(r, by[r['key']], policy)['kind'] == k for r in done.values())  # noqa: E731
-                                  for k in ('resolved', 'structural', 'unresolved')}
     rec = {'format': record_format('rapfi'), **log_field(args, 'rapfi'), 'identity_sha256': isha,
            'rapfi_identity_sha256': digest(spec['identity']), 'choices': rel_of(root, cpath), 'choices_sha256': csha,
            'policies': body['paths'], 'observations': {k: len(v) for k, v in obs.items()},
            'branches': {'move': len(mt), 'position': len(pt)},
-           'outcomes': {'move': kinds(mdone, mby, vt.validate_move),
-                        'position': kinds(pdone, pby, vt.validate_position)},
+           'outcomes': {'move': kind_counts_of({k: vt.validate_move(r, mby[k], policy) for k, r in mdone.items()}),
+                        'position': kind_counts_of({k: vt.validate_position(r, pby[k], policy)
+                                                    for k, r in pdone.items()})},
            'journals': {k: {'path': rel_of(root, p), 'sha256': file_sha256(p)} for k, p in paths.items()},
            'wall_seconds': round(perf_counter() - started, 1), 'verdict': 'DONE'}
     return publish(root, 'rapfi', {**rec, **stamp(sha, eid, g.check())}, log)
+
+
+def kind_counts_of(outcomes: dict) -> dict:
+    return {k: sum(o['kind'] == k for o in outcomes.values()) for k in ('resolved', 'structural', 'unresolved')}
 
 
 def read_outcomes(root: Path, c: dict, rec: dict, sets: dict, choices: dict) -> tuple[dict, dict]:
@@ -1731,8 +1776,8 @@ def read_outcomes(root: Path, c: dict, rec: dict, sets: dict, choices: dict) -> 
     pt = branch_tasks(position_branches(sets['E']), rec['identity_sha256'], spec_stub)
     mby, pby = {t['key']: t for t in mt}, {t['key']: t for t in pt}
     policy = c['rapfi']['invalid_policy']
-    mrec = {r['key']: r for r in read_jsonl(Path(root) / rec['journals']['move']['path'])}
-    prec = {r['key']: r for r in read_jsonl(Path(root) / rec['journals']['position']['path'])}
+    mrec = keyed(read_jsonl(Path(root) / rec['journals']['move']['path']), 'the move branch journal')
+    prec = keyed(read_jsonl(Path(root) / rec['journals']['position']['path']), 'the position branch journal')
     require(set(mrec) == set(mby) and set(prec) == set(pby), 'the branch journals do not cover the branches')
     return ({k: vt.validate_move(r, mby[k], policy) for k, r in mrec.items()},
             {k: vt.validate_position(r, pby[k], policy) for k, r in prec.items()})
@@ -1763,6 +1808,16 @@ def position(moves):
     return game
 
 
+def free_cuda() -> None:
+    import gc
+
+    import torch
+
+    gc.collect()
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
+
+
 def net_values(paths: dict, rows: list[dict], device: str) -> dict:
     """key -> {model: D4-averaged value on [-1, 1], side to move}."""
     out: dict = {r['key']: {} for r in rows}
@@ -1771,6 +1826,7 @@ def net_values(paths: dict, rows: list[dict], device: str) -> dict:
         for r in rows:
             out[r['key']][name] = float(lf(position(r['moves'])))
         del lf
+        free_cuda()
     return out
 
 
@@ -1848,6 +1904,8 @@ def descriptive_value(sets: dict, rows: list[dict], paths: dict, search: dict, d
             t = kendall_tau_b(vs, qs)
             if t is not None:
                 taus[name].append(t)
+    leaves.clear()
+    free_cuda()
     for name in paths:
         out[name]['kendall_tau_children'] = {'positions': len(taus[name]),
                                              'mean': sum(taus[name]) / len(taus[name]) if taus[name] else None}
@@ -1933,9 +1991,18 @@ def verify_stage(root: Path, c: dict, eid: str, stage: str, files: bool = True) 
     if is_stop(rec['verdict']):
         return rec
     if stage == 'prepare':
+        b4.check_memory(rec, 'prepare')
         check_set_counts(rec['checked']['sets'])
         require(rec['checked']['b4_judge'] == 'GEN_NOT_STRONGER' and rec['checked']['b2_g0'] is True,
                 'prepare: the earlier records')
+        require(rec['checked']['rapfi_identity_sha256'] == digest(c['rapfi']['identity']), 'prepare: Rapfi identity')
+        sm = rec['checked']['smoke']
+        require(sm['positions'] == SMOKE['positions'] and len(sm['move_branches']) == SMOKE['move_branches']
+                and len(sm['position_branches']) == SMOKE['position_branches']
+                and all(k in ('resolved', 'structural') for k in sm['move_branches'] + sm['position_branches']),
+                'prepare: smoke')
+        if files:
+            check_set_counts(set_counts(build_sets(root)))
     elif stage == 'train':
         require(set(rec['candidates']) == set(CANDIDATES), 'train: candidates')
         for name, e in rec['candidates'].items():
@@ -1951,14 +2018,12 @@ def verify_stage(root: Path, c: dict, eid: str, stage: str, files: bool = True) 
                         and file_sha256(p.with_name('best.json')) == e['candidate']['metadata_sha256'],
                         f'train: {name} files')
     elif stage == 'search':
-        require(not rec['reproduce']['differ'] and len(rec['reproduce']['positions']) == REPRODUCE,
-                'search: reproduction')
-        if files:
-            sets = build_sets(root)
-            rows = read_search(root, rec, sets)
-            require(as_json(search_summary([rows[r['key']] for r in sets['P12']])) == as_json(rec['summary']),
-                    'search: the summary does not rebuild')
+        verify_search(root, c, eid, rec, files)
     elif stage == 'rapfi':
+        require(rec['rapfi_identity_sha256'] == digest(c['rapfi']['identity']), 'rapfi: Rapfi identity')
+        require(set(rec['observations']) == set(COMPARISONS), 'rapfi: comparisons')
+        for k in ('move', 'position'):
+            require(sum(rec['outcomes'][k].values()) == rec['branches'][k], f'rapfi: {k} outcome counts')
         if files:
             sets = build_sets(root)
             cpath = root / rec['choices']
@@ -1966,19 +2031,54 @@ def verify_stage(root: Path, c: dict, eid: str, stage: str, files: bool = True) 
             choices = json.loads(cpath.read_text(encoding='utf-8'))['choices']
             obs = {name: observations(sets, choices, name) for name in COMPARISONS}
             require({k: len(v) for k, v in obs.items()} == rec['observations'], 'rapfi: observations')
-            read_outcomes(root, c, rec, sets, choices)
+            records = {s: file_sha256(root / record_path(s)) for s in ('prepare', 'train', 'search')}
+            check_choices(json.loads(cpath.read_text(encoding='utf-8')), eid, records, sets)
+            mo, po = read_outcomes(root, c, rec, sets, choices)
+            require({'move': len(mo), 'position': len(po)} == rec['branches'], 'rapfi: branch counts')
+            require({'move': kind_counts_of(mo), 'position': kind_counts_of(po)} == rec['outcomes'],
+                    'rapfi: outcome counts do not rebuild')
     elif stage == 'judge':
+        models = rec['values']['models']
+        require(models == sorted(models) and {'b1b', 'v'} <= set(models) <= set(VALUE_MODELS), 'judge: value models')
         recheck_readings(rec)
         if files:
             x = judge_inputs(root, c, eid)
+            require(models == sorted(value_paths(root, c, x['train'])),
+                    'judge: the value models are not the train record\'s')
             vpath = root / rec['values']['path']
             require(file_sha256(vpath) == rec['values']['sha256'], 'judge: values file')
-            net = {r['key']: r['values'] for r in read_jsonl_gz(vpath)}
+            net = {k: r['values'] for k, r in keyed(read_jsonl_gz(vpath), 'the values file').items()}
+            require(set(net) == {r['key'] for r in x['sets']['E']}
+                    and all(set(v) == set(models) for v in net.values()), 'judge: the values file does not cover E')
             again = judge_compute(x['sets'], x['choices'], net, x['search'], x['move_outcomes'],
                                   x['position_outcomes'], x['pt'], tuple(rec['values']['models']))
             for k in ('move', 'value', 'v2', 'e_mse_vs_z', 'readings'):
                 require(as_json(again[k]) == as_json(rec[k]), f'judge: {k} does not rebuild from the files')
     return rec
+
+
+def verify_search(root: Path, c: dict, eid: str, rec: dict, files: bool) -> None:
+    """The run identity against the contract, the memory floor, the reproduction; with files every journal row
+    checked against its task (rebuilt from the files) and the summary rebuilt."""
+    b4.check_memory(rec, 'search')
+    ident = rec['identity']
+    require(ident.get('experiment_sha256') == eid and ident.get('runtime') == RUNTIME and ident.get('factor') == FACTOR
+            and ident.get('models') == c['models']['champion']['identity'] and ident.get('device') in DEVICES
+            and rec['identity_sha256'] == digest(as_json(ident)), 'search: run identity')
+    require(not rec['reproduce']['differ'] and len(rec['reproduce']['positions']) == REPRODUCE,
+            'search: reproduction')
+    if not files:
+        return
+    sets = build_sets(root)
+    require(ident['positions_sha256'] == digest([r['key'] for r in sets['P12']]), 'search: not the P12 positions')
+    rows = read_search(root, rec, sets)
+    tasks = search_tasks(root, c, sets['P12'], ident['device'], rec['identity_sha256'], g0_passed(root, c))
+    for t in tasks:
+        check_search_record(rows[t['key']], t, ident['runtime_hash'])
+    require(rec['reproduce']['positions'] == [t['key'] for t in sorted(
+        tasks, key=lambda t: tuple(int(x) for x in t['key'].split(':')))[:REPRODUCE]], 'search: reproduced positions')
+    require(as_json(search_summary([rows[r['key']] for r in sets['P12']])) == as_json(rec['summary']),
+            'search: the summary does not rebuild')
 
 
 def verify_prior(root: Path, c: dict, eid: str, stage: str, files: bool = True) -> None:

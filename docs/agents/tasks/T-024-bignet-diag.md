@@ -45,7 +45,8 @@ No new factory and no AGENTS.md change (draft section 9 decision 1: S1200 runs t
       the earlier records before it runs.
 - [x] prepare: the B4 records verified records-only by the B4 tool (judge GEN_NOT_STRONGER), the B4 raw files
       against the SHA-256 their records give, champion B / H3 / PV / V files, the B2 g0 record (G0_PASS), the Rapfi
-      identity against R2-S400-VT-MEASURE-1's; sets P (3,167) and E (5,781 rows, 213 games) rebuilt from the raw
+      identity against R2-S400-VT-MEASURE-1's; sets P (3,167) and E (5,781 outcome rows; with the 1,095 proof rows
+      they cover the split record's 213 val games) rebuilt from the raw
       files, each row joined to its journal ply (moves, visits, and the policy target = `visit_distribution`); P12;
       the VQ scale and sign checks; an empty runs folder; the smoke (S1200 on 8 positions, 2 move branches, 2
       position branches, never data).
@@ -74,7 +75,7 @@ No new factory and no AGENTS.md change (draft section 9 decision 1: S1200 runs t
 
 ## Log
 
-- 2026-12-28 claude: tools written. Verification in the cloud (no GPU, no `runs/`): `python -m pytest -q
+- 2026-12-28 claude: tools written (0f7138e). Verification in the cloud (no GPU, no `runs/`): `python -m pytest -q
   tests/test_bignet_diag.py` 41 passed; `ruff check --select E,F --line-length 120` on the three Python files clean;
   `bash -n scripts/bignet_diag_run.sh` clean; `agents_pinned.py` shows every new file free. The stages themselves
   have not run on real data (they need the desktop's `runs/`, the GPU and Rapfi).
@@ -97,3 +98,23 @@ No new factory and no AGENTS.md change (draft section 9 decision 1: S1200 runs t
     and again at the start of judge (`check_models`).
 
 ## Review
+
+- 2026-12-28 antigravity (code review of 6cb8602..0f7138e, pasted by the user): BLOCK, 1 blocker + 3 major + 4 minor
+  + 2 nit. Fixed in the next commit:
+  - B1 the split record's 213 is the value val game count of the outcome and proof rows together (`split_summary`
+    counts all kinds): prepare now checks E 5,781 outcome rows, 1,095 proof rows, and 213 games for the two together;
+    E's own game count is recorded (at most 213). The draft's "5,781 rows, 213 games" is loose wording; the contract
+    `sets.E` text says it exactly.
+  - M1 VL's relabelling and its value cache (the fixed builder uses a fork pool) now run before the train stage
+    touches CUDA; the proof pool is a spawn pool. Test: the order files -> relabel -> CUDA.
+  - M2 the prepare smoke stops unless every Rapfi branch is resolved or structural (an unresolved one means Rapfi
+    does not run there), and checks it ran the planned 8 positions / 2 + 2 branches.
+  - M3 verify: prepare (memory floor, Rapfi identity, smoke, sets rebuilt with files); search (run identity against
+    the contract, memory floor, every journal row checked against its rebuilt task, reproduced positions, no key
+    twice); rapfi (Rapfi identity, branch and outcome counts rebuilt, no key twice, choices file bound); judge (value
+    models = the train record's, the values file covers E exactly once).
+  - Minor: the choices file records the experiment and the prepare / train / search record SHA-256 and is refused
+    otherwise on resume and in verify; `vl-labels` goes through `fresh_out`; value leaves freed (and the CUDA cache
+    emptied) after use in judge; smoke branch counts.
+  - Nit: `RAPFI_DIR` with spaces stays one argument (`STAGE_ARGS` array); the smoke docstring says it writes no file.
+  Tests 48 pass.

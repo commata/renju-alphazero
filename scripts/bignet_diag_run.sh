@@ -29,10 +29,13 @@ stop() { echo "[bignet-diag] STOP: $*"; exit 1; }
 tracked() { git cat-file -e "HEAD:$1" 2>/dev/null; }
 field() { python -c "import json,sys; r=json.load(open(sys.argv[1])); print(eval(sys.argv[2], {}, {'r': r}))" "$@"; }
 
-# stage_args STAGE: the tool arguments of a stage besides its log name
+# stage_args STAGE: sets STAGE_ARGS, the tool arguments of a stage besides its log name (an array, so a Rapfi
+# folder with spaces stays one argument)
+STAGE_ARGS=()
 stage_args() {
+  STAGE_ARGS=()
   case "$1" in
-    prepare | rapfi) echo "--rapfi-dir $RAPFI_DIR" ;;
+    prepare | rapfi) STAGE_ARGS=(--rapfi-dir "$RAPFI_DIR") ;;
     *) true ;;
   esac
 }
@@ -122,8 +125,8 @@ publish_local_records() {
 run_stage() {
   local stage=$1
   shift
-  local extra=()
-  read -r -a extra <<<"$(stage_args "$stage")"
+  stage_args "$stage"
+  local extra=(${STAGE_ARGS[@]+"${STAGE_ARGS[@]}"})
   local out="$DOCS/$stage.json" logs="$RUNS/logs" rc=0 log codes
   if tracked "$out"; then say "$stage: already recorded, skipped"; return 0; fi
   git diff --quiet && git diff --cached --quiet || stop "tracked changes in the checkout (commit or restore them first)"
