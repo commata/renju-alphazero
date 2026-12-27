@@ -1,0 +1,13 @@
+[h7r-p1-policy] step 29/294 val 1.7840 guard top-1 0.5459 (H3 0.5509)
+[h7r-p1-policy] step 59/294 val 1.7605 guard top-1 0.5463 (H3 0.5509)
+[h7r-p1-policy] step 88/294 val 1.7504 guard top-1 0.5465 (H3 0.5509)
+[h7r-p1-policy] step 118/294 val 1.7407 guard top-1 0.5456 (H3 0.5509)
+[h7r-p1-policy] step 147/294 val 1.7381 guard top-1 0.5467 (H3 0.5509)
+[h7r-p1-policy] step 176/294 val 1.7337 guard top-1 0.5470 (H3 0.5509)
+[h7r-p1-policy] step 206/294 val 1.7324 guard top-1 0.5461 (H3 0.5509)
+[h7r-p1-policy] step 235/294 val 1.7290 guard top-1 0.5464 (H3 0.5509)
+[h7r-p1-policy] step 265/294 val 1.7284 guard top-1 0.5464 (H3 0.5509)
+[h7r-p1-policy] step 294/294 val 1.7277 guard top-1 0.5467 (H3 0.5509)
+[bignet-b4] train-pv CANDIDATE
+{"verdict": "CANDIDATE", "log_name": "train-pv-y2olgRRq.log"}
+__EXIT__ 0
