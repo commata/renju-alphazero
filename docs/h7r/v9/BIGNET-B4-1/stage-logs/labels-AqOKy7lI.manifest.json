@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "labels-AqOKy7lI.log",
+ "logs": [
+  {
+   "original": "runs/h7r/BIGNET-B4-1/logs/labels-AqOKy7lI.log",
+   "copy": "docs/h7r/v9/BIGNET-B4-1/stage-logs/labels-AqOKy7lI.log",
+   "bytes": 332,
+   "sha256": "c42b3472c2289c77a7ab1c08a957e74b53900355f35980226d9671cf1c0262f8"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}

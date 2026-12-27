@@ -1,0 +1,6 @@
+[h7c-proofs] 3,256 games (44 dropped: probe), 127,066 positions, 12 worker(s)
+[h7c-proofs] 71,999/127,066 positions  56.7%  1.0 min  ETA 1 min  473/814 chunks
+[h7c-proofs] 127,066/127,066 positions  100.0%  1.7 min  ETA 0 min  814/814 chunks
+[bignet-b4] labels PASS
+{"verdict": "PASS", "log_name": "labels-AqOKy7lI.log"}
+__EXIT__ 0

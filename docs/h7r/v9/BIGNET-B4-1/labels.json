@@ -1,0 +1,103 @@
+{
+ "format": "v9-bignet-b4-labels-v1",
+ "log_name": "labels-AqOKy7lI.log",
+ "contract_id": "BIGNET-B4-1",
+ "experiment_sha256": "85e0504c699e73e664483e81a52e13d2edf8dcdc624d19ce99c729bfa2263588",
+ "contract_file_sha256": "df20eeff2d08e3282099abee67a8553e0146bc6e0dc56204b462939a9bc25961",
+ "git": {
+  "commit": "18cc9c0bfae77e551b3654258176521770401e4b",
+  "dirty": false
+ },
+ "verdict": "PASS",
+ "value_rows": "runs/h7r/BIGNET-B4-1/labels/value_rows.jsonl.gz",
+ "value_rows_sha256": "0afbe163e24b3d467c2e6866464cf6a609ba98d05f25ff55c4217d4dec770ed0",
+ "policy_rows": "runs/h7r/BIGNET-B4-1/labels/policy_rows.jsonl.gz",
+ "policy_rows_sha256": "bf2f89c474786360824364c9bd4acce60fc181fbdcfe24ab8c35f88f3f5808a6",
+ "report_sha256": "856fcd6f18ce381efaea4ae3408e8c5d1e354707ad634fda8a817501fc9bbd73",
+ "settings": {
+  "from_ply": 5,
+  "outcome_weight": 0.1,
+  "proof_weight": 1.0,
+  "prove_losses": false,
+  "vct1": false,
+  "probe_game_min_ply": 4,
+  "fast": "fast4"
+ },
+ "summary": {
+  "identity": {
+   "cycle": 1,
+   "engine_hash": "d0ef0da6b8b922cf3020acf6ff6090424a3f321079b658abd88833dd4ce5f85b",
+   "runtime_hash": "f09a8fdf7e00381832498b0597efc3e6a7921af622af55f42cc368b7b778e6e0",
+   "model_hash": "4ae324d82c774991900955738c3f3db531945b9c24e9288828f5e794f85b1ca5",
+   "frozen_models": false
+  },
+  "games_in": 3300,
+  "games_kept": 3256,
+  "dropped": {
+   "probe_game": 44
+  },
+  "results": {
+   "black": 1967,
+   "white": 1152,
+   "draw": 137
+  },
+  "value": {
+   "cross_split_masked": {
+    "train": 0,
+    "val": 2264,
+    "test": 0
+   },
+   "rows": 127066,
+   "labelled": 123050,
+   "by_split": {
+    "train": 120652,
+    "val": 6414
+   },
+   "by_kind": {
+    "outcome": 105739,
+    "proof_vcf": 8117,
+    "proof_unstoppable_four": 3032,
+    "proof_forced_loss": 3081,
+    "proof_immediate_win": 3081
+   },
+   "by_depth": {
+    "0": 17311
+   },
+   "sign": {
+    "-1": 47114,
+    "+1": 48255,
+    "0": 27681
+   },
+   "sign_by_side": {
+    "white": {
+     "-1": 26500,
+     "+1": 21736,
+     "0": 13838
+    },
+    "black": {
+     "+1": 26519,
+     "-1": 20614,
+     "0": 13843
+    }
+   },
+   "masked_by_flag": {
+    "cross_split_duplicate": 2264
+   }
+  },
+  "policy": {
+   "rows": 83665,
+   "unmasked_by_kind": {
+    "visits": 63103,
+    "proof_one_hot": 18301
+   },
+   "unmasked_by_split": {
+    "train": 78829,
+    "val": 2575
+   },
+   "masked": {
+    "probe_position": 524,
+    "cross_split_duplicate": 1737
+   }
+  }
+ }
+}
