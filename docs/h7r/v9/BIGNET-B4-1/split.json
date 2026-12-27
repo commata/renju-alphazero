@@ -1,0 +1,118 @@
+{
+ "format": "v9-bignet-b4-split-v1",
+ "log_name": "split-h43MxH0f.log",
+ "contract_id": "BIGNET-B4-1",
+ "experiment_sha256": "85e0504c699e73e664483e81a52e13d2edf8dcdc624d19ce99c729bfa2263588",
+ "contract_file_sha256": "df20eeff2d08e3282099abee67a8553e0146bc6e0dc56204b462939a9bc25961",
+ "git": {
+  "commit": "f91871c9b9633214fc0a128ca0f70245613badc9",
+  "dirty": false
+ },
+ "verdict": "PASS",
+ "value": {
+  "restored": {
+   "proof": 229,
+   "outcome": 2035
+  },
+  "cross_split_with_other_flags": 0,
+  "val_rows_masked": 4751,
+  "train_rows_labelled": 113687,
+  "val_rows_labelled": 6876,
+  "val_rows_sha256": "ba86984049ce4fecc50cee0a4e0b6c5c54d979dc6f46c5e0b9f7cae5f8b94bc0",
+  "rows": "runs/h7r/BIGNET-B4-1/split/value_rows.jsonl.gz",
+  "rows_sha256": "90e433e21587f55524d7fe5e5bf1b68b8f16a4ac6e9f3f60e95acd15e38edc83"
+ },
+ "replay": {
+  "cache_splits": {
+   "train": "bedea484532f25385b0598ab0ce813bef894583ddf5449dbc496d74657e7b2c7",
+   "val": "a84ce0f076e5ee905fd50471272c77446af006b10b1272808397745a53ae6939"
+  },
+  "val_rows": 106274,
+  "val_rows_dropped": 76,
+  "keep": {
+   "path": "runs/h7r/BIGNET-B4-1/split/replay_val_keep.json",
+   "sha256": "8e20f1226a0dbbfa18efbf96b582a72f953301c1edf3b8d337249179e3883c37"
+  }
+ },
+ "policy": {
+  "restored": 1737,
+  "cross_split_with_other_flags": 0,
+  "val_masked": {
+   "b4_train": 3531,
+   "renjunet_train": 170
+  },
+  "unmasked": {
+   "train:proof_one_hot": 16900,
+   "train:visits": 58244,
+   "val:proof_one_hot": 1129,
+   "val:visits": 3167
+  },
+  "rows": "runs/h7r/BIGNET-B4-1/split/policy_rows.jsonl.gz",
+  "rows_sha256": "0527818a9a89a6b38cca4f067799d3e99c0e9f0ec543f92c0d58902b284c92e1"
+ },
+ "cache": {
+  "dir": "runs/h7r/BIGNET-B4-1/split/value_cache",
+  "manifest_sha256": "25c7aec0012440deab38d5923f13f45b8b40bd3aecb4c5f79002037c05ee6ab4",
+  "splits": {
+   "train": {
+    "states": 113687,
+    "games": 2952,
+    "weight_sum": 25739.900145612657,
+    "by_kind": {
+     "outcome": {
+      "states": 97719,
+      "weight_sum": 9771.900145612657,
+      "weight_share": 0.379640173051653,
+      "sign": {
+       "+1": 31695,
+       "-1": 40944,
+       "0": 25080
+      }
+     },
+     "proof": {
+      "states": 15968,
+      "weight_sum": 15968.0,
+      "weight_share": 0.620359826948347,
+      "sign": {
+       "+1": 13130,
+       "-1": 2838,
+       "0": 0
+      }
+     }
+    },
+    "masked_rows_dropped": 1314,
+    "sha256": "42724c36f2949a316465367c87ca2e20a23c46494ae28e09796c455718fb46d2"
+   },
+   "val": {
+    "states": 6876,
+    "games": 213,
+    "weight_sum": 1673.1000086143613,
+    "by_kind": {
+     "outcome": {
+      "states": 5781,
+      "weight_sum": 578.1000086143613,
+      "weight_share": 0.34552627197290847,
+      "sign": {
+       "+1": 1524,
+       "-1": 2111,
+       "0": 2146
+      }
+     },
+     "proof": {
+      "states": 1095,
+      "weight_sum": 1095.0,
+      "weight_share": 0.6544737280270916,
+      "sign": {
+       "+1": 896,
+       "-1": 199,
+       "0": 0
+      }
+     }
+    },
+    "masked_rows_dropped": 5189,
+    "sha256": "c64a33456be7fbe36a32352e0d133c05fd76835c3e36770518aeb67af67e2d0a"
+   }
+  },
+  "labels_sha256": "0354704429533b8b5ccd3a7b5e5426e5194dcdb99f307843028d50a6c027112e"
+ }
+}

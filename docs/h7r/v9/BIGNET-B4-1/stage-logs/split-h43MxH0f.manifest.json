@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "split-h43MxH0f.log",
+ "logs": [
+  {
+   "original": "runs/h7r/BIGNET-B4-1/logs/split-h43MxH0f.log",
+   "copy": "docs/h7r/v9/BIGNET-B4-1/stage-logs/split-h43MxH0f.log",
+   "bytes": 244,
+   "sha256": "84156596868245fde15a1cf89f0c9c4b4051d43f14414fc69b42606adbaaaf51"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}

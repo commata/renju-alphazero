@@ -1,0 +1,6 @@
+[bignet-b4] split: hashing the H6 replay train positions
+[bignet-b4] split: keying the RenjuNet train positions
+[bignet-b4] split: building the value cache
+[bignet-b4] split PASS
+{"verdict": "PASS", "log_name": "split-h43MxH0f.log"}
+__EXIT__ 0
