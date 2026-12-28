@@ -3,8 +3,8 @@
  "contract_id": "BIGNET-VR-1",
  "status": "fixed",
  "approved": {
-  "prepare": false,
-  "run": false
+  "prepare": true,
+  "run": true
  },
  "purpose": "BIGNET-DIAG-1 VALUE-RECIPE: VW (N3 policy + the value head retrained with proof weight 0.3) meets champion B (N3 + B1 b) at S400, first in a 200-pair development arena (pass if P > 0), then in a new 1,200-pair confirmation arena (one-sided alpha 0.025). Never a promotion",
  "draft": {
