@@ -1,0 +1,13 @@
+[g0-fast7g] 5/20 games  25.0%  1.5 min  ETA 5 min  5/20 games, rss MiB [1246,1240,1235,1250,1251,1233,1252,1265] avail 11824 MiB swap 0 MiB
+[g0-fast7g] 12/20 games  60.0%  2.8 min  ETA 2 min  12/20 games, rss MiB [1257,1250,1251,1271,1250,1254,1286,1269] avail 11697 MiB swap 0 MiB
+[g0-fast7g] 18/20 games  90.0%  4.4 min  ETA 0 min  18/20 games, rss MiB [1277,1274,1266,1270,1250,1253,1280,1268] avail 11655 MiB swap 0 MiB
+[g0-fast7g] 18/20 games  90.0%  5.4 min  ETA 1 min  18/20 games, 2 pending, rss MiB [1277,1274,1266,1270,1255,1253,1280,1268] avail 11666 MiB swap 0 MiB
+[g0-fast7g] 18/20 games  90.0%  6.4 min  ETA 1 min  18/20 games, 2 pending, rss MiB [1277,1274,1266,1270,1263,1253,1280,1268] avail 11659 MiB swap 0 MiB
+[g0-fast7g] 18/20 games  90.0%  7.4 min  ETA 1 min  18/20 games, 2 pending, rss MiB [1277,1274,1266,1270,1270,1253,1280,1268] avail 11651 MiB swap 0 MiB
+[g0-fast7g] 18/20 games  90.0%  8.4 min  ETA 1 min  18/20 games, 2 pending, rss MiB [1285,1274,1266,1270,1277,1253,1280,1268] avail 11625 MiB swap 0 MiB
+[g0-fast7g] 18/20 games  90.0%  9.4 min  ETA 1 min  18/20 games, 2 pending, rss MiB [1295,1274,1266,1270,1285,1253,1280,1268] avail 11620 MiB swap 0 MiB
+[g0-fast7g] 18/20 games  90.0%  10.4 min  ETA 1 min  18/20 games, 2 pending, rss MiB [1302,1274,1266,1270,1291,1253,1280,1268] avail 11610 MiB swap 0 MiB
+[g0-fast7g] 20/20 games  100.0%  11.5 min  ETA 0 min  20/20 games, rss MiB [1304,1274,1266,1270,1284,1253,1280,1268] avail 11612 MiB swap 0 MiB
+[bignet-vr] g0 G0_PASS
+{"verdict": "G0_PASS", "log_name": "g0-74Iy6dJo.log"}
+__EXIT__ 0

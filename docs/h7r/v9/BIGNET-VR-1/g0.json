@@ -1,0 +1,104 @@
+{
+ "format": "v9-bignet-vr-g0-v1",
+ "log_name": "g0-74Iy6dJo.log",
+ "device": "cuda",
+ "memory": {
+  "MemTotal": 20481900,
+  "MemAvailable": 19301096,
+  "SwapTotal": 8388608,
+  "SwapFree": 8388608,
+  "floor_kib": 18874368
+ },
+ "verdict": "G0_PASS",
+ "comparison": {
+  "passes": {
+   "b4-g7-fast7g": {
+    "games": 20,
+    "identity_mismatch": [],
+    "worker_mismatch": [],
+    "complete": true
+   },
+   "g0-fast7g": {
+    "games": 20,
+    "identity_mismatch": [],
+    "worker_mismatch": [],
+    "complete": true,
+    "same": 20,
+    "differences": {}
+   }
+  },
+  "verdict": "PASS",
+  "failure": null,
+  "reasons": [
+   "every game of ['g0-fast7g'] equal to b4-g7-fast7g after the identity checks"
+  ]
+ },
+ "seed_problems": [],
+ "identity": {
+  "format": "h7c-selfplay-v1",
+  "cycle": 1,
+  "run_seed": 8800,
+  "engine_id": "TB-V3",
+  "engine_hash": "d0ef0da6b8b922cf3020acf6ff6090424a3f321079b658abd88833dd4ce5f85b",
+  "runtime": "fast7g",
+  "runtime_hash": "f09a8fdf7e00381832498b0597efc3e6a7921af622af55f42cc368b7b778e6e0",
+  "value_device": "cuda",
+  "models": {
+   "policy_checkpoint_sha256": "dc3aea8b7c15dffb59e160202f08574118390800182af582175d2f9aef810286",
+   "policy_metadata_sha256": "7f2bdafaec626b5fe72f92946c6ba3bec3bceef01513990ae74a44ddd4208fb7",
+   "value_checkpoint_sha256": "d2d784cb3b59d41a1ef9c6ebba202bb69b79bfc6c30ef81a42f2da52f8d7ed20",
+   "value_metadata_sha256": "7a8f8ba79d475b5c80f5b5ace1dd4120f983d8cd325cd3da7356a0c5ffad82db"
+  },
+  "model_hash": "4ae324d82c774991900955738c3f3db531945b9c24e9288828f5e794f85b1ca5",
+  "frozen_models": false,
+  "opening_rule": {
+   "random_plies": 2,
+   "radius": 2
+  },
+  "sampling": {
+   "format": "h7c-sampling-v1",
+   "plies": 4,
+   "temperature": 1.0
+  },
+  "target_format": "h7c-target-v1",
+  "experiment_sha256": "28814cc9f824d96a9b92a64df32dc4a45c316bb86c3ad036bf30e93995ef3dd5",
+  "bignet_vr_pass": "g0-fast7g",
+  "budget_factor": 8
+ },
+ "worker": {
+  "runtime": "fast7g",
+  "fast5_installed": true,
+  "fast6_parts": [
+   "lazy",
+   "candidates"
+  ],
+  "fast7_parts": [
+   "order",
+   "patterns",
+   "winning_points",
+   "board_key",
+   "legal_black",
+   "mask"
+  ],
+  "runtime_hash": "f09a8fdf7e00381832498b0597efc3e6a7921af622af55f42cc368b7b778e6e0",
+  "budget": [
+   400,
+   800
+  ],
+  "model_hash": "4ae324d82c774991900955738c3f3db531945b9c24e9288828f5e794f85b1ca5",
+  "cert_key": "663f63d48c3c6f42f0029e501a88b918cd1e43ef1127da27b3b5d212652dc435",
+  "uncertified": false
+ },
+ "wall_seconds": 690.8,
+ "raw": {
+  "path": "runs/h7r/BIGNET-VR-1/g0/g0.jsonl.gz",
+  "sha256": "a0066e00905503fee3ca8b1a7f50a6d8f91cfbef0d1f9fdc3dca1d833feb6e29"
+ },
+ "contract_id": "BIGNET-VR-1",
+ "experiment_sha256": "28814cc9f824d96a9b92a64df32dc4a45c316bb86c3ad036bf30e93995ef3dd5",
+ "contract_file_sha256": "5bb5433895f4b388f24f458eb52529e1f4ee60effb285654df4680803853c122",
+ "git": {
+  "commit": "7877af4734fd5bdd7439331b24dcc00dcb1308be",
+  "dirty": false
+ }
+}
