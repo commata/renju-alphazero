@@ -1,0 +1,59 @@
+{
+ "format": "v9-bignet-diag-rapfi-v1",
+ "log_name": "rapfi-mdoecD19.log",
+ "identity_sha256": "896b85a011f5b5e884987db18b486d783518b2a273684429338c8def4e670d3a",
+ "rapfi_identity_sha256": "b84506d828487265bb001702ef9e7bbd30345920e8490a65657b8acba8db2918",
+ "choices": "runs/h7r/BIGNET-DIAG-1/rapfi/choices.json",
+ "choices_sha256": "0440579761c7cb7808d8be139f1adb809ac5e7a71c6f0710f0881fa177d001d7",
+ "policies": {
+  "h3": "runs/h3_policy_64x4/best.pt",
+  "n3": "runs/h7r/BIGNET-B0-1/n3/e10/best.pt",
+  "pv": "runs/h7r/BIGNET-B4-1/train-pv/best.pt",
+  "pt": "runs/h7r/BIGNET-DIAG-1/train/pt/best.pt"
+ },
+ "observations": {
+  "P1": 1514,
+  "P2": 269,
+  "P2_final": 270,
+  "P2_s1200_n3": 817,
+  "P3_n3_h3": 1207,
+  "P3_pv_n3": 614,
+  "P4_pt_n3": 601,
+  "P4_pt_pv": 212
+ },
+ "branches": {
+  "move": 5267,
+  "position": 5781
+ },
+ "outcomes": {
+  "move": {
+   "resolved": 5206,
+   "structural": 61,
+   "unresolved": 0
+  },
+  "position": {
+   "resolved": 5760,
+   "structural": 21,
+   "unresolved": 0
+  }
+ },
+ "journals": {
+  "move": {
+   "path": "runs/h7r/BIGNET-DIAG-1/rapfi/move_branches.jsonl",
+   "sha256": "effe16e7830ecb68d60ce94ad7b55d60c2f3932e15802b08db81066c997dec65"
+  },
+  "position": {
+   "path": "runs/h7r/BIGNET-DIAG-1/rapfi/position_branches.jsonl",
+   "sha256": "d7915674c10816385ca63d965cec22f854dc62ec5d669ff37860c2796dadfdd3"
+  }
+ },
+ "wall_seconds": 2523.3,
+ "verdict": "DONE",
+ "contract_id": "BIGNET-DIAG-1",
+ "experiment_sha256": "994dde6f3d8c19808f4d642b688ef11ddb5c1a0f954bf49a926daede3c655ef3",
+ "contract_file_sha256": "8563f51156f89b1a3a4fca68ddb885ec625b4a8667bab9603b4f58481d2d589a",
+ "git": {
+  "commit": "2474c9d503aaa740231b420aa6adf8efb68b9842",
+  "dirty": false
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "rapfi-mdoecD19.log",
+ "logs": [
+  {
+   "original": "runs/h7r/BIGNET-DIAG-1/logs/rapfi-mdoecD19.log",
+   "copy": "docs/h7r/v9/BIGNET-DIAG-1/stage-logs/rapfi-mdoecD19.log",
+   "bytes": 4048,
+   "sha256": "3be96df7f483ec4006d025cb8811a2640b1477dc0aab527d3720710165babbfb"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}

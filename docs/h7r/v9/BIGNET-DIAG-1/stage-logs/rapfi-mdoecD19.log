@@ -1,0 +1,49 @@
+[bignet-diag] rapfi: prior top-1 moves (CPU, one thread)
+[diag-move-branches] resume 0/5267, remaining 5267
+[diag-move-branches] 230/5,267 units  4.4%  1.0 min  ETA 22 min  230/5,267 chunks
+[diag-move-branches] 464/5,267 units  8.8%  2.0 min  ETA 21 min  464/5,267 chunks
+[diag-move-branches] 706/5,267 units  13.4%  3.0 min  ETA 19 min  706/5,267 chunks
+[diag-move-branches] 949/5,267 units  18.0%  4.0 min  ETA 18 min  949/5,267 chunks
+[diag-move-branches] 1,193/5,267 units  22.7%  5.0 min  ETA 17 min  1,193/5,267 chunks
+[diag-move-branches] 1,426/5,267 units  27.1%  6.0 min  ETA 16 min  1,426/5,267 chunks
+[diag-move-branches] 1,655/5,267 units  31.4%  7.0 min  ETA 15 min  1,655/5,267 chunks
+[diag-move-branches] 1,901/5,267 units  36.1%  8.0 min  ETA 14 min  1,901/5,267 chunks
+[diag-move-branches] 2,161/5,267 units  41.0%  9.0 min  ETA 13 min  2,161/5,267 chunks
+[diag-move-branches] 2,401/5,267 units  45.6%  10.0 min  ETA 12 min  2,401/5,267 chunks
+[diag-move-branches] 2,642/5,267 units  50.2%  11.0 min  ETA 11 min  2,642/5,267 chunks
+[diag-move-branches] 2,869/5,267 units  54.5%  12.0 min  ETA 10 min  2,869/5,267 chunks
+[diag-move-branches] 3,107/5,267 units  59.0%  13.1 min  ETA 9 min  3,107/5,267 chunks
+[diag-move-branches] 3,318/5,267 units  63.0%  14.1 min  ETA 8 min  3,318/5,267 chunks
+[diag-move-branches] 3,532/5,267 units  67.1%  15.1 min  ETA 7 min  3,532/5,267 chunks
+[diag-move-branches] 3,789/5,267 units  71.9%  16.1 min  ETA 6 min  3,789/5,267 chunks
+[diag-move-branches] 4,023/5,267 units  76.4%  17.1 min  ETA 5 min  4,023/5,267 chunks
+[diag-move-branches] 4,250/5,267 units  80.7%  18.1 min  ETA 4 min  4,250/5,267 chunks
+[diag-move-branches] 4,469/5,267 units  84.8%  19.1 min  ETA 3 min  4,469/5,267 chunks
+[diag-move-branches] 4,713/5,267 units  89.5%  20.1 min  ETA 2 min  4,713/5,267 chunks
+[diag-move-branches] 4,934/5,267 units  93.7%  21.1 min  ETA 1 min  4,934/5,267 chunks
+[diag-move-branches] 5,189/5,267 units  98.5%  22.1 min  ETA 0 min  5,189/5,267 chunks
+[diag-move-branches] 5,267/5,267 units  100.0%  22.5 min  ETA 0 min  5,267/5,267 chunks
+[diag-position-branches] resume 0/5781, remaining 5781
+[diag-position-branches] 322/5,781 units  5.6%  1.0 min  ETA 17 min  322/5,781 chunks
+[diag-position-branches] 638/5,781 units  11.0%  2.0 min  ETA 16 min  638/5,781 chunks
+[diag-position-branches] 936/5,781 units  16.2%  3.0 min  ETA 16 min  936/5,781 chunks
+[diag-position-branches] 1,237/5,781 units  21.4%  4.0 min  ETA 15 min  1,237/5,781 chunks
+[diag-position-branches] 1,542/5,781 units  26.7%  5.0 min  ETA 14 min  1,542/5,781 chunks
+[diag-position-branches] 1,836/5,781 units  31.8%  6.0 min  ETA 13 min  1,836/5,781 chunks
+[diag-position-branches] 2,136/5,781 units  36.9%  7.0 min  ETA 12 min  2,136/5,781 chunks
+[diag-position-branches] 2,433/5,781 units  42.1%  8.0 min  ETA 11 min  2,433/5,781 chunks
+[diag-position-branches] 2,726/5,781 units  47.2%  9.0 min  ETA 10 min  2,726/5,781 chunks
+[diag-position-branches] 3,027/5,781 units  52.4%  10.0 min  ETA 9 min  3,027/5,781 chunks
+[diag-position-branches] 3,343/5,781 units  57.8%  11.0 min  ETA 8 min  3,343/5,781 chunks
+[diag-position-branches] 3,642/5,781 units  63.0%  12.1 min  ETA 7 min  3,642/5,781 chunks
+[diag-position-branches] 3,927/5,781 units  67.9%  13.1 min  ETA 6 min  3,927/5,781 chunks
+[diag-position-branches] 4,213/5,781 units  72.9%  14.1 min  ETA 5 min  4,213/5,781 chunks
+[diag-position-branches] 4,495/5,781 units  77.8%  15.1 min  ETA 4 min  4,495/5,781 chunks
+[diag-position-branches] 4,795/5,781 units  82.9%  16.1 min  ETA 3 min  4,795/5,781 chunks
+[diag-position-branches] 5,099/5,781 units  88.2%  17.1 min  ETA 2 min  5,099/5,781 chunks
+[diag-position-branches] 5,395/5,781 units  93.3%  18.1 min  ETA 1 min  5,395/5,781 chunks
+[diag-position-branches] 5,686/5,781 units  98.4%  19.1 min  ETA 0 min  5,686/5,781 chunks
+[diag-position-branches] 5,781/5,781 units  100.0%  19.4 min  ETA 0 min  5,781/5,781 chunks
+[bignet-diag] rapfi DONE
+{"verdict": "DONE", "log_name": "rapfi-mdoecD19.log"}
+__EXIT__ 0
