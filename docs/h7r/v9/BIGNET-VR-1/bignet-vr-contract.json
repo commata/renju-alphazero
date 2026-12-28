@@ -1,0 +1,707 @@
+{
+ "format": "v9-bignet-vr-contract-v1",
+ "contract_id": "BIGNET-VR-1",
+ "status": "fixed",
+ "approved": {
+  "prepare": false,
+  "run": false
+ },
+ "purpose": "BIGNET-DIAG-1 VALUE-RECIPE: VW (N3 policy + the value head retrained with proof weight 0.3) meets champion B (N3 + B1 b) at S400, first in a 200-pair development arena (pass if P > 0), then in a new 1,200-pair confirmation arena (one-sided alpha 0.025). Never a promotion",
+ "draft": {
+  "path": "docs/h7r/v9/BIGNET-VR-1-draft.md",
+  "sha256": "6beb3db86ef43a282f1fbb3f5db20994c0023b107a83e5c46e99ab8c156e602f",
+  "task": "docs/agents/tasks/T-025-bignet-vr.md",
+  "approval": "user 2026-12-28 23:51 KST: all seven section 9 decisions as recommended (draft 9.1)"
+ },
+ "basis": {
+  "b4_contract": {
+   "path": "docs/h7r/v9/BIGNET-B4-1/bignet-b4-contract.json",
+   "sha256": "df20eeff2d08e3282099abee67a8553e0146bc6e0dc56204b462939a9bc25961"
+  },
+  "b4_g7": {
+   "path": "docs/h7r/v9/BIGNET-B4-1/g7.json",
+   "sha256": "922481a5e27c1e9001029f818da8f8becff5b781bfec9a2182eb840f39f8bf08"
+  },
+  "b4_result": {
+   "path": "docs/h7r/v9/BIGNET-B4-1-result.md",
+   "sha256": "cf8356ab007df4c29a1d32c74f028d607d0b033b2151b4d5955243bd737e082c"
+  },
+  "diag_contract": {
+   "path": "docs/h7r/v9/BIGNET-DIAG-1/bignet-diag-contract.json",
+   "sha256": "8563f51156f89b1a3a4fca68ddb885ec625b4a8667bab9603b4f58481d2d589a"
+  },
+  "diag_train": {
+   "path": "docs/h7r/v9/BIGNET-DIAG-1/train.json",
+   "sha256": "92f60b0e0675dc8f6c3832b745bfdb13d60aaba7bbe7d61e1de3559c2b6dcc68"
+  },
+  "diag_judge": {
+   "path": "docs/h7r/v9/BIGNET-DIAG-1/judge.json",
+   "sha256": "fbb83b38f5612398621a965524ef0ceced8a7a845e5aa2461a19b59e6ac56fe6"
+  },
+  "diag_result": {
+   "path": "docs/h7r/v9/BIGNET-DIAG-1-result.md",
+   "sha256": "094e7b9626db2463c08ca95a646365330f75a5a069cdd1986c2376a1c1c5871b"
+  }
+ },
+ "models": {
+  "champion": {
+   "policy": "runs/h7r/BIGNET-B0-1/n3/e10/best.pt",
+   "value": "runs/h7r/BIGNET-B1-1/b/sp/best.pt",
+   "identity": {
+    "policy_checkpoint_sha256": "dc3aea8b7c15dffb59e160202f08574118390800182af582175d2f9aef810286",
+    "policy_metadata_sha256": "7f2bdafaec626b5fe72f92946c6ba3bec3bceef01513990ae74a44ddd4208fb7",
+    "value_checkpoint_sha256": "d2d784cb3b59d41a1ef9c6ebba202bb69b79bfc6c30ef81a42f2da52f8d7ed20",
+    "value_metadata_sha256": "7a8f8ba79d475b5c80f5b5ace1dd4120f983d8cd325cd3da7356a0c5ffad82db"
+   }
+  },
+  "lineage": {
+   "n3_policy": "runs/h7r/BIGNET-B0-1/n3/e10/best.pt",
+   "n3_policy_checkpoint_sha256": "dc3aea8b7c15dffb59e160202f08574118390800182af582175d2f9aef810286",
+   "b1b_value_checkpoint_sha256": "d2d784cb3b59d41a1ef9c6ebba202bb69b79bfc6c30ef81a42f2da52f8d7ed20"
+  },
+  "vw": {
+   "policy": "runs/h7r/BIGNET-B0-1/n3/e10/best.pt",
+   "value": "runs/h7r/BIGNET-DIAG-1/train/vw/best.pt",
+   "identity": {
+    "policy_checkpoint_sha256": "dc3aea8b7c15dffb59e160202f08574118390800182af582175d2f9aef810286",
+    "policy_metadata_sha256": "7f2bdafaec626b5fe72f92946c6ba3bec3bceef01513990ae74a44ddd4208fb7",
+    "value_checkpoint_sha256": "778251e4e62b851584905824276bd5f17c67db301401362b4c7b22b64542034b",
+    "value_metadata_sha256": "62ee114c35e95958e689647d53a7f691a3c9e807ae6c37f0bea6e35c21850563"
+   }
+  },
+  "b4_g7": {
+   "record": "docs/h7r/v9/BIGNET-B4-1/g7.json",
+   "verdict": "G7_PASS",
+   "certified_keys": [
+    "663f63d48c3c6f42f0029e501a88b918cd1e43ef1127da27b3b5d212652dc435"
+   ],
+   "runtime_hash": "f09a8fdf7e00381832498b0597efc3e6a7921af622af55f42cc368b7b778e6e0",
+   "identity": {
+    "format": "h7c-selfplay-v1",
+    "cycle": 1,
+    "run_seed": 8800,
+    "engine_id": "TB-V3",
+    "engine_hash": "d0ef0da6b8b922cf3020acf6ff6090424a3f321079b658abd88833dd4ce5f85b",
+    "runtime": "fast7g",
+    "runtime_hash": "f09a8fdf7e00381832498b0597efc3e6a7921af622af55f42cc368b7b778e6e0",
+    "value_device": "cuda",
+    "models": {
+     "policy_checkpoint_sha256": "dc3aea8b7c15dffb59e160202f08574118390800182af582175d2f9aef810286",
+     "policy_metadata_sha256": "7f2bdafaec626b5fe72f92946c6ba3bec3bceef01513990ae74a44ddd4208fb7",
+     "value_checkpoint_sha256": "d2d784cb3b59d41a1ef9c6ebba202bb69b79bfc6c30ef81a42f2da52f8d7ed20",
+     "value_metadata_sha256": "7a8f8ba79d475b5c80f5b5ace1dd4120f983d8cd325cd3da7356a0c5ffad82db"
+    },
+    "model_hash": "4ae324d82c774991900955738c3f3db531945b9c24e9288828f5e794f85b1ca5",
+    "frozen_models": false,
+    "opening_rule": {
+     "random_plies": 2,
+     "radius": 2
+    },
+    "sampling": {
+     "format": "h7c-sampling-v1",
+     "plies": 4,
+     "temperature": 1.0
+    },
+    "target_format": "h7c-target-v1",
+    "experiment_sha256": "85e0504c699e73e664483e81a52e13d2edf8dcdc624d19ce99c729bfa2263588",
+    "bignet_b4_pass": "g7-fast7g",
+    "budget_factor": 8
+   },
+   "worker": {
+    "runtime": "fast7g",
+    "fast5_installed": true,
+    "fast6_parts": [
+     "lazy",
+     "candidates"
+    ],
+    "fast7_parts": [
+     "order",
+     "patterns",
+     "winning_points",
+     "board_key",
+     "legal_black",
+     "mask"
+    ],
+    "runtime_hash": "f09a8fdf7e00381832498b0597efc3e6a7921af622af55f42cc368b7b778e6e0",
+    "budget": [
+     400,
+     800
+    ],
+    "model_hash": "4ae324d82c774991900955738c3f3db531945b9c24e9288828f5e794f85b1ca5",
+    "cert_key": "663f63d48c3c6f42f0029e501a88b918cd1e43ef1127da27b3b5d212652dc435",
+    "uncertified": true
+   },
+   "raw": {
+    "path": "runs/h7r/BIGNET-B4-1/g7/g7.jsonl.gz",
+    "sha256": "2c3cacf386c5a30a484ef6ed2b3b6445559529aa08feae83207070df01ca9d15"
+   }
+  }
+ },
+ "gate": {
+  "factory": "analysis.tb_v3_bignet_vr",
+  "factor": 8,
+  "runtimes": [
+   "fast5",
+   "fast7g"
+  ],
+  "roles": [
+   "champion",
+   "vw"
+  ],
+  "b4_roles": {
+   "champion": "champion",
+   "vw": "v"
+  },
+  "policy_arch": [
+   128,
+   10
+  ],
+  "value_head": [
+   8,
+   128
+  ],
+  "stages": {
+   "prepare": {
+    "champion": [
+     "fast7g"
+    ]
+   },
+   "g0": {
+    "champion": [
+     "fast7g"
+    ]
+   },
+   "r1": {
+    "vw": [
+     "fast5",
+     "fast7g"
+    ]
+   },
+   "arena": {
+    "champion": [
+     "fast5",
+     "fast7g"
+    ],
+    "vw": [
+     "fast5",
+     "fast7g"
+    ]
+   }
+  },
+  "cert_stages": [
+   "prepare",
+   "g0",
+   "arena"
+  ],
+  "cert_key": "tb_v3_bignet.cert_key: SHA-256 of {models (4 SHA-256), runtime, runtime_hash, factor 8}; champion B fast7g: the BIGNET-B4-1 g7 key, recomputed with today's fast7g runtime hash; VW fast7g: its r1 key; fast5: no key",
+  "runtime_r": "r1 R1_PASS: fast7g; R1_FAIL: fast5 on both sides (R3 SKIPPED)"
+ },
+ "suites": {
+  "order": [
+   [
+    "vr-d",
+    202612281
+   ],
+   [
+    "vr-a",
+    202612282
+   ],
+   [
+    "vr-b",
+    202612283
+   ]
+  ],
+  "counts": {
+   "vr-d": 200,
+   "vr-a": 600,
+   "vr-b": 600
+  },
+  "rule": "O1",
+  "seed_policy": "bignet-vr-seeds-v1",
+  "distinct": "no symmetry class (position under the 8 symmetries, transposition-free) shared with an excluded file or between the three suites",
+  "exclude": {
+   "commit": "10223309620dafc387e48c9c53edb6a136b6a024",
+   "sources": [
+    {
+     "path": "docs/h7r/suites/O0.json",
+     "sha256": "f6da0ed5ccff77dc65c3237d7d27ebcce223ed5bd432255392346a244a365ea9"
+    },
+    {
+     "path": "docs/h7r/suites/O1-b3-a.json",
+     "sha256": "8165eb030769584b372e91dee41117c9e2910dcccb1831be662170eadbddf275"
+    },
+    {
+     "path": "docs/h7r/suites/O1-b3-b.json",
+     "sha256": "47458de0922a96324f3bc608bad4c52715260b31051bd9518b9bf6c025a883a8"
+    },
+    {
+     "path": "docs/h7r/suites/O1-b4-a.json",
+     "sha256": "22b434d52c48ecfd3f5935924bfaab18288bcd8c842e568d25cea0ca8c0dd13d"
+    },
+    {
+     "path": "docs/h7r/suites/O1-b4-b.json",
+     "sha256": "ad136d201cb297646037381ad61d91ff4e2697fb168a1bafcbc686c057cffdb7"
+    },
+    {
+     "path": "docs/h7r/suites/O1-confirm-anchor.json",
+     "sha256": "a33ae38b9317738ea20574457fea0ba02101d4a50e2275fc43df38e98979a920"
+    },
+    {
+     "path": "docs/h7r/suites/O1-confirm-b2.json",
+     "sha256": "bf700f32a641e6142d5df0b383a397cca790fe5f32591dd753abb326acfd7324"
+    },
+    {
+     "path": "docs/h7r/suites/O1-confirm-main.json",
+     "sha256": "c9530c410771e71006b900ca2965e30fb62fd3d8bd3dd4aa4bcedd652e3af3e5"
+    },
+    {
+     "path": "docs/h7r/suites/O1-dev-a.json",
+     "sha256": "07179bcd0bdeac037553674cf2dddaa9f5c70017d406e8f952bb206baf440b5b"
+    },
+    {
+     "path": "docs/h7r/suites/O1-dev-b.json",
+     "sha256": "5c94ee7a043d130d5a97c954b67ce1416890bed9d532fd5f196082cc2dc10d79"
+    },
+    {
+     "path": "docs/h7r/suites/O1-dev-c.json",
+     "sha256": "309178135227a2a2435da764be67436dabc2477635d0271e2aad75d68d474357"
+    },
+    {
+     "path": "docs/h7r/suites/O1-dev-d.json",
+     "sha256": "bb12745be2846e155c4f8388338d07329635fa9e5bbe7cf23104e80322076427"
+    },
+    {
+     "path": "docs/h7r/suites/O1-dev-e.json",
+     "sha256": "bf4c62494a6b54cee5a58b0162507e212c00746e9868dde7b52cbfc9c8ad742c"
+    },
+    {
+     "path": "docs/h7r/suites/O1-dev-f.json",
+     "sha256": "4f6761e6b5c57f2b89098d505983edc8098895a8a024403dba2fc542aeb5ad50"
+    },
+    {
+     "path": "docs/h7r/suites/O1-ls-a.json",
+     "sha256": "a52b4fb40274492ac6dd99a43ecf1f54f5aa388d6da04d675cdf90bbc927916d"
+    },
+    {
+     "path": "docs/h7r/suites/O1-ls-b.json",
+     "sha256": "7b4d73c7626a193238dad07291be38051dae4108134f40fe5275842a74ce605c"
+    },
+    {
+     "path": "docs/h7r/suites/O1-v9-a.json",
+     "sha256": "859e1ca1fd9e1d02cb0aa48c3e904b289c63bc1c82548a96a2d40e9a2bde0ddf"
+    },
+    {
+     "path": "docs/h7r/suites/O1-v9-b.json",
+     "sha256": "b5c2185c3c96a42bca1dd01f577e287bd65552cc4d2211b53916ff6da64ce609"
+    },
+    {
+     "path": "docs/h7r/suites/O1-v9c-a.json",
+     "sha256": "a224748d9431f2004f3dd0f14249753b6b9a8800575948a8d2fcc06db5a615a9"
+    },
+    {
+     "path": "docs/h7r/suites/O1-v9c-b.json",
+     "sha256": "9d17fe886cdaa22e09eeb5c03c73f8cf000562de207ae85fc89c5c62719c934f"
+    },
+    {
+     "path": "docs/h7r/suites/O1-vh-a.json",
+     "sha256": "fea6bd4a6ddcdea1241b0050c3794018f14694bef8187203035188796b200124"
+    },
+    {
+     "path": "docs/h7r/suites/O1-vh-b.json",
+     "sha256": "7ed64bba3d5ad1f259e2098c6eff633a1ab8125a99b30aa792e3c36f0f04e67e"
+    },
+    {
+     "path": "docs/h7r/suites/O1-vhc-a.json",
+     "sha256": "ecce4634473a5cbc11315fb04b95a063b1b400c276373de45e4fbbef2a47e530"
+    },
+    {
+     "path": "docs/h7r/suites/O1-vhc-b.json",
+     "sha256": "2c1b1b5284c93c02d67fed0764c83e8255112acd5fd0c78228ad8aab3fd09d66"
+    },
+    {
+     "path": "docs/h7r/suites/O1.json",
+     "sha256": "50b0e75ffef87d8111cebe36b350929461e0827a5a4443a7d837aa63a70ecdc9"
+    },
+    {
+     "path": "docs/h7r/suites/O2.json",
+     "sha256": "28b4424b19fe9112e23ef02ede536c76669e6969aa33f74c50116778f657d768"
+    },
+    {
+     "path": "docs/h7r/v9/LEARN-SCALE-1/learn-scale-contract.draft.json",
+     "sha256": "0f30bdf5c8a4d6251dd2688ca96dcab009fbefb01a607a135678579136bf6dba"
+    },
+    {
+     "path": "docs/h7r/v9/LEARN-SCALE-1/learn-scale-contract.json",
+     "sha256": "3cf701c1a8ecb6bbbaf933ce0f9a9627e1136e47f25f489a1e3901e568dfc4e7"
+    },
+    {
+     "path": "docs/h7r/v9/VALUE-HEAD-1/value-head-contract.json",
+     "sha256": "4da3946812460548f19dc1c348a160b31a5281855fccc16d6d24015a800bf932"
+    },
+    {
+     "path": "docs/h7r/v9/VALUE-HEAD-CONFIRM-1/value-head-confirm-contract.json",
+     "sha256": "876b2d69f7bcce2aa211f082d6cfb56a143fe374c2363ab8d19032ac00be3060"
+    },
+    {
+     "path": "docs/h7r/v9/BIGNET-B3-1/bignet-b3-contract.json",
+     "sha256": "f1070cd54d2ebf88f584b3001735239947afdd43011a4842b5e1cb32d7df333a"
+    },
+    {
+     "path": "docs/h7r/v9/BIGNET-B4-1/bignet-b4-contract.json",
+     "sha256": "df20eeff2d08e3282099abee67a8553e0146bc6e0dc56204b462939a9bc25961"
+    },
+    {
+     "path": "docs/h7r/v9/BIGNET-DIAG-1/bignet-diag-contract.json",
+     "sha256": "8563f51156f89b1a3a4fca68ddb885ec625b4a8667bab9603b4f58481d2d589a"
+    }
+   ]
+  }
+ },
+ "arena": {
+  "tested": "VW (S400)",
+  "opponent": "champion B (S400)",
+  "arenas": {
+   "dev": {
+    "stage": "arena-dev",
+    "pairs_per_suite": 200,
+    "suites": [
+     "vr-d"
+    ],
+    "seeds": {
+     "vr-d": 9251
+    },
+    "bootstrap": {
+     "samples": 20000,
+     "seed": 20262814,
+     "method": "percentile",
+     "unit": "opening pair",
+     "labels": [
+      "vr-d"
+     ],
+     "suite_weights": "one suite"
+    }
+   },
+   "confirm": {
+    "stage": "arena-confirm",
+    "pairs_per_suite": 600,
+    "suites": [
+     "vr-a",
+     "vr-b"
+    ],
+    "seeds": {
+     "vr-a": 9252,
+     "vr-b": 9253
+    },
+    "bootstrap": {
+     "samples": 20000,
+     "seed": 20262814,
+     "method": "percentile",
+     "unit": "opening pair",
+     "labels": [
+      "vr-a",
+      "vr-b"
+     ],
+     "suite_weights": "50:50"
+    }
+   }
+  },
+  "r3_pairs_per_suite": 10,
+  "device": "cuda",
+  "workers": 8,
+  "runtime": "R on both sides; both on fast5 after r1 R1_FAIL (R3 then SKIPPED)",
+  "rows": "every game: both sides' role, loaded models, budget, runtime, runtime hash, factor and certification key read from the built agents, checked against the plan",
+  "stats": {
+   "p_value": "p = (1 + #{P* <= 0}) / (1 + B)",
+   "alpha_one_sided": 0.025
+  }
+ },
+ "rules": {
+  "order": "prepare, g0, r1, suites, arena-dev, judge-dev, arena-confirm (a stop or a failed chain verdict ends the contract), judge",
+  "g0": "champion B fast7g (caches cleared between games) vs the BIGNET-B4-1 g7 raw games 10-29; any failure STOP_RUNTIME",
+  "r1": "VW fast5 vs fast7g, G2 games 10-69: R1_PASS (R fast7g) / R1_FAIL (R fast5) / STOP_RUNTIME / STOP_ILLEGAL",
+  "judge_dev": "DEV_PASS when the arena-dev point estimate P > 0, else DEV_FAIL (a filter: no claim)",
+  "arena_confirm": "DEV_FAIL: SKIPPED with reason DEV_FAIL, no games",
+  "judge": [
+   "DEV_FAIL: NOT_STRONGER_DEV",
+   "p <= 0.025 (one-sided, nominal, one candidate: no Holm): STRONGER",
+   "else upper 97.5th percentile < 0: WEAKER",
+   "else NOT_ESTABLISHED",
+   "the development arena never enters the confirmation verdict"
+  ],
+  "stronger": "N3 + VW is the big-network champion of later contracts (never canonical)",
+  "alpha_one_sided": 0.025,
+  "nominal": true
+ },
+ "seeds": {
+  "g2": {
+   "seed": 8800,
+   "cycle": 1,
+   "g0": [
+    10,
+    30
+   ],
+   "r1": [
+    10,
+    70
+   ],
+   "smoke": 70
+  },
+  "suite": {
+   "vr-d": 202612281,
+   "vr-a": 202612282,
+   "vr-b": 202612283
+  },
+  "arena": {
+   "dev": {
+    "vr-d": 9251
+   },
+   "confirm": {
+    "vr-a": 9252,
+    "vr-b": 9253
+   }
+  },
+  "bootstrap_seed": 20262814,
+  "bootstrap_samples": 20000,
+  "policy": "bignet-vr-seeds-v1"
+ },
+ "stability": {
+  "cache_clear": "every value leaf of the worker after every game",
+  "memory_floor_kib": 18874368,
+  "stall_seconds": 1800,
+  "exit_codes": {
+   "memory": 2,
+   "stall_or_broken_pool": 3
+  },
+  "logging": "worker RSS, MemAvailable and swap in use in the progress lines"
+ },
+ "stages": {
+  "prepare": "prepare",
+  "g0": "run",
+  "r1": "run",
+  "suites": "run",
+  "arena-dev": "run",
+  "judge-dev": "run",
+  "arena-confirm": "run",
+  "judge": "run"
+ },
+ "output": {
+  "records": "docs/h7r/v9/BIGNET-VR-1/<stage>.json",
+  "runs": "runs/h7r/BIGNET-VR-1",
+  "suites": [
+   "docs/h7r/suites/O1-vr-d.json",
+   "docs/h7r/suites/O1-vr-a.json",
+   "docs/h7r/suites/O1-vr-b.json"
+  ]
+ },
+ "sources": [
+  {
+   "path": "scripts/bignet_vr.py",
+   "sha256": "e2e06ccc76758d546d8468715d22dfad3059d28f3fc32f839ee45cc8afc0fd08"
+  },
+  {
+   "path": "src/analysis/tb_v3_bignet_vr.py",
+   "sha256": "269fb75b246b138fcc89ace687b907a25a116aac15d01c4815ba9573b1d1b724"
+  },
+  {
+   "path": "src/hybrid/bignet_vr_seeds.py",
+   "sha256": "f6c5ec238877438fb778e4b03496b9a06905b274b1a5a6394687de6186f8ba7b"
+  },
+  {
+   "path": "scripts/bignet_diag.py",
+   "sha256": "3c53b0dc1ade2f9cc1ec377a2b7a17bfadbe0c2866da856811b2763a2687ed52"
+  },
+  {
+   "path": "src/hybrid/bignet_diag_seeds.py",
+   "sha256": "6713222983087f9f58ff265e832fc618d30daa770709fd0f5710a6062feffc77"
+  },
+  {
+   "path": "src/hybrid/bignet_b4_seeds.py",
+   "sha256": "5748c0b8c3cca1c2bfa9fc04ba0ddcae3fef6929f6754ea7ea7713dee71e0728"
+  },
+  {
+   "path": "scripts/bignet_b4.py",
+   "sha256": "b0dde3e18a352410038d974177ed5db97e1e8f3c799293f06814dcb545313034"
+  },
+  {
+   "path": "src/analysis/tb_v3_bignet_b4.py",
+   "sha256": "18e64319d2f5c832ef6d84ba7b936d53680144830f066b5ddcd19097d0fb2be3"
+  },
+  {
+   "path": "scripts/bignet_b3.py",
+   "sha256": "129e3d5d86e7f6474311c2288f23af1380fa04df1c038af9b060a42c427b027f"
+  },
+  {
+   "path": "src/analysis/tb_v3_bignet_b3.py",
+   "sha256": "b11adce60f9224beac4f7b76f8e8fce8ca05f59089aa6c7ca168c50a4cb538c8"
+  },
+  {
+   "path": "src/hybrid/bignet_b3_seeds.py",
+   "sha256": "56fa19fcc23b9fbf106683aefd78422e453f72a219da71c60d6396cb7ffb4905"
+  },
+  {
+   "path": "scripts/bignet_b2.py",
+   "sha256": "5a1c3c8f845683354c6a10c8581ba3b121a11b6c8e21ba14278ee9b7781c91a8"
+  },
+  {
+   "path": "src/analysis/tb_v3_bignet.py",
+   "sha256": "7d1df472e941813625aa9c880bedce17e727b0b475d650691a9d4f3f3a50c3bc"
+  },
+  {
+   "path": "src/hybrid/bignet_b2_seeds.py",
+   "sha256": "bc2344419838d2f147bf6efb9cc80b7575c55eefb7b55b280748292b51dcd4c8"
+  },
+  {
+   "path": "scripts/value_head_confirm.py",
+   "sha256": "ad462e315b895562ebe441c5b82135a0ff35d345c44e8cf9991a243013fa27ed"
+  },
+  {
+   "path": "src/hybrid/value_head_confirm_seeds.py",
+   "sha256": "c1541b1ba268159cf0593f9449f0e40858371138a0fa3475f445fbf75c7d034d"
+  },
+  {
+   "path": "scripts/learn_scale.py",
+   "sha256": "de22de7562570552076c09606159e4da57abb75a0d0a958580290daf9e3c4964"
+  },
+  {
+   "path": "scripts/h7c_selfplay.py",
+   "sha256": "eeca66c1edcbdedefaeaa3c7800163475b368cc9b1356f3d558a1b8136257f6a"
+  },
+  {
+   "path": "scripts/h7c_arena.py",
+   "sha256": "f34f2207820e1e6b10f466f60157326053517dc3438e07b7ce2b8bf7914785de"
+  },
+  {
+   "path": "scripts/h7c_labels.py",
+   "sha256": "f90a3eb364c53e97eb61563359df6cd516e079046df1d5165d778217b979c996"
+  },
+  {
+   "path": "scripts/h7c_train_value.py",
+   "sha256": "00c572ef5b6c6017026a1adede5206cb701ae481f7c802db56caa68be6dbc09e"
+  },
+  {
+   "path": "scripts/h7c_train_policy.py",
+   "sha256": "ae76b4ed3119b775413688a6f0e371d1496b28acc49dd1942a8cd7ed7dbd4b89"
+  },
+  {
+   "path": "scripts/build_h6_value_cache.py",
+   "sha256": "4d682e2e71994a71edad0f3dd026e82d7aa615c4f310c26a4c73d831a9f2bba3"
+  },
+  {
+   "path": "scripts/h7r_eval.py",
+   "sha256": "2a59def2413ff4ab87bfe85c09c24e8d0aeaddd920310ed1f2b61822bfcab19c"
+  },
+  {
+   "path": "scripts/h7r_dev_suites.py",
+   "sha256": "2c05710a1417c6b5da3735ac3b37a6616fa8e62cd9e5584bd0bb49a5202d9573"
+  },
+  {
+   "path": "scripts/h7r_p1.py",
+   "sha256": "4796f49f7d12a402a447554abe5b5f5fbfb568569a56892a78ea71debfcd4f12"
+  },
+  {
+   "path": "scripts/h7r_budget.py",
+   "sha256": "f644f15504661fe0eb13fea0a93ba7b3e74ede0287d64358b93ac839359ae696"
+  },
+  {
+   "path": "scripts/h7r_s400_actor.py",
+   "sha256": "9a992d2382a5594d5316bcf9611827e5f12061f51ba24f4cef8b33e4a8d9941b"
+  },
+  {
+   "path": "scripts/run_mcts_v8_benchmark.py",
+   "sha256": "44f24c289abb0b92073c60b69c459a08dd3cbb3148056b84af24df1e90fc453a"
+  },
+  {
+   "path": "src/analysis/canonical.py",
+   "sha256": "0b9ea469e3e8081075bdbf338b3d7cbbcddfab2e6e4b99b0cd9b028510ffd445"
+  },
+  {
+   "path": "src/analysis/tb_v3_net.py",
+   "sha256": "f973597c1f4858a4f161702369dc3788cdf9a4cd4f0d84de4779354c64a5f52b"
+  },
+  {
+   "path": "src/analysis/tb_v3_fast6_evidence.py",
+   "sha256": "20b5cdd8567a8211e6ec5e74891a443456e73364468547ae7eaf0ddad8cd3219"
+  },
+  {
+   "path": "src/analysis/tb_v3_fast7.py",
+   "sha256": "6f6c8c7f19e8a1d153d8a98732dd3e2b9e62c22c076b181922b9a3e0af99df9d"
+  },
+  {
+   "path": "src/analysis/tb_v3_fast7g.py",
+   "sha256": "739baa9401dc06428a6609ac938568bda58970daf0fac9212cd38deadf35e4a1"
+  },
+  {
+   "path": "src/analysis/tb_v3_fast7_evidence.py",
+   "sha256": "09446ae4e3c5ebacc6b23823f69c9be34d4ee80ac8b9c0860a929584fa6e561a"
+  },
+  {
+   "path": "src/rt30/fast7.py",
+   "sha256": "b882e35b104178fe2925df9b8e24e92da5d0d49164c8886a005b07b9f42f2b03"
+  },
+  {
+   "path": "src/rt30/value_graph.py",
+   "sha256": "353518135b1ccd61ba3cacf867d77db714bef108d213fb93018ff68e3f96b206"
+  },
+  {
+   "path": "src/hybrid/h3_cache.py",
+   "sha256": "958867fe121155c037284492a855a4ae102de979dd550d049f2a7a9af0ceb25c"
+  },
+  {
+   "path": "src/hybrid/h3_train.py",
+   "sha256": "0110271d4191d1722c9d091b97d7c5a8f331cee9af7b38e9e3a0b9c0fa4e1a79"
+  },
+  {
+   "path": "src/hybrid/h4_policy.py",
+   "sha256": "9c9569dc980b009d64c5f60fc21bd5972b2adc03d8066cd898ead7e9a9fb0d9b"
+  },
+  {
+   "path": "src/hybrid/h6_labels.py",
+   "sha256": "971e89cf422410ffb632802d4496b49cbf140a9fa878e5a9232520938c775d63"
+  },
+  {
+   "path": "src/hybrid/h6_value_cache.py",
+   "sha256": "45ace308f7bf9509123f69f18d24177b899872f42f998bb01e6540d322b9cbcd"
+  },
+  {
+   "path": "src/hybrid/h6_value_leaf.py",
+   "sha256": "31c3f8c19b3e06df024963e65d025cc96a2a253c1ed6d12c65d3a142f0cfcfbb"
+  },
+  {
+   "path": "src/hybrid/h7c_targets.py",
+   "sha256": "509a2ae8c25b0678044f92035670cf8a88292b9c75fc9b008009d75adc576e78"
+  },
+  {
+   "path": "src/hybrid/h7c_train.py",
+   "sha256": "ceaea83320ef2fad92e85f0072a9a4c440e34c1b0d607255d26f3a5388c5c488"
+  },
+  {
+   "path": "src/hybrid/h7r_p1_train.py",
+   "sha256": "3b4b74d4fb49277df89caf6005173386884870d89adea08c2663dfb4f80e852c"
+  },
+  {
+   "path": "src/hybrid/h7r_eval.py",
+   "sha256": "6b7b197babdff170a27948d697c60728693681429627127d258f5d002ff27d1e"
+  },
+  {
+   "path": "src/hybrid/h7r_ledger.py",
+   "sha256": "660dcc30307331b8fe59cdc3001189c21f8687c7ec9165416b2763bcc57da349"
+  },
+  {
+   "path": "src/hybrid/h7r_openings.py",
+   "sha256": "d97eba732ded4fb58422e63317147f213c8724b22d4469da4cfd828626cfd09e"
+  },
+  {
+   "path": "src/hybrid/progress.py",
+   "sha256": "6529dba76210cc68c0feafe8ca20f179daa9a28b684d2e8ed1a11b5fa9c34d02"
+  },
+  {
+   "path": "src/model/network.py",
+   "sha256": "fc832003f3e1e89c7afb7d7d7773477ddefcc9ea724331446048a098302f01ee"
+  },
+  {
+   "path": "src/model/symmetry.py",
+   "sha256": "7bb3691e325cb763af7171a957219b482033142928d3764f322aa587bf9c862a"
+  }
+ ],
+ "scope": "arena only: never canonical; the web, benchmarks and analysis.canonical unchanged; no self-play, no training; RenjuNet-derived data and models stay under data/ and runs/"
+}
