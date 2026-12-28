@@ -1,0 +1,66 @@
+[diag-vl-proofs] 16,576/115,001 positions  14.4%  1.0 min  ETA 6 min  106/740 chunks
+[diag-vl-proofs] 33,689/115,001 positions  29.3%  2.0 min  ETA 5 min  222/740 chunks
+[diag-vl-proofs] 54,028/115,001 positions  47.0%  3.0 min  ETA 3 min  354/740 chunks
+[diag-vl-proofs] 73,656/115,001 positions  64.0%  4.0 min  ETA 2 min  473/740 chunks
+[diag-vl-proofs] 94,452/115,001 positions  82.1%  5.0 min  ETA 1 min  604/740 chunks
+[diag-vl-proofs] 114,410/115,001 positions  99.5%  6.0 min  ETA 0 min  736/740 chunks
+[diag-vl-proofs] 115,001/115,001 positions  100.0%  6.1 min  ETA 0 min  740/740 chunks
+[bignet-diag] VL: building the value cache
+[bignet-diag] train vw
+[h7c-value] step 67/669 objective 0.33166 (cycle 0.19530268013477325, H6 0.46802)
+[h7c-value] step 134/669 objective 0.32771 (cycle 0.18977655470371246, H6 0.46564)
+[h7c-value] step 201/669 objective 0.33207 (cycle 0.19529296457767487, H6 0.46884)
+[h7c-value] step 268/669 objective 0.33163 (cycle 0.1950913369655609, H6 0.46817)
+[h7c-value] step 334/669 objective 0.33187 (cycle 0.1947801411151886, H6 0.46897)
+[h7c-value] step 401/669 objective 0.32812 (cycle 0.19090543687343597, H6 0.46534)
+[h7c-value] step 468/669 objective 0.32924 (cycle 0.19151054322719574, H6 0.46697)
+[h7c-value] step 535/669 objective 0.32872 (cycle 0.1910535842180252, H6 0.46639)
+[h7c-value] step 602/669 objective 0.32959 (cycle 0.19220569729804993, H6 0.46697)
+[h7c-value] step 669/669 objective 0.32887 (cycle 0.19165576994419098, H6 0.46608)
+[bignet-diag] train vg
+[h7c-value] step 67/669 objective 0.32872 (cycle 0.1930091828107834, H6 0.46444)
+[h7c-value] step 134/669 objective 0.32801 (cycle 0.19153019785881042, H6 0.46449)
+[h7c-value] step 201/669 objective 0.32684 (cycle 0.19160044193267822, H6 0.46207)
+[h7c-value] step 268/669 objective 0.32849 (cycle 0.19405485689640045, H6 0.46293)
+[h7c-value] step 334/669 objective 0.32553 (cycle 0.18956342339515686, H6 0.46149)
+[h7c-value] step 401/669 objective 0.32620 (cycle 0.1907423585653305, H6 0.46165)
+[h7c-value] step 468/669 objective 0.32620 (cycle 0.19044427573680878, H6 0.46196)
+[h7c-value] step 535/669 objective 0.32608 (cycle 0.19003352522850037, H6 0.46212)
+[h7c-value] step 602/669 objective 0.32579 (cycle 0.18984182178974152, H6 0.46173)
+[h7c-value] step 669/669 objective 0.32585 (cycle 0.19000601768493652, H6 0.46169)
+[bignet-diag] train vl
+[h7c-value] step 67/669 objective 0.32554 (cycle 0.18902349472045898, H6 0.46205)
+[h7c-value] step 134/669 objective 0.32438 (cycle 0.1869659423828125, H6 0.46180)
+[h7c-value] step 201/669 objective 0.32587 (cycle 0.18957653641700745, H6 0.46217)
+[h7c-value] step 268/669 objective 0.32594 (cycle 0.18934296071529388, H6 0.46254)
+[h7c-value] step 334/669 objective 0.32378 (cycle 0.18634191155433655, H6 0.46122)
+[h7c-value] step 401/669 objective 0.32326 (cycle 0.18597768247127533, H6 0.46055)
+[h7c-value] step 468/669 objective 0.32313 (cycle 0.18523046374320984, H6 0.46103)
+[h7c-value] step 535/669 objective 0.32267 (cycle 0.1849389225244522, H6 0.46040)
+[h7c-value] step 602/669 objective 0.32313 (cycle 0.1856706142425537, H6 0.46058)
+[h7c-value] step 669/669 objective 0.32314 (cycle 0.18577180802822113, H6 0.46051)
+[bignet-diag] train vq
+[h7c-value] step 67/669 objective 0.32603 (cycle 0.18860696256160736, H6 0.46346)
+[h7c-value] step 134/669 objective 0.32570 (cycle 0.18645481765270233, H6 0.46495)
+[h7c-value] step 201/669 objective 0.32600 (cycle 0.18792586028575897, H6 0.46408)
+[h7c-value] step 268/669 objective 0.32487 (cycle 0.18664035201072693, H6 0.46310)
+[h7c-value] step 334/669 objective 0.32324 (cycle 0.18411007523536682, H6 0.46237)
+[h7c-value] step 401/669 objective 0.32343 (cycle 0.1844366192817688, H6 0.46243)
+[h7c-value] step 468/669 objective 0.32275 (cycle 0.18338772654533386, H6 0.46210)
+[h7c-value] step 535/669 objective 0.32282 (cycle 0.18326684832572937, H6 0.46238)
+[h7c-value] step 602/669 objective 0.32258 (cycle 0.183500275015831, H6 0.46166)
+[h7c-value] step 669/669 objective 0.32267 (cycle 0.1836472749710083, H6 0.46170)
+[bignet-diag] train pt
+[h7r-p1-policy] step 29/294 val 1.9591 guard top-1 0.5469 (H3 0.5509)
+[h7r-p1-policy] step 59/294 val 1.9367 guard top-1 0.5482 (H3 0.5509)
+[h7r-p1-policy] step 88/294 val 1.9282 guard top-1 0.5473 (H3 0.5509)
+[h7r-p1-policy] step 118/294 val 1.9253 guard top-1 0.5480 (H3 0.5509)
+[h7r-p1-policy] step 147/294 val 1.9201 guard top-1 0.5481 (H3 0.5509)
+[h7r-p1-policy] step 176/294 val 1.9196 guard top-1 0.5481 (H3 0.5509)
+[h7r-p1-policy] step 206/294 val 1.9169 guard top-1 0.5478 (H3 0.5509)
+[h7r-p1-policy] step 235/294 val 1.9166 guard top-1 0.5485 (H3 0.5509)
+[h7r-p1-policy] step 265/294 val 1.9153 guard top-1 0.5483 (H3 0.5509)
+[h7r-p1-policy] step 294/294 val 1.9144 guard top-1 0.5479 (H3 0.5509)
+[bignet-diag] train DONE
+{"verdict": "DONE", "log_name": "train-qWaSx0YN.log"}
+__EXIT__ 0
