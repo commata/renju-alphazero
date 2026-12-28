@@ -1,6 +1,6 @@
 # BIGNET-VR-1 초안: value recipe 후보 VW의 아레나 (개발 → 확증)
 
-- 상태: **초안 v2 (미승인).** v1 설계 리뷰(Antigravity, BLOCK 3M / 3m) 반영(§12). 설계 리뷰(Antigravity 또는 Codex, 사용자가 고름)와 §9 결정이 필요하다.
+- 상태: **초안 v2, §9 결정 7개 승인 (2026-12-28 23:51 KST).** v1 설계 리뷰(Antigravity, BLOCK 3M / 3m) 반영, v2 재리뷰 PASS(§12). 설계 리뷰(Antigravity 또는 Codex, 사용자가 고름)와 §9 결정이 필요하다.
 - 근거: `docs/h7r/v9/BIGNET-DIAG-1-result.md` (V1에서 VW만 `CLOSER`, `VALUE_PROMISING`), 그 계약 §7 "VALUE-RECIPE" 줄.
 - 이름: 계약 `BIGNET-VR-1`(VALUE-RECIPE), 도구 T-025, factory `analysis.tb_v3_bignet_vr`(bignet_* factory 규칙).
 
@@ -150,7 +150,8 @@ suite를 나누고, 확증 suite는 이 계약에서 처음 쓴다.
 
 ### 9.1 승인 기록
 
-(비어 있음)
+- 2026-12-28 23:51 KST, 사용자: 결정 카드에서 "권고대로 승인, 병합 후 구현"을 골랐다. §9의 결정 1–7 모두 권고안으로 확정.
+  계약 단계(prepare, run)의 승인은 아니다. 그것은 도구 리뷰와 `write-contract` 뒤 따로 받는다.
 
 ## 10. 도구와 파일 (T-025, 예정)
 
