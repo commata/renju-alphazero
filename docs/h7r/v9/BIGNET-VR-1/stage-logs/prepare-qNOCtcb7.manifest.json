@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "prepare-qNOCtcb7.log",
+ "logs": [
+  {
+   "original": "runs/h7r/BIGNET-VR-1/logs/prepare-qNOCtcb7.log",
+   "copy": "docs/h7r/v9/BIGNET-VR-1/stage-logs/prepare-qNOCtcb7.log",
+   "bytes": 237,
+   "sha256": "6aa662c9fa5ad65b7dca54f4dcac2bc31832c5de46b3170648b994496db0ea5e"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}

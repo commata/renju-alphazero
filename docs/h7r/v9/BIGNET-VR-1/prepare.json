@@ -1,0 +1,66 @@
+{
+ "format": "v9-bignet-vr-prepare-v1",
+ "log_name": "prepare-qNOCtcb7.log",
+ "device": "cuda",
+ "memory": {
+  "MemTotal": 20481900,
+  "MemAvailable": 19071216,
+  "SwapTotal": 8388608,
+  "SwapFree": 8388608,
+  "floor_kib": 18874368
+ },
+ "verdict": "PASS",
+ "checked": {
+  "models": {
+   "champion": {
+    "model_hash": "4ae324d82c774991900955738c3f3db531945b9c24e9288828f5e794f85b1ca5",
+    "policy_arch": [
+     128,
+     10
+    ],
+    "value_head": [
+     8,
+     128
+    ]
+   },
+   "vw": {
+    "model_hash": "33e994cb92bd671178bfca85b31ad518dc1f8730fbc43fcd744144a9cc4c7da2",
+    "policy_arch": [
+     128,
+     10
+    ],
+    "value_head": [
+     8,
+     128
+    ]
+   }
+  },
+  "earlier": {
+   "b4_g7": "G7_PASS",
+   "diag_train": "DONE",
+   "diag_judge": "DONE",
+   "vw_value_promising": true,
+   "fast7g_runtime_hash": "f09a8fdf7e00381832498b0597efc3e6a7921af622af55f42cc368b7b778e6e0",
+   "champion_fast7g_key": "663f63d48c3c6f42f0029e501a88b918cd1e43ef1127da27b3b5d212652dc435"
+  },
+  "b4_g7_raw_sha256": "2c3cacf386c5a30a484ef6ed2b3b6445559529aa08feae83207070df01ca9d15",
+  "evidence": {
+   "fast6": "PASS",
+   "fast7g": "PASS"
+  },
+  "smoke": {
+   "game_index": 70,
+   "moves": 29,
+   "seconds_per_move": 1.9187,
+   "game_seconds": 58.37,
+   "wall_seconds": 60.3
+  }
+ },
+ "contract_id": "BIGNET-VR-1",
+ "experiment_sha256": "28814cc9f824d96a9b92a64df32dc4a45c316bb86c3ad036bf30e93995ef3dd5",
+ "contract_file_sha256": "5bb5433895f4b388f24f458eb52529e1f4ee60effb285654df4680803853c122",
+ "git": {
+  "commit": "e2d70cb433617eddbc191dc412b09a463e08a9bd",
+  "dirty": false
+ }
+}
