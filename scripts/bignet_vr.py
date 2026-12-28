@@ -712,6 +712,7 @@ def prepare(args, root=ROOT, log=print) -> dict:
         checked['smoke'] = smoke(root, c, eid, device, log, args)
         rec.update(verdict='PASS', checked=checked)
     except Exception as exc:  # noqa: BLE001 - recorded as the stage verdict
+        release_models(device)
         rec.update(verdict='STOP_RUNTIME', reason=f'{type(exc).__name__}: {exc}')
     return publish(root, 'prepare', {**rec, **stamp(sha, eid, g.check())}, log)
 
