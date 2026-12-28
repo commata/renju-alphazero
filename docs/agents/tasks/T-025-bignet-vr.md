@@ -6,7 +6,7 @@
 | Reviewer | antigravity or codex, the user's pick (code) / user |
 | Base branch | `feat/v9` |
 | Work branch | `claude/project-thread-hwrls8` (PR to `feat/v9`) |
-| Status | review (tools written; code review pending) |
+| Status | contract written (approvals false); waiting for the user's stage approvals |
 | Created | 2026-12-28 by claude (the user approved the seven draft decisions and "merge, then implement", 23:51 KST) |
 
 ## Goal
@@ -64,7 +64,7 @@ about 8-8.5 h in full on fast7g).
       a broken pool exits 3, no record either way; value caches cleared after every game.
 - [x] Runner: the B4 runner shape with these stages, no finish mode; any STOP of prepare ... arena-confirm ends the
       run; DEV_FAIL goes on to the SKIPPED arena-confirm and the judge.
-- [ ] Code review PASS (Antigravity or Codex), then `write-contract` (approvals false).
+- [x] Code review PASS (Antigravity or Codex), then `write-contract` (approvals false).
 
 ## Open questions for the reviewer
 
@@ -82,3 +82,8 @@ about 8-8.5 h in full on fast7g).
   scripts/bignet_vr_run.sh` clean; `conflicts(root)` empty; B4 g7 and DIAG train / judge verify records-only here,
   and this checkout's fast7g runtime hash equals g7's (f09a8fdf...) with the recomputed champion key among g7's keys.
   The stages themselves were not run (they need the GPU and `runs/`).
+- 2026-12-29, antigravity: code review of f4d9681..14fb790: PASS (0 blocker / 0 major / 0 minor / 1 nit). The three
+  open questions were checked and found sound (g0 comparison strips both passes' identity keys; the shared b4 worker
+  state; the wider exclusion list). Nit: free the loaded models when prepare stops early.
+- 2026-12-29, claude: nit fixed (1022330); `write-contract` (f7ae9b3), experiment SHA 28814cc9f824..., approvals
+  prepare / run false. tests/test_bignet_vr.py 26 passed, ruff clean.
