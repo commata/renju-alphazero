@@ -1,0 +1,115 @@
+{
+ "format": "v9-bignet-diag-prepare-v1",
+ "log_name": "prepare-0XcIFVCm.log",
+ "device": "cuda",
+ "memory": {
+  "MemTotal": 20481908,
+  "MemAvailable": 19256428,
+  "SwapTotal": 8388608,
+  "SwapFree": 8388608,
+  "floor_kib": 18874368
+ },
+ "verdict": "PASS",
+ "checked": {
+  "b4_judge": "GEN_NOT_STRONGER",
+  "b4_files": {
+   "validation_journal": {
+    "path": "runs/h7r/BIGNET-B4-1/selfplay/validation.jsonl",
+    "sha256": "66c7a8d68d1634ee71fb0fe603eff09b2ce17b1fa90d2d83491ee65f27e72d33"
+   },
+   "train_journal": {
+    "path": "runs/h7r/BIGNET-B4-1/selfplay/train.jsonl",
+    "sha256": "83df36e4fc264fea13e0ea4a3fe77d9f3bf95ade668d77d3c760ffc5ced822b2"
+   },
+   "value_rows": {
+    "path": "runs/h7r/BIGNET-B4-1/split/value_rows.jsonl.gz",
+    "sha256": "90e433e21587f55524d7fe5e5bf1b68b8f16a4ac6e9f3f60e95acd15e38edc83"
+   },
+   "policy_rows": {
+    "path": "runs/h7r/BIGNET-B4-1/split/policy_rows.jsonl.gz",
+    "sha256": "0527818a9a89a6b38cca4f067799d3e99c0e9f0ec543f92c0d58902b284c92e1"
+   },
+   "value_cache_manifest": {
+    "path": "runs/h7r/BIGNET-B4-1/split/value_cache/manifest.json",
+    "sha256": "25c7aec0012440deab38d5923f13f45b8b40bd3aecb4c5f79002037c05ee6ab4"
+   },
+   "replay_keep": {
+    "path": "runs/h7r/BIGNET-B4-1/split/replay_val_keep.json",
+    "sha256": "8e20f1226a0dbbfa18efbf96b582a72f953301c1edf3b8d337249179e3883c37"
+   },
+   "v_checkpoint": {
+    "path": "runs/h7r/BIGNET-B4-1/train-v/best.pt",
+    "sha256": "e961a38472c9e60ab350e1b77760aef80caee69dcf9fba121241b06d38a32966"
+   },
+   "pv_checkpoint": {
+    "path": "runs/h7r/BIGNET-B4-1/train-pv/best.pt",
+    "sha256": "9c5ee15f19b99e3c40f1b3f5ccfad88b2b22fd127e3e330e90b732790d6706d8"
+   }
+  },
+  "models": {
+   "champion_model_hash": "4ae324d82c774991900955738c3f3db531945b9c24e9288828f5e794f85b1ca5"
+  },
+  "b2_g0": true,
+  "rapfi_identity_sha256": "b84506d828487265bb001702ef9e7bbd30345920e8490a65657b8acba8db2918",
+  "sets": {
+   "P": 3167,
+   "E": 5781,
+   "E_games": 212,
+   "val_games": 213,
+   "proof": 1095,
+   "P12": 1649,
+   "P12_games": 110,
+   "P12_games_order_sha256": "bd7209c00a9ef24f56d361b25cad3d9df9a587e1ac9d12c4c63981194541dfa4",
+   "P_sha256": "049de08f9556a89006c8c2f3086d396dd30509861197c3046083de58bca36f5e",
+   "E_sha256": "d9330938e7e8e9e1daf61ce57a1bee258b9700ea56dfcfa102464dd39184147f"
+  },
+  "vq": {
+   "lambda": 0.25,
+   "rows_changed": 52145,
+   "scale": "[-1, 1]",
+   "by_side": {
+    "black": {
+     "rows": 27286,
+     "q_mean": 0.2594393985139357,
+     "q_std": 0.4860248868337516,
+     "z_mean": 0.061679982408561165,
+     "z_std": 0.8029756784909368,
+     "corr": 0.3789930447113789
+    },
+    "white": {
+     "rows": 24859,
+     "q_mean": 0.053041788967979404,
+     "q_std": 0.49154265336729686,
+     "z_mean": 0.06790297276640252,
+     "z_std": 0.7884933111170105,
+     "corr": 0.3907285059422559
+    }
+   }
+  },
+  "smoke": {
+   "positions": 8,
+   "wall_seconds": 71.0,
+   "seconds_mean": 50.8297375,
+   "projected_search_hours": 2.91,
+   "routes": {
+    "tree": 8
+   },
+   "move_branches": [
+    "resolved",
+    "resolved"
+   ],
+   "position_branches": [
+    "resolved",
+    "resolved"
+   ],
+   "rapfi_seconds": 4.1
+  }
+ },
+ "contract_id": "BIGNET-DIAG-1",
+ "experiment_sha256": "994dde6f3d8c19808f4d642b688ef11ddb5c1a0f954bf49a926daede3c655ef3",
+ "contract_file_sha256": "8563f51156f89b1a3a4fca68ddb885ec625b4a8667bab9603b4f58481d2d589a",
+ "git": {
+  "commit": "f4adc204ae7aead1f1c94f6557d0069c9dd74e49",
+  "dirty": false
+ }
+}

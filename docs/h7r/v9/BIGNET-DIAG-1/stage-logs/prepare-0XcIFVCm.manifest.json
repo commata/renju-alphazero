@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "prepare-0XcIFVCm.log",
+ "logs": [
+  {
+   "original": "runs/h7r/BIGNET-DIAG-1/logs/prepare-0XcIFVCm.log",
+   "copy": "docs/h7r/v9/BIGNET-DIAG-1/stage-logs/prepare-0XcIFVCm.log",
+   "bytes": 452,
+   "sha256": "4b0f59b001f03498311f854a80c4c8be3295fb75693ff8cc1500e698450c8e1e"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}

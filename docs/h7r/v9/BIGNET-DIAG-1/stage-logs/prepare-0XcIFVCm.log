@@ -1,0 +1,6 @@
+[diag-smoke-s1200] 6/8 games  75.0%  1.0 min  ETA 0 min  6/8 games, rss MiB [1218,1222,1221,1217,1221,1218,1222,1282] avail 11611 MiB swap 0 MiB
+[diag-smoke-s1200] 8/8 games  100.0%  1.2 min  ETA 0 min  8/8 games, rss MiB [1218,1222,1221,1217,1246,1218,1222,1282] avail 11601 MiB swap 0 MiB
+[bignet-diag] smoke: S1200 50.8 s / position, P12 projected 2.91 h
+[bignet-diag] prepare PASS
+{"verdict": "PASS", "log_name": "prepare-0XcIFVCm.log"}
+__EXIT__ 0
