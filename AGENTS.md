@@ -102,6 +102,10 @@ stop and ask the user.
   every model's lineage; fast6 only with the B2 key or the contract's R1, fast7g only after the contract's g7 / R1).
   Only `bignet_b4` tools may use it; it is never canonical, and the web, benchmarks and `analysis.canonical` are
   unchanged.
+- The BIGNET-VR-1 arenas run champion B (N3 + B1 b) and VW (N3 + the BIGNET-DIAG-1 VW value) only through
+  `analysis.tb_v3_bignet_vr` (S400 on fast5 or fast7g; it imports the B4 factory and checks VW by B4's `v` role rules;
+  champion B on fast7g with the BIGNET-B4-1 g7 key, VW on fast7g only after the contract's r1). Only `bignet_vr` tools
+  may use it; it is never canonical, and the web, benchmarks and `analysis.canonical` are unchanged.
 - fast6g (`V9-LITEV-1`: fast6 plus a CUDA Graph of the frozen value leaf, `rt30.value_graph.GraphValueLeaf`) is an
   exact speed-up of TB-V3 with its own runtime identity (`src/analysis/tb_v3_fast6g.py`). Its runtime hash locks
   `FAST6G_SOURCES` (`src/rt30/value_graph.py`), `tb_v3_fast6g.py` and the fast6 runtime: never edit them outside a new
