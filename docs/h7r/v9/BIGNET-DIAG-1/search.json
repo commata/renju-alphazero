@@ -1,0 +1,84 @@
+{
+ "format": "v9-bignet-diag-search-v1",
+ "log_name": "search-IOvqZpr4.log",
+ "device": "cuda",
+ "memory": {
+  "MemTotal": 20481908,
+  "MemAvailable": 19196048,
+  "SwapTotal": 8388608,
+  "SwapFree": 8388608,
+  "floor_kib": 18874368
+ },
+ "identity": {
+  "format": "v9-bignet-diag-search-run-v1",
+  "experiment_sha256": "994dde6f3d8c19808f4d642b688ef11ddb5c1a0f954bf49a926daede3c655ef3",
+  "contract_sha256": "8563f51156f89b1a3a4fca68ddb885ec625b4a8667bab9603b4f58481d2d589a",
+  "git": {
+   "commit": "d6be1d193cb85f12438aa0178b9ca44e3aa560ab",
+   "dirty": false
+  },
+  "models": {
+   "policy_checkpoint_sha256": "dc3aea8b7c15dffb59e160202f08574118390800182af582175d2f9aef810286",
+   "policy_metadata_sha256": "7f2bdafaec626b5fe72f92946c6ba3bec3bceef01513990ae74a44ddd4208fb7",
+   "value_checkpoint_sha256": "d2d784cb3b59d41a1ef9c6ebba202bb69b79bfc6c30ef81a42f2da52f8d7ed20",
+   "value_metadata_sha256": "7a8f8ba79d475b5c80f5b5ace1dd4120f983d8cd325cd3da7356a0c5ffad82db"
+  },
+  "runtime": "fast5",
+  "runtime_hash": "7c727150922dc87207e61447e26f9348cec4a19d15a61d16d00e6f209d98ad0e",
+  "factor": 24,
+  "device": "cuda",
+  "positions_sha256": "afe26a3061aef58345012ed26982cf847b48e3dde1356797c030d799a509f27b"
+ },
+ "identity_sha256": "14d83c06078d24a3e4df47455770c7359c4c970c5722a537d093e9bcc9ea754f",
+ "journal": "runs/h7r/BIGNET-DIAG-1/search/s1200.jsonl",
+ "journal_sha256": "a9107287380d8bf4dd130da95ecde8bc3b85845da6b8743324288f83bb15aa69",
+ "wall_seconds": 8147.2,
+ "summary": {
+  "positions": 1649,
+  "routes": {
+   "own_vct2": 6,
+   "tree": 1643
+  },
+  "tree": 1643,
+  "tree_empty_distribution": 0,
+  "target_positions": 1643,
+  "seconds": {
+   "mean": 39.3253289266222,
+   "median": 36.1973,
+   "max": 78.9704
+  }
+ },
+ "reproduce": {
+  "positions": [
+   "13:8",
+   "13:10",
+   "13:12",
+   "13:14",
+   "13:16",
+   "13:19",
+   "14:4",
+   "14:5",
+   "14:7",
+   "14:8",
+   "14:10",
+   "16:10",
+   "16:12",
+   "21:6",
+   "21:7",
+   "21:8",
+   "21:11",
+   "21:13",
+   "21:15",
+   "21:17"
+  ],
+  "differ": []
+ },
+ "verdict": "DONE",
+ "contract_id": "BIGNET-DIAG-1",
+ "experiment_sha256": "994dde6f3d8c19808f4d642b688ef11ddb5c1a0f954bf49a926daede3c655ef3",
+ "contract_file_sha256": "8563f51156f89b1a3a4fca68ddb885ec625b4a8667bab9603b4f58481d2d589a",
+ "git": {
+  "commit": "d6be1d193cb85f12438aa0178b9ca44e3aa560ab",
+  "dirty": false
+ }
+}

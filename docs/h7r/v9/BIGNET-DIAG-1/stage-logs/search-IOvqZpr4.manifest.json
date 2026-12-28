@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "search-IOvqZpr4.log",
+ "logs": [
+  {
+   "original": "runs/h7r/BIGNET-DIAG-1/logs/search-IOvqZpr4.log",
+   "copy": "docs/h7r/v9/BIGNET-DIAG-1/stage-logs/search-IOvqZpr4.log",
+   "bytes": 19650,
+   "sha256": "785f895769c3620ae9293cefc93aaaa8fa46f150121d1c8062b7eda005614e2a"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}
