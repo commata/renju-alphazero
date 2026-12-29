@@ -1,0 +1,159 @@
+{
+ "format": "v9-bignet-vr-r1-v1",
+ "log_name": "r1-8mee1fgA.log",
+ "device": "cuda",
+ "memory": {
+  "MemTotal": 20481912,
+  "MemAvailable": 19168968,
+  "SwapTotal": 8388608,
+  "SwapFree": 8388608,
+  "floor_kib": 18874368
+ },
+ "verdict": "R1_PASS",
+ "comparison": {
+  "passes": {
+   "r1-vw-fast5": {
+    "games": 60,
+    "identity_mismatch": [],
+    "worker_mismatch": [],
+    "complete": true
+   },
+   "r1-vw-fast7g": {
+    "games": 60,
+    "identity_mismatch": [],
+    "worker_mismatch": [],
+    "complete": true,
+    "same": 60,
+    "differences": {}
+   }
+  },
+  "verdict": "PASS",
+  "failure": null,
+  "reasons": [
+   "every game of ['r1-vw-fast7g'] equal to r1-vw-fast5 after the identity checks"
+  ]
+ },
+ "seed_problems": [],
+ "identities": {
+  "r1-vw-fast5": {
+   "format": "h7c-selfplay-v1",
+   "cycle": 1,
+   "run_seed": 8800,
+   "engine_id": "TB-V3",
+   "engine_hash": "d0ef0da6b8b922cf3020acf6ff6090424a3f321079b658abd88833dd4ce5f85b",
+   "runtime": "fast5",
+   "runtime_hash": "7c727150922dc87207e61447e26f9348cec4a19d15a61d16d00e6f209d98ad0e",
+   "value_device": "cuda",
+   "models": {
+    "policy_checkpoint_sha256": "dc3aea8b7c15dffb59e160202f08574118390800182af582175d2f9aef810286",
+    "policy_metadata_sha256": "7f2bdafaec626b5fe72f92946c6ba3bec3bceef01513990ae74a44ddd4208fb7",
+    "value_checkpoint_sha256": "778251e4e62b851584905824276bd5f17c67db301401362b4c7b22b64542034b",
+    "value_metadata_sha256": "62ee114c35e95958e689647d53a7f691a3c9e807ae6c37f0bea6e35c21850563"
+   },
+   "model_hash": "33e994cb92bd671178bfca85b31ad518dc1f8730fbc43fcd744144a9cc4c7da2",
+   "frozen_models": false,
+   "opening_rule": {
+    "random_plies": 2,
+    "radius": 2
+   },
+   "sampling": {
+    "format": "h7c-sampling-v1",
+    "plies": 4,
+    "temperature": 1.0
+   },
+   "target_format": "h7c-target-v1",
+   "experiment_sha256": "28814cc9f824d96a9b92a64df32dc4a45c316bb86c3ad036bf30e93995ef3dd5",
+   "bignet_vr_pass": "r1-vw-fast5",
+   "budget_factor": 8
+  },
+  "r1-vw-fast7g": {
+   "format": "h7c-selfplay-v1",
+   "cycle": 1,
+   "run_seed": 8800,
+   "engine_id": "TB-V3",
+   "engine_hash": "d0ef0da6b8b922cf3020acf6ff6090424a3f321079b658abd88833dd4ce5f85b",
+   "runtime": "fast7g",
+   "runtime_hash": "f09a8fdf7e00381832498b0597efc3e6a7921af622af55f42cc368b7b778e6e0",
+   "value_device": "cuda",
+   "models": {
+    "policy_checkpoint_sha256": "dc3aea8b7c15dffb59e160202f08574118390800182af582175d2f9aef810286",
+    "policy_metadata_sha256": "7f2bdafaec626b5fe72f92946c6ba3bec3bceef01513990ae74a44ddd4208fb7",
+    "value_checkpoint_sha256": "778251e4e62b851584905824276bd5f17c67db301401362b4c7b22b64542034b",
+    "value_metadata_sha256": "62ee114c35e95958e689647d53a7f691a3c9e807ae6c37f0bea6e35c21850563"
+   },
+   "model_hash": "33e994cb92bd671178bfca85b31ad518dc1f8730fbc43fcd744144a9cc4c7da2",
+   "frozen_models": false,
+   "opening_rule": {
+    "random_plies": 2,
+    "radius": 2
+   },
+   "sampling": {
+    "format": "h7c-sampling-v1",
+    "plies": 4,
+    "temperature": 1.0
+   },
+   "target_format": "h7c-target-v1",
+   "experiment_sha256": "28814cc9f824d96a9b92a64df32dc4a45c316bb86c3ad036bf30e93995ef3dd5",
+   "bignet_vr_pass": "r1-vw-fast7g",
+   "budget_factor": 8
+  }
+ },
+ "workers": {
+  "r1-vw-fast5": {
+   "runtime": "fast5",
+   "fast5_installed": true,
+   "fast6_parts": [],
+   "fast7_parts": [],
+   "runtime_hash": "7c727150922dc87207e61447e26f9348cec4a19d15a61d16d00e6f209d98ad0e",
+   "budget": [
+    400,
+    800
+   ],
+   "model_hash": "33e994cb92bd671178bfca85b31ad518dc1f8730fbc43fcd744144a9cc4c7da2",
+   "cert_key": "3c8d5ce5194b39a0e700adcd34bcb0905b3dabed2fe873c222fdd9908fbf82c7",
+   "uncertified": false
+  },
+  "r1-vw-fast7g": {
+   "runtime": "fast7g",
+   "fast5_installed": true,
+   "fast6_parts": [
+    "lazy",
+    "candidates"
+   ],
+   "fast7_parts": [
+    "order",
+    "patterns",
+    "winning_points",
+    "board_key",
+    "legal_black",
+    "mask"
+   ],
+   "runtime_hash": "f09a8fdf7e00381832498b0597efc3e6a7921af622af55f42cc368b7b778e6e0",
+   "budget": [
+    400,
+    800
+   ],
+   "model_hash": "33e994cb92bd671178bfca85b31ad518dc1f8730fbc43fcd744144a9cc4c7da2",
+   "cert_key": "4c1828265a4a37f661fdddbd814f26387ed5b74af6f7009f3d175b2c90937402",
+   "uncertified": true
+  }
+ },
+ "certified_keys": [
+  "4c1828265a4a37f661fdddbd814f26387ed5b74af6f7009f3d175b2c90937402"
+ ],
+ "wall_seconds": {
+  "r1-vw-fast5": 3214.8,
+  "r1-vw-fast7g": 991.2
+ },
+ "raw": {
+  "path": "runs/h7r/BIGNET-VR-1/r1/r1-vw.jsonl.gz",
+  "sha256": "3f62007de05ba87b34bf185c68340e175d25e637aaee5a94593cc51ffceae6d1"
+ },
+ "contract_id": "BIGNET-VR-1",
+ "experiment_sha256": "28814cc9f824d96a9b92a64df32dc4a45c316bb86c3ad036bf30e93995ef3dd5",
+ "contract_file_sha256": "5bb5433895f4b388f24f458eb52529e1f4ee60effb285654df4680803853c122",
+ "git": {
+  "commit": "f50c86d2b165343e798b962985b275a7654ca756",
+  "dirty": false
+ }
+}
