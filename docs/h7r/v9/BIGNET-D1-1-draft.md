@@ -1,6 +1,6 @@
 # BIGNET-D1-1 초안: V9-D1 탐색 규칙을 champion B에 얹기 (여유 진단 → 개발 → 확증)
 
-- 상태: **초안 v2.1 (미승인).** v1 설계 리뷰(Antigravity, BLOCK 2B / 3M / 3m / 1n)와 v2 재리뷰(BLOCK 1M / 3m) 반영(§11). 재확인과 §9 결정이
+- 상태: **초안 v2.1 (미승인).** v1 설계 리뷰(Antigravity, BLOCK 2B / 3M / 3m / 1n)와 v2 재리뷰(BLOCK 1M / 3m) 반영(§11). 재확인 PASS(§11). §9 결정이
   필요하다.
 - 근거: `docs/h7r/v9/BIGNET-VR-1-result.md` §3–§4(외부 리뷰 두 건이 모두 1순위로 꼽음), `docs/h7r/v9/V9-D-CONFIRM-1-result.md`
   (V9-D1 `CONFIRMED`), `docs/h7r/v9/BIGNET-B3-1-result.md`(champion B `BIGNET_STRONGER`). 사용자 선택: 카드 2026-12-30 03:34 KST.
@@ -213,3 +213,4 @@ fast5는 fast7g보다 약 3.2배 느리다(VR r1: 53.6분 대 16.5분, 같은 60
     2.05%(약 157수의 10%)로 정정(§2, §5, §7).
   - minor 3 (fast5 계약의 "고정 CUDA 환경"): `v9_d1_frozen.CERTIFIED`의 fast5 런타임 해시 대조로 명시(§5 1).
   - minor 4 (런타임 검사 목록 누락): B4 factory의 `check_runtime('fast5')`로 통일(§4).
+- 2026-12-30, Antigravity, v2.1 재확인 PASS (지적 없음, `a7ad387..ca38a91`).
