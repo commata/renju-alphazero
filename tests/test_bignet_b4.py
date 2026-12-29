@@ -624,7 +624,7 @@ finish_ready() { :; }
                   'tracked() { return 1; }\ngit() { return 0; }\nEXPECTED_HEAD=x\n'
                   'git() { case "$1" in rev-parse) echo x ;; *) return 0 ;; esac; }\n'
                   'python() { return %d; }\ntee() { cat >/dev/null; }\nmktemp() { echo "%s/g7-x.log"; }\n'
-                  'RUNS=%s\nrun_stage g7\n')
+                  'RUNS=%s\nDOCS="$RUNS/docs"\nrun_stage g7\n')
         for rc, word in ((2, 'STOP_MEMORY'), (3, 'STOP_STALL'), (1, 'without a record')):
             with tempfile.TemporaryDirectory() as d, self.subTest(rc=rc):
                 r = subprocess.run(['bash', '-c', script % (rc, d, d)], cwd=ROOT, capture_output=True, text=True,
