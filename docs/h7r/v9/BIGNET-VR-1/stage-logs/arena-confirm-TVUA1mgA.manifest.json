@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "arena-confirm-TVUA1mgA.log",
+ "logs": [
+  {
+   "original": "runs/h7r/BIGNET-VR-1/logs/arena-confirm-TVUA1mgA.log",
+   "copy": "docs/h7r/v9/BIGNET-VR-1/stage-logs/arena-confirm-TVUA1mgA.log",
+   "bytes": 59556,
+   "sha256": "c1bb31835c8bf9b54dc2c5c150dc1d83127ccbc0f80bf58d3c323f556f3fe5c4"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}
