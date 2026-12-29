@@ -1,6 +1,7 @@
 # BIGNET-D1-1 초안: V9-D1 탐색 규칙을 champion B에 얹기 (여유 진단 → 개발 → 확증)
 
-- 상태: **초안 v2 (미승인).** v1 설계 리뷰(Antigravity, BLOCK 2B / 3M / 3m / 1n) 반영(§11). 재리뷰와 §9 결정이 필요하다.
+- 상태: **초안 v2.1 (미승인).** v1 설계 리뷰(Antigravity, BLOCK 2B / 3M / 3m / 1n)와 v2 재리뷰(BLOCK 1M / 3m) 반영(§11). 재확인과 §9 결정이
+  필요하다.
 - 근거: `docs/h7r/v9/BIGNET-VR-1-result.md` §3–§4(외부 리뷰 두 건이 모두 1순위로 꼽음), `docs/h7r/v9/V9-D-CONFIRM-1-result.md`
   (V9-D1 `CONFIRMED`), `docs/h7r/v9/BIGNET-B3-1-result.md`(champion B `BIGNET_STRONGER`). 사용자 선택: 카드 2026-12-30 03:34 KST.
 - 이름: 계약 `BIGNET-D1-1`, 도구 T-026, factory `analysis.tb_v3_bignet_d1`(bignet_* factory 규칙).
@@ -32,7 +33,7 @@
 |---|---|
 | V9-D1 확증 (H3 + H6 v3, S400, fast5, 1,200쌍) | P **+4.27%p**, 단측 하한 +3.40%p, 시간비 평균 1.039 / p95 1.016, E1 구제 18/18(TB-V3 15/18), 잘못된 veto 0 |
 | 점수가 갈린 쌍 | V9-D1 136 유리 / 17 불리 (VW는 116 / 120) |
-| V9-D1의 실제 교체 (확증 아레나 D1 쪽 45,627수) | tree: 처음 수가 패배 증명 347수 중 교체 173수, stage4 / 5: 패배 증명 2,832수 중 교체 523수. 교체 합계 약 696수(1.5%) |
+| V9-D1의 실제 교체 (확증 아레나 D1 쪽, tree + stage4 / 5 30,267수) | tree: 처음 수가 패배 증명 347수 중 교체 173수, stage4 / 5: 패배 증명 2,832수 중 교체 523수. 교체 합계 696수(2.30%). TB-V3 자신의 tree veto 교체는 75수(20,579수 중)라 D1이 새로 더한 교체는 약 621수(2.05%) |
 | champion B | B3에서 H3 + C5보다 같은 수 +7.04%p, 같은 시간 +5.00%p |
 | 아직 모르는 것 | N3가 H3보다 전술 실수를 덜 한다면 D1이 수를 바꿀 자리가 줄어든다. 큰 망 위에서는 한 번도 재지 않았다 |
 
@@ -57,8 +58,8 @@ V9-D1의 이득은 "수를 많이 바꾸는 것"이 아니라 "패배가 증명�
 - 고치지 않는 파일: `v9_d1.py`, `v9_relevance.py`, `v9_d1_frozen.py`, `v9_d1_runtime.py`(V9-D1 동결), `tb_v3_bignet_b4.py`(B4 계약),
   `rt30/*`과 `tb_v3_fast*.py`(런타임). 새 모듈은 이들을 import만 한다.
 - 런타임: fast5만 받는다. 설치는 B4 factory의 `install('fast5')`(fast4 → fast5, 그리고 fast6 / fast7 binding이 없음을 확인; 내용은
-  `v9_d1.install_runtime`과 같다). 에이전트를 만들 때마다 `tb_v3_fast5.check_sources()`, `check_bound()`, `fast6.frozen_bindings()`,
-  `fast7.frozen_bindings()`, `not fast6.installed_parts()`를 확인한다.
+  `v9_d1.install_runtime`과 같다). 에이전트를 만들 때마다 B4 factory의 `check_runtime('fast5')`를 부른다(TB-V3 신원과 설정,
+  `track_b_guard.check_runtime_sources`, fast4 / fast5 원천과 binding, fast6 / fast7의 frozen binding과 미설치).
 - 역할 둘:
   - `champion`: B4 factory의 champion 규칙과 조립 그대로(`tb_v3_bignet_b4._build`, fast5).
   - `d1`: 모델 적재와 검사는 B4 champion과 같고(`check_models('champion', …)`, `check_expected`), 조립 전에 `v9_d1_frozen.check_identity()`,
@@ -78,19 +79,29 @@ V9-D1의 이득은 "수를 많이 바꾸는 것"이 아니라 "패배가 증명�
 
 1. **prepare:** 입력 SHA 대조(모델 넷, 입력 기록, B4 검증 run journal), `bignet_b4.py verify --stage selfplay --records-only`(통과),
    V9-D-CONFIRM-1 judge가 `CONFIRMED`이고 그 계약의 엔진 해시가 `v9_d1_frozen.ENGINE_HASH`, `v9_d1_frozen.check_identity()`, fast5
-   런타임 확인(binding, 원천, 고정 CUDA 환경), 메모리 점검, 스모크 2판(champion B 대 D1B 한 판씩 흑백을 바꿔, G2 시드 8800의 게임 70:
+   런타임 확인(binding, 원천, CUDA 가용성, `tb_v3_fast5.runtime_hash('cuda') == v9_d1_frozen.CERTIFIED['fast5_runtime_hash_cuda']`;
+   fast6g / fast7g의 고정 CUDA 환경(`PINNED_ENVIRONMENT`)은 이 계약과 무관해 검사하지 않음), 메모리 점검, 스모크 2판(champion B 대 D1B 한 판씩 흑백을 바꿔, G2 시드 8800의 게임 70:
    공식 표본 밖; 검사용 모델과 CUDA 캐시를 비운 뒤, 새 spawn worker에서).
 2. **headroom (여유 진단):** B4 검증 run 300판에서, 샘플링 구간(오프닝 뒤 처음 4수, `h7c_targets.SAMPLE_PLIES`) 밖이고 기록된 경로가
    `tree`, `stage4`, `stage5`인 국면마다(경로 합계 8,821수에서 샘플링 1,138수 안의 것을 뺀 약 7,600–7,700국면), 그 수를 두기 전 국면에서
    **실제 D1B 에이전트로 한 수를 탐색한다**(fast5, S400, 국면마다 새 에이전트, 시드는 `seeds`가 국면 번호로 정함).
    - 이렇게 하면 D1의 실제 경로(트리 veto의 루트 순위와 TB-V3 루트 검사, stage의 V7 수와 V8-A 검사)를 그대로 쓴다. 자가대국 기록에는
      `v8_v7_move`, `v8_root_checked`, `v8_vct_checked`가 없어서 오프라인 근사는 하지 않는다(v1 리뷰 major).
-   - 세는 것: `compact_info`의 `switched == True`(처음 수가 패배로 증명되고, 패배로 증명되지 않은 대체 수로 바뀜). 패배 증명만 되고
-     바뀌지 않은 국면(모든 방어가 패배)은 따로 세지만 게이트에는 넣지 않는다.
-   - 기록: 국면 수, 다시 탐색한 경로별 수(기록된 경로와 다를 수 있다), 처음 수 패배 증명 수, 교체 수 S(경로별), 교체가 있었던 대국 수,
-     `order_error` 수, 수당 시간(D1 검사 시간 따로).
-   - 판정: **S ≥ 15이면 `HEADROOM`**, 아니면 `NO_HEADROOM`(§9 결정 3). 근거: H3에서 V9-D1은 수의 약 1.5%를 바꿨다(§2). 같은 비율이면
-     약 115수가 바뀐다. 15는 그 약 13%로, 이보다 적으면 아레나에서 효과를 잴 수 없다고 본다.
+   - **세는 것 (D1이 새로 더하는 교체만, v2 재리뷰 major):** D1B는 TB-V3의 tree veto를 끄고(`root_vct2_check=False`) 같은 예산의
+     자기 veto로 바꾸므로, `switched == True`에는 TB-V3도 했을 교체가 섞여 있다. 또 E4v2 공격수가 D1의 결과를 덮어쓴 수(`e4 == True`)는
+     D1의 교체가 버려진 것이다. 그래서:
+     - 유효 교체: `switched and not e4`.
+     - stage4 / stage5의 유효 교체는 TB-V3에 없는 검사라 모두 새 교체(`S_stage`).
+     - tree의 유효 교체는 그 국면에서 D1B 바탕 탐색이 고른 수(`d1_info['base']['move']`, TB-V3가 veto 전에 고르는 수와 같다)를 TB-V3의
+       solver로 한 번 더 검사한다: `v9_d1.run_check(game, chosen, v9_d1.CHECK_BUDGET, solver_cls=selective_vct.SelectiveSolver,
+       replay_k=None)`(TB-V3 `_vct2_veto`와 같은 solver와 예산 20k / 20k / 50k). `UNSAFE`가 아닐 때만 새 교체(`S_tree_new`). `UNSAFE`이면
+       TB-V3도 그 수를 버렸을 것이므로 새 교체로 세지 않는다(보수적).
+     - 패배 증명만 되고 바뀌지 않은 국면(모든 방어가 패배)은 따로 센다.
+   - 기록: 국면 수, 다시 탐색한 경로별 수(기록된 경로와 다를 수 있다), 처음 수 패배 증명 수, `S_all`(모든 `switched`), E4가 덮은 수,
+     `S_stage`, `S_tree_new`, TB-V3도 버렸을 tree 교체 수, 새 교체가 있었던 대국 수, `order_error` 수, 수당 시간(D1 검사 시간 따로).
+   - 판정: **`S_new = S_stage + S_tree_new ≥ 15`이면 `HEADROOM`**, 아니면 `NO_HEADROOM`(§9 결정 3). 근거: H3에서 V9-D1이 tree + stage4 / 5
+     수에 새로 더한 교체는 약 2.05%였다(§2). 같은 비율이면 약 7,650국면에서 약 157수다. 15는 그 약 10%로, 이보다 적으면 아레나에서
+     효과를 잴 수 없다고 본다. `S_all`과 E4가 덮은 수는 서술로만 남긴다.
    - fast5 worker 8개, 국면 단위 재개 journal(실험 SHA와 입력 SHA에 묶음). 이것은 대국이 아니므로 아레나 표본에 들어가지 않는다.
 3. **suites:** 새 O1 suite 셋. 개발 `O1-d1-d` 200개, 확증 `O1-d1-a`, `O1-d1-b` 각 600개. O1 규칙(`SUITE_RULE`), D4 대칭 제외는
    BIGNET-VR-1의 목록에 VR suite 셋(`O1-vr-d/a/b`)과 VR 계약 폴더를 더한 것, 새 suite끼리도 제외. 시드는 T-026이 `bignet_d1_seeds`에 두고
@@ -144,15 +155,15 @@ fast5는 fast7g보다 약 3.2배 느리다(VR r1: 53.6분 대 16.5분, 같은 60
 | 단계 | 시간 | 근거 |
 |---|---|---|
 | prepare | 약 10–15분 | 스모크 2판 fast5 |
-| headroom | 약 1.5–2시간 | 약 7,700국면 × 수당 약 5.5–6초(B4 fast7g 1.88초 × 3.2, D1 검사 포함) / 8 worker |
+| headroom | 약 2.5–3.5시간 | tree 약 5,300국면 × 약 16초(B2의 큰 망 fast5 tree 수 평균 16.00초) + stage4 / 5 약 2,350국면 × 약 0.6초, D1 검사 포함, / 8 worker. tree 새 교체 확인은 수십 회라 1분 안 |
 | suites | 약 1분 | VR와 같음 |
 | arena-dev | 약 3.5시간 | VR 63분 × 3.2, D1 약 +4% |
 | arena-confirm | 약 21–22시간 | VR 387분 × 3.2, D1 약 +4% |
-| 합계 | 약 27시간 (`NO_HEADROOM`이면 약 2시간, `DEV_FAIL`이면 약 5.5시간) |
+| 합계 | 약 28–29시간 (`NO_HEADROOM`이면 약 3–4시간, `DEV_FAIL`이면 약 6.5–7시간) |
 
 ## 8. 위험과 한계
 
-- **여유가 작을 수 있다:** N3는 H3보다 전술 실수를 덜 할 가능성이 크다. headroom이 이것을 약 2시간에 거른다. headroom은 "바꾸는 자리"만
+- **여유가 작을 수 있다:** N3는 H3보다 전술 실수를 덜 할 가능성이 크다. headroom이 이것을 약 3시간에 거른다. headroom은 "바꾸는 자리"만
   세고, 바꾼 수가 이기는지는 아레나만 안다.
 - **headroom 국면의 대표성:** champion B 자가대국 국면이라 D1B 대 champion B 대국의 국면과 분포가 조금 다르다. 다시 탐색하므로 기록된
   수와 다른 수가 나올 수 있고, 그 경우에도 D1B 자신의 수에 대한 교체를 센다.
@@ -164,10 +175,10 @@ fast5는 fast7g보다 약 3.2배 느리다(VR r1: 53.6분 대 16.5분, 같은 60
 ## 9. 결정이 필요한 항목
 
 1. **비교 조건:** D1B 대 champion B, 같은 모델 · 같은 S400. (권고: 이대로)
-2. **런타임:** 모든 대국을 fast5에서 둔다(약 27시간). fast7g 위의 V9-D1은 별도 런타임 단계(새 런타임 모듈과 G0 / G1 / G2 게이트, 데스크톱
+2. **런타임:** 모든 대국을 fast5에서 둔다(약 28–29시간). fast7g 위의 V9-D1은 별도 런타임 단계(새 런타임 모듈과 G0 / G1 / G2 게이트, 데스크톱
    약 3–5시간 + 구현)가 필요하므로, D1B가 이 계약에서 이긴 뒤에 연다. (권고: fast5. 대안: 런타임 단계를 먼저 하고 이 계약을 fast7g로,
    전체가 며칠 늦어지고 D1B가 지면 헛일이 된다)
-3. **headroom 게이트:** 실제 교체 수 S ≥ 15. (권고: 15. 대안: 게이트 없이 서술만, 또는 30)
+3. **headroom 게이트:** D1이 새로 더한 교체 `S_new ≥ 15`(H3 비율이면 약 157). (권고: 15. 대안: 게이트 없이 서술만, 또는 30)
 4. **개발 게이트:** 200쌍, 점추정 P > 0. (권고: 이대로, BIGNET-VR-1과 같음)
 5. **시간 한도:** 평균 ≤ 1.15, p95 ≤ 1.25를 `STRONGER`의 조건으로, 같은 시간 아레나는 하지 않는다. 넘으면 `STRONGER_COST_EXCEEDED`.
    (권고: 이대로)
@@ -194,3 +205,11 @@ fast5는 fast7g보다 약 3.2배 느리다(VR r1: 53.6분 대 16.5분, 같은 60
   - major 5 (시간 한도 1.5가 너무 넓음): 평균 ≤ 1.15, p95 ≤ 1.25, 표본은 arena-confirm, 정확 백분위 식(§6).
   - minor 6 (`NO_HEADROOM` 뒤 단계): suites부터 `SKIPPED`로 통일(§5). minor 7 (E1 생략 근거): §8 문구 수정. minor 8 (국면 수): 약
     7,600–7,700으로. nit 9 (스모크 프로세스): 둘 다 fast5, 새 spawn worker(§5 1).
+- 2026-12-30, Antigravity, v2 재리뷰 BLOCK (major 1, minor 3). v1 지적 9건은 반영 확인. v2.1 반영:
+  - major 1 (headroom의 `switched`에 TB-V3도 했을 tree veto와 E4가 덮은 수가 섞임): 유효 교체 `switched and not e4`, tree는 TB-V3의
+    `SelectiveSolver`(같은 예산)로 바탕 수를 다시 검사해 `UNSAFE`가 아닐 때만 새 교체, 게이트 `S_new = S_stage + S_tree_new ≥ 15`(§5 2).
+    TB-V3 `_vct2_veto`가 D1과 같은 예산(20k / 20k / 50k, `tb_v2_value.TB_V2_VALUE`)임을 확인.
+  - minor 2 (headroom 시간과 H3 기준 분모): tree 수 평균 16.00초(B2 fast5) 기준 약 2.5–3.5시간, 기준은 tree + stage 30,267수 중 새 교체
+    2.05%(약 157수의 10%)로 정정(§2, §5, §7).
+  - minor 3 (fast5 계약의 "고정 CUDA 환경"): `v9_d1_frozen.CERTIFIED`의 fast5 런타임 해시 대조로 명시(§5 1).
+  - minor 4 (런타임 검사 목록 누락): B4 factory의 `check_runtime('fast5')`로 통일(§4).
