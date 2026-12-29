@@ -1,0 +1,24 @@
+{
+ "format": "v9-bignet-vr-judge-dev-v1",
+ "log_name": "judge-dev-XK7QenOR.log",
+ "contract_id": "BIGNET-VR-1",
+ "experiment_sha256": "28814cc9f824d96a9b92a64df32dc4a45c316bb86c3ad036bf30e93995ef3dd5",
+ "contract_file_sha256": "5bb5433895f4b388f24f458eb52529e1f4ee60effb285654df4680803853c122",
+ "git": {
+  "commit": "2bb206f8d047aaa4ceea4039e284f0da59b73c7c",
+  "dirty": false
+ },
+ "verdict": "DEV_PASS",
+ "rule": "estimate > 0",
+ "P": {
+  "estimate": 0.00875,
+  "lower_one_sided": -0.0175,
+  "upper_one_sided": 0.035,
+  "at_or_below_zero": 5405,
+  "samples": 20000,
+  "p_value": 0.2702864856757162,
+  "units": {
+   "vr-d": 200
+  }
+ }
+}

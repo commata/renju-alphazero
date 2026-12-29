@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "judge-dev-XK7QenOR.log",
+ "logs": [
+  {
+   "original": "runs/h7r/BIGNET-VR-1/logs/judge-dev-XK7QenOR.log",
+   "copy": "docs/h7r/v9/BIGNET-VR-1/stage-logs/judge-dev-XK7QenOR.log",
+   "bytes": 117,
+   "sha256": "e8fa6ade6abea09e9d3d56199ff1a61ba30bc9c08d59a7a91ed0f44af5818ec2"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}
