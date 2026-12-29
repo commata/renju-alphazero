@@ -1,0 +1,13 @@
+{
+ "format": "h7r-d4-log-manifest-v1",
+ "pattern": "judge-PuZpT59R.log",
+ "logs": [
+  {
+   "original": "runs/h7r/BIGNET-VR-1/logs/judge-PuZpT59R.log",
+   "copy": "docs/h7r/v9/BIGNET-VR-1/stage-logs/judge-PuZpT59R.log",
+   "bytes": 163,
+   "sha256": "2bb8bbd33233b3943cd1dcc42f75d5d113b0344ded066aa5dc8cc76565ff6a73"
+  }
+ ],
+ "note": "copies of the desktop run logs; the originals stay in place, SHA256SUMS is not changed"
+}
