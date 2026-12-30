@@ -84,8 +84,9 @@ class ContractTest(unittest.TestCase):
         paths = {r['path'] for r in b.exclusion_sources_at(ROOT, commit)}
         self.assertTrue(set(b.FIXED_SUITES) <= paths)
         self.assertTrue({b4.suite_path(lb) for lb, _ in b4.seeds.SUITE_ORDER} <= paths)   # O1-b4-a, O1-b4-b
-        self.assertTrue({r['path'] for r in b4.exclusion_sources_at(ROOT, commit)} - set(b4.seeds.OWN_FILES)
-                        <= paths)                                                      # all of B4's list
+        # all of B4's list (at a commit after this run, B4's list also holds this contract's own suites)
+        self.assertTrue({r['path'] for r in b4.exclusion_sources_at(ROOT, commit)}
+                        - set(b4.seeds.OWN_FILES) - set(seeds.OWN_FILES) <= paths)
         self.assertFalse(paths & set(seeds.OWN_FILES))
         self.assertIn('docs/h7r/v9/BIGNET-B4-1/bignet-b4-contract.json', paths)
 
@@ -401,7 +402,7 @@ report() { :; }
                   'tracked() { return 1; }\nEXPECTED_HEAD=x\n'
                   'git() { case "$1" in rev-parse) echo x ;; *) return 0 ;; esac; }\n'
                   'python() { return %d; }\ntee() { cat >/dev/null; }\nmktemp() { echo "%s/g0-x.log"; }\n'
-                  'RUNS=%s\nrun_stage g0\n')
+                  'RUNS=%s\nDOCS="$RUNS/docs"\nrun_stage g0\n')
         for rc, word in ((2, 'STOP_MEMORY'), (3, 'STOP_STALL'), (1, 'without a record')):
             with tempfile.TemporaryDirectory() as d, self.subTest(rc=rc):
                 r = subprocess.run(['bash', '-c', script % (rc, d, d)], cwd=ROOT, capture_output=True, text=True,
