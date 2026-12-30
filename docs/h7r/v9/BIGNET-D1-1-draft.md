@@ -1,7 +1,7 @@
 # BIGNET-D1-1 초안: V9-D1 탐색 규칙을 champion B에 얹기 (여유 진단 → 개발 → 확증)
 
-- 상태: **초안 v2.1 (미승인).** v1 설계 리뷰(Antigravity, BLOCK 2B / 3M / 3m / 1n)와 v2 재리뷰(BLOCK 1M / 3m) 반영(§11). 재확인 PASS(§11). §9 결정이
-  필요하다.
+- 상태: **초안 v2.1, §9 결정 8개 권고대로 승인 (사용자 카드 2026-12-30 15:03 KST).** v1 설계 리뷰(Antigravity, BLOCK 2B / 3M / 3m / 1n)와
+  v2 재리뷰(BLOCK 1M / 3m) 반영, v2.1 재확인 PASS(§11). 다음: 도구 T-026, 코드 리뷰, 계약 JSON.
 - 근거: `docs/h7r/v9/BIGNET-VR-1-result.md` §3–§4(외부 리뷰 두 건이 모두 1순위로 꼽음), `docs/h7r/v9/V9-D-CONFIRM-1-result.md`
   (V9-D1 `CONFIRMED`), `docs/h7r/v9/BIGNET-B3-1-result.md`(champion B `BIGNET_STRONGER`). 사용자 선택: 카드 2026-12-30 03:34 KST.
 - 이름: 계약 `BIGNET-D1-1`, 도구 T-026, factory `analysis.tb_v3_bignet_d1`(bignet_* factory 규칙).
